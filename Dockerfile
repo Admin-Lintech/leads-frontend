@@ -1,0 +1,24 @@
+# Etapa 1: build da aplicação
+FROM node:20-alpine as build
+
+WORKDIR /app
+
+COPY . .
+
+RUN npm install && npm run build
+
+# Etapa 2: servidor Nginx
+FROM nginx:stable-alpine
+
+# Remove config padrão
+RUN rm /etc/nginx/conf.d/default.conf
+
+# Copia a nossa configuração personalizada
+COPY ./docker/nginx-cloudrun.conf /etc/nginx/conf.d
+
+# Copia os arquivos estáticos da build Vue
+COPY --from=build /app/dist /usr/share/nginx/html
+
+EXPOSE 8080
+
+CMD ["nginx", "-g", "daemon off;"]

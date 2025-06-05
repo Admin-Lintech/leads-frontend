@@ -1,0 +1,12 @@
+image: google/cloud-sdk:latest
+
+pipelines:
+    branches:
+        hml:
+            - step:
+                  name: Deploy to Cloud Run
+                  script:
+                      - echo $GOOGLE_APPLICATION_CREDENTIALS_JSON > /tmp/key.json
+                      - gcloud auth activate-service-account --key-file /tmp/key.json
+                      - chmod +x ./deploy.sh
+                      - ./deploy.sh
