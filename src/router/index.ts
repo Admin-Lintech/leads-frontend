@@ -1,23 +1,42 @@
 import { createRouter, createWebHistory } from "vue-router";
-import HomeView from "../views/HomeView.vue";
+import MainRoutes from "./MainRoutes";
+import PublicRoutes from "./PublicRoutes";
+import { useAuthStore } from "@/stores/auth";
 
-const router = createRouter({
+export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: "/",
-      name: "home",
-      component: HomeView,
+      path: "/:pathMatch(.*)*",
+      component: () => import("@/views/pages/maintenance/error/Error404Page.vue"),
     },
-    {
-      path: "/about",
-      name: "about",
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import("../views/AboutView.vue"),
-    },
+    MainRoutes,
+    PublicRoutes,
   ],
 });
 
-export default router;
+router.beforeEach(async (to, from, next) => {
+  // redirect to login page if not logged in and trying to access a restricted page
+  const publicPages = ["/"];
+  const auth = useAuthStore();
+
+  const isPublicPage = publicPages.includes(to.path);
+  const authRequired = !isPublicPage && to.matched.some((record) => record.meta.requiresAuth);
+
+  // User not logged in and trying to access a restricted page
+  if (authRequired && !auth.user) {
+    auth.returnUrl = to.fullPath; // Save the intended page
+    next("/login");
+  } else if (auth.user && to.path === "/login") {
+    // User logged in and trying to access the login page
+    next({
+      query: {
+        ...to.query,
+        redirect: auth.returnUrl !== "/" ? to.fullPath : undefined,
+      },
+    });
+  } else {
+    // All other scenarios, either public page or authorized access
+    next();
+  }
+});
