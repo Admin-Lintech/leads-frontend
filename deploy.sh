@@ -3,9 +3,9 @@ set -e
 
 PROJECT_ID="lintechdigitaldev"
 REGION="southamerica-east1"
-REPOSITORY="jm-frontend-repo"
-SERVICE_NAME="jm-frontend"
-IMAGE_NAME="jm-frontend"
+REPOSITORY="leads-frontend-repo"
+SERVICE_NAME="leads-frontend"
+IMAGE_NAME="leads-frontend"
 IMAGE_TAG="latest"
 IMAGE_URI="$REGION-docker.pkg.dev/$PROJECT_ID/$REPOSITORY/$IMAGE_NAME:$IMAGE_TAG"
 CONTEXT_DIR="."
