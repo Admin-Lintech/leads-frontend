@@ -1,0 +1,299 @@
+import { alpha, Box, Button, Divider, Grid, Paper, Typography } from "@mui/material";
+import type { CustomPalette } from "../../theme/palette";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { AuthLabel, AuthTextField } from "../../components/auth/styles";
+import { Link } from "react-router-dom";
+import { AuthRoutes } from "../../router/authRoutes";
+import { FcGoogle } from "react-icons/fc";
+import logo from "../../assets/imgs/logo.svg";
+import GoogleButton from "../../components/auth/buttons/GoogleButton";
+
+// Define validation schema with Zod
+const loginSchema = z.object({
+  email: z.string().email("Email inválido").min(1, "Email é obrigatório"),
+  password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
+});
+
+// Type inference from schema
+type LoginFormData = z.infer<typeof loginSchema>;
+
+export default function Login() {
+  // Initialize React Hook Form with Zod validation
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    getValues,
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  // Form submission handler
+  const onSubmit = async (data: LoginFormData) => {
+    try {
+      console.log("Form data:", data);
+      // Add your login API call here
+      // await loginApi(data.email, data.password);
+    } catch (error) {
+      console.error("Login failed:", error);
+    }
+  };
+
+  return (
+    <Grid
+      sx={{
+        height: "100vh",
+        display: "flex",
+        width: "100%",
+      }}
+    >
+      <Grid
+        sx={{
+          backgroundColor: "white",
+          width: "50%",
+          height: "100%",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <Paper
+          sx={{
+            width: "70%",
+            borderRadius: "20px",
+            boxShadow: (theme) =>
+              `0 3px 8px ${alpha((theme.palette as CustomPalette).primary.dark, 0.3)}`,
+            paddingY: 4,
+            paddingX: 6,
+            backgroundColor: (theme) => (theme.palette as CustomPalette).blue[200],
+            border: (theme) =>
+              `1px solid ${alpha((theme.palette as CustomPalette).primary.main, 0.4)}`,
+          }}
+        >
+          <Grid
+            container
+            sx={{
+              alignItems: "center",
+              width: "100%",
+            }}
+          >
+            <Grid size={6} justifyContent={"flex-start"}>
+              <Box
+                sx={{
+                  width: "150px",
+                  height: "auto",
+                }}
+              >
+                <img src={logo} alt="Login Icon" style={{ width: "100%", height: "100%" }} />
+              </Box>
+            </Grid>
+
+            <Grid
+              size={6}
+              sx={{
+                display: "flex",
+                justifyContent: "flex-end",
+              }}
+            >
+              <Typography
+                sx={{
+                  fontWeight: "bold",
+                  fontSize: "1.5rem",
+                  color: (theme) => (theme.palette as CustomPalette).primary.main,
+                }}
+              >
+                Login
+              </Typography>
+            </Grid>
+          </Grid>
+
+          <Divider
+            sx={{
+              marginY: 4,
+            }}
+          />
+
+          <Typography
+            sx={{
+              fontSize: "1.2rem",
+              color: (theme) => (theme.palette as CustomPalette).primary.main,
+              textAlign: "center",
+              fontWeight: "bold",
+              marginBottom: 1,
+            }}
+          >
+            Bem-vindo(a) ao Leads Negócios!
+          </Typography>
+          <Typography
+            sx={{
+              textAlign: "center",
+              fontSize: "1rem",
+              marginBottom: 4,
+            }}
+          >
+            Encontre os melhores prestadores de serviço perto de você. Faça login e comece agora!
+          </Typography>
+
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Grid
+              container
+              sx={{
+                width: "100%",
+              }}
+            >
+              <Grid size={12}>
+                <AuthLabel>E-mail</AuthLabel>
+                <AuthTextField
+                  fullWidth
+                  variant="outlined"
+                  {...register("email")}
+                  error={!!errors.email}
+                  helperText={errors.email?.message}
+                  sx={{
+                    marginBottom: "1rem",
+                  }}
+                  placeholder="exemplo@email.com.br"
+                />
+              </Grid>
+              <Grid size={12}>
+                <AuthLabel>Senha</AuthLabel>
+                <AuthTextField
+                  fullWidth
+                  type="password"
+                  variant="outlined"
+                  {...register("password")}
+                  error={!!errors.password}
+                  helperText={errors.password?.message}
+                  sx={{
+                    marginBottom: "0.5rem",
+                  }}
+                />
+              </Grid>
+              <Grid
+                size={12}
+                sx={{
+                  marginBottom: "1rem",
+                }}
+              >
+                <Link to={AuthRoutes.FORGOT_PASSWORD} style={{ textDecoration: "none" }}>
+                  <Typography color="primary.dark" variant="body2">
+                    Esqueci minha senha
+                  </Typography>
+                </Link>
+              </Grid>
+
+              <Grid size={12}>
+                <Button
+                  type="submit"
+                  fullWidth
+                  variant="contained"
+                  disabled={
+                    isSubmitting || getValues("email") === "" || getValues("password") === ""
+                  }
+                  sx={{
+                    py: 1.5,
+                    textTransform: "none",
+                    fontSize: "1rem",
+                    borderRadius: "12px",
+                    backgroundColor: (theme) => (theme.palette as CustomPalette).primary.main,
+                    "&:disabled": {
+                      backgroundColor: (theme) => theme.palette.grey[600],
+                      color: "#fff",
+                    },
+                    color: "#fff",
+                  }}
+                >
+                  {isSubmitting ? "Processando..." : "Entrar"}
+                </Button>
+              </Grid>
+            </Grid>
+          </form>
+
+          <Grid
+            container
+            spacing={2}
+            sx={{
+              alignItems: "center",
+              marginY: "2rem",
+              position: "relative",
+            }}
+          >
+            <Grid size={12}>
+              <Divider />
+            </Grid>
+            <Grid
+              sx={{
+                position: "absolute",
+                left: "50%",
+                transform: "translateX(-50%)",
+                backgroundColor: (theme) => (theme.palette as CustomPalette).blue[200],
+                padding: "0 0.6rem",
+              }}
+            >
+              <Typography
+                sx={{
+                  textAlign: "center",
+                }}
+              >
+                ou
+              </Typography>
+            </Grid>
+          </Grid>
+
+          <Box
+            sx={{
+              mb: 2,
+            }}
+          >
+            <GoogleButton />
+          </Box>
+
+          <Typography
+            sx={{
+              textAlign: "center",
+            }}
+          >
+            Não tem uma conta?{" "}
+            <Link to={AuthRoutes.REGISTER} style={{ textDecoration: "none" }}>
+              <Typography
+                component="span"
+                sx={{
+                  color: (theme) => (theme.palette as CustomPalette).primary.main,
+                  fontWeight: "bold",
+                }}
+              >
+                Cadastre-se agora
+              </Typography>
+            </Link>
+          </Typography>
+        </Paper>
+      </Grid>
+      <Grid
+        sx={({ palette }) => ({
+          width: "50%",
+          height: "100%",
+          overflow: "hidden",
+          borderRadius: "20px 0 20px 0",
+          boxShadow: `0 0 12px ${alpha((palette as CustomPalette).primary.main, 0.2)}`,
+        })}
+      >
+        <img
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+          }}
+          src={
+            "https://img.freepik.com/fotos-gratis/aproxime-se-das-pessoas-que-trabalham-em-casa_23-2149173381.jpg?semt=ais_hybrid&w=740"
+          }
+        />
+      </Grid>
+    </Grid>
+  );
+}
