@@ -6,9 +6,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthLabel, AuthTextField } from "../../components/auth/styles";
 import { Link } from "react-router-dom";
 import { AuthRoutes } from "../../router/authRoutes";
-import { FcGoogle } from "react-icons/fc";
 import logo from "../../assets/imgs/logo.svg";
 import GoogleButton from "../../components/auth/buttons/GoogleButton";
+import { CgArrowRightR } from "react-icons/cg";
+import { useState } from "react";
 
 // Define validation schema with Zod
 const loginSchema = z.object({
@@ -20,18 +21,26 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function Login() {
-  // Initialize React Hook Form with Zod validation
+  const [areFieldsFilled, setAreFieldsFilled] = useState(false);
+
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
     getValues,
+    watch,
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
     },
+  });
+
+  watch((data) => {
+    const emailFilled = data.email!.trim() !== "";
+    const passwordFilled = data.password!.trim() !== "";
+    setAreFieldsFilled(emailFilled && passwordFilled);
   });
 
   // Form submission handler
@@ -193,9 +202,7 @@ export default function Login() {
                   type="submit"
                   fullWidth
                   variant="contained"
-                  disabled={
-                    isSubmitting || getValues("email") === "" || getValues("password") === ""
-                  }
+                  disabled={isSubmitting || areFieldsFilled === false}
                   sx={{
                     py: 1.5,
                     textTransform: "none",
@@ -208,6 +215,7 @@ export default function Login() {
                     },
                     color: "#fff",
                   }}
+                  startIcon={<CgArrowRightR />}
                 >
                   {isSubmitting ? "Processando..." : "Entrar"}
                 </Button>
