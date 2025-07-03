@@ -3,9 +3,20 @@ FROM node:20-alpine as build
 
 WORKDIR /app
 
+# Copiar package files primeiro para melhor cache
+COPY package*.json ./
+
+# Instalar TODAS as dependências (incluindo devDependencies)
+RUN npm ci
+
+# Copiar o resto do código
 COPY . .
 
-RUN npm install && npm run build
+# Copiar .env.prod como .env
+COPY .env.prod .env
+
+# Build da aplicação
+RUN npm run build
 
 # Etapa 2: servidor Nginx
 FROM nginx:stable-alpine
