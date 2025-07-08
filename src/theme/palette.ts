@@ -7,12 +7,12 @@ interface CustomPaletteOptions extends PaletteOptions {
     200?: string;
     300?: string;
     400?: string;
-    500?: string; // Main blue
+    500?: string;
     600?: string;
-    700?: string; // Original primary
+    700?: string;
     800?: string;
     900?: string;
-    placeholder: string; // Placeholder color
+    placeholder: string;
   };
   primary: {
     light: string;
@@ -20,6 +20,11 @@ interface CustomPaletteOptions extends PaletteOptions {
     dark: string;
     darkActive: string;
     contrastText: string;
+    superDark: string;
+  };
+  gray: {
+    300: string;
+    600: string;
   };
 }
 
@@ -30,12 +35,12 @@ export interface CustomPalette extends Palette {
     200?: string;
     300?: string;
     400?: string;
-    500?: string; // Main blue
+    500?: string;
     600?: string;
-    700?: string; // Original primary
+    700?: string;
     800?: string;
     900?: string;
-    placeholder: string; // Placeholder color
+    placeholder: string;
   };
   primary: {
     light: string;
@@ -43,6 +48,11 @@ export interface CustomPalette extends Palette {
     dark: string;
     darkActive: string;
     contrastText: string;
+    superDark: string;
+  };
+  gray: {
+    300: string;
+    600: string;
   };
 }
 
@@ -51,6 +61,7 @@ const palette: CustomPaletteOptions = {
     light: "#64B5F6",
     main: "#004AAD",
     dark: "#003882",
+    superDark: "#001E47",
     darkActive: "#00214E",
     contrastText: "#FFFFFF",
   },
@@ -64,10 +75,11 @@ const palette: CustomPaletteOptions = {
   blue: {
     200: "#E6EDF7",
     400: "#B0C7E6",
-    500: "#004AAD", // Main blue
+    500: "#004AAD",
     placeholder: "#567BAD", // Placeholder color
   },
-  grey: {
+  gray: {
+    "300": "#E6EDF7",
     "600": "#7A91AF",
   },
 };

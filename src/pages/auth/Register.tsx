@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Grid,
@@ -10,13 +10,19 @@ import {
   RadioGroup,
   Box,
 } from "@mui/material";
-import { z } from "zod";
+import { isValid, z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthRoutes } from "../../router/authRoutes";
-import { AuthTextField, AuthLabel } from "../../components/auth/styles";
-import { FcGoogle } from "react-icons/fc";
+import {
+  AuthTextField,
+  AuthLabel,
+  AuthTabPanel,
+  AuthFormContainer,
+} from "../../components/auth/styles";
 import GoogleButton from "../../components/auth/buttons/GoogleButton";
+import ConfirmButton from "../../components/auth/buttons/ConfirmButton";
+import { useMask } from "../../hooks/useMask";
 
 // Define validation schema with Zod
 const registerSchema = z
@@ -48,7 +54,7 @@ export default function Register() {
     handleSubmit,
     watch,
     setValue,
-    formState: { errors, isSubmitting },
+    formState: { errors, isValid, isSubmitting },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -59,6 +65,7 @@ export default function Register() {
       password: "",
       confirmPassword: "",
     },
+    mode: "onChange",
   });
 
   const personType = watch("personType");
@@ -74,6 +81,18 @@ export default function Register() {
       console.error("Registration failed:", error);
     }
   };
+
+  const documentMask = useMask({
+    pattern: personType === "fisica" ? "999.999.999-99" : "99.999.999/9999-99",
+    placeholder: personType === "fisica" ? "xxx.xxx.xxx-xx" : "xx.xxx.xxx/xxxx-xx",
+    keepMask: true,
+  });
+
+  useEffect(() => {
+    setValue("document", "");
+    setValue("fullName", "");
+    documentMask.setValue("");
+  }, [personType]);
 
   return (
     <Grid
@@ -94,237 +113,192 @@ export default function Register() {
           backgroundColor: "white",
           width: "65%",
           height: "100%",
-          padding: "1rem 10%",
+          padding: "1rem 8%",
           borderRadius: "15px 0 15px 0",
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
         }}
       >
-        <Typography
-          variant="h5"
-          component="h1"
-          sx={{
-            textAlign: "start",
-            fontWeight: 600,
-            color: "primary.dark",
-            mb: 1.5,
-          }}
-        >
-          Criar conta
-        </Typography>
-
-        <Divider sx={{ mb: 3 }} />
-
-        <Typography
-          variant="h4"
-          sx={{
-            textAlign: "center",
-            fontSize: "1.75rem",
-            color: "primary.dark",
-            fontWeight: 600,
-            mb: 1,
-          }}
-        >
-          Bem-vindo(a) ao Leads Negócios!
-        </Typography>
-
-        <Typography
-          sx={{
-            textAlign: "center",
-            fontSize: "1rem",
-            marginBottom: 4,
-          }}
-        >
-          Crie sua conta e aproveite!
-        </Typography>
-
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Box mb={3}>
-            <RadioGroup
-              row
-              name="personType"
-              value={personType}
-              onChange={(e) => setValue("personType", e.target.value as "fisica" | "juridica")}
+        <Grid container alignItems={"center"}>
+          <Grid size={6}>
+            <Typography
+              variant="h4"
               sx={{
-                display: "flex",
-                justifyContent: "space-between",
-                width: "100%",
-                mb: 2,
-              }}
-            >
-              <FormControlLabel
-                value="fisica"
-                control={
-                  <Radio
-                    sx={{
-                      color: "primary.main",
-                      "&.Mui-checked": { color: "primary.main" },
-                    }}
-                  />
-                }
-                label="Pessoa física"
-              />
-              <FormControlLabel
-                value="juridica"
-                control={
-                  <Radio
-                    sx={{
-                      color: "primary.main",
-                      "&.Mui-checked": { color: "primary.main" },
-                    }}
-                  />
-                }
-                label="Pessoa jurídica"
-              />
-            </RadioGroup>
-          </Box>
-
-          <Grid container columnSpacing={2}>
-            <Grid
-              size={6}
-              sx={{
+                textAlign: "center",
+                fontSize: "1.75rem",
+                color: "primary.dark",
+                fontWeight: 600,
                 mb: 1,
               }}
             >
-              <AuthLabel>{personType === "fisica" ? "CPF" : "CNPJ"}</AuthLabel>
-              <AuthTextField
-                fullWidth
-                variant="outlined"
-                {...register("document")}
-                error={!!errors.document}
-                helperText={errors.document?.message}
-                placeholder={personType === "fisica" ? "xxx.xxx.xxx-xx" : "xx.xxx.xxx/xxxx-xx"}
-                sx={{ mb: 2 }}
-              />
-            </Grid>
+              Bem-vindo(a) ao <br /> Leads Negócios!
+            </Typography>
+          </Grid>
 
-            <Grid
-              size={6}
+          <Grid size={6}>
+            <Typography
               sx={{
-                mb: 1,
+                textAlign: "center",
+                fontSize: "1rem",
               }}
             >
-              <AuthLabel>Nome completo*</AuthLabel>
-              <AuthTextField
-                fullWidth
-                variant="outlined"
-                {...register("fullName")}
-                error={!!errors.fullName}
-                helperText={errors.fullName?.message}
-                placeholder="Insira seu nome completo"
-                sx={{ mb: 2 }}
-              />
-            </Grid>
+              Crie sua conta e aproveite!
+            </Typography>
+          </Grid>
+        </Grid>
 
-            <Grid size={12}>
-              <AuthLabel>E-mail</AuthLabel>
-              <AuthTextField
-                fullWidth
-                variant="outlined"
-                type="email"
-                {...register("email")}
-                error={!!errors.email}
-                helperText={errors.email?.message}
-                placeholder="exemplo@email.com.br"
-                sx={{ mb: 2 }}
-              />
-            </Grid>
+        <Grid container justifyContent="space-between" alignItems="center">
+          <Grid size={6} onClick={() => setValue("personType", "fisica")}>
+            <AuthTabPanel active={personType === "fisica"}>
+              <Typography>Pessoa física</Typography>
+            </AuthTabPanel>
+          </Grid>
 
-            <Grid
-              size={6}
-              sx={{
-                mb: 2,
-              }}
-            >
-              <AuthLabel>Senha</AuthLabel>
-              <AuthTextField
-                fullWidth
-                variant="outlined"
-                type={showPassword ? "text" : "password"}
-                {...register("password")}
-                error={!!errors.password}
-                helperText={errors.password?.message}
-                placeholder="Mínimo de 8 caracteres"
-                sx={{ mb: 2 }}
-              />
-            </Grid>
+          <Grid size={6} onClick={() => setValue("personType", "juridica")}>
+            <AuthTabPanel active={personType === "juridica"}>
+              <Typography>Pessoa jurídica</Typography>
+            </AuthTabPanel>
+          </Grid>
+        </Grid>
 
-            <Grid
-              size={6}
-              sx={{
-                mb: 2,
-              }}
-            >
-              <AuthLabel>Confirmar senha</AuthLabel>
-              <AuthTextField
-                fullWidth
-                variant="outlined"
-                type={showConfirmPassword ? "text" : "password"}
-                {...register("confirmPassword")}
-                error={!!errors.confirmPassword}
-                helperText={errors.confirmPassword?.message}
-                placeholder="Mínimo de 8 caracteres"
-                sx={{ mb: 2 }}
-              />
-            </Grid>
-
-            <Grid size={12}>
-              <Button
-                type="submit"
-                fullWidth
-                variant="contained"
-                disabled={isSubmitting}
+        <AuthFormContainer>
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Grid container columnSpacing={2}>
+              <Grid
+                size={6}
                 sx={{
-                  py: 1.5,
-                  textTransform: "none",
-                  fontSize: "1rem",
-                  borderRadius: "8px",
-                  backgroundColor: "primary.main",
+                  mb: 1,
                 }}
               >
-                {isSubmitting ? "Processando..." : "Criar conta"}
-              </Button>
+                <AuthLabel>{personType === "fisica" ? "CPF" : "CNPJ"}</AuthLabel>
+                <AuthTextField
+                  fullWidth
+                  variant="outlined"
+                  value={documentMask.maskedValue}
+                  onChange={(e) => {
+                    const result = documentMask.handleChange(e.target.value);
+                    setValue("document", result.original);
+                  }}
+                  error={!!errors.document}
+                  helperText={errors.document?.message}
+                  placeholder={documentMask.placeholder}
+                  sx={{ mb: 2 }}
+                />
+              </Grid>
+
+              <Grid
+                size={6}
+                sx={{
+                  mb: 1,
+                }}
+              >
+                <AuthLabel>{personType === "fisica" ? "Nome completo*" : "Razão social"}</AuthLabel>
+                <AuthTextField
+                  fullWidth
+                  variant="outlined"
+                  {...register("fullName")}
+                  error={!!errors.fullName}
+                  helperText={errors.fullName?.message}
+                  placeholder="Insira seu nome completo"
+                  sx={{ mb: 2 }}
+                />
+              </Grid>
+
+              <Grid size={12}>
+                <AuthLabel>E-mail</AuthLabel>
+                <AuthTextField
+                  fullWidth
+                  variant="outlined"
+                  type="email"
+                  {...register("email")}
+                  error={!!errors.email}
+                  helperText={errors.email?.message}
+                  placeholder="exemplo@email.com.br"
+                  sx={{ mb: 2 }}
+                />
+              </Grid>
+
+              <Grid
+                size={6}
+                sx={{
+                  mb: 2,
+                }}
+              >
+                <AuthLabel>Senha</AuthLabel>
+                <AuthTextField
+                  fullWidth
+                  variant="outlined"
+                  type={showPassword ? "text" : "password"}
+                  {...register("password")}
+                  error={!!errors.password}
+                  helperText={errors.password?.message}
+                  placeholder="Mínimo de 8 caracteres"
+                  sx={{ mb: 2 }}
+                />
+              </Grid>
+
+              <Grid
+                size={6}
+                sx={{
+                  mb: 2,
+                }}
+              >
+                <AuthLabel>Confirmar senha</AuthLabel>
+                <AuthTextField
+                  fullWidth
+                  variant="outlined"
+                  type={showConfirmPassword ? "text" : "password"}
+                  {...register("confirmPassword")}
+                  error={!!errors.confirmPassword}
+                  helperText={errors.confirmPassword?.message}
+                  placeholder="Mínimo de 8 caracteres"
+                  sx={{ mb: 2 }}
+                />
+              </Grid>
+
+              <Grid size={12}>
+                <ConfirmButton
+                  isDisabled={isSubmitting || !isValid}
+                  text={isSubmitting ? "Criando..." : "Criar conta"}
+                />
+              </Grid>
             </Grid>
-          </Grid>
-        </form>
-
-        <Box mt={2} textAlign="center">
-          <Typography variant="body2" mb={1}>
-            Já tem uma conta?{" "}
-            <Link to={AuthRoutes.LOGIN} style={{ textDecoration: "none" }}>
-              <Typography component={"span"} color="primary.main" sx={{ fontWeight: "bold" }}>
-                Login
-              </Typography>
-            </Link>
-          </Typography>
-        </Box>
-
-        <Box mt={3} display="flex" alignItems="center">
-          <Divider sx={{ flex: 1 }} />
-          <Typography variant="body2" sx={{ mx: 2 }}>
-            ou
-          </Typography>
-          <Divider sx={{ flex: 1 }} />
-        </Box>
-
-        <Box mt={3} textAlign="center">
-          <GoogleButton />
-        </Box>
-
-        <Box mt={3} textAlign="center">
-          <Typography variant="caption" sx={{ color: "primary.main" }}>
-            Ao se registrar, você confirma que aceita os{" "}
-            <Link to="#" style={{ color: "#1976d2" }}>
-              Termos de Uso
-            </Link>{" "}
-            e as{" "}
-            <Link to="#" style={{ color: "#1976d2" }}>
-              Políticas de Privacidade
-            </Link>{" "}
-            do Leads Negócios.
-          </Typography>
-        </Box>
+          </form>
+          <Box mt={3} textAlign="center">
+            <Typography variant="caption" sx={{ color: "primary.main" }}>
+              Ao se registrar, você confirma que aceita os{" "}
+              <Link to="#" style={{ color: "#1976d2" }}>
+                Termos de Uso
+              </Link>{" "}
+              e as{" "}
+              <Link to="#" style={{ color: "#1976d2" }}>
+                Políticas de Privacidade
+              </Link>{" "}
+              do Leads Negócios.
+            </Typography>
+          </Box>
+          <Box mt={3} display="flex" alignItems="center">
+            <Divider sx={{ flex: 1 }} />
+            <Typography variant="body2" sx={{ mx: 2 }}>
+              ou
+            </Typography>
+            <Divider sx={{ flex: 1 }} />
+          </Box>
+          <Box mt={3} textAlign="center">
+            <GoogleButton />
+          </Box>
+          <Box mt={2} textAlign="center">
+            <Typography variant="body2" mb={1}>
+              Já tem uma conta?{" "}
+              <Link to={AuthRoutes.LOGIN} style={{ textDecoration: "none" }}>
+                <Typography component={"span"} color="primary.main" sx={{ fontWeight: "bold" }}>
+                  Login
+                </Typography>
+              </Link>
+            </Typography>
+          </Box>{" "}
+        </AuthFormContainer>
       </Grid>
     </Grid>
   );
