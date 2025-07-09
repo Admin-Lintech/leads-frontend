@@ -1,5 +1,5 @@
 import { AuthRoutes } from "../router/authRoutes";
-
+import Header from '../components/layout/Header';
 export default function Home() {
   return (
     <div>
@@ -13,8 +13,7 @@ export default function Home() {
           </li>
         </ul>
       </nav>
-      <h1>Welcome to the Home Page</h1>
-      <p>This is a simple home page component.</p>
+      <Header></Header>
     </div>
   );
 }
