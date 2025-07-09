@@ -1,7 +1,39 @@
-body {
-  margin: 0;
+
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
+
+
+/* color palette from <https://github.com/vuejs/theme> */
+:root {
+  --layout-base-color: #004AAD;
+  --layout-gradient-primary: linear-gradient(90deg, #004AAD, #001E47);
 }
 
-*: {
-  box-sizing: border-box;
+
+*{
+  margin: 0;
+  padding: 0;
+  font-family: 'Roboto', sans-serif;
+}
+
+
+i{
+  color: var(--layout-base-color);
+}
+
+input{
+  outline: none !important;
+
+}
+
+button{
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
