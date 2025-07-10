@@ -36,7 +36,7 @@ const Services = () => {
         ))}
       </div>
 
-      <button className='buttonBase'>Ver todas as Serviços</button>
+      <button className='button-base'>Ver todas as Serviços</button>
     </div>
   );
 };
