@@ -32,8 +32,21 @@ button{
   cursor: pointer;
 }
 
-.flex-center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+
+
+.flex-center{
+   display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+
+
+.button-base{
+    padding: 10px 15px;
+    background-color: #FCFDFF;
+    margin-left: 10px;
+    border: 1px solid #B0C7E6;
+    color: #004AAD;
 }
