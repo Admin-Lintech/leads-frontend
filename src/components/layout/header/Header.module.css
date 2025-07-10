@@ -44,6 +44,10 @@ input::placeholder {
   color: var(--layout-base-color);
 }
 
+.menu{
+  
+}
+
 .menuItem {
   margin: 0 5px;
   cursor: pointer;
@@ -81,4 +85,23 @@ input::placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+
+@media (max-width: 738px) {
+  .menuItem{
+    display: none;
+  }
+}
+
+@media (max-width: 519px) {
+  .searchContainer{
+    display: none;
+  }
+
+  .header{
+    justify-content: space-between;
+    padding: 0 25px;
+    box-sizing: border-box;
+  }
 }

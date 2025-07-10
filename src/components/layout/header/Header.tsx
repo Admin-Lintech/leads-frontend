@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import styles from "./Header.module.css"
-import logo from "../../assets/imgs/logo.svg";
+import logo from "../../../assets/imgs/logo.svg";
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollDirection, setScrollDirection] = useState(false);

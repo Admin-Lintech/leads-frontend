@@ -6,6 +6,7 @@ export default function Banner() {
   return (
     <div className={styles.banner}>
       <div className={styles.bannerContent}>
+        <div className={styles.bannerContainer}>
         <img src={logo} alt="logo" />
         <h1 className={styles.title}>
           Conectando você aos <span>melhores profissionais</span> da sua região
@@ -23,6 +24,7 @@ export default function Banner() {
           <button>Publicar projeto</button>
           <button>Encontrar serviços</button>
         </div>
+      </div>
       </div>
     </div>
   );
