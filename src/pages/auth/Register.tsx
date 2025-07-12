@@ -1,16 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  Grid,
-  Typography,
-  Divider,
-  Button,
-  FormControlLabel,
-  Radio,
-  RadioGroup,
-  Box,
-} from "@mui/material";
-import { isValid, z } from "zod";
+import { Link, useNavigate } from "react-router-dom";
+import { Grid, Typography, Divider, Box, InputAdornment } from "@mui/material";
+import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthRoutes } from "../../router/authRoutes";
@@ -23,8 +14,11 @@ import {
 import GoogleButton from "../../components/auth/buttons/GoogleButton";
 import ConfirmButton from "../../components/auth/buttons/ConfirmButton";
 import { useMask } from "../../hooks/useMask";
+import { IoMdEye, IoMdEyeOff } from "react-icons/io";
+import { useAppDispatch } from "../../stores";
+import { registerUser } from "../../stores/auth/authActions";
+import { showToast } from "../../stores/toast";
 
-// Define validation schema with Zod
 const registerSchema = z
   .object({
     personType: z.enum(["fisica", "juridica"], {
@@ -41,14 +35,15 @@ const registerSchema = z
     path: ["confirmPassword"],
   });
 
-// Type inference from schema
 type RegisterFormData = z.infer<typeof registerSchema>;
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Initialize React Hook Form with Zod validation
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+
   const {
     register,
     handleSubmit,
@@ -65,7 +60,7 @@ export default function Register() {
       password: "",
       confirmPassword: "",
     },
-    mode: "onChange",
+    mode: "all",
   });
 
   const personType = watch("personType");
@@ -73,12 +68,22 @@ export default function Register() {
   // Form submission handler
   const onSubmit = async (data: RegisterFormData) => {
     try {
-      console.log("Form data:", data);
-      // Add your registration API call here
-      // await registerApi(data);
-      // navigate(AuthRoutes.LOGIN);
+      await dispatch(
+        registerUser({
+          email: data.email,
+          password: data.password,
+          name: data.fullName,
+          document: data.document,
+        })
+      ).unwrap();
+      navigate("/dashboard");
     } catch (error) {
-      console.error("Registration failed:", error);
+      dispatch(
+        showToast({
+          message: "Erro ao criar conta. Tente novamente.",
+          severity: "error",
+        })
+      );
     }
   };
 
@@ -93,6 +98,10 @@ export default function Register() {
     setValue("fullName", "");
     documentMask.setValue("");
   }, [personType]);
+
+  useEffect(() => {
+    console.log(isValid);
+  }, [isValid]);
 
   return (
     <Grid
@@ -235,6 +244,22 @@ export default function Register() {
                   helperText={errors.password?.message}
                   placeholder="Mínimo de 8 caracteres"
                   sx={{ mb: 2 }}
+                  slotProps={{
+                    input: {
+                      endAdornment: (
+                        <InputAdornment
+                          position="end"
+                          onClick={() => setShowPassword(!showPassword)}
+                          sx={{
+                            cursor: "pointer",
+                            color: "primary.main",
+                          }}
+                        >
+                          {showPassword ? <IoMdEye size={25} /> : <IoMdEyeOff size={25} />}
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
                 />
               </Grid>
 
@@ -254,6 +279,22 @@ export default function Register() {
                   helperText={errors.confirmPassword?.message}
                   placeholder="Mínimo de 8 caracteres"
                   sx={{ mb: 2 }}
+                  slotProps={{
+                    input: {
+                      endAdornment: (
+                        <InputAdornment
+                          position="end"
+                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          sx={{
+                            cursor: "pointer",
+                            color: "primary.main",
+                          }}
+                        >
+                          {showConfirmPassword ? <IoMdEye size={25} /> : <IoMdEyeOff size={25} />}
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
                 />
               </Grid>
 

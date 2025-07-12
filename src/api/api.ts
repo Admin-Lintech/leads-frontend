@@ -3,6 +3,11 @@ import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse 
 // Base URL da API - ajuste conforme seu backend
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
 
+let token: any = {
+  token: "",
+  createdAt: null,
+};
+
 // Criar instância customizada do axios
 const apiClient: AxiosInstance = axios.create({
   baseURL: BASE_URL,
@@ -11,12 +16,13 @@ const apiClient: AxiosInstance = axios.create({
     "Content-Type": "application/json",
     Accept: "application/json",
   },
-  withCredentials: true, // Necessário para cookies CSRF
+  withCredentials: true,
 });
 
 // Função para obter CSRF token do cookie
 const getCSRFToken = (): string | null => {
   const cookies = document.cookie.split(";");
+
   for (let cookie of cookies) {
     const [name, value] = cookie.trim().split("=");
     if (name === "XSRF-TOKEN") {
@@ -28,7 +34,7 @@ const getCSRFToken = (): string | null => {
 
 // Interceptor de requisição - adiciona token e CSRF token automaticamente
 apiClient.interceptors.request.use(
-  (config: AxiosRequestConfig) => {
+  async (config: AxiosRequestConfig) => {
     const token = localStorage.getItem("token");
     const csrfToken = getCSRFToken();
 
@@ -48,6 +54,13 @@ apiClient.interceptors.request.use(
         };
       }
     }
+
+    const secretToken = await getSecretToken();
+
+    config.headers = {
+      ...config.headers,
+      "X-Token": secretToken,
+    };
 
     return config;
   },
@@ -71,18 +84,73 @@ apiClient.interceptors.response.use(
 
     // Se erro de CSRF (419 no Laravel)
     if (error.response?.status === 419) {
-      // Tentar obter novo CSRF token
-      window.location.reload();
+      initializeCSRF();
     }
 
     return Promise.reject(error);
   }
 );
 
+const TOKEN_KEY = import.meta.env.VITE_SECRET_KEY || "anything";
+
+async function generateXToken(secretKey: string, validFor = 60) {
+  const encoder = new TextEncoder();
+  const timestamp = Math.floor(Date.now() / 1000) + validFor;
+
+  // Importa a chave
+  const cryptoKey = await window.crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secretKey),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+
+  // Assina o timestamp
+  const assinaturaBuffer = await window.crypto.subtle.sign(
+    "HMAC",
+    cryptoKey,
+    encoder.encode(timestamp.toString())
+  );
+
+  // Converte para base64
+  const assinaturaBytes = new Uint8Array(assinaturaBuffer);
+  const assinaturaBase64 = btoa(String.fromCharCode(...assinaturaBytes));
+
+  return `${assinaturaBase64}|${timestamp}`;
+}
+
+async function getSecretToken() {
+  // Verifica se o token foi gerado há menos de uma hora
+  if (token.token && token.createdAt && Date.now() - token.createdAt < 60 * 60 * 1000) {
+    return token.token;
+  }
+
+  // Gera um token válido por 1 hora
+  const newToken = await generateXToken(TOKEN_KEY, 60 * 60);
+
+  // Atualiza o token e a data de criação
+  token = {
+    token: newToken,
+    createdAt: Date.now(),
+  };
+
+  return newToken;
+}
+
 // Função para inicializar CSRF token (chamar antes das primeiras requisições)
 export const initializeCSRF = async (): Promise<void> => {
   try {
-    await apiClient.get("sanctum/csrf-cookie");
+    const BASE_URL = import.meta.env.VITE_BASE_URL;
+
+    const secretToken = await getSecretToken();
+
+    await axios.get(`${BASE_URL}/sanctum/csrf-cookie`, {
+      headers: {
+        "X-Token": secretToken,
+      },
+      withCredentials: true,
+    });
   } catch (error) {
     console.error("Erro ao obter CSRF token:", error);
   }
