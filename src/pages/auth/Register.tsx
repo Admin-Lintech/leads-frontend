@@ -156,11 +156,12 @@ export default function Register() {
           backgroundColor: "white",
           width: "65%",
           height: "100%",
-          padding: "1rem 8%",
+          padding: "2rem 5%",
           borderRadius: "15px 0 15px 0",
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
+          maxWidth: "70rem",
         }}
       >
         <Grid container alignItems={"center"}>
