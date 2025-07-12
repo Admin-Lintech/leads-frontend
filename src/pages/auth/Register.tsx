@@ -18,6 +18,27 @@ import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 import { useAppDispatch } from "../../stores";
 import { registerUser } from "../../stores/auth/authActions";
 import { showToast } from "../../stores/toast";
+import { AiFillCloseSquare } from "react-icons/ai";
+import { FaCheckSquare } from "react-icons/fa";
+
+const passwordRequirements = [
+  {
+    label: "Mínimo de 8 caracteres",
+    test: (value: string) => value.length >= 8,
+  },
+  {
+    label: "Letra minúsculas (a-z) e maiúsculas (A-Z)",
+    test: (value: string) => /[a-zA-Z]/.test(value),
+  },
+  {
+    label: "Pelo menos um número",
+    test: (value: string) => /\d/.test(value),
+  },
+  {
+    label: "Pelo menos um símbolo",
+    test: (value: string) => /[^A-Za-z0-9]/.test(value),
+  },
+];
 
 const registerSchema = z
   .object({
@@ -27,7 +48,19 @@ const registerSchema = z
     document: z.string().min(1, "Documento é obrigatório"),
     fullName: z.string().min(3, "Nome completo é obrigatório"),
     email: z.string().email("Email inválido").min(1, "Email é obrigatório"),
-    password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres"),
+    password: z
+      .string()
+      .min(8, "A senha deve ter pelo menos 8 caracteres")
+      .refine((val) => /[A-Z]/.test(val), {
+        message: "A senha deve ter ao menos uma letra maiúscula",
+      })
+      .refine((val) => /[a-z]/.test(val), {
+        message: "A senha deve ter ao menos uma letra minúscula",
+      })
+      .refine((val) => /\d/.test(val), { message: "A senha deve ter ao menos um número" })
+      .refine((val) => /[^A-Za-z0-9]/.test(val), {
+        message: "A senha deve ter ao menos um símbolo",
+      }),
     confirmPassword: z.string().min(8, "A confirmação de senha é obrigatória"),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -64,6 +97,7 @@ export default function Register() {
   });
 
   const personType = watch("personType");
+  const passwordValue = watch("password");
 
   // Form submission handler
   const onSubmit = async (data: RegisterFormData) => {
@@ -208,7 +242,11 @@ export default function Register() {
                   variant="outlined"
                   {...register("fullName")}
                   error={!!errors.fullName}
-                  helperText={errors.fullName?.message}
+                  helperText={
+                    personType === "fisica"
+                      ? errors.fullName?.message
+                      : "Razão social é obrigatória"
+                  }
                   placeholder="Insira seu nome completo"
                   sx={{ mb: 2 }}
                 />
@@ -241,9 +279,7 @@ export default function Register() {
                   type={showPassword ? "text" : "password"}
                   {...register("password")}
                   error={!!errors.password}
-                  helperText={errors.password?.message}
                   placeholder="Mínimo de 8 caracteres"
-                  sx={{ mb: 2 }}
                   slotProps={{
                     input: {
                       endAdornment: (
@@ -261,6 +297,25 @@ export default function Register() {
                     },
                   }}
                 />
+                <Box mt={1}>
+                  {passwordRequirements.map((req) => {
+                    const passed = req.test(passwordValue || "");
+                    return (
+                      <Typography
+                        key={req.label}
+                        variant="body2"
+                        sx={{
+                          color: passed ? "success.main" : "error.main",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1,
+                        }}
+                      >
+                        {passed ? <FaCheckSquare /> : <AiFillCloseSquare />} {req.label}
+                      </Typography>
+                    );
+                  })}
+                </Box>
               </Grid>
 
               <Grid
@@ -276,9 +331,8 @@ export default function Register() {
                   type={showConfirmPassword ? "text" : "password"}
                   {...register("confirmPassword")}
                   error={!!errors.confirmPassword}
-                  helperText={errors.confirmPassword?.message}
                   placeholder="Mínimo de 8 caracteres"
-                  sx={{ mb: 2 }}
+                  helperText={errors.confirmPassword?.message}
                   slotProps={{
                     input: {
                       endAdornment: (
