@@ -91,7 +91,7 @@ export default function Login() {
       <Grid
         sx={{
           backgroundColor: "white",
-          width: "50%",
+          width: { base: "50%", lg: "30%" },
           height: "100%",
           display: "flex",
           justifyContent: "center",
@@ -333,7 +333,7 @@ export default function Login() {
       </Grid>
       <Grid
         sx={({ palette }) => ({
-          width: "50%",
+          width: { base: "50%", lg: "70%" },
           height: "100%",
           overflow: "hidden",
           borderRadius: "20px 0 20px 0",
