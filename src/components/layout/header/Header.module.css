@@ -1,26 +1,28 @@
 .header {
   width: 100%;
-  height: 65px;
   border-radius: 0 0 10px 10px;
   background-color: #fff;
-  filter: drop-shadow(0 4px 12px #004AAD33);
+  filter: drop-shadow(0 4px 12px #004aad33);
   transition: all 0.3s ease;
   position: relative;
   z-index: 10;
+  padding: 0.5rem 0 1rem 0;
+  display: flex;
+  align-items: center;
 }
 
 .logo {
-  width: 70px;
+  width: 8rem;
 }
 
 .searchContainer {
   background-color: #d9e4f3;
   width: clamp(20px, 90%, 280px);
-  height: 50%;
   margin: 0 30px;
   border-radius: 7px;
   border: 1px solid #b0c7e6;
   display: flex;
+  padding: 0.7rem 0.5rem;
 }
 
 input {
@@ -29,7 +31,7 @@ input {
   outline: none;
   border: none;
   color: var(--layout-base-color);
-  font-size: 10px;
+  font-size: 0.8rem;
   padding: 0 10px 0 5px;
 }
 
@@ -44,8 +46,7 @@ input::placeholder {
   color: var(--layout-base-color);
 }
 
-.menu{
-  
+.menu {
 }
 
 .menuItem {
@@ -54,10 +55,14 @@ input::placeholder {
 }
 
 .menuItem p {
-  font-size: 10px;
+  font-size: 1rem;
   margin-left: 5px;
   font-weight: 900;
   color: var(--layout-base-color);
+}
+
+.menuItem i {
+  font-size: 1.2rem;
 }
 
 .buttonLogin {
@@ -65,6 +70,10 @@ input::placeholder {
   color: #fff !important;
   padding: 8px 20px;
   margin-left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
 }
 
 .buttonLogado {
@@ -76,11 +85,11 @@ input::placeholder {
   border-radius: 100%;
 }
 
-.LogadoIcones i{
+.LogadoIcones i {
   margin: 0 5px;
 }
 
-.LogadoIcones i:last-of-type{
+.LogadoIcones i:last-of-type {
   color: red;
 }
 
@@ -88,7 +97,6 @@ input::placeholder {
   font-size: 20px;
   color: #fff !important;
 }
-
 
 .buttonLogin i {
   color: #fff !important;
@@ -110,54 +118,52 @@ input::placeholder {
   justify-content: center;
 }
 
-
 @media (max-width: 738px) {
-  .menuItem{
+  .menuItem {
     display: none;
   }
 }
 
 @media (max-width: 519px) {
-  .searchContainer{
+  .searchContainer {
     display: none;
   }
 
-  .header{
+  .header {
     justify-content: space-between;
     padding: 0 25px;
     box-sizing: border-box;
   }
 }
 
-
 /* Nav Login */
 
-.navLogin{
+.navLogin {
   width: 100%;
   background-color: #dfe7f3;
-  border-bottom: 1px solid #B0C7E6;
+  border-bottom: 1px solid #b0c7e6;
   height: 50px;
   display: flex;
   align-items: center;
   justify-content: space-around;
 }
 
-.navLogin .btnAreas{
+.navLogin .btnAreas {
   background-color: #dfe7f3;
-  color: #567BAD;
+  color: #567bad;
   font-weight: 100;
 }
 
-.navLogin .btnAreasSelected{
+.navLogin .btnAreasSelected {
   font-weight: 900;
 }
 
-.navLogin .btnAreas{
+.navLogin .btnAreas {
   display: flex;
   align-items: center;
 }
 
-.navLogin .btnAreas i{
+.navLogin .btnAreas i {
   margin-right: 8px;
   font-size: 20px;
 }

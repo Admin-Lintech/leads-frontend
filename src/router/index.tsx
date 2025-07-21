@@ -4,7 +4,6 @@ import authRoutes, { AuthRoutes } from "./authRoutes";
 import dashboardRoutes from "./dashboardRoutes";
 import { useEffect } from "react";
 import { initializeCSRF } from "../api/api";
-import Dashboard from "../pages/Dashboard";
 import { Alert, Snackbar, type SnackbarCloseReason } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "../stores";
 import { hideToast } from "../stores/toast";
@@ -15,13 +14,12 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       ...authRoutes,
-      ...dashboardRoutes,
       /**
        * Rotas privadas
        */
       {
         element: <PrivateRoute />,
-        children: [{ path: "/dashboard", element: <Dashboard /> }],
+        children: [{ path: "/dashboard", children: [...dashboardRoutes] }],
       },
     ],
   },

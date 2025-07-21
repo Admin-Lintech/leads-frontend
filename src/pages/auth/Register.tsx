@@ -20,55 +20,11 @@ import { registerUser } from "../../stores/auth/authActions";
 import { showToast } from "../../stores/toast";
 import { AiFillCloseSquare } from "react-icons/ai";
 import { FaCheckSquare } from "react-icons/fa";
-
-const passwordRequirements = [
-  {
-    label: "Mínimo de 8 caracteres",
-    test: (value: string) => value.length >= 8,
-  },
-  {
-    label: "Letra minúsculas (a-z) e maiúsculas (A-Z)",
-    test: (value: string) => /[a-zA-Z]/.test(value),
-  },
-  {
-    label: "Pelo menos um número",
-    test: (value: string) => /\d/.test(value),
-  },
-  {
-    label: "Pelo menos um símbolo",
-    test: (value: string) => /[^A-Za-z0-9]/.test(value),
-  },
-];
-
-const registerSchema = z
-  .object({
-    personType: z.enum(["fisica", "juridica"], {
-      required_error: "Selecione o tipo de pessoa",
-    }),
-    document: z.string().min(1, "Documento é obrigatório"),
-    fullName: z.string().min(3, "Nome completo é obrigatório"),
-    email: z.string().email("Email inválido").min(1, "Email é obrigatório"),
-    password: z
-      .string()
-      .min(8, "A senha deve ter pelo menos 8 caracteres")
-      .refine((val) => /[A-Z]/.test(val), {
-        message: "A senha deve ter ao menos uma letra maiúscula",
-      })
-      .refine((val) => /[a-z]/.test(val), {
-        message: "A senha deve ter ao menos uma letra minúscula",
-      })
-      .refine((val) => /\d/.test(val), { message: "A senha deve ter ao menos um número" })
-      .refine((val) => /[^A-Za-z0-9]/.test(val), {
-        message: "A senha deve ter ao menos um símbolo",
-      }),
-    confirmPassword: z.string().min(8, "A confirmação de senha é obrigatória"),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "As senhas não coincidem",
-    path: ["confirmPassword"],
-  });
-
-type RegisterFormData = z.infer<typeof registerSchema>;
+import {
+  passwordRequirements,
+  registerSchema,
+  type RegisterFormData,
+} from "@/schemas/auth/register";
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);

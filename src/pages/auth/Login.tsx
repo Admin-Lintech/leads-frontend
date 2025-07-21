@@ -23,14 +23,13 @@ import { useAppDispatch } from "../../stores";
 import { loginUser } from "../../stores/auth/authActions";
 import { showToast } from "../../stores/toast";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
+import { DashboardRoutes } from "../../router/dashboardRoutes";
 
-// Define validation schema with Zod
 const loginSchema = z.object({
   email: z.string().email("Email inválido").min(1, "Email é obrigatório"),
   password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
 });
 
-// Type inference from schema
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function Login() {
@@ -69,7 +68,7 @@ export default function Login() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       await dispatch(loginUser(data)).unwrap();
-      navigate("/dashboard");
+      navigate(DashboardRoutes.DASHBOARD_HOME);
     } catch (error) {
       dispatch(
         showToast({
