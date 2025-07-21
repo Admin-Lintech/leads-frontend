@@ -4,7 +4,7 @@ import { FaCreditCard } from "react-icons/fa";
 export default function PixPaymentArea() {
   return (
     <Grid size={12}>
-      <Typography variant="h6" sx={{ fontWeight: "bold", mb: 1 }}>
+      <Typography variant="h6" sx={{ fontWeight: "bold", mb: 1, fontSize: "1rem" }}>
         Instruções para pagamento PIX:
       </Typography>
       <ul style={{ listStyleType: "disc", paddingLeft: "2rem", marginTop: 0 }}>
@@ -19,7 +19,7 @@ export default function PixPaymentArea() {
         </li>
       </ul>
 
-      <Divider sx={{ my: 2 }} />
+      <Divider sx={{ my: 3 }} />
       <Button
         variant="contained"
         color="primary"
