@@ -1,19 +1,7 @@
-import { useEffect } from "react";
 import Projects from "../../../components/dashboard/user/connections/Projects";
 import DashboardLayout from "@/layouts/DashboardLayout";
-import { useHeaderTabs } from "@/hooks/useHeaderTabs";
 
 export default function Connections() {
-  const { goToConnections, resetHeader } = useHeaderTabs();
-
-  useEffect(() => {
-    goToConnections();
-
-    return () => {
-      resetHeader();
-    };
-  }, []);
-
   return (
     <DashboardLayout>
       <h2 className="layoutTitle">Conexões</h2>
