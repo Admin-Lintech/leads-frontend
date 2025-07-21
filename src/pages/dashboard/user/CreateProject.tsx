@@ -32,24 +32,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { CustomPalette } from "../../../theme/palette";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../../layouts/DashboardLayout";
-
-// Schema de validação
-const createProjectSchema = z.object({
-  title: z.string().min(1, "Título é obrigatório"),
-  category: z.string().min(1, "Categoria é obrigatória"),
-  description: z.string().min(20, "Descrição deve ter pelo menos 20 caracteres"),
-  skills: z.array(z.string()).min(1, "Adicione pelo menos uma habilidade"),
-  deadline: z.enum(["asap", "15-days", "month", "flexible"], {
-    required_error: "Selecione um prazo",
-  }),
-  fullName: z.string().min(1, "Nome completo é obrigatório"),
-  email: z.string().email("Email inválido"),
-  phone: z.string().min(1, "Telefone é obrigatório"),
-  serviceType: z.enum(["local", "remote"], {
-    required_error: "Selecione o tipo de serviço",
-  }),
-  files: z.array(z.any()).optional(),
-});
+import { createProjectSchema } from "@/schemas/projects/project";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
