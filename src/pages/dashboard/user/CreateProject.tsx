@@ -1,4 +1,5 @@
 import {
+  Autocomplete,
   Box,
   Button,
   Chip,
@@ -143,6 +144,33 @@ const SkillChip = styled(Chip)(({ theme }) => ({
   },
 }));
 
+const StyledAutocomplete = styled(Autocomplete)(({ theme }) => ({
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "12px",
+    backgroundColor: "#FCFDFF",
+    borderColor: "#B0C7E6",
+    fontSize: "16px",
+    padding: "4px 14px",
+    "& .MuiOutlinedInput-input": {
+      color: theme.palette.primary.main,
+      padding: "12px 0",
+      "&::placeholder": {
+        color: (theme.palette as CustomPalette).blue.placeholder,
+        opacity: 1,
+      },
+    },
+  },
+  "& .MuiAutocomplete-endAdornment": {
+    right: "14px",
+  },
+  "& .MuiAutocomplete-clearIndicator": {
+    color: theme.palette.primary.main,
+  },
+  "& .MuiAutocomplete-popupIndicator": {
+    color: theme.palette.primary.main,
+  },
+}));
+
 const ServiceTypeButton = styled(Button)<{ selected?: boolean }>(({ theme, selected }) => ({
   padding: "16px 32px",
   borderRadius: "12px",
@@ -183,6 +211,8 @@ export default function CreateProject() {
   const navigate = useNavigate();
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [skillFilter, setSkillFilter] = useState("");
 
   const {
     control,
@@ -318,29 +348,51 @@ export default function CreateProject() {
               
               <Grid size={{ xs: 12, md: 6 }}>
                 <FieldLabel>Estou procurando por...*</FieldLabel>
-                <StyledSelect
-                  fullWidth
-                  select
-                  SelectProps={{ native: true }}
-                  placeholder="Ex.: Eletricista, Diarista, Designer Gráfico..."
-                  {...register("category")}
-                  error={!!errors.category}
-                  helperText={errors.category?.message}
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <ArrowDropDown />
-                      </InputAdornment>
-                    ),
-                  }}
-                >
-                  <option value="">Selecione uma categoria</option>
-                  {categories.map((category) => (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  ))}
-                </StyledSelect>
+                <Controller
+                  name="category"
+                  control={control}
+                  render={({ field: { onChange, value } }) => (
+                    <StyledAutocomplete
+                      value={value || null}
+                      onChange={(_, newValue) => {
+                        onChange(newValue);
+                      }}
+                      inputValue={categoryFilter}
+                      onInputChange={(_, newInputValue) => {
+                        setCategoryFilter(newInputValue);
+                      }}
+                      options={categories}
+                      filterOptions={(options, { inputValue }) =>
+                        options.filter((option) =>
+                          option.toLowerCase().includes(inputValue.toLowerCase())
+                        )
+                      }
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          placeholder="Ex.: Eletricista, Diarista, Designer Gráfico..."
+                          error={!!errors.category}
+                          helperText={errors.category?.message}
+                          sx={{
+                            backgroundColor: "#FCFDFF",
+                            borderRadius: "12px",
+                            "& .MuiOutlinedInput-root": {
+                              borderRadius: "12px",
+                              backgroundColor: "#FCFDFF",
+                              borderColor: "#B0C7E6",
+                              fontSize: "16px",
+                            },
+                          }}
+                        />
+                      )}
+                      sx={{
+                        "& .MuiAutocomplete-inputRoot": {
+                          padding: "4px 14px !important",
+                        },
+                      }}
+                    />
+                  )}
+                />
               </Grid>
             </Grid>
           </Box>
@@ -446,32 +498,46 @@ export default function CreateProject() {
             {/* Seção de Habilidades (full width abaixo) */}
             <Box sx={{ mt: 3 }}>
               <FieldLabel>Habilidades desejadas</FieldLabel>
-              <StyledSelect
-                fullWidth
-                select
-                SelectProps={{ native: true }}
-                placeholder="Ex.: Tecnologia, Sites, Programação..."
-                onChange={(e) => {
-                  if (e.target.value) {
-                    addSkill(e.target.value as string);
-                    e.target.value = "";
+              <StyledAutocomplete
+                value={null}
+                inputValue={skillFilter}
+                onInputChange={(_, newInputValue) => {
+                  setSkillFilter(newInputValue);
+                }}
+                onChange={(_, newValue) => {
+                  if (newValue && !selectedSkills.includes(newValue)) {
+                    addSkill(newValue);
+                    setSkillFilter("");
                   }
                 }}
-                InputProps={{
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <ArrowDropDown />
-                    </InputAdornment>
-                  ),
+                options={skillsOptions.filter(skill => !selectedSkills.includes(skill))}
+                filterOptions={(options, { inputValue }) =>
+                  options.filter((option) =>
+                    option.toLowerCase().includes(inputValue.toLowerCase())
+                  )
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    placeholder="Ex.: Tecnologia, Sites, Programação..."
+                    sx={{
+                      backgroundColor: "#FCFDFF",
+                      borderRadius: "12px",
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: "12px",
+                        backgroundColor: "#FCFDFF",
+                        borderColor: "#B0C7E6",
+                        fontSize: "16px",
+                      },
+                    }}
+                  />
+                )}
+                sx={{
+                  "& .MuiAutocomplete-inputRoot": {
+                    padding: "4px 14px !important",
+                  },
                 }}
-              >
-                <option value="">Adicionar habilidade</option>
-                {skillsOptions.map((skill) => (
-                  <option key={skill} value={skill} disabled={selectedSkills.includes(skill)}>
-                    {skill}
-                  </option>
-                ))}
-              </StyledSelect>
+              />
 
               {selectedSkills.length > 0 && (
                 <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
