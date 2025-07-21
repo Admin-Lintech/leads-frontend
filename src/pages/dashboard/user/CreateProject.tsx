@@ -99,7 +99,7 @@ const PageTitle = styled(Typography)(({ theme }) => ({
   fontWeight: 900,
   fontSize: "42px",
   color: theme.palette.primary.main,
-  textAlign: "center",
+  textAlign: "left",
   marginBottom: "8px",
 }));
 
@@ -207,12 +207,47 @@ const skillsOptions = [
   "Educação",
 ];
 
+const countryOptions = [
+  { code: "+55", country: "BR" },
+  { code: "+1", country: "US" },
+  { code: "+44", country: "UK" },
+  { code: "+34", country: "ES" },
+  { code: "+33", country: "FR" },
+  { code: "+49", country: "DE" },
+  { code: "+39", country: "IT" },
+  { code: "+351", country: "PT" },
+];
+
 export default function CreateProject() {
   const navigate = useNavigate();
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [files, setFiles] = useState<File[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [skillFilter, setSkillFilter] = useState("");
+  const [countryCode, setCountryCode] = useState("+55");
+
+  // Função para aplicar máscara de telefone
+  const formatPhoneNumber = (value: string) => {
+    // Remove tudo que não é número
+    const cleanValue = value.replace(/\D/g, '');
+    
+    // Aplica a máscara (99) 9 9999-9999
+    if (cleanValue.length <= 2) {
+      return cleanValue;
+    } else if (cleanValue.length <= 3) {
+      return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2)}`;
+    } else if (cleanValue.length <= 7) {
+      return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(3)}`;
+    } else {
+      return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(3, 7)}-${cleanValue.slice(7, 11)}`;
+    }
+  };
+
+  const handlePhoneChange = (event: React.ChangeEvent<HTMLInputElement>, onChange: (value: string) => void) => {
+    const { value } = event.target;
+    const formattedValue = formatPhoneNumber(value);
+    onChange(formattedValue);
+  };
 
   const {
     control,
@@ -231,7 +266,7 @@ export default function CreateProject() {
       deadline: undefined,
       fullName: "Fernanda Monteiro", // Pré-preenchido como no design
       email: "fernandamonteiro@email.com.br", // Pré-preenchido como no design
-      phone: "(091) 9 1234-5678", // Pré-preenchido como no design
+      phone: "(91) 9 1234-5678", // Pré-preenchido como no design
       serviceType: undefined,
       files: [],
     },
@@ -315,14 +350,14 @@ export default function CreateProject() {
         </Box>
 
         {/* Header */}
-        <Box sx={{ textAlign: "center", mb: 5 }}>
+        <Box sx={{ textAlign: "left", mb: 5 }}>
           <PageTitle>Crie seu projeto</PageTitle>
           <Typography
             sx={{
               fontSize: "24px",
               fontWeight: 700,
               color: "#001A3D",
-              textAlign: "center",
+              textAlign: "left",
             }}
           >
             Descreva seu projeto e encontre o profissional ideal!
@@ -644,32 +679,101 @@ export default function CreateProject() {
               
               <Grid size={{ xs: 12, md: 6 }}>
                 <FieldLabel>Contato*</FieldLabel>
-                <StyledTextField
-                  fullWidth
-                  {...register("phone")}
-                  error={!!errors.phone}
-                  helperText={errors.phone?.message}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <Box
-                          sx={{
-                            backgroundColor: (theme) => theme.palette.primary.main,
-                            color: "#FCFDFF",
-                            borderRadius: "100px",
-                            padding: "8px 12px",
-                            fontSize: "14px",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 0.5,
-                          }}
-                        >
-                          +55
-                          <ArrowDropDown sx={{ fontSize: 8 }} />
-                        </Box>
-                      </InputAdornment>
-                    ),
-                  }}
+                <Controller
+                  name="phone"
+                  control={control}
+                  render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                    <StyledTextField
+                      name={name}
+                      inputRef={ref}
+                      fullWidth
+                      value={value || ""}
+                      onChange={(e) => handlePhoneChange(e, onChange)}
+                      onBlur={onBlur}
+                      error={!!errors.phone}
+                      helperText={errors.phone?.message}
+                      placeholder="(99) 9 9999-9999"
+                      InputProps={{
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <Box
+                              sx={{
+                                backgroundColor: (theme) => theme.palette.primary.main,
+                                color: "#FCFDFF",
+                                borderRadius: "100px",
+                                padding: "8px 12px",
+                                fontSize: "14px",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 0.5,
+                                cursor: "pointer",
+                                marginLeft: "8px",
+                              }}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                const menu = document.getElementById('country-menu');
+                                if (menu) {
+                                  menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+                                }
+                              }}
+                            >
+                              {countryCode}
+                              <ArrowDropDown sx={{ fontSize: 16 }} />
+                            </Box>
+                            <Box
+                              id="country-menu"
+                              sx={{
+                                position: "absolute",
+                                top: "100%",
+                                left: "8px",
+                                zIndex: 1000,
+                                backgroundColor: "#FCFDFF",
+                                border: "1px solid #B0C7E6",
+                                borderRadius: "8px",
+                                boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+                                display: "none",
+                                minWidth: "120px",
+                                mt: 1,
+                              }}
+                            >
+                              {countryOptions.map((option) => (
+                                <Box
+                                  key={option.code}
+                                  sx={{
+                                    padding: "8px 12px",
+                                    cursor: "pointer",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 1,
+                                    "&:hover": {
+                                      backgroundColor: "#E6EDF7",
+                                    },
+                                    "&:first-of-type": {
+                                      borderTopLeftRadius: "8px",
+                                      borderTopRightRadius: "8px",
+                                    },
+                                    "&:last-of-type": {
+                                      borderBottomLeftRadius: "8px",
+                                      borderBottomRightRadius: "8px",
+                                    },
+                                  }}
+                                  onClick={() => {
+                                    setCountryCode(option.code);
+                                    const menu = document.getElementById('country-menu');
+                                    if (menu) menu.style.display = 'none';
+                                  }}
+                                >
+                                  <span style={{ fontSize: "14px", color: "#002C68" }}>
+                                    {option.code}
+                                  </span>
+                                </Box>
+                              ))}
+                            </Box>
+                          </InputAdornment>
+                        ),
+                      }}
+                    />
+                  )}
                 />
               </Grid>
             </Grid>
