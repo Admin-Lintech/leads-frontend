@@ -1,0 +1,95 @@
+.banner {
+  height: calc(100vh - 65px);
+  max-height: 600px;
+  width: 100%;
+  background-color: red;
+  background-image: url(../../../assets/imgs/pages/home/banner.png);
+  background-position: center;
+  background-size: cover;
+}
+
+.bannerContent {
+  box-sizing: border-box;
+  padding: 50px 0 0 150px;
+}
+
+.title {
+  color: var(--layout-base-color);
+  max-width: 420px;
+  text-align: left;
+  font-size: 40px;
+  font-weight: 900;
+  font-style: italic;
+}
+
+.title span {
+  font-weight: 100;
+}
+
+.banner p {
+  max-width: 420px !important;
+}
+
+.subTitle {
+  color: #001a3d;
+  margin-top: 25px;
+  font-size: 18px;
+}
+
+.description {
+  font-size: 15px;
+  margin-top: 10px;
+}
+
+.slogan {
+  font-size: 12px;
+  margin-top: 20px;
+  color: #004aad;
+}
+
+.actions {
+  max-width: 420px !important;
+}
+
+.actions button {
+  padding: 10px 15px;
+  margin-top: 30px;
+  filter: drop-shadow(0 4px 12px #004aad33);
+}
+
+.actions button:first-of-type {
+  background: var(--layout-gradient-primary);
+  color: #fff;
+}
+
+.actions button:last-of-type {
+  background-color: #fcfdff;
+  margin-left: 10px;
+  border: 1px solid #b0c7e6;
+  color: #004aad;
+}
+
+
+@media (max-width: 678px) {
+  .bannerContent{
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-top: 80px;
+    box-sizing: border-box;
+  }
+
+  .bannerContainer{
+    padding: 20px;
+  }
+}
+
+
+@media (max-width: 443px) {
+  .title {
+    font-size: 30px;
+  }
+
+}
