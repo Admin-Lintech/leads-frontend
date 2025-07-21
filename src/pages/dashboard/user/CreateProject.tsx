@@ -1,0 +1,668 @@
+import {
+  Box,
+  Button,
+  Chip,
+  Divider,
+  FormControlLabel,
+  Grid,
+  IconButton,
+  InputAdornment,
+  Paper,
+  Radio,
+  RadioGroup,
+  Stack,
+  TextField,
+  Typography,
+  alpha,
+  styled,
+} from "@mui/material";
+import {
+  Add,
+  ArrowDropDown,
+  Close,
+  LocationOn,
+  DesktopWindows,
+  ArrowBack,
+  Send,
+} from "@mui/icons-material";
+import { useState } from "react";
+import { useForm, Controller } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { CustomPalette } from "../../../theme/palette";
+import { useNavigate } from "react-router-dom";
+import DashboardLayout from "../../../layouts/DashboardLayout";
+
+// Schema de validação
+const createProjectSchema = z.object({
+  title: z.string().min(1, "Título é obrigatório"),
+  category: z.string().min(1, "Categoria é obrigatória"),
+  description: z.string().min(20, "Descrição deve ter pelo menos 20 caracteres"),
+  skills: z.array(z.string()).min(1, "Adicione pelo menos uma habilidade"),
+  deadline: z.enum(["asap", "15-days", "month", "flexible"], {
+    required_error: "Selecione um prazo",
+  }),
+  fullName: z.string().min(1, "Nome completo é obrigatório"),
+  email: z.string().email("Email inválido"),
+  phone: z.string().min(1, "Telefone é obrigatório"),
+  serviceType: z.enum(["local", "remote"], {
+    required_error: "Selecione o tipo de serviço",
+  }),
+  files: z.array(z.any()).optional(),
+});
+
+type CreateProjectFormData = z.infer<typeof createProjectSchema>;
+
+// Styled Components
+const StyledTextField = styled(TextField)(({ theme }) => ({
+  backgroundColor: "#FCFDFF",
+  borderRadius: "12px",
+  
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "12px",
+    backgroundColor: "#FCFDFF",
+    borderColor: "#B0C7E6",
+    fontSize: "16px",
+    padding: "4px 0",
+  },
+  "& .MuiOutlinedInput-input": {
+    color: theme.palette.primary.main,
+    padding: "16px 14px",
+    "&::placeholder": {
+      color: (theme.palette as CustomPalette).blue.placeholder,
+      opacity: 1,
+    },
+  },
+  "& .MuiInputBase-multiline": {
+    padding: "16px 14px",
+  },
+}));
+
+const StyledSelect = styled(TextField)(({ theme }) => ({
+  backgroundColor: "#FCFDFF",
+  borderRadius: "12px",
+  
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "12px",
+    backgroundColor: "#FCFDFF",
+    borderColor: "#B0C7E6",
+    fontSize: "16px",
+  },
+  "& .MuiOutlinedInput-input": {
+    padding: "16px 14px",
+  },
+  "& .MuiSelect-select": {
+    color: theme.palette.primary.main,
+    padding: "16px 14px",
+  },
+}));
+
+const FieldLabel = styled(Typography)(({ theme }) => ({
+  fontWeight: 400,
+  fontSize: "20px",
+  color: "#002C68",
+  marginBottom: "12px",
+}));
+
+const SectionTitle = styled(Typography)(({ theme }) => ({
+  fontWeight: 700,
+  fontSize: "24px",
+  color: theme.palette.primary.main,
+  marginBottom: "24px",
+}));
+
+const PageTitle = styled(Typography)(({ theme }) => ({
+  fontWeight: 900,
+  fontSize: "42px",
+  color: theme.palette.primary.main,
+  textAlign: "center",
+  marginBottom: "8px",
+}));
+
+const FileUploadBox = styled(Box)(({ theme }) => ({
+  backgroundColor: "#E6EDF7",
+  border: "1px solid #B0C7E6",
+  borderRadius: "12px",
+  padding: "40px 24px",
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: "16px",
+  cursor: "pointer",
+  transition: "all 0.3s ease",
+  minHeight: "140px",
+  "&:hover": {
+    backgroundColor: alpha("#E6EDF7", 0.8),
+  },
+}));
+
+const UploadButton = styled(Button)(({ theme }) => ({
+  background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+  color: "#FCFDFF",
+  borderRadius: "12px",
+  textTransform: "none",
+  fontSize: "16px",
+  fontWeight: 600,
+  padding: "16px 32px",
+  minWidth: "200px",
+  "&:hover": {
+    background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.dark} 100%)`,
+  },
+}));
+
+const SkillChip = styled(Chip)(({ theme }) => ({
+  backgroundColor: theme.palette.primary.main,
+  color: "#FCFDFF",
+  borderRadius: "8px",
+  "& .MuiChip-deleteIcon": {
+    color: "#FCFDFF",
+  },
+}));
+
+const ServiceTypeButton = styled(Button)<{ selected?: boolean }>(({ theme, selected }) => ({
+  padding: "16px 32px",
+  borderRadius: "12px",
+  textTransform: "none",
+  fontWeight: 400,
+  fontSize: "20px",
+  border: selected ? `1px solid ${theme.palette.primary.main}` : "1px solid #B0C7E6",
+  backgroundColor: selected ? "#FCFDFF" : "#E6EDF7",
+  color: selected ? theme.palette.primary.main : "#567BAD",
+  "&:hover": {
+    backgroundColor: selected ? "#FCFDFF" : alpha("#E6EDF7", 0.8),
+  },
+}));
+
+const categories = [
+  "Eletricista",
+  "Diarista",
+  "Designer Gráfico",
+  "Desenvolvedor",
+  "Pintor",
+  "Encanador",
+  "Jardineiro",
+  "Mecânico",
+];
+
+const skillsOptions = [
+  "Tecnologia",
+  "Sites",
+  "Programação",
+  "Design",
+  "Marketing",
+  "Vendas",
+  "Consultoria",
+  "Educação",
+];
+
+export default function CreateProject() {
+  const navigate = useNavigate();
+  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
+
+  const {
+    control,
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<CreateProjectFormData>({
+    resolver: zodResolver(createProjectSchema),
+    defaultValues: {
+      title: "",
+      category: "",
+      description: "",
+      skills: [],
+      deadline: undefined,
+      fullName: "Fernanda Monteiro", // Pré-preenchido como no design
+      email: "fernandamonteiro@email.com.br", // Pré-preenchido como no design
+      phone: "(091) 9 1234-5678", // Pré-preenchido como no design
+      serviceType: undefined,
+      files: [],
+    },
+  });
+
+  const watchedServiceType = watch("serviceType");
+
+  const addSkill = (skill: string) => {
+    if (!selectedSkills.includes(skill)) {
+      const newSkills = [...selectedSkills, skill];
+      setSelectedSkills(newSkills);
+      setValue("skills", newSkills);
+    }
+  };
+
+  const removeSkill = (skillToRemove: string) => {
+    const newSkills = selectedSkills.filter(skill => skill !== skillToRemove);
+    setSelectedSkills(newSkills);
+    setValue("skills", newSkills);
+  };
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      const newFiles = Array.from(event.target.files);
+      const totalFiles = [...files, ...newFiles];
+      if (totalFiles.length <= 5) {
+        setFiles(totalFiles);
+        setValue("files", totalFiles);
+      }
+    }
+  };
+
+  const removeFile = (index: number) => {
+    const newFiles = files.filter((_, i) => i !== index);
+    setFiles(newFiles);
+    setValue("files", newFiles);
+  };
+
+  const onSubmit = async (data: CreateProjectFormData) => {
+    try {
+      console.log("Dados do projeto:", data);
+      // Aqui você implementaria a lógica para salvar o projeto
+      // navigate("/dashboard/projetos"); // Redirecionar após sucesso
+    } catch (error) {
+      console.error("Erro ao criar projeto:", error);
+    }
+  };
+
+  const handleGoBack = () => {
+    navigate(-1);
+  };
+
+  return (
+    <DashboardLayout>
+      <Box
+        sx={{
+          maxWidth: "1136px",
+          margin: "0 auto",
+          padding: "40px 16px",
+        }}
+      >
+        {/* Voltar para panel de vagas */}
+        <Box sx={{ mb: 4 }}>
+          <Button
+            variant="text"
+            startIcon={<ArrowBack />}
+            onClick={handleGoBack}
+            sx={{
+              color: (theme) => theme.palette.primary.main,
+              textTransform: "none",
+              fontSize: "16px",
+              padding: 0,
+              "&:hover": {
+                backgroundColor: "transparent",
+                textDecoration: "underline",
+              },
+            }}
+          >
+            Voltar para panel de vagas
+          </Button>
+        </Box>
+
+        {/* Header */}
+        <Box sx={{ textAlign: "center", mb: 5 }}>
+          <PageTitle>Crie seu projeto</PageTitle>
+          <Typography
+            sx={{
+              fontSize: "24px",
+              fontWeight: 700,
+              color: "#001A3D",
+              textAlign: "center",
+            }}
+          >
+            Descreva seu projeto e encontre o profissional ideal!
+          </Typography>
+        </Box>
+
+        <form onSubmit={handleSubmit(onSubmit)}>
+          {/* Seção 1: Qual serviço você precisa? */}
+          <Box sx={{ mb: 5 }}>
+            <SectionTitle>Qual serviço você precisa?</SectionTitle>
+            
+            <Grid container spacing={3}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <FieldLabel>Título do projeto*</FieldLabel>
+                <StyledTextField
+                  fullWidth
+                  placeholder="Ex.: Preciso de um site..."
+                  {...register("title")}
+                  error={!!errors.title}
+                  helperText={errors.title?.message}
+                />
+              </Grid>
+              
+              <Grid size={{ xs: 12, md: 6 }}>
+                <FieldLabel>Estou procurando por...*</FieldLabel>
+                <StyledSelect
+                  fullWidth
+                  select
+                  SelectProps={{ native: true }}
+                  placeholder="Ex.: Eletricista, Diarista, Designer Gráfico..."
+                  {...register("category")}
+                  error={!!errors.category}
+                  helperText={errors.category?.message}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <ArrowDropDown />
+                      </InputAdornment>
+                    ),
+                  }}
+                >
+                  <option value="">Selecione uma categoria</option>
+                  {categories.map((category) => (
+                    <option key={category} value={category}>
+                      {category}
+                    </option>
+                  ))}
+                </StyledSelect>
+              </Grid>
+            </Grid>
+          </Box>
+
+          <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+
+          {/* Seção 2: Conte-nos mais sobre o seu projeto */}
+          <Box sx={{ mb: 5 }}>
+            <SectionTitle>Conte-nos mais sobre o seu projeto.</SectionTitle>
+            
+            <Stack spacing={3}>
+              <Box>
+                <FieldLabel>Descreva o que você precisa:</FieldLabel>
+                <StyledTextField
+                  fullWidth
+                  multiline
+                  rows={5}
+                  placeholder='Ex.: "Preciso de um eletricista para instalar 3 ventiladores de teto e trocar a fiação de um cômodo. O material (fiação e ventiladores) já foi comprado." ou "Preciso de um logotipo moderno para minha cafeteria'
+                  {...register("description")}
+                  error={!!errors.description}
+                  helperText={errors.description?.message}
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      alignItems: "flex-start",
+                    },
+                  }}
+                />
+              </Box>
+
+              <Box>
+                <FieldLabel>Anexe fotos ou documentos (opcional):</FieldLabel>
+                <input
+                  type="file"
+                  multiple
+                  accept=".jpg,.png,.pdf,.docx"
+                  onChange={handleFileUpload}
+                  style={{ display: "none" }}
+                  id="file-upload"
+                />
+                <label htmlFor="file-upload">
+                  <FileUploadBox>
+                    <UploadButton
+                      component="span"
+                      startIcon={<Add />}
+                    >
+                      Adicionar arquivos
+                    </UploadButton>
+                    <Typography
+                      variant="body2"
+                      sx={{ 
+                        color: (theme) => theme.palette.primary.main,
+                        fontSize: "14px",
+                        textAlign: "center"
+                      }}
+                    >
+                      Aceita .jpg, .png, .pdf, .docx, etc. - máx. 5 arquivos
+                    </Typography>
+                  </FileUploadBox>
+                </label>
+
+                {files.length > 0 && (
+                  <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
+                    {files.map((file, index) => (
+                      <Chip
+                        key={index}
+                        label={file.name}
+                        onDelete={() => removeFile(index)}
+                        sx={{ mb: 1 }}
+                      />
+                    ))}
+                  </Stack>
+                )}
+              </Box>
+
+              <Box>
+                <FieldLabel>Habilidades desejadas</FieldLabel>
+                <StyledSelect
+                  fullWidth
+                  select
+                  SelectProps={{ native: true }}
+                  placeholder="Ex.: Tecnologia, Sites, Programação..."
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      addSkill(e.target.value as string);
+                      e.target.value = "";
+                    }
+                  }}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <ArrowDropDown />
+                      </InputAdornment>
+                    ),
+                  }}
+                >
+                  <option value="">Adicionar habilidade</option>
+                  {skillsOptions.map((skill) => (
+                    <option key={skill} value={skill} disabled={selectedSkills.includes(skill)}>
+                      {skill}
+                    </option>
+                  ))}
+                </StyledSelect>
+
+                {selectedSkills.length > 0 && (
+                  <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
+                    {selectedSkills.map((skill) => (
+                      <SkillChip
+                        key={skill}
+                        label={skill}
+                        onDelete={() => removeSkill(skill)}
+                        deleteIcon={<Close />}
+                      />
+                    ))}
+                  </Stack>
+                )}
+                
+                {errors.skills && (
+                  <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
+                    {errors.skills.message}
+                  </Typography>
+                )}
+              </Box>
+            </Stack>
+          </Box>
+
+          <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+
+          {/* Seção 3: Prazo */}
+          <Box sx={{ mb: 5 }}>
+            <SectionTitle>Qual sua preferência de prazo?</SectionTitle>
+            
+            <Controller
+              name="deadline"
+              control={control}
+              render={({ field }) => (
+                <RadioGroup
+                  {...field}
+                  row
+                  sx={{ gap: 3, justifyContent: "space-between" }}
+                >
+                  <FormControlLabel
+                    value="asap"
+                    control={<Radio />}
+                    label="O mais rápido possível"
+                    sx={{ color: "#002C68" }}
+                  />
+                  <FormControlLabel
+                    value="15-days"
+                    control={<Radio />}
+                    label="Nos próximos 15 dias"
+                    sx={{ color: "#002C68" }}
+                  />
+                  <FormControlLabel
+                    value="month"
+                    control={<Radio />}
+                    label="No próximo mês"
+                    sx={{ color: "#002C68" }}
+                  />
+                  <FormControlLabel
+                    value="flexible"
+                    control={<Radio />}
+                    label="Tenho flexibilidade"
+                    sx={{ color: "#002C68" }}
+                  />
+                </RadioGroup>
+              )}
+            />
+            {errors.deadline && (
+              <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
+                {errors.deadline.message}
+              </Typography>
+            )}
+          </Box>
+
+          <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+
+          {/* Seção 4: Contato */}
+          <Box sx={{ mb: 5 }}>
+            <SectionTitle>Como os profissionais entrarão em contato com você?</SectionTitle>
+            
+            <Grid container spacing={3}>
+              <Grid size={{ xs: 12 }}>
+                <FieldLabel>Nome completo*</FieldLabel>
+                <StyledTextField
+                  fullWidth
+                  {...register("fullName")}
+                  error={!!errors.fullName}
+                  helperText={errors.fullName?.message}
+                />
+              </Grid>
+              
+              <Grid size={{ xs: 12, md: 6 }}>
+                <FieldLabel>E-mail*</FieldLabel>
+                <StyledTextField
+                  fullWidth
+                  type="email"
+                  {...register("email")}
+                  error={!!errors.email}
+                  helperText={errors.email?.message}
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      backgroundColor: "#D9E4F3",
+                    },
+                  }}
+                />
+              </Grid>
+              
+              <Grid size={{ xs: 12, md: 6 }}>
+                <FieldLabel>Contato*</FieldLabel>
+                <StyledTextField
+                  fullWidth
+                  {...register("phone")}
+                  error={!!errors.phone}
+                  helperText={errors.phone?.message}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <Box
+                          sx={{
+                            backgroundColor: (theme) => theme.palette.primary.main,
+                            color: "#FCFDFF",
+                            borderRadius: "100px",
+                            padding: "8px 12px",
+                            fontSize: "14px",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 0.5,
+                          }}
+                        >
+                          +55
+                          <ArrowDropDown sx={{ fontSize: 8 }} />
+                        </Box>
+                      </InputAdornment>
+                    ),
+                  }}
+                />
+              </Grid>
+            </Grid>
+          </Box>
+
+          <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+
+          {/* Seção 5: Tipo de serviço */}
+          <Box sx={{ mb: 5 }}>
+            <SectionTitle>Tipo de serviço</SectionTitle>
+            
+            <Box>
+              <FieldLabel>Onde o serviço será realizado?</FieldLabel>
+              <Stack direction="row" spacing={3} sx={{ mt: 2 }}>
+                <ServiceTypeButton
+                  selected={watchedServiceType === "local"}
+                  onClick={() => setValue("serviceType", "local")}
+                  startIcon={<LocationOn />}
+                  fullWidth
+                >
+                  Endereço físico
+                </ServiceTypeButton>
+                <ServiceTypeButton
+                  selected={watchedServiceType === "remote"}
+                  onClick={() => setValue("serviceType", "remote")}
+                  startIcon={<DesktopWindows />}
+                  fullWidth
+                >
+                  Remoto
+                </ServiceTypeButton>
+              </Stack>
+              {errors.serviceType && (
+                <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
+                  {errors.serviceType.message}
+                </Typography>
+              )}
+            </Box>
+          </Box>
+
+          <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+
+          {/* Botões de ação */}
+          <Stack direction="row" justifyContent="flex-end" alignItems="center" sx={{ mt: 5 }}>
+            <Button
+              type="submit"
+              variant="contained"
+              startIcon={<Send />}
+              disabled={isSubmitting}
+              sx={{
+                background: (theme) => `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+                color: "#FCFDFF",
+                textTransform: "none",
+                fontSize: "20px",
+                fontWeight: 600,
+                padding: "16px 40px",
+                borderRadius: "12px",
+                minWidth: "240px",
+                "&:hover": {
+                  background: (theme) => `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.dark} 100%)`,
+                },
+                "&:disabled": {
+                  background: "#B0C7E6",
+                  color: "#FCFDFF",
+                },
+              }}
+            >
+              {isSubmitting ? "Processando..." : "Revisar publicação"}
+            </Button>
+          </Stack>
+        </form>
+      </Box>
+    </DashboardLayout>
+  );
+}
