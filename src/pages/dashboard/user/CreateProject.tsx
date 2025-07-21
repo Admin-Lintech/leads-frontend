@@ -6,9 +6,7 @@ import {
   Divider,
   FormControlLabel,
   Grid,
-  IconButton,
   InputAdornment,
-  Paper,
   Radio,
   RadioGroup,
   Stack,
@@ -26,7 +24,7 @@ import {
   ArrowBack,
   Send,
 } from "@mui/icons-material";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -34,6 +32,16 @@ import type { CustomPalette } from "../../../theme/palette";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { createProjectSchema } from "@/schemas/projects/project";
+import { useAppDispatch, useAppSelector } from "@/stores";
+import { 
+  updateFormData, 
+  setFormField, 
+  addSkill, 
+  removeSkill as removeSkillAction,
+  addFile,
+  removeFile as removeFileAction,
+  setSubmitting 
+} from "@/stores/project/projectSlice";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
@@ -81,7 +89,7 @@ const StyledSelect = styled(TextField)(({ theme }) => ({
   },
 }));
 
-const FieldLabel = styled(Typography)(({ theme }) => ({
+const FieldLabel = styled(Typography)(() => ({
   fontWeight: 400,
   fontSize: "20px",
   color: "#002C68",
@@ -220,8 +228,9 @@ const countryOptions = [
 
 export default function CreateProject() {
   const navigate = useNavigate();
-  const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
-  const [files, setFiles] = useState<File[]>([]);
+  const dispatch = useAppDispatch();
+  const { formData, isSubmitting } = useAppSelector((state) => state.project);
+  
   const [categoryFilter, setCategoryFilter] = useState("");
   const [skillFilter, setSkillFilter] = useState("");
   const [countryCode, setCountryCode] = useState("+55");
@@ -243,10 +252,11 @@ export default function CreateProject() {
     }
   };
 
-  const handlePhoneChange = (event: React.ChangeEvent<HTMLInputElement>, onChange: (value: string) => void) => {
+  const handlePhoneChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, onChange: (value: string) => void) => {
     const { value } = event.target;
     const formattedValue = formatPhoneNumber(value);
     onChange(formattedValue);
+    dispatch(setFormField({ field: 'phone', value: formattedValue }));
   };
 
   const {
@@ -255,63 +265,76 @@ export default function CreateProject() {
     handleSubmit,
     watch,
     setValue,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<CreateProjectFormData>({
     resolver: zodResolver(createProjectSchema),
     defaultValues: {
-      title: "",
-      category: "",
-      description: "",
-      skills: [],
-      deadline: undefined,
-      fullName: "Fernanda Monteiro", // Pré-preenchido como no design
-      email: "fernandamonteiro@email.com.br", // Pré-preenchido como no design
-      phone: "(91) 9 1234-5678", // Pré-preenchido como no design
-      serviceType: undefined,
-      files: [],
+      title: formData.title || "",
+      category: formData.category || "",
+      description: formData.description || "",
+      skills: formData.skills || [],
+      deadline: formData.deadline || undefined,
+      fullName: formData.fullName || "Fernanda Monteiro", // Pré-preenchido como no design
+      email: formData.email || "fernandamonteiro@email.com.br", // Pré-preenchido como no design
+      phone: formData.phone || "(91) 9 1234-5678", // Pré-preenchido como no design
+      serviceType: formData.serviceType || undefined,
+      files: formData.files || [],
     },
   });
 
   const watchedServiceType = watch("serviceType");
 
-  const addSkill = (skill: string) => {
-    if (!selectedSkills.includes(skill)) {
-      const newSkills = [...selectedSkills, skill];
-      setSelectedSkills(newSkills);
-      setValue("skills", newSkills);
+  // Sincronizar dados do formulário com o Redux
+  useEffect(() => {
+    const subscription = watch((data) => {
+      dispatch(updateFormData(data as any));
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, dispatch]);
+
+  const handleAddSkill = (skill: string) => {
+    if (!formData.skills.includes(skill)) {
+      dispatch(addSkill(skill));
+      setValue("skills", [...formData.skills, skill]);
     }
   };
 
-  const removeSkill = (skillToRemove: string) => {
-    const newSkills = selectedSkills.filter(skill => skill !== skillToRemove);
-    setSelectedSkills(newSkills);
+  const handleRemoveSkill = (skillToRemove: string) => {
+    dispatch(removeSkillAction(skillToRemove));
+    const newSkills = formData.skills.filter(skill => skill !== skillToRemove);
     setValue("skills", newSkills);
   };
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
       const newFiles = Array.from(event.target.files);
-      const totalFiles = [...files, ...newFiles];
-      if (totalFiles.length <= 5) {
-        setFiles(totalFiles);
-        setValue("files", totalFiles);
-      }
+      newFiles.forEach(file => {
+        if (formData.files.length < 5) {
+          dispatch(addFile(file));
+        }
+      });
+      setValue("files", [...formData.files, ...newFiles].slice(0, 5));
     }
   };
 
-  const removeFile = (index: number) => {
-    const newFiles = files.filter((_, i) => i !== index);
-    setFiles(newFiles);
+  const handleRemoveFile = (index: number) => {
+    dispatch(removeFileAction(index));
+    const newFiles = formData.files.filter((_, i) => i !== index);
     setValue("files", newFiles);
   };
 
   const onSubmit = async (data: CreateProjectFormData) => {
     try {
-      console.log("Dados do projeto:", data);
-      // Aqui você implementaria a lógica para salvar o projeto
-      // navigate("/dashboard/projetos"); // Redirecionar após sucesso
+      dispatch(setSubmitting(true));
+      // Atualizar os dados no Redux antes de navegar
+      dispatch(updateFormData(data));
+      
+      // Navegar para a página de pré-visualização
+      navigate("/dashboard/projetos/preview");
     } catch (error) {
-      console.error("Erro ao criar projeto:", error);
+      console.error("Erro ao processar projeto:", error);
+    } finally {
+      dispatch(setSubmitting(false));
     }
   };
 
@@ -515,13 +538,13 @@ export default function CreateProject() {
                   </Box>
                 </label>
 
-                {files.length > 0 && (
+                {formData.files.length > 0 && (
                   <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
-                    {files.map((file, index) => (
+                    {formData.files.map((file, index) => (
                       <Chip
                         key={index}
                         label={file.name}
-                        onDelete={() => removeFile(index)}
+                        onDelete={() => handleRemoveFile(index)}
                         sx={{ mb: 1 }}
                       />
                     ))}
@@ -540,12 +563,12 @@ export default function CreateProject() {
                   setSkillFilter(newInputValue);
                 }}
                 onChange={(_, newValue) => {
-                  if (newValue && !selectedSkills.includes(newValue)) {
-                    addSkill(newValue);
+                  if (newValue && typeof newValue === 'string' && !formData.skills.includes(newValue)) {
+                    handleAddSkill(newValue);
                     setSkillFilter("");
                   }
                 }}
-                options={skillsOptions.filter(skill => !selectedSkills.includes(skill))}
+                options={skillsOptions.filter(skill => !formData.skills.includes(skill))}
                 filterOptions={(options, { inputValue }) =>
                   options.filter((option) =>
                     option.toLowerCase().includes(inputValue.toLowerCase())
@@ -574,13 +597,13 @@ export default function CreateProject() {
                 }}
               />
 
-              {selectedSkills.length > 0 && (
+              {formData.skills.length > 0 && (
                 <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
-                  {selectedSkills.map((skill) => (
+                  {formData.skills.map((skill) => (
                     <SkillChip
                       key={skill}
                       label={skill}
-                      onDelete={() => removeSkill(skill)}
+                      onDelete={() => handleRemoveSkill(skill)}
                       deleteIcon={<Close />}
                     />
                   ))}
