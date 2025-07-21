@@ -1,7 +1,7 @@
 .works {
   height: 900px;
   width: 100%;
-  background-image: url(../../../assets/imgs/pages/home/works.png);
+  background-image: url(../../assets/imgs/pages/home/works.png);
   background-position: center;
   background-size: cover;
 }
