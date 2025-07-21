@@ -1,15 +1,28 @@
-import { alpha, Box, Button, Divider, Grid, Paper, Typography } from "@mui/material";
+import {
+  alpha,
+  Box,
+  Button,
+  Divider,
+  Grid,
+  InputAdornment,
+  Paper,
+  Typography,
+} from "@mui/material";
 import type { CustomPalette } from "../../theme/palette";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthLabel, AuthTextField } from "../../components/auth/styles";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AuthRoutes } from "../../router/authRoutes";
 import logo from "../../assets/imgs/logo.svg";
 import GoogleButton from "../../components/auth/buttons/GoogleButton";
 import { CgArrowRightR } from "react-icons/cg";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAppDispatch } from "../../stores";
+import { loginUser } from "../../stores/auth/authActions";
+import { showToast } from "../../stores/toast";
+import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 
 // Define validation schema with Zod
 const loginSchema = z.object({
@@ -21,13 +34,22 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function Login() {
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      navigate("/dashboard");
+    }
+  }, []);
+
   const [areFieldsFilled, setAreFieldsFilled] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
-    getValues,
     watch,
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -46,11 +68,15 @@ export default function Login() {
   // Form submission handler
   const onSubmit = async (data: LoginFormData) => {
     try {
-      console.log("Form data:", data);
-      // Add your login API call here
-      await loginApi(data.email, data.password);
+      await dispatch(loginUser(data)).unwrap();
+      navigate("/dashboard");
     } catch (error) {
-      console.error("Login failed:", error);
+      dispatch(
+        showToast({
+          message: "Credenciais inválidas",
+          severity: "error",
+        })
+      );
     }
   };
 
@@ -65,7 +91,7 @@ export default function Login() {
       <Grid
         sx={{
           backgroundColor: "white",
-          width: "50%",
+          width: { base: "50%", lg: "30%" },
           height: "100%",
           display: "flex",
           justifyContent: "center",
@@ -163,7 +189,6 @@ export default function Login() {
                   variant="outlined"
                   {...register("email")}
                   error={!!errors.email}
-                  helperText={errors.email?.message}
                   sx={{
                     marginBottom: "1rem",
                   }}
@@ -174,13 +199,28 @@ export default function Login() {
                 <AuthLabel>Senha</AuthLabel>
                 <AuthTextField
                   fullWidth
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   variant="outlined"
                   {...register("password")}
                   error={!!errors.password}
-                  helperText={errors.password?.message}
                   sx={{
                     marginBottom: "0.5rem",
+                  }}
+                  slotProps={{
+                    input: {
+                      endAdornment: (
+                        <InputAdornment
+                          position="end"
+                          onClick={() => setShowPassword(!showPassword)}
+                          sx={{
+                            cursor: "pointer",
+                            color: "primary.main",
+                          }}
+                        >
+                          {showPassword ? <IoMdEye size={25} /> : <IoMdEyeOff size={25} />}
+                        </InputAdornment>
+                      ),
+                    },
                   }}
                 />
               </Grid>
@@ -190,8 +230,17 @@ export default function Login() {
                   marginBottom: "1rem",
                 }}
               >
-                <Link to={AuthRoutes.FORGOT_PASSWORD} style={{ textDecoration: "none" }}>
-                  <Typography color="primary.dark" variant="body2">
+                <Link
+                  to={AuthRoutes.FORGOT_PASSWORD}
+                  style={{ textDecoration: "none", width: "fit-content", display: "block" }}
+                >
+                  <Typography
+                    color="primary.dark"
+                    variant="body2"
+                    sx={{
+                      width: "fit-content",
+                    }}
+                  >
                     Esqueci minha senha
                   </Typography>
                 </Link>
@@ -284,7 +333,7 @@ export default function Login() {
       </Grid>
       <Grid
         sx={({ palette }) => ({
-          width: "50%",
+          width: { base: "50%", lg: "70%" },
           height: "100%",
           overflow: "hidden",
           borderRadius: "20px 0 20px 0",
