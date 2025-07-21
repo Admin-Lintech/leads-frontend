@@ -137,16 +137,17 @@ const FileUploadBox = styled(Box)(({ theme }) => ({
 }));
 
 const UploadButton = styled(Button)(({ theme }) => ({
-  background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+  background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, #001E47 100%)`,
   color: "#FCFDFF",
   borderRadius: "12px",
   textTransform: "none",
   fontSize: "16px",
-  fontWeight: 600,
-  padding: "16px 32px",
+  fontWeight: 400,
+  padding: "24px",
   minWidth: "200px",
+  border: "1px solid #E6EDF7",
   "&:hover": {
-    background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.dark} 100%)`,
+    background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
   },
 }));
 
@@ -367,8 +368,9 @@ export default function CreateProject() {
           <Box sx={{ mb: 5 }}>
             <SectionTitle>Conte-nos mais sobre o seu projeto.</SectionTitle>
             
-            <Stack spacing={3}>
-              <Box>
+            <Grid container spacing={3}>
+              {/* Coluna Esquerda - Descrição */}
+              <Grid size={{ xs: 12, md: 6 }}>
                 <FieldLabel>Descreva o que você precisa:</FieldLabel>
                 <StyledTextField
                   fullWidth
@@ -384,9 +386,10 @@ export default function CreateProject() {
                     },
                   }}
                 />
-              </Box>
+              </Grid>
 
-              <Box>
+              {/* Coluna Direita - Upload de Arquivos */}
+              <Grid size={{ xs: 12, md: 6 }}>
                 <FieldLabel>Anexe fotos ou documentos (opcional):</FieldLabel>
                 <input
                   type="file"
@@ -397,10 +400,33 @@ export default function CreateProject() {
                   id="file-upload"
                 />
                 <label htmlFor="file-upload">
-                  <FileUploadBox>
+                  <Box
+                    sx={{
+                      backgroundColor: "#E6EDF7",
+                      border: "1px solid #B0C7E6",
+                      borderRadius: "12px",
+                      padding: "20px 16px",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: "12px",
+                      cursor: "pointer",
+                      transition: "all 0.3s ease",
+                      minHeight: "140px",
+                      "&:hover": {
+                        backgroundColor: alpha("#E6EDF7", 0.8),
+                      },
+                    }}
+                  >
                     <UploadButton
                       component="span"
                       startIcon={<Add />}
+                      sx={{
+                        padding: "24px",
+                        minWidth: "auto",
+                        width: "100%",
+                        justifyContent: "center",
+                      }}
                     >
                       Adicionar arquivos
                     </UploadButton>
@@ -409,12 +435,14 @@ export default function CreateProject() {
                       sx={{ 
                         color: (theme) => theme.palette.primary.main,
                         fontSize: "14px",
-                        textAlign: "center"
+                        textAlign: "center",
+                        fontWeight: 400,
+                        lineHeight: "1.171875em",
                       }}
                     >
                       Aceita .jpg, .png, .pdf, .docx, etc. - máx. 5 arquivos
                     </Typography>
-                  </FileUploadBox>
+                  </Box>
                 </label>
 
                 {files.length > 0 && (
@@ -429,57 +457,58 @@ export default function CreateProject() {
                     ))}
                   </Stack>
                 )}
-              </Box>
+              </Grid>
+            </Grid>
 
-              <Box>
-                <FieldLabel>Habilidades desejadas</FieldLabel>
-                <StyledSelect
-                  fullWidth
-                  select
-                  SelectProps={{ native: true }}
-                  placeholder="Ex.: Tecnologia, Sites, Programação..."
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      addSkill(e.target.value as string);
-                      e.target.value = "";
-                    }
-                  }}
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <ArrowDropDown />
-                      </InputAdornment>
-                    ),
-                  }}
-                >
-                  <option value="">Adicionar habilidade</option>
-                  {skillsOptions.map((skill) => (
-                    <option key={skill} value={skill} disabled={selectedSkills.includes(skill)}>
-                      {skill}
-                    </option>
+            {/* Seção de Habilidades (full width abaixo) */}
+            <Box sx={{ mt: 3 }}>
+              <FieldLabel>Habilidades desejadas</FieldLabel>
+              <StyledSelect
+                fullWidth
+                select
+                SelectProps={{ native: true }}
+                placeholder="Ex.: Tecnologia, Sites, Programação..."
+                onChange={(e) => {
+                  if (e.target.value) {
+                    addSkill(e.target.value as string);
+                    e.target.value = "";
+                  }
+                }}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <ArrowDropDown />
+                    </InputAdornment>
+                  ),
+                }}
+              >
+                <option value="">Adicionar habilidade</option>
+                {skillsOptions.map((skill) => (
+                  <option key={skill} value={skill} disabled={selectedSkills.includes(skill)}>
+                    {skill}
+                  </option>
+                ))}
+              </StyledSelect>
+
+              {selectedSkills.length > 0 && (
+                <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
+                  {selectedSkills.map((skill) => (
+                    <SkillChip
+                      key={skill}
+                      label={skill}
+                      onDelete={() => removeSkill(skill)}
+                      deleteIcon={<Close />}
+                    />
                   ))}
-                </StyledSelect>
-
-                {selectedSkills.length > 0 && (
-                  <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
-                    {selectedSkills.map((skill) => (
-                      <SkillChip
-                        key={skill}
-                        label={skill}
-                        onDelete={() => removeSkill(skill)}
-                        deleteIcon={<Close />}
-                      />
-                    ))}
-                  </Stack>
-                )}
-                
-                {errors.skills && (
-                  <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
-                    {errors.skills.message}
-                  </Typography>
-                )}
-              </Box>
-            </Stack>
+                </Stack>
+              )}
+              
+              {errors.skills && (
+                <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
+                  {errors.skills.message}
+                </Typography>
+              )}
+            </Box>
           </Box>
 
           <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
