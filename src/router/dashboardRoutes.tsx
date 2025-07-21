@@ -1,26 +1,26 @@
 import type { RouteObject } from "react-router-dom";
-import Perfil from "../pages/dashboard/user/Pefil";
+import Profile from "../pages/dashboard/user/Profile";
 import Dashboard from "../pages/dashboard/user/Dashboard";
-import Conexoes from "../pages/dashboard/user/Conexoes";
+import Connections from "../pages/dashboard/user/Connections";
 
 export enum DashboardRoutes {
-  PERFIL = "perfil",
-  DASHBOARD_HOME = "home",
-  CONEXOES = "conexoes",
+  PROFILE = "/dashboard/perfil",
+  DASHBOARD_HOME = "/dashboard/home",
+  CONNECTIONS = "/dashboard/conexoes",
 }
 
 const dashboardRoutes: RouteObject[] = [
   {
-    element: <Perfil />,
-    path: DashboardRoutes.PERFIL,
+    element: <Profile />,
+    path: DashboardRoutes.PROFILE,
   },
   {
     element: <Dashboard />,
     path: DashboardRoutes.DASHBOARD_HOME,
   },
   {
-    element: <Conexoes />,
-    path: DashboardRoutes.CONEXOES,
+    element: <Connections />,
+    path: DashboardRoutes.CONNECTIONS,
   },
 ];
 

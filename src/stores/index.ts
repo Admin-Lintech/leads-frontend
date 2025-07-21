@@ -2,12 +2,14 @@ import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "./auth/authSlice";
 import { useDispatch, type TypedUseSelectorHook } from "react-redux";
 import toastReducer from "./toast";
+import headerReducer from "./layout/header";
 import { useSelector } from "react-redux";
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     toast: toastReducer,
+    header: headerReducer,
   },
 });
 
