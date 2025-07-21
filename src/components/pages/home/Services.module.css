@@ -1,0 +1,64 @@
+.services {
+  max-width: clamp(10px, 95%, 1000px);
+  display: block;
+  margin: 0 auto;
+  text-align: center;
+  padding: 50px 0;
+}
+
+.title {
+  color: #004AAD;
+  font-weight: 900;
+  font-size: 30px;
+}
+
+.subTitle {
+  color: #001A3D;
+  text-align: center;
+  margin: 0 auto;
+}
+
+.servicesItens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 37px;
+}
+
+.itemCard {
+  width: 200px;
+  height: 100px;
+  border: 1px solid #fff;
+  border-radius: 10px;
+  color: #fff;
+  margin: 10px;
+  background-image: url(https://i.pinimg.com/736x/48/c5/38/48c5381c7ba5c0eac8cd0d3aa312b153.jpg);
+  background-size: cover;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.itemCard p {
+  z-index: 1;
+}
+
+.itemCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: #002c65be;
+  border-radius: 10px;
+}
+
+.buttonBase {
+  margin-top: 50px;
+}
+
+/* caso precise */
+.flexCenter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

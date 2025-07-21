@@ -1,0 +1,64 @@
+.title {
+  color: var(--layout-base-color);
+  text-align: center;
+  font-weight: 900;
+  padding-top: 100px;
+  font-size: 27px;
+  margin-bottom: 12px;
+}
+
+.subTitle {
+  font-weight: 900;
+  text-align: center;
+  margin: 0 auto;
+}
+
+.desc {
+  font-weight: 100;
+  text-align: center;
+  margin: 0 auto;
+}
+
+.areaForm {
+  max-width: 800px;
+  background-color: #004aad;
+  height: 120px;
+  border-radius: 15px;
+  margin: 50px auto;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px;
+}
+
+.container{
+    max-width: 600px;
+      display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin: 0px auto;
+    height: 100%;
+}
+
+.areaFormInput {
+  color: #fff;
+  display: flex;
+  flex-direction: column !important;
+}
+
+.areaFormInput label {
+  margin-left: 8px;
+  margin-bottom: 10px;
+}
+
+.areaFormInput button {
+  margin-top: 25px;
+}
+
+.areaFormInput input {
+  padding: 10px 15px;
+  background-color: #fcfdff;
+  margin-left: 10px;
+  border-radius: 10px;
+  border: 1px solid #b0c7e6;
+  color: #004aad;
+}

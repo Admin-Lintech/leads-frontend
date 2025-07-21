@@ -1,0 +1,59 @@
+.works {
+  height: 900px;
+  width: 100%;
+  background-image: url(../../../assets/imgs/pages/home/works.png);
+  background-position: center;
+  background-size: cover;
+}
+
+.title {
+  color: var(--layout-base-color);
+  text-align: center;
+  font-weight: 900;
+  padding-top: 100px;
+}
+
+.subTitle {
+  font-weight: 900;
+  text-align: center;
+  margin: 0 auto;
+}
+
+.passos {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 50px;
+}
+
+.item {
+  background-color: #fff;
+  width: 275px;
+  height: 155px;
+  margin: 10px;
+  border-radius: 12px;
+  filter: drop-shadow(0 4px 6px #004aad33);
+  text-align: center;
+  padding-top: 27px;
+  box-sizing: border-box;
+}
+
+.item i {
+  font-size: 27px;
+}
+
+.itemTitle {
+  margin-top: 20px;
+  font-weight: 900;
+  color: #001a3d;
+}
+
+.itemDesc {
+  font-weight: 900;
+  font-size: 13px;
+  max-width: 90%;
+  display: block;
+  margin: 0 auto;
+  color: #567bad;
+}
