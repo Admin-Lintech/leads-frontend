@@ -1,0 +1,99 @@
+.inputFile input{
+  display: none;
+}
+.inputFile label{
+  border: 1px solid #B0C7E6;
+  padding: 10px 25px;
+  border-radius: 5px;
+  color: #004AAD;
+  font-weight: 900;
+  margin-left: 15px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+
+.perfilImg{
+  width: 70px;
+  height: 70px;
+  background-color: #ffffff;
+  background-position: center;
+  background-size: cover;
+  border-radius: 100%;
+  background-image: url(../../../../../assets/imgs/perfil.png);
+}
+
+.containerPerflImage{
+  margin-top: 50px;
+  margin: 50px auto 0 auto;
+  align-items: center;
+  display: flex;
+  max-width: var(--layout-dashboard-max-width);
+}
+
+.removerFoto{
+  font-size: 15px;
+  margin-left: 10px;
+  background-color: transparent;
+  padding: 10px 25px;
+  color: #004AAD;
+  font-weight: 100;
+}
+
+
+.perfilName{
+  color: var(--layout-base-color);
+  margin-left: 20PX;
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.descPefil{
+  width:  var(--layout-dashboard-max-width);
+  margin: 0 auto;
+  color: var(--layout-base-color-dark);
+  margin-top: 5px;
+  margin-bottom: 40px;
+}
+
+.containerPesquisa{
+  width: var(--layout-dashboard-max-width);
+  margin: 0 auto;
+  margin-bottom: 40px;
+}
+
+.inputform{
+     width: 100%;
+     border: 1px solid #B0C7E6;
+     padding: 13px 10px;
+     border-radius: 7px;
+     margin: 10px 5px 10px 0;
+}
+
+.inputform::placeholder {
+  font-size: 12px; /* Tamanho da fonte */
+  font-weight: 200;
+  font-style: italic;
+}
+
+.containerPesquisaDesc{
+  font-size: 12px;
+}
+
+.containerPesquisaDesc span{
+  color: var(--layout-base-color);
+}
+
+.createProject{
+  
+}
+
+.createProject {
+     margin-right: 15px;
+     font-weight: 700;
+     padding: 8px 15px;
+     background: var(--layout-gradient-primary);
+    color: #fff;  
+    margin-top: 50px;
+}
+

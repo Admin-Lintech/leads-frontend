@@ -67,6 +67,29 @@ input::placeholder {
   margin-left: 10px;
 }
 
+.buttonLogado {
+  background: var(--layout-gradient-primary);
+  color: #fff !important;
+  width: 40px;
+  height: 40px;
+  margin-left: 10px;
+  border-radius: 100%;
+}
+
+.LogadoIcones i{
+  margin: 0 5px;
+}
+
+.LogadoIcones i:last-of-type{
+  color: red;
+}
+
+.buttonLogado i {
+  font-size: 20px;
+  color: #fff !important;
+}
+
+
 .buttonLogin i {
   color: #fff !important;
 }
@@ -104,4 +127,37 @@ input::placeholder {
     padding: 0 25px;
     box-sizing: border-box;
   }
+}
+
+
+/* Nav Login */
+
+.navLogin{
+  width: 100%;
+  background-color: #dfe7f3;
+  border-bottom: 1px solid #B0C7E6;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.navLogin .btnAreas{
+  background-color: #dfe7f3;
+  color: #567BAD;
+  font-weight: 100;
+}
+
+.navLogin .btnAreasSelected{
+  font-weight: 900;
+}
+
+.navLogin .btnAreas{
+  display: flex;
+  align-items: center;
+}
+
+.navLogin .btnAreas i{
+  margin-right: 8px;
+  font-size: 20px;
 }

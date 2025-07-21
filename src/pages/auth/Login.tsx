@@ -48,7 +48,7 @@ export default function Login() {
     try {
       console.log("Form data:", data);
       // Add your login API call here
-      // await loginApi(data.email, data.password);
+      await loginApi(data.email, data.password);
     } catch (error) {
       console.error("Login failed:", error);
     }

@@ -1,0 +1,125 @@
+.header{
+    max-width: var(--layout-dashboard-max-width);
+    margin: 40px auto; 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header .title{
+    color: var(--layout-base-color);
+    font-weight: 800;
+}
+
+.headerOrder{
+    display: flex;
+    align-items: center;
+}
+
+.headerOrder .containerSelect{
+    margin-left: 10px;
+    background-color: var(--layout-base-color);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 100;
+}
+
+.headerOrder  .selectArrow{
+    transform: rotateZ(90deg);
+    margin-left: 5px;
+    font-size: 13px;
+}
+
+.orderDesc{
+    color: var(--layout-base-color);
+    font-size: 12px;
+}
+
+
+.containerProjects{
+    max-width: var(--layout-dashboard-max-width);
+    background-color: #E6EDF7;
+    margin: 0 auto;
+    border-radius: 18px;
+    padding: 27px;
+}
+
+.containerProjectCard{
+    width: 100%;
+    background-color: #fff;
+    border: 1px solid var(--layout-base-color-light);
+    border-radius: 15px;
+    padding: 30px;
+    margin-top: 10px;
+}
+
+.HeaderCard{
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+}
+
+.titleHeader .tt{
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--layout-base-color-dark);
+}
+
+
+.titleHeader .desc{
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--layout-base-color-dark);
+}
+
+
+.icones i:last-of-type{
+    margin-left: 10px;
+    color: red;
+}
+
+.descProject{
+    width: 100%;
+    color: var(--layout-base-color);
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+.descProject span{
+    margin-left: 10px;
+    font-size: 13px;
+}
+
+.datePost{
+    font-size: 10px;
+    color: var(--layout-base-color-dark);
+    margin-top: 25px;
+}
+
+.tags{
+    display: flex;
+}
+
+.tag{
+    background-color: var(--layout-base-color);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 10px;
+    margin: 10px 5px 0 5px;
+}
+
+.containerTags{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.containerTags p{
+    color: var(--layout-base-color);
+}

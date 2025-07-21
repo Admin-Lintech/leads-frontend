@@ -7,7 +7,13 @@
 /* color palette from <https://github.com/vuejs/theme> */
 :root {
   --layout-base-color: #004AAD;
+  --layout-base-color-dark: #001A3D;
+  --layout-base-color-light: #B0C7E6;
   --layout-gradient-primary: linear-gradient(90deg, #004AAD, #001E47);
+
+
+
+  --layout-dashboard-max-width: 900px;
 }
 
 
@@ -15,6 +21,7 @@
   margin: 0;
   padding: 0;
   font-family: 'Roboto', sans-serif;
+  box-sizing: border-box;
 }
 
 
@@ -48,4 +55,26 @@ button{
     margin-left: 10px;
     border: 1px solid #B0C7E6;
     color: #004AAD;
+}
+
+
+
+
+
+
+.layoutTitle{
+  color: var(--layout-base-color);
+  font-size: 24px;
+  max-width: var(--layout-dashboard-max-width);
+  margin: 0 auto;
+  font-weight: 800;
+  margin-top: 70px;
+}
+
+.layoutDesc{
+  color: var(--layout-base-color-dark);
+  font-size: 17px;
+  max-width: var(--layout-dashboard-max-width);
+  margin: 0 auto;
+  font-weight: 100;
 }

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import styles from "./Header.module.css"
 import logo from "../../../assets/imgs/logo.svg";
-const Header = () => {
+const Header = ({ isLoggedIn }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [scrollDirection, setScrollDirection] = useState(false);
 
@@ -40,7 +40,8 @@ const Header = () => {
           </div>
           <input type="search" placeholder="Qual serviço você procura?" />
         </div>
-
+        
+      {!isLoggedIn && (
         <div className={`${styles.menu}`}>
           <div className={`${styles.menuGuest} flex-center`}>
             <div className={`${styles.menuItem} flex-center`}>
@@ -60,7 +61,57 @@ const Header = () => {
             </button>
           </div>
         </div>
+        )}
+
+        {isLoggedIn && (
+        <div className={`${styles.menu}`}>
+          <div className={`${styles.menuGuest} flex-center`}>
+            <div className={`${styles.menuItem} flex-center`}>
+              <i className="bi bi-person-lines-fill"></i>
+              <p>Conexões</p>
+            </div>
+            <div className={`${styles.menuItem} flex-center`}>
+              <i className="bi bi-person-video2"></i>
+              <p>Projetos</p>
+            </div>
+            <div className={styles.LogadoIcones}>
+              <i className="bi bi-bell-fill"></i>
+              <i className="bi bi-exclamation-octagon-fill"></i>
+            </div>
+            
+            <button className={`${styles.buttonLogado}`}>
+              <i className="bi bi-person-fill-check"></i>
+            </button>
+          </div>
+        </div>
+        )}
       </nav>
+
+
+      {isLoggedIn && (
+      <section className={styles.navLogin}>
+        <button className={`${styles.btnAreas} ${styles.btnAreasSelected}`}>
+          <i className="bi bi-person-fill-dash"></i>
+          Meu perfil
+        </button>
+
+        <button className={styles.btnAreas}>
+          <i className="bi bi-person-video2"></i>
+          Meus projetos
+        </button>
+
+        <button className={styles.btnAreas}>
+          <i className="bi bi-credit-card-fill"></i>
+          Gerecniar conexões
+        </button>
+
+        <button className={styles.btnAreas}>
+          <i className="bi bi-exclamation-octagon-fill"></i>
+          Minhas denúncias
+        </button>
+      </section>
+        )}
+
     </>
   );
 };
