@@ -14,6 +14,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       ...authRoutes,
+      ...dashboardRoutes,
       /**
        * Rotas privadas
        */
