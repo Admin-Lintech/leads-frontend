@@ -103,22 +103,23 @@ const InfoSidebar = styled(Box)(() => ({
   backgroundColor: "#E6EDF7",
   border: "2px solid #B0C7E6",
   borderRadius: "12px",
-  padding: "64px 48px",
-  width: "420px",
-  height: "631px",
+  padding: "32px 24px",
+  width: "350px",
+  minHeight: "400px",
+  maxHeight: "fit-content",
   display: "flex",
   flexDirection: "column",
-  justifyContent: "center",
-  alignItems: "center",
-  gap: "64px",
+  justifyContent: "space-between",
+  alignItems: "stretch",
+  gap: "24px",
 }));
 
 const InfoTitle = styled(Typography)(() => ({
   fontWeight: 700,
-  fontSize: "24px",
+  fontSize: "20px",
   color: "#001A3D",
   textAlign: "center",
-  marginBottom: "32px",
+  marginBottom: "16px",
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
 }));
@@ -133,25 +134,25 @@ const InfoRow = styled(Box)(() => ({
 
 const InfoLabel = styled(Typography)(() => ({
   fontWeight: 400,
-  fontSize: "20px",
+  fontSize: "16px",
   color: "#001A3D",
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
-  textAlign: "center",
+  textAlign: "left",
 }));
 
 const InfoValue = styled(Typography)(() => ({
   fontWeight: 400,
-  fontSize: "20px",
+  fontSize: "16px",
   color: "#001A3D",
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
-  textAlign: "center",
+  textAlign: "right",
 }));
 
 const AttachmentsLink = styled(Typography)(({ theme }) => ({
   fontWeight: 400,
-  fontSize: "20px",
+  fontSize: "16px",
   color: theme.palette.primary.main,
   textAlign: "center",
   cursor: "pointer",
@@ -166,9 +167,9 @@ const ConnectButton = styled(Button)(({ theme }) => ({
   color: "#FCFDFF",
   borderRadius: "12px",
   textTransform: "none",
-  fontSize: "20px",
+  fontSize: "16px",
   fontWeight: 400,
-  padding: "16px 24px",
+  padding: "12px 20px",
   border: "1px solid #E6EDF7",
   width: "100%",
   "&:hover": {
@@ -178,7 +179,7 @@ const ConnectButton = styled(Button)(({ theme }) => ({
 
 const QuestionText = styled(Typography)(() => ({
   fontWeight: 400,
-  fontSize: "20px",
+  fontSize: "14px",
   color: "#001A3D",
   textAlign: "center",
 }));
@@ -406,10 +407,10 @@ export default function DetailsPreviewProject() {
 
             {/* Info Sidebar */}
             <InfoSidebar>
-              <Box sx={{ alignSelf: "stretch" }}>
+              <Box>
                 <InfoTitle>Informações extras</InfoTitle>
                 
-                <Stack spacing={3} sx={{ alignSelf: "stretch" }}>
+                <Stack spacing={2}>
                   <InfoRow>
                     <InfoLabel>Categoria:</InfoLabel>
                     <InfoValue>
@@ -436,7 +437,7 @@ export default function DetailsPreviewProject() {
                 </Stack>
 
                 {(formData.files && formData.files.length > 0) || true && (
-                  <Box sx={{ mt: 3, alignSelf: "stretch" }}>
+                  <Box sx={{ mt: 2, textAlign: "center" }}>
                     <AttachmentsLink onClick={handleViewAttachments}>
                       Ver anexos do projeto
                     </AttachmentsLink>
@@ -444,12 +445,12 @@ export default function DetailsPreviewProject() {
                 )}
               </Box>
 
-              <Box sx={{ alignItems: "center", alignSelf: "stretch", gap: "24px", display: "flex", flexDirection: "column" }}>
+              <Box sx={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                 <ConnectButton startIcon={<Group />}>
                   Conectar Lead
                 </ConnectButton>
                 
-                <Divider sx={{ borderColor: "#B0C7E6", alignSelf: "stretch" }} />
+                <Divider sx={{ borderColor: "#B0C7E6" }} />
                 
                 <QuestionText>Dúvidas? Faça uma pergunta</QuestionText>
               </Box>
