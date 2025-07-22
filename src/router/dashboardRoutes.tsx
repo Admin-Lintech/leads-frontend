@@ -4,13 +4,14 @@ import Dashboard from "../pages/dashboard/user/Dashboard";
 import Connections from "../pages/dashboard/user/Connections";
 import CreateProject from "../pages/dashboard/user/CreateProject";
 import DetailsPreviewProject from "../pages/dashboard/user/DetailsPreviewProject";
+import ProjectDetailsView from "../pages/dashboard/user/ProjectDetailsView";
 
 export enum DashboardRoutes {
   PROFILE = "/dashboard/perfil",
   DASHBOARD_HOME = "/dashboard/home",
   CONNECTIONS = "/dashboard/conexoes",
   CREATE_PROJECT = "/dashboard/criar-projeto",
-  /* DETAILS_PREVIEW_PROJECT = "/dashboard/projetos/:id", */
+  PROJECT_DETAILS = "/dashboard/projetos/:id",
   PROJECT_PREVIEW = "/dashboard/projetos/preview",
 }
 
@@ -31,13 +32,13 @@ const dashboardRoutes: RouteObject[] = [
     element: <CreateProject />,
     path: DashboardRoutes.CREATE_PROJECT,
   },
-  /* {
-    element: <DetailsPreviewProject />,
-    path: DashboardRoutes.DETAILS_PREVIEW_PROJECT,
-  }, */
   {
     element: <DetailsPreviewProject />,
     path: DashboardRoutes.PROJECT_PREVIEW,
+  },
+  {
+    element: <ProjectDetailsView />,
+    path: DashboardRoutes.PROJECT_DETAILS,
   },
 ];
 
