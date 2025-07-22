@@ -2,6 +2,7 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { LoginCredentials, RegisterCredentials } from "./authInterfaces";
 import apiClient from "../../api/api";
 
+
 export const loginUser = createAsyncThunk(
   "auth/login",
   async (credentials: LoginCredentials, { rejectWithValue }) => {
@@ -10,7 +11,7 @@ export const loginUser = createAsyncThunk(
 
       const data = response.data;
 
-      localStorage.setItem("token", data.token);
+      localStorage.setItem("token", data.access_token);
 
       return data;
     } catch (error: any) {
@@ -32,6 +33,21 @@ export const registerUser = createAsyncThunk(
       return data;
     } catch (error) {
       return rejectWithValue("Erro de conexão");
+    }
+  }
+);
+
+
+export const fetchUser = createAsyncThunk(
+  "auth/me",
+  async (_, { rejectWithValue }) => {
+    try {
+      // localStorage.setItem("token", 'dsdfdfd');
+      const response = await apiClient.get("/auth/me");
+
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao buscar usuário");
     }
   }
 );
