@@ -15,9 +15,12 @@ import {
   Delete,
 } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { useAppSelector, useAppDispatch } from "@/stores";
 import { resetForm, setSubmitting } from "@/stores/project/projectSlice";
+import { createJob, mapFormDataToJobData, getFreelancerTypes, type FreelancerType } from "@/api/jobsApi";
+import { showToast } from "@/stores/toast";
 
 // Styled Components
 const PageTitle = styled(Typography)(({ theme }) => ({
@@ -230,6 +233,22 @@ export default function DetailsPreviewProject() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { formData, isSubmitting } = useAppSelector((state) => state.project);
+  
+  const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
+
+  // Carregar tipos de freelancer para exibir o nome da categoria
+  useEffect(() => {
+    const loadFreelancerTypes = async () => {
+      try {
+        const types = await getFreelancerTypes();
+        setFreelancerTypes(types);
+      } catch (error) {
+        console.error("Erro ao carregar tipos de freelancer:", error);
+      }
+    };
+
+    loadFreelancerTypes();
+  }, []);
 
   // Função para formatar a data atual
   const getCurrentDate = () => {
@@ -243,23 +262,58 @@ export default function DetailsPreviewProject() {
     return `Postado em ${day}/${month}/${year} às ${hours}:${minutes}`;
   };
 
+  // Função para obter nomes das skills
+  const getSkillNames = () => {
+    const freelancerType = freelancerTypes.find(type => type.id === formData.freelancerTypeId);
+    if (!freelancerType) return ["Tecnologia", "Sites", "Programação"];
+    
+    return formData.skills
+      .map(skillId => freelancerType.skills.find(skill => skill.id === skillId)?.name)
+      .filter(Boolean) as string[];
+  };
+
+  // Função para formatar o orçamento
+  const formatBudget = () => {
+    if (!formData.budget) return "A combinar";
+    return formData.budget.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
+  };
+
   const handlePublishProject = async () => {
     try {
       dispatch(setSubmitting(true));
       
-      // Aqui seria feita a chamada para o backend
-      console.log("Dados do projeto para envio:", formData);
+      // Mapear dados do formulário para o formato esperado pelo backend
+      const jobData = mapFormDataToJobData(formData);
       
-      // Simular delay da API
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      console.log("Enviando dados para o backend:", jobData);
+      
+      // Fazer chamada para o backend
+      const createdJob = await createJob(jobData);
+      
+      console.log("Projeto criado com sucesso:", createdJob);
+      
+      // Mostrar mensagem de sucesso
+      dispatch(showToast({
+        message: "Projeto publicado com sucesso!",
+        severity: "success",
+      }));
       
       // Limpar formulário após sucesso
       dispatch(resetForm());
       
-      // Navegar para página de sucesso ou dashboard
-      navigate("/dashboard/projetos");
-    } catch (error) {
+      // Navegar para página de projetos ou dashboard
+      navigate("/dashboard/home");
+    } catch (error: any) {
       console.error("Erro ao publicar projeto:", error);
+      
+      // Mostrar mensagem de erro
+      dispatch(showToast({
+        message: error.message || "Erro ao publicar projeto. Tente novamente.",
+        severity: "error",
+      }));
     } finally {
       dispatch(setSubmitting(false));
     }
@@ -267,7 +321,7 @@ export default function DetailsPreviewProject() {
 
   const handleDiscardProject = () => {
     dispatch(resetForm());
-    navigate("/dashboard/projetos");
+    navigate("/dashboard/home");
   };
 
   const handleViewAttachments = () => {
@@ -343,17 +397,9 @@ export default function DetailsPreviewProject() {
               <Box>
                 <SectionLabel>Habilidades desejadas</SectionLabel>
                 <Stack direction="row" spacing={2} sx={{ mt: 2 }}>
-                  {formData.skills && formData.skills.length > 0 ? (
-                    formData.skills.map((skill, index) => (
-                      <SkillChip key={index} label={skill} />
-                    ))
-                  ) : (
-                    <>
-                      <SkillChip label="Tecnologia" />
-                      <SkillChip label="Sites" />
-                      <SkillChip label="Programação" />
-                    </>
-                  )}
+                  {getSkillNames().map((skillName, index) => (
+                    <SkillChip key={index} label={skillName} />
+                  ))}
                 </Stack>
               </Box>
             </Box>
@@ -366,7 +412,9 @@ export default function DetailsPreviewProject() {
                 <Stack spacing={3} sx={{ alignSelf: "stretch" }}>
                   <InfoRow>
                     <InfoLabel>Categoria:</InfoLabel>
-                    <InfoValue>{formData.category || "Desenvolvimento"}</InfoValue>
+                    <InfoValue>
+                      {freelancerTypes.find(type => type.id === formData.freelancerTypeId)?.name || "Desenvolvimento"}
+                    </InfoValue>
                   </InfoRow>
 
                   <InfoRow>
@@ -376,7 +424,7 @@ export default function DetailsPreviewProject() {
 
                   <InfoRow>
                     <InfoLabel>Orçamento:</InfoLabel>
-                    <InfoValue>R$3.000</InfoValue>
+                    <InfoValue>{formatBudget()}</InfoValue>
                   </InfoRow>
 
                   <InfoRow>

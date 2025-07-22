@@ -1,16 +1,17 @@
 import z from "zod";
 
 export const createProjectSchema = z.object({
-  title: z.string().min(1, "Título é obrigatório"),
-  category: z.string().min(1, "Categoria é obrigatória"),
+  title: z.string().min(1, "Título é obrigatório").max(255, "Título muito longo"),
+  freelancerTypeId: z.number().min(1, "Categoria é obrigatória"),
   description: z.string().min(20, "Descrição deve ter pelo menos 20 caracteres"),
-  skills: z.array(z.string()).min(1, "Adicione pelo menos uma habilidade"),
+  skills: z.array(z.number()).min(2, "Adicione pelo menos 2 habilidades"),
   deadline: z.enum(["asap", "15-days", "month", "flexible"], {
     required_error: "Selecione um prazo",
   }),
-  fullName: z.string().min(1, "Nome completo é obrigatório"),
-  email: z.string().email("Email inválido"),
-  phone: z.string().min(1, "Telefone é obrigatório"),
+  budget: z.number().min(0.01, "Orçamento é obrigatório e deve ser maior que zero"),
+  fullName: z.string().min(1, "Nome completo é obrigatório").max(255, "Nome muito longo"),
+  email: z.string().email("Email inválido").max(255, "Email muito longo"),
+  phone: z.string().min(1, "Telefone é obrigatório").max(20, "Telefone muito longo"),
   serviceType: z.enum(["local", "remote"], {
     required_error: "Selecione o tipo de serviço",
   }),

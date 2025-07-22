@@ -10,7 +10,7 @@ export enum DashboardRoutes {
   DASHBOARD_HOME = "/dashboard/home",
   CONNECTIONS = "/dashboard/conexoes",
   CREATE_PROJECT = "/dashboard/criar-projeto",
-  DETAILS_PREVIEW_PROJECT = "/dashboard/projetos/:id",
+  /* DETAILS_PREVIEW_PROJECT = "/dashboard/projetos/:id", */
   PROJECT_PREVIEW = "/dashboard/projetos/preview",
 }
 
@@ -31,10 +31,10 @@ const dashboardRoutes: RouteObject[] = [
     element: <CreateProject />,
     path: DashboardRoutes.CREATE_PROJECT,
   },
-  {
+  /* {
     element: <DetailsPreviewProject />,
     path: DashboardRoutes.DETAILS_PREVIEW_PROJECT,
-  },
+  }, */
   {
     element: <DetailsPreviewProject />,
     path: DashboardRoutes.PROJECT_PREVIEW,

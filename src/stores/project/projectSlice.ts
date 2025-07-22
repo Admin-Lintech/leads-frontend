@@ -2,10 +2,11 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 export interface ProjectFormData {
   title: string;
-  category: string;
+  freelancerTypeId: number | undefined;
   description: string;
-  skills: string[];
+  skills: number[];
   deadline: "asap" | "15-days" | "month" | "flexible" | undefined;
+  budget: number | undefined;
   fullName: string;
   email: string;
   phone: string;
@@ -22,10 +23,11 @@ export interface ProjectState {
 const initialState: ProjectState = {
   formData: {
     title: "",
-    category: "",
+    freelancerTypeId: undefined,
     description: "",
     skills: [],
     deadline: undefined,
+    budget: undefined,
     fullName: "",
     email: "",
     phone: "",
@@ -47,12 +49,12 @@ const projectSlice = createSlice({
       const { field, value } = action.payload;
       (state.formData as any)[field] = value;
     },
-    addSkill: (state, action: PayloadAction<string>) => {
+    addSkill: (state, action: PayloadAction<number>) => {
       if (!state.formData.skills.includes(action.payload)) {
         state.formData.skills.push(action.payload);
       }
     },
-    removeSkill: (state, action: PayloadAction<string>) => {
+    removeSkill: (state, action: PayloadAction<number>) => {
       state.formData.skills = state.formData.skills.filter(skill => skill !== action.payload);
     },
     addFile: (state, action: PayloadAction<File>) => {

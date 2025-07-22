@@ -42,6 +42,7 @@ import {
   removeFile as removeFileAction,
   setSubmitting 
 } from "@/stores/project/projectSlice";
+import { getFreelancerTypes, type FreelancerType, type Skill } from "@/api/jobsApi";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
@@ -193,28 +194,6 @@ const ServiceTypeButton = styled(Button)<{ selected?: boolean }>(({ theme, selec
   },
 }));
 
-const categories = [
-  "Eletricista",
-  "Diarista",
-  "Designer Gráfico",
-  "Desenvolvedor",
-  "Pintor",
-  "Encanador",
-  "Jardineiro",
-  "Mecânico",
-];
-
-const skillsOptions = [
-  "Tecnologia",
-  "Sites",
-  "Programação",
-  "Design",
-  "Marketing",
-  "Vendas",
-  "Consultoria",
-  "Educação",
-];
-
 const countryOptions = [
   { code: "+55", country: "BR" },
   { code: "+1", country: "US" },
@@ -231,9 +210,12 @@ export default function CreateProject() {
   const dispatch = useAppDispatch();
   const { formData, isSubmitting } = useAppSelector((state) => state.project);
   
+  const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
+  const [availableSkills, setAvailableSkills] = useState<Skill[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [skillFilter, setSkillFilter] = useState("");
   const [countryCode, setCountryCode] = useState("+55");
+  const [loading, setLoading] = useState(true);
 
   // Função para aplicar máscara de telefone
   const formatPhoneNumber = (value: string) => {
@@ -252,11 +234,45 @@ export default function CreateProject() {
     }
   };
 
+  // Função para formatar valor monetário
+  const formatCurrency = (value: string) => {
+    // Remove tudo que não é número
+    const cleanValue = value.replace(/\D/g, '');
+    
+    if (!cleanValue) return '';
+    
+    // Converte para número e divide por 100 para ter os centavos
+    const numericValue = parseInt(cleanValue) / 100;
+    
+    // Formata como moeda brasileira
+    return numericValue.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    });
+  };
+
   const handlePhoneChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, onChange: (value: string) => void) => {
     const { value } = event.target;
     const formattedValue = formatPhoneNumber(value);
     onChange(formattedValue);
     dispatch(setFormField({ field: 'phone', value: formattedValue }));
+  };
+
+  const handleBudgetChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, onChange: (value: number) => void) => {
+    const { value } = event.target;
+    // Remove tudo que não é número
+    const cleanValue = value.replace(/\D/g, '');
+    
+    if (!cleanValue) {
+      onChange(0);
+      dispatch(setFormField({ field: 'budget', value: 0 }));
+      return;
+    }
+    
+    // Converte para número dividindo por 100 (para considerar centavos)
+    const numericValue = parseInt(cleanValue) / 100;
+    onChange(numericValue);
+    dispatch(setFormField({ field: 'budget', value: numericValue }));
   };
 
   const {
@@ -270,10 +286,11 @@ export default function CreateProject() {
     resolver: zodResolver(createProjectSchema),
     defaultValues: {
       title: formData.title || "",
-      category: formData.category || "",
+      freelancerTypeId: formData.freelancerTypeId || undefined,
       description: formData.description || "",
       skills: formData.skills || [],
       deadline: formData.deadline || undefined,
+      budget: formData.budget || undefined,
       fullName: formData.fullName || "Fernanda Monteiro", // Pré-preenchido como no design
       email: formData.email || "fernandamonteiro@email.com.br", // Pré-preenchido como no design
       phone: formData.phone || "(91) 9 1234-5678", // Pré-preenchido como no design
@@ -283,6 +300,49 @@ export default function CreateProject() {
   });
 
   const watchedServiceType = watch("serviceType");
+  const watchedFreelancerTypeId = watch("freelancerTypeId");
+
+  // Carregar dados do backend
+  useEffect(() => {
+    const loadFreelancerTypes = async () => {
+      try {
+        setLoading(true);
+        const types = await getFreelancerTypes();
+        setFreelancerTypes(types);
+        
+        // Extrair todas as skills disponíveis
+        const allSkills: Skill[] = [];
+        types.forEach(type => {
+          allSkills.push(...type.skills);
+        });
+        setAvailableSkills(allSkills);
+      } catch (error) {
+        console.error("Erro ao carregar tipos de freelancer:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadFreelancerTypes();
+  }, []);
+
+  // Atualizar skills disponíveis quando categoria muda
+  useEffect(() => {
+    if (watchedFreelancerTypeId) {
+      const selectedType = freelancerTypes.find(type => type.id === watchedFreelancerTypeId);
+      if (selectedType) {
+        setAvailableSkills(selectedType.skills);
+        // Limpar skills selecionadas que não pertencem a esta categoria
+        const validSkills = formData.skills.filter(skillId => 
+          selectedType.skills.some(skill => skill.id === skillId)
+        );
+        if (validSkills.length !== formData.skills.length) {
+          dispatch(setFormField({ field: 'skills', value: validSkills }));
+          setValue("skills", validSkills);
+        }
+      }
+    }
+  }, [watchedFreelancerTypeId, freelancerTypes, formData.skills, dispatch, setValue]);
 
   // Sincronizar dados do formulário com o Redux
   useEffect(() => {
@@ -292,16 +352,16 @@ export default function CreateProject() {
     return () => subscription.unsubscribe();
   }, [watch, dispatch]);
 
-  const handleAddSkill = (skill: string) => {
-    if (!formData.skills.includes(skill)) {
-      dispatch(addSkill(skill));
-      setValue("skills", [...formData.skills, skill]);
+  const handleAddSkill = (skillId: number) => {
+    if (!formData.skills.includes(skillId)) {
+      dispatch(addSkill(skillId));
+      setValue("skills", [...formData.skills, skillId]);
     }
   };
 
-  const handleRemoveSkill = (skillToRemove: string) => {
+  const handleRemoveSkill = (skillToRemove: number) => {
     dispatch(removeSkillAction(skillToRemove));
-    const newSkills = formData.skills.filter(skill => skill !== skillToRemove);
+    const newSkills = formData.skills.filter(skillId => skillId !== skillToRemove);
     setValue("skills", newSkills);
   };
 
@@ -407,30 +467,31 @@ export default function CreateProject() {
               <Grid size={{ xs: 12, md: 6 }}>
                 <FieldLabel>Estou procurando por...*</FieldLabel>
                 <Controller
-                  name="category"
+                  name="freelancerTypeId"
                   control={control}
                   render={({ field: { onChange, value } }) => (
                     <StyledAutocomplete
-                      value={value || null}
+                      value={freelancerTypes.find(type => type.id === value) || null}
                       onChange={(_, newValue) => {
-                        onChange(newValue);
+                        onChange(newValue?.id || undefined);
                       }}
                       inputValue={categoryFilter}
                       onInputChange={(_, newInputValue) => {
                         setCategoryFilter(newInputValue);
                       }}
-                      options={categories}
+                      options={freelancerTypes}
+                      getOptionLabel={(option) => option.name}
                       filterOptions={(options, { inputValue }) =>
                         options.filter((option) =>
-                          option.toLowerCase().includes(inputValue.toLowerCase())
+                          option.name.toLowerCase().includes(inputValue.toLowerCase())
                         )
                       }
                       renderInput={(params) => (
                         <TextField
                           {...params}
                           placeholder="Ex.: Eletricista, Diarista, Designer Gráfico..."
-                          error={!!errors.category}
-                          helperText={errors.category?.message}
+                          error={!!errors.freelancerTypeId}
+                          helperText={errors.freelancerTypeId?.message}
                           sx={{
                             backgroundColor: "#FCFDFF",
                             borderRadius: "12px",
@@ -448,6 +509,7 @@ export default function CreateProject() {
                           padding: "4px 14px !important",
                         },
                       }}
+                      loading={loading}
                     />
                   )}
                 />
@@ -505,7 +567,6 @@ export default function CreateProject() {
                       gap: "12px",
                       cursor: "pointer",
                       transition: "all 0.3s ease",
-                      minHeight: "140px",
                       "&:hover": {
                         backgroundColor: alpha("#E6EDF7", 0.8),
                       },
@@ -555,7 +616,7 @@ export default function CreateProject() {
 
             {/* Seção de Habilidades (full width abaixo) */}
             <Box sx={{ mt: 3 }}>
-              <FieldLabel>Habilidades desejadas</FieldLabel>
+              <FieldLabel>Habilidades desejadas (mínimo 2)*</FieldLabel>
               <StyledAutocomplete
                 value={null}
                 inputValue={skillFilter}
@@ -563,21 +624,23 @@ export default function CreateProject() {
                   setSkillFilter(newInputValue);
                 }}
                 onChange={(_, newValue) => {
-                  if (newValue && typeof newValue === 'string' && !formData.skills.includes(newValue)) {
-                    handleAddSkill(newValue);
+                  if (newValue && !formData.skills.includes(newValue.id)) {
+                    handleAddSkill(newValue.id);
                     setSkillFilter("");
                   }
                 }}
-                options={skillsOptions.filter(skill => !formData.skills.includes(skill))}
+                options={availableSkills.filter(skill => !formData.skills.includes(skill.id))}
+                getOptionLabel={(option) => option.name}
                 filterOptions={(options, { inputValue }) =>
                   options.filter((option) =>
-                    option.toLowerCase().includes(inputValue.toLowerCase())
+                    option.name.toLowerCase().includes(inputValue.toLowerCase())
                   )
                 }
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    placeholder="Ex.: Tecnologia, Sites, Programação..."
+                    placeholder={watchedFreelancerTypeId ? "Ex.: Instalação Elétrica, Manutenção..." : "Selecione uma categoria primeiro"}
+                    disabled={!watchedFreelancerTypeId}
                     sx={{
                       backgroundColor: "#FCFDFF",
                       borderRadius: "12px",
@@ -595,18 +658,22 @@ export default function CreateProject() {
                     padding: "4px 14px !important",
                   },
                 }}
+                loading={loading}
               />
 
               {formData.skills.length > 0 && (
                 <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
-                  {formData.skills.map((skill) => (
-                    <SkillChip
-                      key={skill}
-                      label={skill}
-                      onDelete={() => handleRemoveSkill(skill)}
-                      deleteIcon={<Close />}
-                    />
-                  ))}
+                  {formData.skills.map((skillId) => {
+                    const skill = availableSkills.find(s => s.id === skillId);
+                    return skill ? (
+                      <SkillChip
+                        key={skillId}
+                        label={skill.name}
+                        onDelete={() => handleRemoveSkill(skillId)}
+                        deleteIcon={<Close />}
+                      />
+                    ) : null;
+                  })}
                 </Stack>
               )}
               
@@ -669,7 +736,43 @@ export default function CreateProject() {
 
           <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
 
-          {/* Seção 4: Contato */}
+          {/* Seção 4: Orçamento */}
+          <Box sx={{ mb: 5 }}>
+            <SectionTitle>Qual é o seu orçamento para este projeto?</SectionTitle>
+            
+            <Grid container spacing={3}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <FieldLabel>Orçamento*</FieldLabel>
+                <Controller
+                  name="budget"
+                  control={control}
+                  render={({ field: { onChange, value } }) => (
+                    <StyledTextField
+                      fullWidth
+                      placeholder="R$ 0,00"
+                      value={value ? formatCurrency((value * 100).toString()) : ""}
+                      onChange={(e) => handleBudgetChange(e, onChange)}
+                      error={!!errors.budget}
+                      helperText={errors.budget?.message}
+                      InputProps={{
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <Typography sx={{ color: (theme) => theme.palette.primary.main }}>
+                              R$
+                            </Typography>
+                          </InputAdornment>
+                        ),
+                      }}
+                    />
+                  )}
+                />
+              </Grid>
+            </Grid>
+          </Box>
+
+          <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+
+          {/* Seção 5: Contato */}
           <Box sx={{ mb: 5 }}>
             <SectionTitle>Como os profissionais entrarão em contato com você?</SectionTitle>
             
@@ -804,7 +907,7 @@ export default function CreateProject() {
 
           <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
 
-          {/* Seção 5: Tipo de serviço */}
+          {/* Seção 6: Tipo de serviço */}
           <Box sx={{ mb: 5 }}>
             <SectionTitle>Tipo de serviço</SectionTitle>
             
