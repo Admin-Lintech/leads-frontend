@@ -14,13 +14,12 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       ...authRoutes,
-      ...dashboardRoutes,
       /**
        * Rotas privadas
        */
       {
         element: <PrivateRoute />,
-        children: [{ path: "/dashboard", children: [...dashboardRoutes] }],
+        children: [...dashboardRoutes],
       },
     ],
   },
