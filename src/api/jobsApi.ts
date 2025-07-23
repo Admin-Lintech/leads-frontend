@@ -42,6 +42,54 @@ export interface CreateJobResponse {
   updated_at: string;
 }
 
+// Interface para o job retornado nas listagens e detalhes
+export interface Job {
+  id: number;
+  created_at: string;
+  updated_at: string;
+  title: string;
+  description: string;
+  deadline: string; // Formato de data do backend, ex: "1990-10-12"
+  is_digital: boolean;
+  contact_email: string;
+  contact_phone: string;
+  user_id: number;
+  contact_name: string;
+  budget: string; // Valor monetário como string, ex: "1366.00"
+  freelancer_type_id: number;
+  freelancer_type: FreelancerType;
+  selected_skills: Skill[];
+}
+
+// Interface para a resposta paginada da listagem de jobs
+export interface JobsListResponse {
+  current_page: number;
+  data: Job[];
+  first_page_url: string;
+  from: number;
+  last_page: number;
+  last_page_url: string;
+  links: Array<{
+    url: string | null;
+    label: string;
+    active: boolean;
+  }>;
+  next_page_url: string | null;
+  path: string;
+  per_page: number;
+  prev_page_url: string | null;
+  to: number;
+  total: number;
+}
+
+// Parâmetros para busca de jobs
+export interface JobsListParams {
+  per_page?: number;
+  page?: number;
+  order_by?: "asc" | "desc";
+  sort_by?: "created_at" | "title" | "budget" | "deadline";
+}
+
 /**
  * Busca todos os tipos de freelancer disponíveis
  */
@@ -112,4 +160,66 @@ export const mapFormDataToJobData = (formData: any): CreateJobData => {
     budget: formData.budget || 0, // Budget é obrigatório no backend
     skills: formData.skills || [], // Skills são obrigatórias (min: 2) no backend
   };
+};
+
+/**
+ * Busca a lista paginada de jobs/projetos
+ */
+export const getJobs = async (params: JobsListParams = {}): Promise<JobsListResponse> => {
+  try {
+    const {
+      per_page = 10,
+      page = 1,
+      order_by = "desc",
+      sort_by = "created_at",
+    } = params;
+
+    const queryParams = new URLSearchParams({
+      per_page: per_page.toString(),
+      page: page.toString(),
+      order_by,
+      sort_by,
+    });
+
+    console.log("Buscando jobs com parâmetros:", queryParams.toString());
+    
+    const response = await apiClient.get<JobsListResponse>(`/jobs?${queryParams.toString()}`);
+    return response.data;
+  } catch (error: any) {
+    console.error("Erro ao buscar jobs:", error);
+    
+    // Tratar erros específicos
+    if (error.response?.status === 401) {
+      throw new Error("Você precisa estar logado para ver os projetos.");
+    } else if (error.response?.status >= 500) {
+      throw new Error("Erro interno do servidor. Tente novamente mais tarde.");
+    } else {
+      throw new Error(error.response?.data?.message || "Erro ao carregar projetos. Tente novamente.");
+    }
+  }
+};
+
+/**
+ * Busca um job específico pelo ID
+ */
+export const getJobById = async (id: string | number): Promise<Job> => {
+  try {
+    console.log(`Buscando job com ID: ${id}`);
+    
+    const response = await apiClient.get<Job>(`/jobs/${id}`);
+    return response.data;
+  } catch (error: any) {
+    console.error(`Erro ao buscar job ${id}:`, error);
+    
+    // Tratar erros específicos
+    if (error.response?.status === 404) {
+      throw new Error("Projeto não encontrado.");
+    } else if (error.response?.status === 401) {
+      throw new Error("Você precisa estar logado para ver este projeto.");
+    } else if (error.response?.status >= 500) {
+      throw new Error("Erro interno do servidor. Tente novamente mais tarde.");
+    } else {
+      throw new Error(error.response?.data?.message || "Erro ao carregar projeto. Tente novamente.");
+    }
+  }
 };

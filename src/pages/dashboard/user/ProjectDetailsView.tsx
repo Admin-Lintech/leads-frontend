@@ -13,7 +13,7 @@ import { Group } from "@mui/icons-material";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
-import { getFreelancerTypes, type FreelancerType } from "@/api/jobsApi";
+import { getFreelancerTypes, getJobById, type FreelancerType, type Job } from "@/api/jobsApi";
 
 // Styled Components
 const PageTitle = styled(Typography)(({ theme }) => ({
@@ -37,8 +37,34 @@ const ProjectContainer = styled(Paper)(() => ({
   borderRadius: "12px",
   padding: "48px",
   marginBottom: "40px",
-  display: "block",
   maxWidth: "100%",
+  display: "flex",
+  flexDirection: "column",
+  gap: "40px",
+}));
+
+// Componente estilizado para a seção superior
+const TopSection = styled(Box)(() => ({
+  display: "flex",
+  flexDirection: "column",
+  gap: "8px",
+}));
+
+const MiddleSection = styled(Box)(() => ({
+  display: "flex",
+  gap: "40px",
+  alignItems: "flex-start",
+  margin: "24px 0",
+}));
+
+const DescriptionSection = styled(Box)(() => ({
+  flex: 1,
+  maxWidth: "calc(100% - 420px)",
+}));
+
+const BottomSection = styled(Box)(() => ({
+  width: "100%",
+  marginTop: "24px",
 }));
 
 const ProjectTitle = styled(Typography)(({ theme }) => ({
@@ -164,7 +190,7 @@ const ConnectButton = styled(Button)(() => ({
   textAlign: "center",
   color: "#FCFDFF",
   textTransform: "none",
-  '&:hover': {
+  "&:hover": {
     background: "linear-gradient(90deg, #003D8F 0%, #001733 100%)",
   },
 }));
@@ -178,9 +204,9 @@ const QuestionText = styled(Typography)({
   textAlign: "center",
   color: "#5A6C84",
   cursor: "pointer",
-  '&:hover': {
-    textDecoration: "underline"
-  }
+  "&:hover": {
+    textDecoration: "underline",
+  },
 });
 
 // Componente de link para anexos (mantido para referência futura)
@@ -198,7 +224,7 @@ const QuestionText = styled(Typography)({
 //   },
 // }));
 
-// Mapeamento de prazos
+// Mapear valores para exibição
 const deadlineMap = {
   asap: "O mais rápido possível",
   "15-days": "Nos próximos 15 dias",
@@ -210,69 +236,38 @@ const deadlineMap = {
   have_flexibility: "Tenho flexibilidade",
 };
 
-// Interface para os dados do job
-interface JobData {
-  id: number;
-  title: string;
-  description: string;
-  deadline: keyof typeof deadlineMap;
-  is_digital: boolean;
-  contact_email: string;
-  contact_phone: string;
-  contact_name: string;
-  freelancer_type_id: number;
-  budget: number;
-  skills: Array<{ id: number; name: string }>;
-  created_at: string;
-  updated_at: string;
-}
-
 export default function ProjectDetailsView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
-  const [job, setJob] = useState<JobData | null>(null);
+  const [job, setJob] = useState<Job | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Carregar tipos de freelancer
+  // Carregar dados do projeto
   useEffect(() => {
     const loadData = async () => {
-      try {
-        // Carregar tipos de freelancer
-        const types = await getFreelancerTypes();
-        setFreelancerTypes(types);
-
-        // TODO: Adicionar chamada para buscar o job pelo ID
-        // Exemplo de como seria a chamada:
-        // const jobData = await getJobById(id);
-        // setJob(jobData);
-
-        // Simulando dados de um job para fins de desenvolvimento
-        setJob({
-          id: parseInt(id || '1'),
-          title: "Desenvolvimento de Site Institucional",
-          description: "Preciso de um site institucional para minha empresa com as seguintes características:\n\n- Página inicial com banner principal\n- Sobre a empresa\n- Serviços\n- Portfólio\n- Blog\n- Formulário de contato\n\nO design deve ser moderno e responsivo, seguindo as cores da nossa marca.",
-          deadline: "next_fifteen_days",
-          is_digital: true,
-          contact_email: "empresa@exemplo.com",
-          contact_phone: "91999999999",
-          contact_name: "João Silva",
-          freelancer_type_id: 1,
-          budget: 5000,
-          skills: [
-            { id: 1, name: "Web Design" },
-            { id: 2, name: "Frontend Development" },
-            { id: 3, name: "UI/UX Design" },
-          ],
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        });
-
+      if (!id) {
+        setError("ID do projeto não fornecido.");
         setLoading(false);
-      } catch (err) {
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError(null);
+
+        // Carregar tipos de freelancer e dados do job em paralelo
+        const [types, jobData] = await Promise.all([getFreelancerTypes(), getJobById(id)]);
+
+        setFreelancerTypes(types);
+        setJob(jobData);
+      } catch (err: any) {
         console.error("Erro ao carregar dados:", err);
-        setError("Erro ao carregar os dados do projeto. Tente novamente mais tarde.");
+        setError(
+          err.message || "Erro ao carregar os dados do projeto. Tente novamente mais tarde."
+        );
+      } finally {
         setLoading(false);
       }
     };
@@ -283,189 +278,147 @@ export default function ProjectDetailsView() {
   // Função para formatar a data
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    const day = date.getDate().toString().padStart(2, '0');
-    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, "0");
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
     const year = date.getFullYear();
-    const hours = date.getHours().toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
+    const hours = date.getHours().toString().padStart(2, "0");
+    const minutes = date.getMinutes().toString().padStart(2, "0");
 
     return `Postado em ${day}/${month}/${year} às ${hours}:${minutes}`;
   };
 
   // Função para formatar o orçamento
-  const formatBudget = (budget: number) => {
-    return budget.toLocaleString('pt-BR', {
-      style: 'currency',
-      currency: 'BRL'
+  const formatBudget = (budget: string | number) => {
+    const numericBudget = typeof budget === "string" ? parseFloat(budget) : budget;
+    return numericBudget.toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
     });
   };
 
   // Função para obter o nome do tipo de freelancer
   const getFreelancerTypeName = (typeId: number) => {
-    const type = freelancerTypes.find(t => t.id === typeId);
-    return type ? type.name : "Desenvolvimento";
+    const type = freelancerTypes.find((t) => t.id === typeId);
+    return type?.name || "Tipo não encontrado";
   };
 
-  if (loading) {
-    return (
-      <DashboardLayout>
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
+  // Renderização condicional baseada no estado
+  const renderContent = () => {
+    if (loading) {
+      return (
+        <Box display="flex" justifyContent="center" my={4}>
           <CircularProgress />
         </Box>
-      </DashboardLayout>
-    );
-  }
+      );
+    }
 
-  if (error) {
-    return (
-      <DashboardLayout>
-        <Box sx={{ textAlign: 'center', mt: 4 }}>
+    if (error) {
+      return (
+        <Box sx={{ textAlign: "center", mt: 4 }}>
           <Typography color="error">{error}</Typography>
           <Button variant="contained" onClick={() => window.location.reload()} sx={{ mt: 2 }}>
             Tentar novamente
           </Button>
         </Box>
-      </DashboardLayout>
-    );
-  }
+      );
+    }
 
-  if (!job) {
-    return (
-      <DashboardLayout>
-        <Box sx={{ textAlign: 'center', mt: 4 }}>
+    if (!job) {
+      return (
+        <Box sx={{ textAlign: "center", mt: 4 }}>
           <Typography>Projeto não encontrado.</Typography>
           <Button variant="contained" onClick={() => navigate(-1)} sx={{ mt: 2 }}>
             Voltar
           </Button>
         </Box>
-      </DashboardLayout>
-    );
-  }
+      );
+    }
 
-  return (
-    <DashboardLayout>
-      <Box
-        sx={{
-          maxWidth: "1136px",
-          margin: "0 auto",
-          padding: "40px 16px",
-        }}
-      >
-        {/* Header */}
-        <Box sx={{ mb: 5 }}>
-          <PageTitle>Detalhes do projeto</PageTitle>
-          <SectionDescription>
-            Visualize os detalhes e especificações deste projeto.
-          </SectionDescription>
-        </Box>
+    return (
+      <ProjectContainer elevation={0}>
+        {/* Top Section */}
+        <TopSection>
+          <ProjectTitle>{job.title}</ProjectTitle>
+          <ProjectDate>{formatDate(job.created_at)}</ProjectDate>
+        </TopSection>
 
-        <Divider sx={{ mb: 5, borderColor: "#B0C7E6" }} />
+        {/* Middle Section */}
+        <MiddleSection>
+          {/* Description */}
+          <DescriptionSection>
+            <SectionLabel>Descrição do projeto:</SectionLabel>
+            <SectionContent style={{ whiteSpace: "pre-line" }}>{job.description}</SectionContent>
+            <Box mt={4}>
+              <SectionLabel>Informações para contato:</SectionLabel>
+              <SectionContent>
+                <strong>Nome do solicitante</strong>: {job.contact_name}
+                <br />
+                <strong>Telefone para contato</strong>: +55 {job.contact_phone}
+                <br />
+                <strong>E-mail</strong>: {job.contact_email}
+              </SectionContent>
+            </Box>
+          </DescriptionSection>
 
-        {/* Project Details */}
-        <ProjectContainer elevation={0}>
-          <Box sx={{ display: "flex", gap: "64px" }}>
-            {/* Main Content */}
-            <Box sx={{ flex: 1 }}>
-              {/* Project Header */}
-              <Box sx={{ mb: 4 }}>
-                <ProjectTitle>{job.title}</ProjectTitle>
-                <ProjectDate>{formatDate(job.created_at)}</ProjectDate>
-              </Box>
-
-              {/* Project Details */}
-              <Stack spacing={4}>
-                {/* Description */}
-                <Box>
-                  <SectionLabel>Descrição de projeto:</SectionLabel>
-                  <SectionContent style={{ whiteSpace: 'pre-line' }}>
-                    {job.description}
-                  </SectionContent>
-                </Box>
-
-                {/* Location */}
-                <Box>
-                  <SectionLabel>Localização:</SectionLabel>
-                  <SectionContent>
-                    {job.is_digital ? "Remoto" : "Presencial"}
-                  </SectionContent>
-                </Box>
-
-                {/* Contact Information */}
-                <Box>
-                  <SectionLabel>Informações para contato:</SectionLabel>
-                  <SectionContent>
-                    <strong>Nome do solicitante</strong>: {job.contact_name}
-                    <br />
-                    <strong>Telefone para contato</strong>: +55 {job.contact_phone}
-                    <br />
-                    <strong>E-mail</strong>: {job.contact_email}
-                  </SectionContent>
-                </Box>
+          {/* Info Sidebar */}
+          <InfoSidebar>
+            <Box>
+              <InfoTitle>Informações extras</InfoTitle>
+              <Stack spacing={2}>
+                <InfoRow>
+                  <InfoLabel>Categoria:</InfoLabel>
+                  <InfoValue>{getFreelancerTypeName(job.freelancer_type_id)}</InfoValue>
+                </InfoRow>
+                <InfoRow>
+                  <InfoLabel>Orçamento:</InfoLabel>
+                  <InfoValue>{formatBudget(job.budget)}</InfoValue>
+                </InfoRow>
+                <InfoRow>
+                  <InfoLabel>Prazo:</InfoLabel>
+                  <InfoValue>
+                    {deadlineMap[job.deadline as keyof typeof deadlineMap] || "A combinar"}
+                  </InfoValue>
+                </InfoRow>
               </Stack>
-
-              <Divider sx={{ my: 4, borderColor: "#B0C7E6" }} />
-
-              {/* Skills */}
-              <Box>
-                <SectionLabel>Habilidades desejadas</SectionLabel>
-                <Stack direction="row" spacing={2} sx={{ mt: 2, flexWrap: 'wrap', gap: 1 }}>
-                  {job.skills.map((skill) => (
-                    <SkillChip key={skill.id} label={skill.name} />
-                  ))}
-                </Stack>
-              </Box>
             </Box>
 
-            {/* Info Sidebar */}
-            <InfoSidebar>
-              <Box>
-                <InfoTitle>Informações extras</InfoTitle>
-
-                <Stack spacing={2}>
-                  <InfoRow>
-                    <InfoLabel>Categoria:</InfoLabel>
-                    <InfoValue>
-                      {getFreelancerTypeName(job.freelancer_type_id)}
-                    </InfoValue>
-                  </InfoRow>
-
-                  <InfoRow>
-                    <InfoLabel>Orçamento:</InfoLabel>
-                    <InfoValue>{formatBudget(job.budget)}</InfoValue>
-                  </InfoRow>
-
-                  <InfoRow>
-                    <InfoLabel>Prazo:</InfoLabel>
-                    <InfoValue>
-                      {deadlineMap[job.deadline] || "A combinar"}
-                    </InfoValue>
-                  </InfoRow>
-                </Stack>
-              </Box>
-
-              <Box sx={{
+            <Box
+              sx={{
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                padding: "0px",
                 gap: "24px",
-                width: "324px",
-                height: "127px",
-              }}>
-                <ConnectButton startIcon={<Group />}>
-                  Conectar Lead
-                </ConnectButton>
+                width: "100%",
+              }}
+            >
+              <ConnectButton fullWidth startIcon={<Group />}>
+                Conectar Lead
+              </ConnectButton>
+              <Divider sx={{ width: "100%", borderColor: "#B0C7E6" }} />
+              <QuestionText>Dúvidas? Faça uma pergunta</QuestionText>
+            </Box>
+          </InfoSidebar>
+        </MiddleSection>
 
-                <Divider sx={{
-                  border: "1px solid #B0C7E6",
-                  my: 0,
-                }} />
+        {/* Bottom Section */}
+        <BottomSection>
+          <SectionLabel>Habilidades desejadas</SectionLabel>
+          <Stack direction="row" sx={{ mt: 2, flexWrap: "wrap", gap: 1 }}>
+            {job.selected_skills.map((skill: any) => (
+              <SkillChip key={skill.id} label={skill.name} />
+            ))}
+          </Stack>
+        </BottomSection>
+      </ProjectContainer>
+    );
+  };
 
-                <QuestionText>Dúvidas? Faça uma pergunta</QuestionText>
-              </Box>
-            </InfoSidebar>
-          </Box>
-        </ProjectContainer>
+  return (
+    <DashboardLayout>
+      <Box sx={{ maxWidth: "1200px", margin: "0 auto", padding: "0 24px" }}>
+        <PageTitle>Detalhes do Projeto</PageTitle>
+        <SectionDescription>Visualize os detalhes do projeto</SectionDescription>
+        {renderContent()}
       </Box>
     </DashboardLayout>
   );
