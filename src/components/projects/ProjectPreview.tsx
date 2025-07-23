@@ -9,35 +9,20 @@ import {
   styled,
   alpha,
 } from "@mui/material";
-import {
-  Group,
-  Login,
-  Delete,
-} from "@mui/icons-material";
-import { useNavigate } from "react-router-dom";
+import { Group, Edit, Delete, Login } from "@mui/icons-material";
 import { useState, useEffect } from "react";
-import DashboardLayout from "../../../layouts/DashboardLayout";
 import { useAppSelector, useAppDispatch } from "@/stores";
 import { resetForm, setSubmitting } from "@/stores/project/projectSlice";
-import { createJob, mapFormDataToJobData, getFreelancerTypes, type FreelancerType } from "@/api/jobsApi";
+import { 
+  createJob, 
+  mapFormDataToJobData, 
+  getFreelancerTypes, 
+  type FreelancerType 
+} from "@/api/jobsApi";
 import { showToast } from "@/stores/toast";
+import { useNavigate } from "react-router-dom";
 
 // Styled Components
-const PageTitle = styled(Typography)(({ theme }) => ({
-  fontWeight: 900,
-  fontSize: "42px",
-  color: theme.palette.primary.main,
-  textAlign: "left",
-  marginBottom: "8px",
-}));
-
-const SectionDescription = styled(Typography)(() => ({
-  fontWeight: 700,
-  fontSize: "24px",
-  color: "#001A3D",
-  marginBottom: "40px",
-}));
-
 const ProjectContainer = styled(Paper)(() => ({
   backgroundColor: "#FCFDFF",
   border: "1px solid #B0C7E6",
@@ -194,7 +179,7 @@ const BottomDescription = styled(Typography)(() => ({
 
 const ActionButton = styled(Button, {
   shouldForwardProp: (prop) => prop !== 'buttonVariant',
-})<{ buttonVariant: "primary" | "secondary" }>(
+})<{ buttonVariant: "primary" | "secondary" | "edit" }>(
   ({ theme, buttonVariant }) => ({
     borderRadius: "12px",
     textTransform: "none",
@@ -211,12 +196,21 @@ const ActionButton = styled(Button, {
             background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
           },
         }
-      : {
+      : buttonVariant === "secondary"
+      ? {
           backgroundColor: "transparent",
           color: theme.palette.primary.main,
           border: `1px solid ${theme.palette.primary.main}`,
           "&:hover": {
             backgroundColor: alpha(theme.palette.primary.main, 0.1),
+          },
+        }
+      : {
+          backgroundColor: "#FFF",
+          color: theme.palette.primary.main,
+          border: `1px solid ${theme.palette.primary.main}`,
+          "&:hover": {
+            backgroundColor: alpha(theme.palette.primary.main, 0.05),
           },
         }),
   })
@@ -230,7 +224,11 @@ const deadlineMap = {
   flexible: "Tenho flexibilidade",
 };
 
-export default function DetailsPreviewProject() {
+interface ProjectPreviewProps {
+  onEdit: () => void;
+}
+
+export default function ProjectPreview({ onEdit }: ProjectPreviewProps) {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { formData, isSubmitting } = useAppSelector((state) => state.project);
@@ -266,7 +264,7 @@ export default function DetailsPreviewProject() {
   // Função para obter nomes das skills
   const getSkillNames = () => {
     const freelancerType = freelancerTypes.find(type => type.id === formData.freelancerTypeId);
-    if (!freelancerType) return ["Tecnologia", "Sites", "Programação"];
+    if (!freelancerType) return ["Selecione skills"];
     
     return formData.skills
       .map(skillId => freelancerType.skills.find(skill => skill.id === skillId)?.name)
@@ -331,148 +329,138 @@ export default function DetailsPreviewProject() {
   };
 
   return (
-    <DashboardLayout>
-      <Box
-        sx={{
-          maxWidth: "1136px",
-          margin: "0 auto",
-          padding: "40px 16px",
-        }}
-      >
-        {/* Header */}
-        <Box sx={{ mb: 5 }}>
-          <PageTitle>Detalhes do projeto</PageTitle>
-          <SectionDescription>
-            Os detalhes e especificações do seu projeto serão vistos desta forma
-            após a conexão do profissional.
-          </SectionDescription>
-        </Box>
-
-        <Divider sx={{ mb: 5, borderColor: "#B0C7E6" }} />
-
-        {/* Project Preview - Single Card with Sidebar */}
-        <ProjectContainer elevation={0}>
-          <Box sx={{ display: "flex", gap: "64px" }}>
-            {/* Main Content */}
-            <Box sx={{ flex: 1 }}>
-              {/* Project Header */}
-              <Box sx={{ mb: 4 }}>
-                <ProjectTitle>{formData.title || "Título do projeto aqui"}</ProjectTitle>
-                <ProjectDate>{getCurrentDate()}</ProjectDate>
-              </Box>
-
-              {/* Project Details */}
-              <Stack spacing={4}>
-                {/* Description */}
-                <Box>
-                  <SectionLabel>Descrição de projeto:</SectionLabel>
-                  <SectionContent>
-                    {formData.description || "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do iusmod tempor incididunt ut labore et dolore magna aliqua.\n\nUt enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.\n\nExcepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt."}
-                  </SectionContent>
-                </Box>
-
-                {/* Location */}
-                <Box>
-                  <SectionLabel>Localização:</SectionLabel>
-                  <SectionContent>
-                    {formData.serviceType === "remote" ? "Remoto" : "Belém/PA"}
-                  </SectionContent>
-                </Box>
-
-                {/* Contact Information */}
-                <Box>
-                  <SectionLabel>Informações para contato:</SectionLabel>
-                  <SectionContent>
-                    <strong>Nome do solicitante</strong>: {formData.fullName || "Fernanda Monteiro"}
-                    <br />
-                    <strong>Telefone para contato</strong>: +55 {formData.phone || "(091) 9 1234-5678"}
-                    <br />
-                    <strong>E-mail</strong>: {formData.email || "fernandamonteiro@email.com.br"}
-                  </SectionContent>
-                </Box>
-              </Stack>
-
-              <Divider sx={{ my: 4, borderColor: "#B0C7E6" }} />
-
-              {/* Skills */}
-              <Box>
-                <SectionLabel>Habilidades desejadas</SectionLabel>
-                <Stack direction="row" spacing={2} sx={{ mt: 2 }}>
-                  {getSkillNames().map((skillName, index) => (
-                    <SkillChip key={index} label={skillName} />
-                  ))}
-                </Stack>
-              </Box>
+    <Box>
+      {/* Project Preview - Single Card with Sidebar */}
+      <ProjectContainer elevation={0}>
+        <Box sx={{ display: "flex", gap: "64px" }}>
+          {/* Main Content */}
+          <Box sx={{ flex: 1 }}>
+            {/* Project Header */}
+            <Box sx={{ mb: 4 }}>
+              <ProjectTitle>{formData.title || "Título do projeto aqui"}</ProjectTitle>
+              <ProjectDate>{getCurrentDate()}</ProjectDate>
             </Box>
 
-            {/* Info Sidebar */}
-            <InfoSidebar>
+            {/* Project Details */}
+            <Stack spacing={4}>
+              {/* Description */}
               <Box>
-                <InfoTitle>Informações extras</InfoTitle>
-                
-                <Stack spacing={2}>
-                  <InfoRow>
-                    <InfoLabel>Categoria:</InfoLabel>
-                    <InfoValue>
-                      {freelancerTypes.find(type => type.id === formData.freelancerTypeId)?.name || "Desenvolvimento"}
-                    </InfoValue>
-                  </InfoRow>
+                <SectionLabel>Descrição de projeto:</SectionLabel>
+                <SectionContent>
+                  {formData.description || "Descrição do projeto será exibida aqui..."}
+                </SectionContent>
+              </Box>
 
-                  <InfoRow>
-                    <InfoLabel>Subcategoria:</InfoLabel>
-                    <InfoValue>Sites</InfoValue>
-                  </InfoRow>
+              {/* Location */}
+              <Box>
+                <SectionLabel>Localização:</SectionLabel>
+                <SectionContent>
+                  {formData.serviceType === "remote" ? "Remoto" : "Belém/PA"}
+                </SectionContent>
+              </Box>
 
-                  <InfoRow>
-                    <InfoLabel>Orçamento:</InfoLabel>
-                    <InfoValue>{formatBudget()}</InfoValue>
-                  </InfoRow>
+              {/* Contact Information */}
+              <Box>
+                <SectionLabel>Informações para contato:</SectionLabel>
+                <SectionContent>
+                  <strong>Nome do solicitante</strong>: {formData.fullName || "Nome não informado"}
+                  <br />
+                  <strong>Telefone para contato</strong>: +55 {formData.phone || "Telefone não informado"}
+                  <br />
+                  <strong>E-mail</strong>: {formData.email || "Email não informado"}
+                </SectionContent>
+              </Box>
+            </Stack>
 
-                  <InfoRow>
-                    <InfoLabel>Prazo:</InfoLabel>
-                    <InfoValue>
-                      {formData.deadline ? deadlineMap[formData.deadline] : "A combinar"}
-                    </InfoValue>
-                  </InfoRow>
-                </Stack>
+            <Divider sx={{ my: 4, borderColor: "#B0C7E6" }} />
 
-                {(formData.files && formData.files.length > 0) || true && (
-                  <Box sx={{ mt: 2, textAlign: "center" }}>
-                    <AttachmentsLink onClick={handleViewAttachments}>
-                      Ver anexos do projeto
-                    </AttachmentsLink>
-                  </Box>
+            {/* Skills */}
+            <Box>
+              <SectionLabel>Habilidades desejadas</SectionLabel>
+              <Stack direction="row" spacing={2} sx={{ mt: 2 }}>
+                {getSkillNames().length > 0 ? (
+                  getSkillNames().map((skillName, index) => (
+                    <SkillChip key={index} label={skillName} />
+                  ))
+                ) : (
+                  <Typography color="textSecondary">Nenhuma habilidade selecionada</Typography>
                 )}
-              </Box>
-
-              <Box sx={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                <ConnectButton startIcon={<Group />}>
-                  Conectar Lead
-                </ConnectButton>
-                
-                <Divider sx={{ borderColor: "#B0C7E6" }} />
-                
-                <QuestionText>Dúvidas? Faça uma pergunta</QuestionText>
-              </Box>
-            </InfoSidebar>
+              </Stack>
+            </Box>
           </Box>
-        </ProjectContainer>
 
-        {/* Bottom Description */}
-        <BottomDescription>
-          Ao clicar em 'Publicar Projeto', seu pedido será encaminhado para
-          profissionais qualificados em sua região, que entrarão em contato para
-          apresentar seus orçamentos.
-        </BottomDescription>
+          {/* Info Sidebar */}
+          <InfoSidebar>
+            <Box>
+              <InfoTitle>Informações extras</InfoTitle>
+              
+              <Stack spacing={2}>
+                <InfoRow>
+                  <InfoLabel>Categoria:</InfoLabel>
+                  <InfoValue>
+                    {freelancerTypes.find(type => type.id === formData.freelancerTypeId)?.name || "Não selecionada"}
+                  </InfoValue>
+                </InfoRow>
 
-        {/* Action Buttons */}
-        <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <InfoRow>
+                  <InfoLabel>Orçamento:</InfoLabel>
+                  <InfoValue>{formatBudget()}</InfoValue>
+                </InfoRow>
+
+                <InfoRow>
+                  <InfoLabel>Prazo:</InfoLabel>
+                  <InfoValue>
+                    {formData.deadline ? deadlineMap[formData.deadline] : "Não informado"}
+                  </InfoValue>
+                </InfoRow>
+              </Stack>
+
+              {(formData.files && formData.files.length > 0) && (
+                <Box sx={{ mt: 2, textAlign: "center" }}>
+                  <AttachmentsLink onClick={handleViewAttachments}>
+                    Ver anexos do projeto ({formData.files.length})
+                  </AttachmentsLink>
+                </Box>
+              )}
+            </Box>
+
+            <Box sx={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+              <ConnectButton startIcon={<Group />}>
+                Conectar Lead
+              </ConnectButton>
+              
+              <Divider sx={{ borderColor: "#B0C7E6" }} />
+              
+              <QuestionText>Dúvidas? Faça uma pergunta</QuestionText>
+            </Box>
+          </InfoSidebar>
+        </Box>
+      </ProjectContainer>
+
+      {/* Bottom Description */}
+      <BottomDescription>
+        Ao clicar em 'Publicar Projeto', seu pedido será encaminhado para
+        profissionais qualificados em sua região, que entrarão em contato para
+        apresentar seus orçamentos.
+      </BottomDescription>
+
+      {/* Action Buttons */}
+      <Stack direction="row" justifyContent="space-between" alignItems="center">
+        <ActionButton 
+          buttonVariant="secondary" 
+          onClick={handleDiscardProject}
+          startIcon={<Delete />}
+        >
+          Descartar projeto
+        </ActionButton>
+
+        <Stack direction="row" spacing={2}>
           <ActionButton 
-            buttonVariant="secondary" 
-            onClick={handleDiscardProject}
-            startIcon={<Delete />}
+            buttonVariant="edit" 
+            onClick={onEdit}
+            startIcon={<Edit />}
           >
-            Descartar projeto
+            Editar projeto
           </ActionButton>
           
           <ActionButton 
@@ -484,7 +472,7 @@ export default function DetailsPreviewProject() {
             {isSubmitting ? "Publicando..." : "Publicar projeto"}
           </ActionButton>
         </Stack>
-      </Box>
-    </DashboardLayout>
+      </Stack>
+    </Box>
   );
 }

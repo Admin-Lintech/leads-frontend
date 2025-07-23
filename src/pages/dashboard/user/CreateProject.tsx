@@ -1,5 +1,4 @@
 import {
-  Autocomplete,
   Box,
   Button,
   Chip,
@@ -13,7 +12,6 @@ import {
   TextField,
   Typography,
   alpha,
-  styled,
 } from "@mui/material";
 import {
   Add,
@@ -40,6 +38,7 @@ import {
   addFile,
   removeFile as removeFileAction,
   setSubmitting,
+  setCurrentStep,
 } from "@/stores/project/projectSlice";
 import { getFreelancerTypes, type FreelancerType, type Skill } from "@/api/jobsApi";
 import {
@@ -48,7 +47,12 @@ import {
   SectionTitle,
   StyledAutocomplete,
   StyledTextField,
+  SkillChip,
+  FileUploadBox,
+  ServiceTypeButton,
+  UploadButton,
 } from "@/components/projects/styles";
+import ProjectPreview from "@/components/projects/ProjectPreview";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
@@ -66,7 +70,7 @@ const countryOptions = [
 export default function CreateProject() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { formData, isSubmitting } = useAppSelector((state) => state.project);
+  const { formData, isSubmitting, currentStep } = useAppSelector((state) => state.project);
 
   const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
   const [availableSkills, setAvailableSkills] = useState<Skill[]>([]);
@@ -253,16 +257,20 @@ export default function CreateProject() {
   const onSubmit = async (data: CreateProjectFormData) => {
     try {
       dispatch(setSubmitting(true));
-      // Atualizar os dados no Redux antes de navegar
+      // Atualizar os dados no Redux antes de ir para o preview
       dispatch(updateFormData(data));
 
-      // Navegar para a página de pré-visualização
-      navigate("/dashboard/projetos/preview");
+      // Mudar para o step de preview
+      dispatch(setCurrentStep("preview"));
     } catch (error) {
       console.error("Erro ao processar projeto:", error);
     } finally {
       dispatch(setSubmitting(false));
     }
+  };
+
+  const handleEditProject = () => {
+    dispatch(setCurrentStep("form"));
   };
 
   const handleGoBack = () => {
@@ -299,20 +307,23 @@ export default function CreateProject() {
           </Button>
         </Box>
 
-        {/* Header */}
-        <Box sx={{ textAlign: "left", mb: 5 }}>
-          <PageTitle>Crie seu projeto</PageTitle>
-          <Typography
-            sx={{
-              fontSize: "24px",
-              fontWeight: 700,
-              color: "#001A3D",
-              textAlign: "left",
-            }}
-          >
-            Descreva seu projeto e encontre o profissional ideal!
-          </Typography>
-        </Box>
+        {/* Renderização condicional baseada no step atual */}
+        {currentStep === "form" ? (
+          <>
+            {/* Header */}
+            <Box sx={{ textAlign: "left", mb: 5 }}>
+              <PageTitle>Crie seu projeto</PageTitle>
+              <Typography
+                sx={{
+                  fontSize: "24px",
+                  fontWeight: 700,
+                  color: "#001A3D",
+                  textAlign: "left",
+                }}
+              >
+                Descreva seu projeto e encontre o profissional ideal!
+              </Typography>
+            </Box>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           {/* Seção 1: Qual serviço você precisa? */}
@@ -337,7 +348,7 @@ export default function CreateProject() {
                   name="freelancerTypeId"
                   control={control}
                   render={({ field: { onChange, value } }) => (
-                    <StyledAutocomplete
+                    <StyledAutocomplete<FreelancerType>
                       value={freelancerTypes.find((type) => type.id === value) || null}
                       onChange={(_, newValue) => {
                         onChange(newValue?.id || undefined);
@@ -484,7 +495,7 @@ export default function CreateProject() {
             {/* Seção de Habilidades (full width abaixo) */}
             <Box sx={{ mt: 3 }}>
               <FieldLabel>Habilidades desejadas (mínimo 2)*</FieldLabel>
-              <StyledAutocomplete
+              <StyledAutocomplete<Skill>
                 value={null}
                 inputValue={skillFilter}
                 onInputChange={(_, newInputValue) => {
@@ -840,6 +851,32 @@ export default function CreateProject() {
             </Button>
           </Stack>
         </form>
+          </>
+        ) : (
+          // Step de Preview
+          <>
+            {/* Header */}
+            <Box sx={{ textAlign: "left", mb: 5 }}>
+              <PageTitle>Detalhes do projeto</PageTitle>
+              <Typography
+                sx={{
+                  fontSize: "24px",
+                  fontWeight: 700,
+                  color: "#001A3D",
+                  textAlign: "left",
+                }}
+              >
+                Os detalhes e especificações do seu projeto serão vistos desta forma
+                após a conexão do profissional.
+              </Typography>
+            </Box>
+
+            <Divider sx={{ mb: 5, borderColor: "#B0C7E6" }} />
+
+            {/* Componente de Preview */}
+            <ProjectPreview onEdit={handleEditProject} />
+          </>
+        )}
       </Box>
     </DashboardLayout>
   );

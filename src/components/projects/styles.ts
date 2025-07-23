@@ -1,5 +1,5 @@
 import type { CustomPalette } from "@/theme/palette";
-import { alpha, Autocomplete, Box, Chip, styled, TextField, Typography } from "@mui/material";
+import { alpha, Autocomplete, Box, Chip, styled, TextField, Typography, Button } from "@mui/material";
 
 export const StyledTextField = styled(TextField)(({ theme }) => ({
   backgroundColor: "#FCFDFF",
@@ -116,5 +116,42 @@ export const StyledAutocomplete = styled(Autocomplete)(({ theme }) => ({
   },
   "& .MuiAutocomplete-popupIndicator": {
     color: theme.palette.primary.main,
+  },
+}));
+
+export const ServiceTypeButton = styled(Button, {
+  shouldForwardProp: (prop) => prop !== 'selected',
+})<{ selected?: boolean }>(({ theme, selected }) => ({
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
+  gap: "12px",
+  padding: "24px",
+  borderRadius: "12px",
+  border: `2px solid ${selected ? theme.palette.primary.main : "#B0C7E6"}`,
+  backgroundColor: selected ? alpha(theme.palette.primary.main, 0.1) : "#FCFDFF",
+  color: selected ? theme.palette.primary.main : "#002C68",
+  textTransform: "none",
+  fontSize: "16px",
+  fontWeight: 500,
+  minHeight: "120px",
+  width: "100%",
+  "&:hover": {
+    backgroundColor: selected ? alpha(theme.palette.primary.main, 0.15) : alpha("#B0C7E6", 0.1),
+    borderColor: theme.palette.primary.main,
+  },
+}));
+
+export const UploadButton = styled(Button)(({ theme }) => ({
+  background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, #001E47 100%)`,
+  color: "#FCFDFF",
+  borderRadius: "12px",
+  textTransform: "none",
+  fontSize: "16px",
+  fontWeight: 400,
+  padding: "12px 24px",
+  border: "1px solid #E6EDF7",
+  "&:hover": {
+    background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
   },
 }));

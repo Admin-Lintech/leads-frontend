@@ -18,6 +18,7 @@ export interface ProjectState {
   formData: ProjectFormData;
   isSubmitting: boolean;
   error: string | null;
+  currentStep: "form" | "preview";
 }
 
 const initialState: ProjectState = {
@@ -36,6 +37,7 @@ const initialState: ProjectState = {
   },
   isSubmitting: false,
   error: null,
+  currentStep: "form",
 };
 
 const projectSlice = createSlice({
@@ -69,10 +71,14 @@ const projectSlice = createSlice({
     setError: (state, action: PayloadAction<string | null>) => {
       state.error = action.payload;
     },
+    setCurrentStep: (state, action: PayloadAction<"form" | "preview">) => {
+      state.currentStep = action.payload;
+    },
     resetForm: (state) => {
       state.formData = initialState.formData;
       state.isSubmitting = false;
       state.error = null;
+      state.currentStep = "form";
     },
   },
 });
@@ -86,6 +92,7 @@ export const {
   removeFile,
   setSubmitting,
   setError,
+  setCurrentStep,
   resetForm,
 } = projectSlice.actions;
 
