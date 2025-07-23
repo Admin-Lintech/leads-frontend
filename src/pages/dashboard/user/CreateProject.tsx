@@ -28,171 +28,29 @@ import { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { CustomPalette } from "../../../theme/palette";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { createProjectSchema } from "@/schemas/projects/project";
 import { useAppDispatch, useAppSelector } from "@/stores";
-import { 
-  updateFormData, 
-  setFormField, 
-  addSkill, 
+import {
+  updateFormData,
+  setFormField,
+  addSkill,
   removeSkill as removeSkillAction,
   addFile,
   removeFile as removeFileAction,
-  setSubmitting 
+  setSubmitting,
 } from "@/stores/project/projectSlice";
 import { getFreelancerTypes, type FreelancerType, type Skill } from "@/api/jobsApi";
+import {
+  FieldLabel,
+  PageTitle,
+  SectionTitle,
+  StyledAutocomplete,
+  StyledTextField,
+} from "@/components/projects/styles";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
-
-// Styled Components
-const StyledTextField = styled(TextField)(({ theme }) => ({
-  backgroundColor: "#FCFDFF",
-  borderRadius: "12px",
-  
-  "& .MuiOutlinedInput-root": {
-    borderRadius: "12px",
-    backgroundColor: "#FCFDFF",
-    borderColor: "#B0C7E6",
-    fontSize: "16px",
-    padding: "4px 0",
-  },
-  "& .MuiOutlinedInput-input": {
-    color: theme.palette.primary.main,
-    padding: "16px 14px",
-    "&::placeholder": {
-      color: (theme.palette as CustomPalette).blue.placeholder,
-      opacity: 1,
-    },
-  },
-  "& .MuiInputBase-multiline": {
-    padding: "16px 14px",
-  },
-}));
-
-const StyledSelect = styled(TextField)(({ theme }) => ({
-  backgroundColor: "#FCFDFF",
-  borderRadius: "12px",
-  
-  "& .MuiOutlinedInput-root": {
-    borderRadius: "12px",
-    backgroundColor: "#FCFDFF",
-    borderColor: "#B0C7E6",
-    fontSize: "16px",
-  },
-  "& .MuiOutlinedInput-input": {
-    padding: "16px 14px",
-  },
-  "& .MuiSelect-select": {
-    color: theme.palette.primary.main,
-    padding: "16px 14px",
-  },
-}));
-
-const FieldLabel = styled(Typography)(() => ({
-  fontWeight: 400,
-  fontSize: "20px",
-  color: "#002C68",
-  marginBottom: "12px",
-}));
-
-const SectionTitle = styled(Typography)(({ theme }) => ({
-  fontWeight: 700,
-  fontSize: "24px",
-  color: theme.palette.primary.main,
-  marginBottom: "24px",
-}));
-
-const PageTitle = styled(Typography)(({ theme }) => ({
-  fontWeight: 900,
-  fontSize: "42px",
-  color: theme.palette.primary.main,
-  textAlign: "left",
-  marginBottom: "8px",
-}));
-
-const FileUploadBox = styled(Box)(({ theme }) => ({
-  backgroundColor: "#E6EDF7",
-  border: "1px solid #B0C7E6",
-  borderRadius: "12px",
-  padding: "40px 24px",
-  display: "flex",
-  flexDirection: "column",
-  alignItems: "center",
-  gap: "16px",
-  cursor: "pointer",
-  transition: "all 0.3s ease",
-  minHeight: "140px",
-  "&:hover": {
-    backgroundColor: alpha("#E6EDF7", 0.8),
-  },
-}));
-
-const UploadButton = styled(Button)(({ theme }) => ({
-  background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, #001E47 100%)`,
-  color: "#FCFDFF",
-  borderRadius: "12px",
-  textTransform: "none",
-  fontSize: "16px",
-  fontWeight: 400,
-  padding: "24px",
-  minWidth: "200px",
-  border: "1px solid #E6EDF7",
-  "&:hover": {
-    background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
-  },
-}));
-
-const SkillChip = styled(Chip)(({ theme }) => ({
-  backgroundColor: theme.palette.primary.main,
-  color: "#FCFDFF",
-  borderRadius: "8px",
-  "& .MuiChip-deleteIcon": {
-    color: "#FCFDFF",
-  },
-}));
-
-const StyledAutocomplete = styled(Autocomplete)(({ theme }) => ({
-  "& .MuiOutlinedInput-root": {
-    borderRadius: "12px",
-    backgroundColor: "#FCFDFF",
-    borderColor: "#B0C7E6",
-    fontSize: "16px",
-    padding: "4px 14px",
-    "& .MuiOutlinedInput-input": {
-      color: theme.palette.primary.main,
-      padding: "12px 0",
-      "&::placeholder": {
-        color: (theme.palette as CustomPalette).blue.placeholder,
-        opacity: 1,
-      },
-    },
-  },
-  "& .MuiAutocomplete-endAdornment": {
-    right: "14px",
-  },
-  "& .MuiAutocomplete-clearIndicator": {
-    color: theme.palette.primary.main,
-  },
-  "& .MuiAutocomplete-popupIndicator": {
-    color: theme.palette.primary.main,
-  },
-}));
-
-const ServiceTypeButton = styled(Button)<{ selected?: boolean }>(({ theme, selected }) => ({
-  padding: "16px 32px",
-  borderRadius: "12px",
-  textTransform: "none",
-  fontWeight: 400,
-  fontSize: "20px",
-  border: selected ? `1px solid ${theme.palette.primary.main}` : "1px solid #B0C7E6",
-  backgroundColor: selected ? "#FCFDFF" : "#E6EDF7",
-  color: selected ? theme.palette.primary.main : "#567BAD",
-  "&:hover": {
-    backgroundColor: selected ? "#FCFDFF" : alpha("#E6EDF7", 0.8),
-  },
-}));
 
 const countryOptions = [
   { code: "+55", country: "BR" },
@@ -209,7 +67,7 @@ export default function CreateProject() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { formData, isSubmitting } = useAppSelector((state) => state.project);
-  
+
   const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
   const [availableSkills, setAvailableSkills] = useState<Skill[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -220,8 +78,8 @@ export default function CreateProject() {
   // Função para aplicar máscara de telefone
   const formatPhoneNumber = (value: string) => {
     // Remove tudo que não é número
-    const cleanValue = value.replace(/\D/g, '');
-    
+    const cleanValue = value.replace(/\D/g, "");
+
     // Aplica a máscara (99) 9 9999-9999
     if (cleanValue.length <= 2) {
       return cleanValue;
@@ -230,49 +88,58 @@ export default function CreateProject() {
     } else if (cleanValue.length <= 7) {
       return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(3)}`;
     } else {
-      return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(3, 7)}-${cleanValue.slice(7, 11)}`;
+      return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(
+        3,
+        7
+      )}-${cleanValue.slice(7, 11)}`;
     }
   };
 
   // Função para formatar valor monetário
   const formatCurrency = (value: string) => {
     // Remove tudo que não é número
-    const cleanValue = value.replace(/\D/g, '');
-    
-    if (!cleanValue) return '';
-    
+    const cleanValue = value.replace(/\D/g, "");
+
+    if (!cleanValue) return "";
+
     // Converte para número e divide por 100 para ter os centavos
     const numericValue = parseInt(cleanValue) / 100;
-    
+
     // Formata como moeda brasileira
-    return numericValue.toLocaleString('pt-BR', {
-      style: 'currency',
-      currency: 'BRL'
+    return numericValue.toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
     });
   };
 
-  const handlePhoneChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, onChange: (value: string) => void) => {
+  const handlePhoneChange = (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    onChange: (value: string) => void
+  ) => {
     const { value } = event.target;
     const formattedValue = formatPhoneNumber(value);
     onChange(formattedValue);
-    dispatch(setFormField({ field: 'phone', value: formattedValue }));
+    dispatch(setFormField({ field: "phone", value: formattedValue }));
   };
 
-  const handleBudgetChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, onChange: (value: number) => void) => {
+  const handleBudgetChange = (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    onChange: (value: number) => void
+  ) => {
     const { value } = event.target;
     // Remove tudo que não é número
-    const cleanValue = value.replace(/\D/g, '');
-    
+    const cleanValue = value.replace(/\D/g, "");
+
     if (!cleanValue) {
       onChange(0);
-      dispatch(setFormField({ field: 'budget', value: 0 }));
+      dispatch(setFormField({ field: "budget", value: 0 }));
       return;
     }
-    
+
     // Converte para número dividindo por 100 (para considerar centavos)
     const numericValue = parseInt(cleanValue) / 100;
     onChange(numericValue);
-    dispatch(setFormField({ field: 'budget', value: numericValue }));
+    dispatch(setFormField({ field: "budget", value: numericValue }));
   };
 
   const {
@@ -309,10 +176,10 @@ export default function CreateProject() {
         setLoading(true);
         const types = await getFreelancerTypes();
         setFreelancerTypes(types);
-        
+
         // Extrair todas as skills disponíveis
         const allSkills: Skill[] = [];
-        types.forEach(type => {
+        types.forEach((type) => {
           allSkills.push(...type.skills);
         });
         setAvailableSkills(allSkills);
@@ -329,15 +196,15 @@ export default function CreateProject() {
   // Atualizar skills disponíveis quando categoria muda
   useEffect(() => {
     if (watchedFreelancerTypeId) {
-      const selectedType = freelancerTypes.find(type => type.id === watchedFreelancerTypeId);
+      const selectedType = freelancerTypes.find((type) => type.id === watchedFreelancerTypeId);
       if (selectedType) {
         setAvailableSkills(selectedType.skills);
         // Limpar skills selecionadas que não pertencem a esta categoria
-        const validSkills = formData.skills.filter(skillId => 
-          selectedType.skills.some(skill => skill.id === skillId)
+        const validSkills = formData.skills.filter((skillId) =>
+          selectedType.skills.some((skill) => skill.id === skillId)
         );
         if (validSkills.length !== formData.skills.length) {
-          dispatch(setFormField({ field: 'skills', value: validSkills }));
+          dispatch(setFormField({ field: "skills", value: validSkills }));
           setValue("skills", validSkills);
         }
       }
@@ -361,14 +228,14 @@ export default function CreateProject() {
 
   const handleRemoveSkill = (skillToRemove: number) => {
     dispatch(removeSkillAction(skillToRemove));
-    const newSkills = formData.skills.filter(skillId => skillId !== skillToRemove);
+    const newSkills = formData.skills.filter((skillId) => skillId !== skillToRemove);
     setValue("skills", newSkills);
   };
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
       const newFiles = Array.from(event.target.files);
-      newFiles.forEach(file => {
+      newFiles.forEach((file) => {
         if (formData.files.length < 5) {
           dispatch(addFile(file));
         }
@@ -388,7 +255,7 @@ export default function CreateProject() {
       dispatch(setSubmitting(true));
       // Atualizar os dados no Redux antes de navegar
       dispatch(updateFormData(data));
-      
+
       // Navegar para a página de pré-visualização
       navigate("/dashboard/projetos/preview");
     } catch (error) {
@@ -451,7 +318,7 @@ export default function CreateProject() {
           {/* Seção 1: Qual serviço você precisa? */}
           <Box sx={{ mb: 5 }}>
             <SectionTitle>Qual serviço você precisa?</SectionTitle>
-            
+
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 6 }}>
                 <FieldLabel>Título do projeto*</FieldLabel>
@@ -463,7 +330,7 @@ export default function CreateProject() {
                   helperText={errors.title?.message}
                 />
               </Grid>
-              
+
               <Grid size={{ xs: 12, md: 6 }}>
                 <FieldLabel>Estou procurando por...*</FieldLabel>
                 <Controller
@@ -471,7 +338,7 @@ export default function CreateProject() {
                   control={control}
                   render={({ field: { onChange, value } }) => (
                     <StyledAutocomplete
-                      value={freelancerTypes.find(type => type.id === value) || null}
+                      value={freelancerTypes.find((type) => type.id === value) || null}
                       onChange={(_, newValue) => {
                         onChange(newValue?.id || undefined);
                       }}
@@ -522,7 +389,7 @@ export default function CreateProject() {
           {/* Seção 2: Conte-nos mais sobre o seu projeto */}
           <Box sx={{ mb: 5 }}>
             <SectionTitle>Conte-nos mais sobre o seu projeto.</SectionTitle>
-            
+
             <Grid container spacing={3}>
               {/* Coluna Esquerda - Descrição */}
               <Grid size={{ xs: 12, md: 6 }}>
@@ -586,7 +453,7 @@ export default function CreateProject() {
                     </UploadButton>
                     <Typography
                       variant="body2"
-                      sx={{ 
+                      sx={{
                         color: (theme) => theme.palette.primary.main,
                         fontSize: "14px",
                         textAlign: "center",
@@ -629,7 +496,7 @@ export default function CreateProject() {
                     setSkillFilter("");
                   }
                 }}
-                options={availableSkills.filter(skill => !formData.skills.includes(skill.id))}
+                options={availableSkills.filter((skill) => !formData.skills.includes(skill.id))}
                 getOptionLabel={(option) => option.name}
                 filterOptions={(options, { inputValue }) =>
                   options.filter((option) =>
@@ -639,7 +506,11 @@ export default function CreateProject() {
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    placeholder={watchedFreelancerTypeId ? "Ex.: Instalação Elétrica, Manutenção..." : "Selecione uma categoria primeiro"}
+                    placeholder={
+                      watchedFreelancerTypeId
+                        ? "Ex.: Instalação Elétrica, Manutenção..."
+                        : "Selecione uma categoria primeiro"
+                    }
                     disabled={!watchedFreelancerTypeId}
                     sx={{
                       backgroundColor: "#FCFDFF",
@@ -664,7 +535,7 @@ export default function CreateProject() {
               {formData.skills.length > 0 && (
                 <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
                   {formData.skills.map((skillId) => {
-                    const skill = availableSkills.find(s => s.id === skillId);
+                    const skill = availableSkills.find((s) => s.id === skillId);
                     return skill ? (
                       <SkillChip
                         key={skillId}
@@ -676,7 +547,7 @@ export default function CreateProject() {
                   })}
                 </Stack>
               )}
-              
+
               {errors.skills && (
                 <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
                   {errors.skills.message}
@@ -690,16 +561,12 @@ export default function CreateProject() {
           {/* Seção 3: Prazo */}
           <Box sx={{ mb: 5 }}>
             <SectionTitle>Qual sua preferência de prazo?</SectionTitle>
-            
+
             <Controller
               name="deadline"
               control={control}
               render={({ field }) => (
-                <RadioGroup
-                  {...field}
-                  row
-                  sx={{ gap: 3, justifyContent: "space-between" }}
-                >
+                <RadioGroup {...field} row sx={{ gap: 3, justifyContent: "space-between" }}>
                   <FormControlLabel
                     value="asap"
                     control={<Radio />}
@@ -739,7 +606,7 @@ export default function CreateProject() {
           {/* Seção 4: Orçamento */}
           <Box sx={{ mb: 5 }}>
             <SectionTitle>Qual é o seu orçamento para este projeto?</SectionTitle>
-            
+
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 6 }}>
                 <FieldLabel>Orçamento*</FieldLabel>
@@ -775,7 +642,7 @@ export default function CreateProject() {
           {/* Seção 5: Contato */}
           <Box sx={{ mb: 5 }}>
             <SectionTitle>Como os profissionais entrarão em contato com você?</SectionTitle>
-            
+
             <Grid container spacing={3}>
               <Grid size={{ xs: 12 }}>
                 <FieldLabel>Nome completo*</FieldLabel>
@@ -786,7 +653,7 @@ export default function CreateProject() {
                   helperText={errors.fullName?.message}
                 />
               </Grid>
-              
+
               <Grid size={{ xs: 12, md: 6 }}>
                 <FieldLabel>E-mail*</FieldLabel>
                 <StyledTextField
@@ -802,7 +669,7 @@ export default function CreateProject() {
                   }}
                 />
               </Grid>
-              
+
               <Grid size={{ xs: 12, md: 6 }}>
                 <FieldLabel>Contato*</FieldLabel>
                 <Controller
@@ -837,9 +704,10 @@ export default function CreateProject() {
                               }}
                               onClick={(e) => {
                                 e.preventDefault();
-                                const menu = document.getElementById('country-menu');
+                                const menu = document.getElementById("country-menu");
                                 if (menu) {
-                                  menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+                                  menu.style.display =
+                                    menu.style.display === "block" ? "none" : "block";
                                 }
                               }}
                             >
@@ -885,8 +753,8 @@ export default function CreateProject() {
                                   }}
                                   onClick={() => {
                                     setCountryCode(option.code);
-                                    const menu = document.getElementById('country-menu');
-                                    if (menu) menu.style.display = 'none';
+                                    const menu = document.getElementById("country-menu");
+                                    if (menu) menu.style.display = "none";
                                   }}
                                 >
                                   <span style={{ fontSize: "14px", color: "#002C68" }}>
@@ -910,7 +778,7 @@ export default function CreateProject() {
           {/* Seção 6: Tipo de serviço */}
           <Box sx={{ mb: 5 }}>
             <SectionTitle>Tipo de serviço</SectionTitle>
-            
+
             <Box>
               <FieldLabel>Onde o serviço será realizado?</FieldLabel>
               <Stack direction="row" spacing={3} sx={{ mt: 2 }}>
@@ -949,7 +817,8 @@ export default function CreateProject() {
               startIcon={<Send />}
               disabled={isSubmitting}
               sx={{
-                background: (theme) => `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+                background: (theme) =>
+                  `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
                 color: "#FCFDFF",
                 textTransform: "none",
                 fontSize: "20px",
@@ -958,7 +827,8 @@ export default function CreateProject() {
                 borderRadius: "12px",
                 minWidth: "240px",
                 "&:hover": {
-                  background: (theme) => `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.dark} 100%)`,
+                  background: (theme) =>
+                    `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.dark} 100%)`,
                 },
                 "&:disabled": {
                   background: "#B0C7E6",
