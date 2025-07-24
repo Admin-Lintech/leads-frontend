@@ -1,6 +1,5 @@
-import React from "react";
 import styles from "./Footer.module.css";
-import logo from "../../../assets/imgs/logo.svg"
+import logo from "../../../assets/imgs/logo.svg";
 
 export default function Footer() {
   return (
@@ -13,19 +12,30 @@ export default function Footer() {
               alt="Logo"
               className={styles.logo}
             />
-            <p>Conectando você aos <strong>melhores profissionais</strong> da sua região</p>
+            <p>
+              Conectando você aos <strong>melhores profissionais</strong> da sua região
+            </p>
             <div className={styles.socials}>
-              <a href="#"><i className="bi bi-instagram"></i></a>
-              <a href="#"><i className="bi bi-facebook"></i></a>
-              <a href="#"><i className="bi bi-linkedin"></i></a>
-              <a href="#"><i className="bi bi-whatsapp"></i></a>
-
+              <a href="#">
+                <i className="bi bi-instagram"></i>
+              </a>
+              <a href="#">
+                <i className="bi bi-facebook"></i>
+              </a>
+              <a href="#">
+                <i className="bi bi-linkedin"></i>
+              </a>
+              <a href="#">
+                <i className="bi bi-whatsapp"></i>
+              </a>
             </div>
           </div>
 
           <div className={`${styles.linksSection} ${styles.bloco}`}>
             <div>
-              <h4><i class="bi bi-person-check-fill"></i>Para você</h4>
+              <h4>
+                <i className="bi bi-person-check-fill"></i>Para você
+              </h4>
               <ul>
                 <li>Como funciona?</li>
                 <li>Conexões</li>
@@ -37,7 +47,9 @@ export default function Footer() {
           </div>
           <div className={`${styles.linksSection} ${styles.bloco}`}>
             <div>
-              <h4><i class="bi bi-postcard-fill"></i>Serviços</h4>
+              <h4>
+                <i className="bi bi-postcard-fill"></i>Serviços
+              </h4>
               <ul>
                 <li>Aparelhos Eletrônicos</li>
                 <li>Artes e Entretenimento</li>
@@ -49,7 +61,7 @@ export default function Footer() {
           </div>
           <div className={`${styles.linksSection} ${styles.bloco}`}>
             <div>
-              <h4 style={{ color: 'transparent' }}>*</h4>
+              <h4 style={{ color: "transparent" }}>*</h4>
               <ul>
                 <li>Gestão e Monitoramento</li>
                 <li>Informática e Telefonia</li>
@@ -62,7 +74,7 @@ export default function Footer() {
 
           <div className={`${styles.linksSection} ${styles.bloco}`}>
             <div>
-              <h4 style={{ color: 'transparent' }}>a</h4>
+              <h4 style={{ color: "transparent" }}>a</h4>
               <ul>
                 <li>Manutenção</li>
                 <li>Negócios e Administrativo</li>

@@ -23,28 +23,28 @@ import { useAppDispatch } from "../../stores";
 import { loginUser } from "../../stores/auth/authActions";
 import { showToast } from "../../stores/toast";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
+import { DashboardRoutes } from "../../router/dashboardRoutes";
 
-// Define validation schema with Zod
 const loginSchema = z.object({
   email: z.string().email("Email inválido").min(1, "Email é obrigatório"),
   password: z.string().min(6, "A senha deve ter pelo menos 6 caracteres"),
 });
 
-// Type inference from schema
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function Login() {
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      navigate("/dashboard");
-    }
-  }, []);
-
   const [areFieldsFilled, setAreFieldsFilled] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+
+  //TODO forma incorreta de verificar se o usuario já está logado
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      navigate(DashboardRoutes.DASHBOARD_HOME);
+    }
+  }, [navigate]);
 
   const {
     register,
@@ -60,24 +60,45 @@ export default function Login() {
   });
 
   watch((data) => {
-    const emailFilled = data.email!.trim() !== "";
-    const passwordFilled = data.password!.trim() !== "";
-    setAreFieldsFilled(emailFilled && passwordFilled);
+    const emailFilled = data.email?.trim() !== "";
+    const passwordFilled = data.password?.trim() !== "";
+    const bothFilled = emailFilled && passwordFilled;
+    console.log("Campos preenchidos:", { emailFilled, passwordFilled, bothFilled });
+    setAreFieldsFilled(bothFilled);
   });
 
   // Form submission handler
   const onSubmit = async (data: LoginFormData) => {
     try {
-      await dispatch(loginUser(data)).unwrap();
-      navigate("/dashboard");
-    } catch (error) {
+      const result = await dispatch(loginUser(data)).unwrap();
+      navigate(DashboardRoutes.DASHBOARD_HOME);
+    } catch (error: any) {
+      
+      let errorMessage = "Credenciais inválidas";
+      
+      if (error?.status === 401) {
+        errorMessage = "Email ou senha incorretos";
+      } else if (error?.status === 422) {
+        errorMessage = "Dados inválidos";
+      } else if (error?.status >= 500) {
+        errorMessage = "Erro no servidor. Tente novamente.";
+      } else if (!error?.status) {
+        errorMessage = "Erro de conexão. Verifique sua internet.";
+      }
+      
       dispatch(
         showToast({
-          message: "Credenciais inválidas",
+          message: errorMessage,
           severity: "error",
         })
       );
     }
+  };
+
+  // wrapper para previnir redirecionamento
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleSubmit(onSubmit)(e);
   };
 
   return (
@@ -175,7 +196,7 @@ export default function Login() {
             Encontre os melhores prestadores de serviço perto de você. Faça login e comece agora!
           </Typography>
 
-          <form onSubmit={handleSubmit(onSubmit)}>
+          <form onSubmit={handleFormSubmit} noValidate>
             <Grid
               container
               sx={{
@@ -251,7 +272,7 @@ export default function Login() {
                   type="submit"
                   fullWidth
                   variant="contained"
-                  disabled={isSubmitting || areFieldsFilled === false}
+                  disabled={isSubmitting || !areFieldsFilled}
                   sx={{
                     py: 1.5,
                     textTransform: "none",

@@ -1,9 +1,9 @@
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from "react-router-dom";
 import Home from "../pages/Home";
 import authRoutes, { AuthRoutes } from "./authRoutes";
+import dashboardRoutes from "./dashboardRoutes";
 import { useEffect } from "react";
 import { initializeCSRF } from "../api/api";
-import Dashboard from "../pages/Dashboard";
 import { Alert, Snackbar, type SnackbarCloseReason } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "../stores";
 import { hideToast } from "../stores/toast";
@@ -19,7 +19,7 @@ const router = createBrowserRouter([
        */
       {
         element: <PrivateRoute />,
-        children: [{ path: "/dashboard", element: <Dashboard /> }],
+        children: [...dashboardRoutes],
       },
     ],
   },
@@ -27,7 +27,6 @@ const router = createBrowserRouter([
 
 export default function PrivateRoute() {
   const token = localStorage.getItem("token");
-
   return token ? <Outlet /> : <Navigate to={AuthRoutes.LOGIN} replace />;
 }
 
@@ -43,10 +42,7 @@ export function AppRouter() {
   }, []);
 
   const handleClose = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
-    if (reason === "clickaway") {
-      return;
-    }
-
+    if (reason === "clickaway") return;
     dispatch(hideToast());
   };
 
