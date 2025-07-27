@@ -1,8 +1,16 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
+import { DashboardRoutes } from "../../router/dashboardRoutes";
 import styles from "./Banner.module.css";
 import logo from "@/assets/imgs/logo.svg";
 
 export default function Banner() {
+  const navigate = useNavigate();
+
+  const handleCreateProject = () => {
+    navigate(DashboardRoutes.CREATE_PROJECT);
+  };
+
   return (
     <div className={styles.banner}>
       <div className={styles.bannerContent}>
@@ -22,7 +30,7 @@ export default function Banner() {
             Otimize seu tempo | Garanta qualidade | Contrate com segurança
           </p>
           <div className={styles.actions}>
-            <button>Publicar projeto</button>
+            <button onClick={handleCreateProject}>Publicar projeto</button>
             <button>Encontrar serviços</button>
           </div>
         </div>

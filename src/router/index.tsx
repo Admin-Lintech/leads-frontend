@@ -19,7 +19,7 @@ const router = createBrowserRouter([
        */
       {
         element: <PrivateRoute />,
-        children: [{ path: "/dashboard", children: [...dashboardRoutes] }],
+        children: [...dashboardRoutes],
       },
     ],
   },

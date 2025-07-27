@@ -1,4 +1,9 @@
-import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from "axios";
+import axios, {
+  type AxiosInstance,
+  type AxiosRequestConfig,
+  type Axios,
+  type AxiosResponse,
+} from "axios";
 
 // Base URL da API - ajuste conforme seu backend
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
@@ -34,7 +39,7 @@ const getCSRFToken = (): string | null => {
 
 // Interceptor de requisição - adiciona token e CSRF token automaticamente
 apiClient.interceptors.request.use(
-  async (config: AxiosRequestConfig) => {
+  async (config: any) => {
     const token = localStorage.getItem("token");
     const csrfToken = getCSRFToken();
 
@@ -79,7 +84,8 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem("token");
       // Redirecionar para login se necessário
-      window.location.href = "/login";
+      // todo TOTALMENTE DESNCESSARIO, reavaliar novamente essa logica
+      // window.location.href = "/login";
     }
 
     // Se erro de CSRF (419 no Laravel)

@@ -1,18 +1,26 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { DashboardRoutes } from "../../../../router/dashboardRoutes";
 
 import styles from "./ProfileImage.module.css";
 
 export default function ProfileImage() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     pesquisa: "",
   });
 
-  const handleChange = (e) => {
+  // tipagem any de forma implicita
+  const handleChange = (e: any) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleCreateProject = () => {
+    navigate(DashboardRoutes.CREATE_PROJECT);
   };
 
   return (
@@ -53,7 +61,9 @@ export default function ProfileImage() {
             <u>Belém</u>
           </span>{" "}
         </p>
-        <button className={styles.createProject}>+ Publicar projeto</button>
+        <button className={styles.createProject} onClick={handleCreateProject}>
+          + Publicar projeto
+        </button>
       </section>
     </>
   );

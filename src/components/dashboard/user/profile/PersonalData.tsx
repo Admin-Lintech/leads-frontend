@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import {
   Box,
@@ -18,6 +18,7 @@ import {
 import { Edit, Phone } from "@mui/icons-material";
 import { IMaskInput } from "react-imask";
 
+// Tipagem do formulário
 interface FormData {
   cnpj: string;
   companyName: string;
@@ -31,6 +32,7 @@ interface FormData {
   state: string;
 }
 
+// Componente de input com máscara
 interface MaskedInputProps {
   onChange: (event: { target: { name: string; value: string } }) => void;
   name: string;
@@ -49,12 +51,17 @@ const MaskedInput = ({ onChange, name, mask, value, ...other }: MaskedInputProps
   );
 };
 
-export default function PersonalData() {
+// Props do componente principal
+type PersonalDataProps = {
+  user: any; // Substitua por uma interface exata se tiver
+};
+
+export default function PersonalData({ user }: PersonalDataProps) {
   const [formData, setFormData] = useState<FormData>({
-    cnpj: "12.345.678/0001-95",
-    companyName: "Herick Marra",
-    email: "email@gmail.com",
-    contact: "(61) 9 96445487",
+    cnpj: "",
+    companyName: "",
+    email: "",
+    contact: "",
     zipCode: "",
     address: "",
     number: "",
@@ -63,8 +70,33 @@ export default function PersonalData() {
     state: "",
   });
 
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        cnpj: user.document || "",
+        companyName: user.name || "",
+        email: user.email || "",
+        contact: user.contact || "",
+        zipCode: user.zipCode || "",
+        address: user.address || "",
+        number: user.number || "",
+        complement: user.complement || "",
+        city: user.city || "",
+        state: user.state || "",
+      });
+    }
+  }, [user]);
+
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleMaskedChange = (event: { target: { name: string; value: string } }) => {
+    const { name, value } = event.target;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
@@ -82,8 +114,8 @@ export default function PersonalData() {
       sx={{
         p: 3,
         mb: 4,
-        border: "1px solid",
-        borderColor: "divider",
+        border: "1px solid transparent",
+        borderColor: "transparent",
         borderRadius: 2,
       }}
     >
@@ -96,11 +128,11 @@ export default function PersonalData() {
             fontWeight: 600,
           }}
         >
-          Personal Data
+          Dados pessoais
         </Typography>
         <Stack direction="row" alignItems="center" spacing={1}>
           <Typography variant="body2" sx={{ color: "text.secondary" }}>
-            Edit my data
+            Editar meus dados
           </Typography>
           <IconButton size="small" sx={{ color: "var(--layout-base-color)" }}>
             <Edit fontSize="small" />
@@ -123,13 +155,26 @@ export default function PersonalData() {
               onChange={handleChange}
               InputProps={{
                 inputComponent: MaskedInput as any,
-                inputProps: {
-                  mask: "00.000.000/0000-00",
+                inputProps: { mask: "00.000.000/0000-00" },
+              }}
+              helperText="Apenas números"
+              required
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
+                '& .MuiOutlinedInput-root:hover fieldset, \
+                & .MuiOutlinedInput-root.Mui-focused fieldset, \
+                & .MuiOutlinedInput-root.Mui-error fieldset': {
+                  borderColor: 'var(--layout-base-color)',
+                },
+                '& .MuiOutlinedInput-input, \
+                & .MuiInputLabel-root, \
+                & .MuiInputLabel-root.Mui-focused, \
+                & .MuiFormHelperText-root': {
+                  color: 'var(--layout-base-color)',
                 },
               }}
-              helperText="Numbers only"
-              required
             />
+
           </Grid>
 
           {/* Company Name */}
@@ -141,6 +186,20 @@ export default function PersonalData() {
               value={formData.companyName}
               onChange={handleChange}
               required
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
+                '& .MuiOutlinedInput-root:hover fieldset, \
+                & .MuiOutlinedInput-root.Mui-focused fieldset, \
+                & .MuiOutlinedInput-root.Mui-error fieldset': {
+                  borderColor: 'var(--layout-base-color)',
+                },
+                '& .MuiOutlinedInput-input, \
+                & .MuiInputLabel-root, \
+                & .MuiInputLabel-root.Mui-focused, \
+                & .MuiFormHelperText-root': {
+                  color: 'var(--layout-base-color)',
+                },
+              }}
             />
           </Grid>
 
@@ -154,6 +213,20 @@ export default function PersonalData() {
               value={formData.email}
               onChange={handleChange}
               required
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
+                '& .MuiOutlinedInput-root:hover fieldset, \
+                & .MuiOutlinedInput-root.Mui-focused fieldset, \
+                & .MuiOutlinedInput-root.Mui-error fieldset': {
+                  borderColor: 'var(--layout-base-color)',
+                },
+                '& .MuiOutlinedInput-input, \
+                & .MuiInputLabel-root, \
+                & .MuiInputLabel-root.Mui-focused, \
+                & .MuiFormHelperText-root': {
+                  color: 'var(--layout-base-color)',
+                },
+              }}
             />
           </Grid>
 
@@ -180,6 +253,20 @@ export default function PersonalData() {
                 },
               }}
               required
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
+                '& .MuiOutlinedInput-root:hover fieldset, \
+                & .MuiOutlinedInput-root.Mui-focused fieldset, \
+                & .MuiOutlinedInput-root.Mui-error fieldset': {
+                  borderColor: 'var(--layout-base-color)',
+                },
+                '& .MuiOutlinedInput-input, \
+                & .MuiInputLabel-root, \
+                & .MuiInputLabel-root.Mui-focused, \
+                & .MuiFormHelperText-root': {
+                  color: 'var(--layout-base-color)',
+                },
+              }}
             />
           </Grid>
 
@@ -200,6 +287,20 @@ export default function PersonalData() {
               placeholder="Ex. 12345-000"
               helperText="Numbers only"
               required
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
+                '& .MuiOutlinedInput-root:hover fieldset, \
+                & .MuiOutlinedInput-root.Mui-focused fieldset, \
+                & .MuiOutlinedInput-root.Mui-error fieldset': {
+                  borderColor: 'var(--layout-base-color)',
+                },
+                '& .MuiOutlinedInput-input, \
+                & .MuiInputLabel-root, \
+                & .MuiInputLabel-root.Mui-focused, \
+                & .MuiFormHelperText-root': {
+                  color: 'var(--layout-base-color)',
+                },
+              }}
             />
           </Grid>
 
@@ -213,6 +314,20 @@ export default function PersonalData() {
               onChange={handleChange}
               placeholder="Ex. Avenida Leads Negocios"
               required
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
+                '& .MuiOutlinedInput-root:hover fieldset, \
+                & .MuiOutlinedInput-root.Mui-focused fieldset, \
+                & .MuiOutlinedInput-root.Mui-error fieldset': {
+                  borderColor: 'var(--layout-base-color)',
+                },
+                '& .MuiOutlinedInput-input, \
+                & .MuiInputLabel-root, \
+                & .MuiInputLabel-root.Mui-focused, \
+                & .MuiFormHelperText-root': {
+                  color: 'var(--layout-base-color)',
+                },
+              }}
             />
           </Grid>
 
@@ -226,6 +341,20 @@ export default function PersonalData() {
               onChange={handleChange}
               placeholder="Number"
               required
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
+                '& .MuiOutlinedInput-root:hover fieldset, \
+                & .MuiOutlinedInput-root.Mui-focused fieldset, \
+                & .MuiOutlinedInput-root.Mui-error fieldset': {
+                  borderColor: 'var(--layout-base-color)',
+                },
+                '& .MuiOutlinedInput-input, \
+                & .MuiInputLabel-root, \
+                & .MuiInputLabel-root.Mui-focused, \
+                & .MuiFormHelperText-root': {
+                  color: 'var(--layout-base-color)',
+                },
+              }}
             />
           </Grid>
 
@@ -238,6 +367,20 @@ export default function PersonalData() {
               value={formData.complement}
               onChange={handleChange}
               placeholder="Apartment, room, suite, etc"
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
+                '& .MuiOutlinedInput-root:hover fieldset, \
+                & .MuiOutlinedInput-root.Mui-focused fieldset, \
+                & .MuiOutlinedInput-root.Mui-error fieldset': {
+                  borderColor: 'var(--layout-base-color)',
+                },
+                '& .MuiOutlinedInput-input, \
+                & .MuiInputLabel-root, \
+                & .MuiInputLabel-root.Mui-focused, \
+                & .MuiFormHelperText-root': {
+                  color: 'var(--layout-base-color)',
+                },
+              }}
             />
           </Grid>
 
@@ -251,18 +394,46 @@ export default function PersonalData() {
               onChange={handleChange}
               placeholder="City"
               required
+              sx={{
+                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
+                '& .MuiOutlinedInput-root:hover fieldset, \
+                & .MuiOutlinedInput-root.Mui-focused fieldset, \
+                & .MuiOutlinedInput-root.Mui-error fieldset': {
+                  borderColor: 'var(--layout-base-color)',
+                },
+                '& .MuiOutlinedInput-input, \
+                & .MuiInputLabel-root, \
+                & .MuiInputLabel-root.Mui-focused, \
+                & .MuiFormHelperText-root': {
+                  color: 'var(--layout-base-color)',
+                },
+              }}
             />
           </Grid>
 
           {/* State */}
           <Grid size={{ xs: 12, md: 4 }}>
-            <FormControl fullWidth required>
+            <FormControl fullWidth required
+            sx={{
+  '& .MuiOutlinedInput-root fieldset, \
+   & .MuiOutlinedInput-root:hover fieldset, \
+   & .MuiOutlinedInput-root.Mui-focused fieldset': {
+    borderColor: 'var(--layout-base-color)',
+  },
+  '& .MuiOutlinedInput-input, \
+   & .MuiInputLabel-root, \
+   & .MuiInputLabel-root.Mui-focused, \
+   & .MuiSelect-icon': {
+    color: 'var(--layout-base-color)',
+  },
+}}>
               <InputLabel>State</InputLabel>
               <Select
                 name="state"
                 value={formData.state}
                 onChange={(e) => handleChange(e as ChangeEvent<HTMLInputElement>)}
                 label="State"
+                
               >
                 <MenuItem value="AC">Acre</MenuItem>
                 <MenuItem value="AL">Alagoas</MenuItem>
