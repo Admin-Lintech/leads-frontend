@@ -6,6 +6,10 @@ import { Provider } from "react-redux";
 import { AppRouter } from "./router/index.tsx";
 import { ThemeProvider } from "@mui/material";
 import theme from "./theme/index.ts";
+import "dayjs/locale/pt-br";
+import dayjs from "dayjs";
+
+dayjs.locale("pt-br");
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

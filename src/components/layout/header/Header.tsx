@@ -352,6 +352,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                   fontSize: "20px",
                 },
               }}
+              onClick={() => navigate(DashboardRoutes.MANAGE_CONNECTIONS)}
             />
             <Tab
               value={HEADER_TABS.REPORTS}
