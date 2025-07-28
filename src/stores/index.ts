@@ -4,6 +4,7 @@ import { useDispatch, type TypedUseSelectorHook } from "react-redux";
 import toastReducer from "./toast";
 import headerReducer from "./layout/header";
 import projectReducer from "./project/projectSlice";
+import publishedProjectsReducer from "./publishedProjects/publishedProjectsSlice";
 import { useSelector } from "react-redux";
 
 export const store = configureStore({
@@ -12,6 +13,7 @@ export const store = configureStore({
     toast: toastReducer,
     header: headerReducer,
     project: projectReducer,
+    publishedProjects: publishedProjectsReducer,
   },
 });
 
