@@ -1,40 +1,44 @@
 import { Box, Avatar, Button, Stack } from "@mui/material";
-import { PhotoCamera, Delete } from "@mui/icons-material";
+import { useAppSelector } from "@/stores";
 
 export default function ProfileImage() {
+  const user = useAppSelector((state) => state.auth.user);
+
   return (
-    
     <Box
       sx={{
         display: "flex",
         alignItems: "center",
         p: 3,
-        mb: 4,
+        pb: 0,
       }}
     >
       <Avatar
         sx={{
-          width: 120,
-          height: 120,
+          width: 90,
+          height: 90,
           mb: 2,
-          bgcolor: "var(--layout-base-color)",
+          bgcolor: "primary.main",
           fontSize: "3rem",
           mr: "30px",
         }}
-      >
-      </Avatar>
+        src={user?.profileImage || ""}
+      ></Avatar>
 
       <Stack direction="row" spacing={2} alignItems="center">
         <Button
-          variant="contained"
+          variant="outlined"
           component="label"
-          startIcon={<PhotoCamera />}
           sx={{
-            bgcolor: "var(--layout-base-color)",
-            color: "#fff",
+            bgcolor: "transparent",
+            color: "primary.main",
             "&:hover": {
-              bgcolor: "var(--layout-base-color-dark)",
+              bgcolor: "primary.main",
+              color: "white",
             },
+            textTransform: "none",
+            textDecoration: "underline",
+            fontWeight: "bold",
           }}
         >
           Escolher Foto
@@ -42,13 +46,11 @@ export default function ProfileImage() {
         </Button>
 
         <Button
-          variant="outlined"
-          startIcon={<Delete />}
+          variant="text"
           sx={{
-            color: "var(--layout-base-color)",
-            "&:hover": {
-              backgroundColor: "rgba(220, 53, 69, 0.04)",
-            },
+            color: "primary.main",
+            bgcolor: "transparent",
+            textTransform: "none",
           }}
         >
           Remover foto

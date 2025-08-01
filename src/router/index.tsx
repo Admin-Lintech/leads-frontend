@@ -7,6 +7,7 @@ import { initializeCSRF } from "../api/api";
 import { Alert, Snackbar, type SnackbarCloseReason } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "../stores";
 import { hideToast } from "../stores/toast";
+import { fetchUser } from "@/stores/auth/authActions";
 
 const router = createBrowserRouter([
   {
@@ -39,6 +40,8 @@ export function AppRouter() {
 
   useEffect(() => {
     initializeCSRF();
+
+    dispatch(fetchUser());
   }, []);
 
   const handleClose = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {

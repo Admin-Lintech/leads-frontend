@@ -2,4 +2,20 @@ export default interface User {
   id: string;
   email: string;
   name: string;
+  profileImage?: string;
+  address: string | null;
+  city: string | null;
+  complement: string | null;
+  country: string | null;
+  created_at: string;
+  credits: number;
+  district: string | null;
+  document: string;
+  email_verified_at: string | null;
+  phone: string | null;
+  postal_code: string | null;
+  state: string | null;
+  status: boolean;
+  updated_at: string;
+  number: string | null;
 }
