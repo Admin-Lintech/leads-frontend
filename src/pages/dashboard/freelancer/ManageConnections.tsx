@@ -1,16 +1,12 @@
-import BuyDetailsCard from "@/components/dashboard/freelancer/buyConnections/BuyDetailsCard";
-import CardPaymentArea from "@/components/dashboard/freelancer/buyConnections/CardPaymentArea";
-import PixPaymentArea from "@/components/dashboard/freelancer/buyConnections/PixPaymentArea";
-import { PaymentMethodBox } from "@/components/dashboard/freelancer/buyConnections/styles";
 import { ConnectionsBox } from "@/components/dashboard/freelancer/manageConnections/styles";
+import ConnectionsChart from "@/components/dashboard/freelancer/manageConnections/chart/ConnectionsChart";
 import TransactionHistory from "@/components/dashboard/freelancer/manageConnections/TransactionHistory";
 import { useHeaderTabs } from "@/hooks/useHeaderTabs";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import type { CustomPalette } from "@/theme/palette";
-import { Box, Button, Divider, Grid, Icon, Paper, Typography } from "@mui/material";
-import { useEffect, useState } from "react";
-import { FaArrowLeft, FaCreditCard } from "react-icons/fa";
-import { MdPix } from "react-icons/md";
+import { Box, Button, Divider, Grid, Paper, Typography } from "@mui/material";
+import { useEffect } from "react";
+import { FaCreditCard } from "react-icons/fa";
 
 export default function ManageConnections() {
   const { goToConnections, resetHeader } = useHeaderTabs();
@@ -108,6 +104,8 @@ export default function ManageConnections() {
           </Grid>
         </Paper>
       </Grid>
+
+      <ConnectionsChart />
 
       <TransactionHistory />
     </DashboardLayout>

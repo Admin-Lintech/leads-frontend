@@ -74,6 +74,7 @@ const palette: CustomPaletteOptions = {
   },
   blue: {
     200: "#E6EDF7",
+    300: "#D9E4F3",
     400: "#B0C7E6",
     500: "#004AAD",
     placeholder: "#567BAD", // Placeholder color
