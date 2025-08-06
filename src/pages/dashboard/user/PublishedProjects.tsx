@@ -5,7 +5,6 @@ import {
   Stack,
   CircularProgress,
   Alert,
-  Pagination,
   Button,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
@@ -17,10 +16,12 @@ import {
   setSorting,
   setCurrentPage,
 } from "@/stores/publishedProjects/publishedProjectsSlice";
-import type { Job } from "@/api/jobsApi";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import ProjectCard from "@/components/projects/ProjectCard";
 import SortDropdown from "@/components/projects/SortDropdown";
+import ProjectFilters from "@/components/projects/ProjectFilters";
+import { useProjectFilters } from "@/hooks/useProjectFilters";
+import CustomPagination from "@/components/common/CustomPagination";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
@@ -39,6 +40,10 @@ export default function PublishedProjects() {
     perPage,
   } = useAppSelector((state) => state.publishedProjects);
 
+  const { filters, updateFilters, applyFilters } = useProjectFilters();
+
+  const filteredProjects = applyFilters(projects);
+
   // Carregar projetos na inicialização e quando parâmetros mudarem
   useEffect(() => {
     dispatch(fetchPublishedProjects({
@@ -55,7 +60,7 @@ export default function PublishedProjects() {
   };
 
   // Função para alterar página
-  const handlePageChange = (_: React.ChangeEvent<unknown>, page: number) => {
+  const handlePageChange = (page: number) => {
     dispatch(setCurrentPage(page));
     // Scroll suave para o topo
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -69,6 +74,12 @@ export default function PublishedProjects() {
   // Função para navegar para criar projeto
   const handleCreateProject = () => {
     navigate(DashboardRoutes.CREATE_PROJECT);
+  };
+
+  // Função para alterar filtros
+  const handleFiltersChange = (newFilters: typeof filters) => {
+    updateFilters(newFilters);
+    console.log("Filtros alterados:", newFilters);
   };
 
   // Renderizar conteúdo principal
@@ -129,9 +140,44 @@ export default function PublishedProjects() {
       );
     }
 
+    // Verificar se há projetos após filtragem
+    if (filteredProjects.length === 0) {
+      return (
+        <Box 
+          sx={{ 
+            textAlign: "center", 
+            py: 8,
+            backgroundColor: "#E6EDF7",
+            borderRadius: "18px",
+            border: "1px solid #B0C7E6",
+          }}
+        >
+          <Typography 
+            variant="h6" 
+            sx={{ 
+              color: "#001A3D",
+              mb: 2,
+              fontWeight: 600 
+            }}
+          >
+            Nenhum projeto encontrado
+          </Typography>
+          <Typography 
+            variant="body2" 
+            sx={{ 
+              color: "#00214E",
+              mb: 3 
+            }}
+          >
+            Tente ajustar os filtros para encontrar projetos relevantes.
+          </Typography>
+        </Box>
+      );
+    }
+
     return (
       <Stack spacing={3}>
-        {projects.map((project) => (
+        {filteredProjects.map((project) => (
           <ProjectCard
             key={project.id}
             project={project}
@@ -146,7 +192,7 @@ export default function PublishedProjects() {
     <DashboardLayout>
       <Box
         sx={{
-          maxWidth: "1136px",
+          maxWidth: "1536px",
           margin: "0 auto",
           padding: "40px 16px",
         }}
@@ -200,53 +246,49 @@ export default function PublishedProjects() {
           </Button>
         </Stack>
 
-        {/* Conteúdo principal */}
-        {renderContent()}
+        {/* Layout principal com filtros e conteúdo */}
+        <Stack direction="row" spacing={3} alignItems="flex-start">
+          <ProjectFilters
+            filters={filters}
+            onFiltersChange={handleFiltersChange}
+          />
 
-        {/* Paginação */}
-        {totalPages > 1 && !loading && !error && (
-          <Box sx={{ display: "flex", justifyContent: "center", mt: 5 }}>
-            <Pagination
-              count={totalPages}
-              page={currentPage}
-              onChange={handlePageChange}
-              size="large"
-              sx={{
-                "& .MuiPaginationItem-root": {
-                  backgroundColor: "#FCFDFF",
-                  border: "1px solid #B0C7E6",
-                  color: "#567BAD",
-                  fontWeight: 400,
-                  fontSize: "16px",
-                  "&.Mui-selected": {
-                    backgroundColor: "#E6EDF7",
-                    color: "#004AAD",
-                    fontWeight: 700,
-                  },
-                  "&:hover": {
-                    backgroundColor: "#E6EDF7",
-                  },
-                },
-              }}
-            />
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            {renderContent()}
+
+            {/* Paginação personalizada */}
+            {totalPages > 1 && !loading && !error && (
+              <Box sx={{ display: "flex", justifyContent: "center", mt: 5 }}>
+                <CustomPagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={handlePageChange}
+                  disabled={loading}
+                />
+              </Box>
+            )}
+
+            {!loading && !error && totalProjects > 0 && (
+              <Typography
+                variant="caption"
+                sx={{
+                  display: "block",
+                  textAlign: "center",
+                  mt: 2,
+                  color: "#00214E",
+                  fontSize: "14px",
+                }}
+              >
+                Mostrando {filteredProjects.length} de {totalProjects} projetos
+                {filteredProjects.length !== projects.length && (
+                  <span style={{ fontStyle: "italic", color: "#567BAD" }}>
+                    {" "}({projects.length - filteredProjects.length} filtrados)
+                  </span>
+                )}
+              </Typography>
+            )}
           </Box>
-        )}
-
-        {/* Informações da paginação */}
-        {!loading && !error && totalProjects > 0 && (
-          <Typography
-            variant="caption"
-            sx={{
-              display: "block",
-              textAlign: "center",
-              mt: 2,
-              color: "#00214E",
-              fontSize: "14px",
-            }}
-          >
-            Mostrando {projects.length} de {totalProjects} projetos
-          </Typography>
-        )}
+        </Stack>
       </Box>
     </DashboardLayout>
   );

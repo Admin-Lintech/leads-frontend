@@ -109,7 +109,7 @@ export const getFreelancerTypes = async (): Promise<FreelancerType[]> => {
 export const createJob = async (jobData: CreateJobData): Promise<CreateJobResponse> => {
   try {
     console.log("Enviando dados para API:", jobData);
-    const response = await apiClient.post<CreateJobResponse>("/jobs", jobData);
+    const response = await apiClient.post<CreateJobResponse>("/user/jobs", jobData);
     return response.data;
   } catch (error: any) {
     console.error("Erro na API createJob:", error);
