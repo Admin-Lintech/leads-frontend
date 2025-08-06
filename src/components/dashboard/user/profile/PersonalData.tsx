@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import {
   Box,
   Typography,
-  TextField,
   Grid,
   Stack,
   IconButton,
@@ -11,19 +10,22 @@ import {
   InputAdornment,
   Paper,
   FormControl,
-  InputLabel,
   Select,
   MenuItem,
+  useTheme,
 } from "@mui/material";
 import { Edit, Phone } from "@mui/icons-material";
 import { IMaskInput } from "react-imask";
+import { useAppSelector } from "@/stores";
+import { ProfileInput } from "./styles";
 
+// Tipagem do formulário
 interface FormData {
   cnpj: string;
   companyName: string;
   email: string;
-  contact: string;
-  zipCode: string;
+  phone: string;
+  postalCode: string;
   address: string;
   number: string;
   complement: string;
@@ -31,6 +33,7 @@ interface FormData {
   state: string;
 }
 
+// Componente de input com máscara
 interface MaskedInputProps {
   onChange: (event: { target: { name: string; value: string } }) => void;
   name: string;
@@ -50,18 +53,37 @@ const MaskedInput = ({ onChange, name, mask, value, ...other }: MaskedInputProps
 };
 
 export default function PersonalData() {
+  const user = useAppSelector((state) => state.auth.user);
+
   const [formData, setFormData] = useState<FormData>({
-    cnpj: "12.345.678/0001-95",
-    companyName: "Herick Marra",
-    email: "email@gmail.com",
-    contact: "(61) 9 96445487",
-    zipCode: "",
+    cnpj: "",
+    companyName: "",
+    email: "",
+    phone: "",
+    postalCode: "",
     address: "",
     number: "",
     complement: "",
     city: "",
     state: "",
   });
+
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        cnpj: user.document || "",
+        companyName: user.name || "",
+        email: user.email || "",
+        phone: user.phone || "",
+        postalCode: user.postal_code || "",
+        address: user.address || "",
+        number: user.number || "",
+        complement: user.complement || "",
+        city: user.city || "",
+        state: user.state || "",
+      });
+    }
+  }, [user]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -76,14 +98,16 @@ export default function PersonalData() {
     console.log("Form data:", formData);
   };
 
+  const theme = useTheme();
+
   return (
     <Paper
       elevation={0}
       sx={{
         p: 3,
-        mb: 4,
-        border: "1px solid",
-        borderColor: "divider",
+        mb: 2,
+        border: "1px solid transparent",
+        borderColor: "transparent",
         borderRadius: 2,
       }}
     >
@@ -92,17 +116,17 @@ export default function PersonalData() {
         <Typography
           variant="h6"
           sx={{
-            color: "var(--layout-base-color)",
+            color: "primary.main",
             fontWeight: 600,
           }}
         >
-          Personal Data
+          Dados pessoais
         </Typography>
         <Stack direction="row" alignItems="center" spacing={1}>
           <Typography variant="body2" sx={{ color: "text.secondary" }}>
-            Edit my data
+            Editar meus dados
           </Typography>
-          <IconButton size="small" sx={{ color: "var(--layout-base-color)" }}>
+          <IconButton size="small" sx={{ color: "primary.main" }}>
             <Edit fontSize="small" />
           </IconButton>
         </Stack>
@@ -115,62 +139,74 @@ export default function PersonalData() {
         <Grid container spacing={3}>
           {/* CNPJ */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <TextField
-              fullWidth
-              label="CNPJ"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              CNPJ *
+            </Typography>
+            <ProfileInput
               name="cnpj"
               value={formData.cnpj}
               onChange={handleChange}
+              variant="outlined"
               InputProps={{
                 inputComponent: MaskedInput as any,
-                inputProps: {
-                  mask: "00.000.000/0000-00",
-                },
+                inputProps: { mask: "00.000.000/0000-00" },
               }}
-              helperText="Numbers only"
               required
             />
           </Grid>
 
           {/* Company Name */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <TextField
-              fullWidth
-              label="Company Name"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Razão social *
+            </Typography>
+            <ProfileInput
               name="companyName"
               value={formData.companyName}
               onChange={handleChange}
+              variant="outlined"
               required
             />
           </Grid>
 
           {/* Email */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <TextField
-              fullWidth
-              label="Email"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Email *
+            </Typography>
+            <ProfileInput
               name="email"
               type="email"
               value={formData.email}
               onChange={handleChange}
+              variant="outlined"
               required
             />
           </Grid>
 
           {/* Contact */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <TextField
-              fullWidth
-              label="Contact"
-              name="contact"
-              value={formData.contact}
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Contato *
+            </Typography>
+            <ProfileInput
+              name="phone"
+              value={formData.phone}
               onChange={handleChange}
+              variant="outlined"
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
                     <Stack direction="row" alignItems="center" spacing={0.5}>
-                      <Phone fontSize="small" />
-                      <Typography variant="body2">+55</Typography>
+                      <Phone fontSize="small" style={{ color: theme.palette.primary.main }} />
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: "primary.main",
+                        }}
+                      >
+                        +55
+                      </Typography>
                     </Stack>
                   </InputAdornment>
                 ),
@@ -185,12 +221,15 @@ export default function PersonalData() {
 
           {/* ZIP Code */}
           <Grid size={{ xs: 12, md: 4 }}>
-            <TextField
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              CEP *
+            </Typography>
+            <ProfileInput
               fullWidth
-              label="ZIP Code"
-              name="zipCode"
-              value={formData.zipCode}
+              name="postalCode"
+              value={formData.postalCode}
               onChange={handleChange}
+              variant="outlined"
               InputProps={{
                 inputComponent: MaskedInput as any,
                 inputProps: {
@@ -198,19 +237,20 @@ export default function PersonalData() {
                 },
               }}
               placeholder="Ex. 12345-000"
-              helperText="Numbers only"
               required
             />
           </Grid>
 
           {/* Address */}
           <Grid size={{ xs: 12, md: 5 }}>
-            <TextField
-              fullWidth
-              label="Address"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Endereço *
+            </Typography>
+            <ProfileInput
               name="address"
               value={formData.address}
               onChange={handleChange}
+              variant="outlined"
               placeholder="Ex. Avenida Leads Negocios"
               required
             />
@@ -218,51 +258,73 @@ export default function PersonalData() {
 
           {/* Number */}
           <Grid size={{ xs: 12, md: 3 }}>
-            <TextField
-              fullWidth
-              label="Number"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Número *
+            </Typography>
+            <ProfileInput
               name="number"
               value={formData.number}
               onChange={handleChange}
-              placeholder="Number"
+              variant="outlined"
+              placeholder="Número"
               required
             />
           </Grid>
 
           {/* Complement */}
           <Grid size={{ xs: 12, md: 4 }}>
-            <TextField
-              fullWidth
-              label="Complement"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Complemento
+            </Typography>
+            <ProfileInput
               name="complement"
               value={formData.complement}
               onChange={handleChange}
-              placeholder="Apartment, room, suite, etc"
+              variant="outlined"
+              placeholder="Apartamento, sala, andar, etc"
             />
           </Grid>
 
           {/* City */}
           <Grid size={{ xs: 12, md: 4 }}>
-            <TextField
-              fullWidth
-              label="City"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Cidade *
+            </Typography>
+            <ProfileInput
               name="city"
               value={formData.city}
               onChange={handleChange}
-              placeholder="City"
+              variant="outlined"
+              placeholder="Cidade"
               required
             />
           </Grid>
 
           {/* State */}
           <Grid size={{ xs: 12, md: 4 }}>
-            <FormControl fullWidth required>
-              <InputLabel>State</InputLabel>
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Estado *
+            </Typography>
+            <FormControl
+              fullWidth
+              required
+              variant="outlined"
+              sx={{
+                "& .MuiOutlinedInput-root ": {
+                  borderRadius: "8px",
+                },
+                "& .MuiOutlinedInput-input, \
+   & .MuiSelect-icon": {
+                  color: "primary.main",
+                },
+                borderRadius: "8px",
+              }}
+            >
               <Select
                 name="state"
                 value={formData.state}
                 onChange={(e) => handleChange(e as ChangeEvent<HTMLInputElement>)}
-                label="State"
+                displayEmpty
               >
                 <MenuItem value="AC">Acre</MenuItem>
                 <MenuItem value="AL">Alagoas</MenuItem>

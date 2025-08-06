@@ -65,7 +65,7 @@ export default function Services() {
         p: 3,
         mb: 4,
         border: "1px solid",
-        borderColor: "divider",
+        borderColor: "transparent",
         borderRadius: 2,
       }}
     >
@@ -82,7 +82,7 @@ export default function Services() {
         </Typography>
         <Stack direction="row" alignItems="center" spacing={1}>
           <Typography variant="body2" sx={{ color: "text.secondary" }}>
-            Edit services
+            Editar serviços
           </Typography>
           <IconButton size="small" sx={{ color: "var(--layout-base-color)" }}>
             <Edit fontSize="small" />
@@ -116,6 +116,19 @@ export default function Services() {
                   </InputAdornment>
                 ),
               }}
+              sx={{
+                '& .MuiOutlinedInput-root fieldset, \
+                & .MuiOutlinedInput-root:hover fieldset, \
+                & .MuiOutlinedInput-root.Mui-focused fieldset': {
+                  borderColor: 'var(--layout-base-color)',
+                },
+                '& .MuiOutlinedInput-input, \
+                & .MuiInputLabel-root, \
+                & .MuiInputLabel-root.Mui-focused, \
+                & .MuiSelect-icon': {
+                  color: 'var(--layout-base-color)',
+                },
+              }}
               required
             />
           </Grid>
@@ -130,7 +143,7 @@ export default function Services() {
                 color: "text.primary",
               }}
             >
-              Areas of Interest:
+              Áreas de interesse/Habilidades
             </Typography>
 
             {/* Current Areas */}
@@ -161,13 +174,27 @@ export default function Services() {
                 label="Add new area of interest"
                 value={newArea}
                 onChange={(e) => setNewArea(e.target.value)}
+                
                 onKeyPress={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
                     handleAddArea();
                   }
                 }}
-                sx={{ flexGrow: 1 }}
+                sx={{
+                '& .MuiOutlinedInput-root fieldset, \
+                & .MuiOutlinedInput-root:hover fieldset, \
+                & .MuiOutlinedInput-root.Mui-focused fieldset': {
+                  borderColor: 'var(--layout-base-color)',
+                },
+                '& .MuiOutlinedInput-input, \
+                & .MuiInputLabel-root, \
+                & .MuiInputLabel-root.Mui-focused, \
+                & .MuiSelect-icon': {
+                  color: 'var(--layout-base-color)',
+                },
+                flexGrow: 1 
+              }}
                 placeholder="e.g., Web Development, Design, Marketing"
               />
               <Button
