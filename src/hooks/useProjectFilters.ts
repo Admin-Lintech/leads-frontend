@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import type { ProjectFiltersState } from "@/components/projects/ProjectFilters";
+import type { JobsListParams } from "@/api/jobsApi";
 
 // Hook personalizado para gerenciar filtros de projetos
 export const useProjectFilters = () => {
@@ -36,6 +37,50 @@ export const useProjectFilters = () => {
       filters.projectTypes.length > 0 ||
       filters.experienceLevels.length > 0
     );
+  }, [filters]);
+
+  // Função para converter filtros do frontend para parâmetros da API
+  const filtersToApiParams = useCallback((): Partial<JobsListParams> => {
+    const params: Partial<JobsListParams> = {};
+
+    // Palavras-chave -> title
+    if (filters.keywords.trim()) {
+      params.title = filters.keywords.trim();
+    }
+
+    // Categorias -> freelancer_type_id (pega o primeiro selecionado)
+    if (filters.categories.length > 0) {
+      params.freelancer_type_id = filters.categories[0];
+    }
+
+    // Localização -> is_digital e state
+    if (filters.locations.length > 0) {
+      const hasRemote = filters.locations.includes("remote");
+      const otherLocations = filters.locations.filter(loc => loc !== "remote");
+
+      if (hasRemote && otherLocations.length === 0) {
+        // Apenas remoto
+        params.is_digital = true;
+      } else if (!hasRemote && otherLocations.length > 0) {
+        // Apenas presencial
+        params.is_digital = false;
+        // Para simplificar, vamos usar o primeiro estado selecionado
+        // Mapear IDs de localização para siglas dos estados brasileiros
+        const locationStateMap: Record<string, string> = {
+          "belem": "PA",
+          "manaus": "AM", 
+          "rio": "RJ",
+          "sao-paulo": "SP",
+        };
+        const firstLocation = otherLocations[0];
+        if (locationStateMap[firstLocation]) {
+          params.state = locationStateMap[firstLocation];
+        }
+      }
+      // Se tem ambos remoto e presencial, não filtrar por is_digital
+    }
+
+    return params;
   }, [filters]);
 
   const applyFilters = useCallback((projects: any[]) => {
@@ -99,5 +144,6 @@ export const useProjectFilters = () => {
     resetFilters,
     hasActiveFilters,
     applyFilters,
+    filtersToApiParams,
   };
 };

@@ -21,16 +21,16 @@ export interface Skill {
 export type DeadlineOption = "very_quick" | "next_fifteen_days" | "until_next_month" | "have_flexibility";
 
 export interface CreateJobData {
-  title: string; // required|string|max:255
-  description: string; // required|string|min:20
-  deadline: DeadlineOption; // required|string|in:very_quick,next_fifteen_days,until_next_month,have_flexibility
-  is_digital: boolean; // required|boolean
-  contact_email: string; // required|email|max:255
-  contact_phone: string; // required|string|max:20
-  contact_name: string; // required|string|max:255
-  freelancer_type_id: number; // required|exists:freelancer_types,id
-  budget: number; // required|numeric|min:0
-  skills: number[]; // required|array|min:2, skills.*: required|exists:skills,id
+  title: string; 
+  description: string; 
+  deadline: DeadlineOption; 
+  is_digital: boolean; 
+  contact_email: string; 
+  contact_phone: string; 
+  contact_name: string; 
+  freelancer_type_id: number; 
+  budget: number; 
+  skills: number[]; 
 }
 
 export interface CreateJobResponse {
@@ -88,6 +88,12 @@ export interface JobsListParams {
   page?: number;
   order_by?: "asc" | "desc";
   sort_by?: "created_at" | "title" | "budget" | "deadline";
+  // Filtros de busca
+  state?: string;
+  freelancer_type_id?: number;
+  skills?: number[];
+  is_digital?: boolean;
+  title?: string;
 }
 
 /**
@@ -152,7 +158,7 @@ export const mapFormDataToJobData = (formData: any): CreateJobData => {
     title: formData.title || "",
     description: formData.description || "",
     deadline: (deadlineMap[formData.deadline] as DeadlineOption) || "have_flexibility",
-    is_digital: formData.serviceType === "remote",
+    is_digital: Boolean(formData.serviceType === "remote"),
     contact_email: formData.email || "",
     contact_phone: formData.phone || "",
     contact_name: formData.fullName || "",
@@ -172,6 +178,11 @@ export const getJobs = async (params: JobsListParams = {}): Promise<JobsListResp
       page = 1,
       order_by = "desc",
       sort_by = "created_at",
+      state,
+      freelancer_type_id,
+      skills,
+      is_digital,
+      title,
     } = params;
 
     const queryParams = new URLSearchParams({
@@ -180,6 +191,29 @@ export const getJobs = async (params: JobsListParams = {}): Promise<JobsListResp
       order_by,
       sort_by,
     });
+
+    // Adicionar parâmetros de filtro apenas se fornecidos
+    if (state) {
+      queryParams.append('state', state);
+    }
+
+    if (freelancer_type_id) {
+      queryParams.append('freelancer_type_id', freelancer_type_id.toString());
+    }
+
+    if (skills && skills.length > 0) {
+      skills.forEach(skill => {
+        queryParams.append('skills[]', skill.toString());
+      });
+    }
+
+    if (is_digital !== undefined) {
+      queryParams.append('is_digital', is_digital.toString());
+    }
+
+    if (title && title.trim()) {
+      queryParams.append('title', title.trim());
+    }
 
     console.log("Buscando jobs com parâmetros:", queryParams.toString());
     

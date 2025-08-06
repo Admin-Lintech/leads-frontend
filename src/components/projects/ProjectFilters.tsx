@@ -11,6 +11,7 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { getFreelancerTypes, type FreelancerType } from "@/api/jobsApi";
+import { useDebounce } from "@/utils/useDebounce";
 
 // Interfaces para os filtros
 export interface ProjectFiltersState {
@@ -102,16 +103,17 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
     updateFilters({ [key]: newArray });
   };
 
+  // Debounce para atualizar keywords (300ms delay)
+  const debouncedUpdateKeywords = useDebounce((keywords: string) => {
+    updateFilters({ ...filters, keywords });
+  }, 300);
+
   // Submeter keywords quando o usuário parar de digitar
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (keywordValue !== filters.keywords) {
-        updateFilters({ keywords: keywordValue });
-      }
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, [keywordValue, filters.keywords]);
+    if (keywordValue !== filters.keywords) {
+      debouncedUpdateKeywords(keywordValue);
+    }
+  }, [keywordValue, filters.keywords, debouncedUpdateKeywords]);
 
   // Remover keyword específica
   const removeKeyword = (keyword: string) => {

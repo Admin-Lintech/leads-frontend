@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import {
   Box,
   Typography,
@@ -22,6 +22,7 @@ import SortDropdown from "@/components/projects/SortDropdown";
 import ProjectFilters from "@/components/projects/ProjectFilters";
 import { useProjectFilters } from "@/hooks/useProjectFilters";
 import CustomPagination from "@/components/common/CustomPagination";
+import { useDebounce } from "@/utils/useDebounce";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
@@ -40,19 +41,32 @@ export default function PublishedProjects() {
     perPage,
   } = useAppSelector((state) => state.publishedProjects);
 
-  const { filters, updateFilters, applyFilters } = useProjectFilters();
+  const { filters, updateFilters, filtersToApiParams } = useProjectFilters();
 
-  const filteredProjects = applyFilters(projects);
-
-  // Carregar projetos na inicialização e quando parâmetros mudarem
-  useEffect(() => {
+  // Função para buscar projetos com filtros
+  const fetchProjectsWithFilters = useCallback(() => {
+    const apiParams = filtersToApiParams();
     dispatch(fetchPublishedProjects({
       page: currentPage,
       per_page: perPage,
       sort_by: sortBy,
       order_by: orderBy,
+      ...apiParams,
     }));
-  }, [dispatch, currentPage, sortBy, orderBy, perPage]);
+  }, [dispatch, currentPage, perPage, sortBy, orderBy, filtersToApiParams]);
+
+  // Debounce para a busca por filtros (500ms de delay)
+  const debouncedFetchProjects = useDebounce(fetchProjectsWithFilters, 500);
+
+  // Carregar projetos na inicialização e quando parâmetros mudarem
+  useEffect(() => {
+    fetchProjectsWithFilters();
+  }, [fetchProjectsWithFilters]);
+
+  // Executar busca com debounce quando os filtros mudarem
+  useEffect(() => {
+    debouncedFetchProjects();
+  }, [filters, debouncedFetchProjects]);
 
   // Função para alterar ordenação
   const handleSortChange = (newSortBy: "created_at" | "title" | "budget", newOrderBy: "asc" | "desc") => {
@@ -79,6 +93,10 @@ export default function PublishedProjects() {
   // Função para alterar filtros
   const handleFiltersChange = (newFilters: typeof filters) => {
     updateFilters(newFilters);
+    // Reset para primeira página ao alterar filtros
+    if (currentPage !== 1) {
+      dispatch(setCurrentPage(1));
+    }
     console.log("Filtros alterados:", newFilters);
   };
 
@@ -140,8 +158,8 @@ export default function PublishedProjects() {
       );
     }
 
-    // Verificar se há projetos após filtragem
-    if (filteredProjects.length === 0) {
+    // Verificar se há projetos após filtragem (agora feita pela API)
+    if (projects.length === 0) {
       return (
         <Box 
           sx={{ 
@@ -177,7 +195,7 @@ export default function PublishedProjects() {
 
     return (
       <Stack spacing={3}>
-        {filteredProjects.map((project) => (
+        {projects.map((project) => (
           <ProjectCard
             key={project.id}
             project={project}
@@ -279,12 +297,7 @@ export default function PublishedProjects() {
                   fontSize: "14px",
                 }}
               >
-                Mostrando {filteredProjects.length} de {totalProjects} projetos
-                {filteredProjects.length !== projects.length && (
-                  <span style={{ fontStyle: "italic", color: "#567BAD" }}>
-                    {" "}({projects.length - filteredProjects.length} filtrados)
-                  </span>
-                )}
+                Mostrando {projects.length} de {totalProjects} projetos
               </Typography>
             )}
           </Box>
