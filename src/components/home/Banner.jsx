@@ -31,7 +31,7 @@ export default function Banner() {
           </p>
           <div className={styles.actions}>
             <button onClick={handleCreateProject}>Publicar projeto</button>
-            <button>Encontrar serviços</button>
+            <button onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}>Encontrar serviços</button>
           </div>
         </div>
       </div>

@@ -231,6 +231,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                       Conexões
                     </Button>
                     <Button
+                      href={DashboardRoutes.PUBLISHED_PROJECTS}
                       startIcon={<VideoCall />}
                       sx={{
                         color: "var(--layout-base-color)",

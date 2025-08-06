@@ -6,7 +6,7 @@ import {
   CircularProgress,
   Alert,
   Pagination,
-  Divider,
+  Button,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../../layouts/DashboardLayout";
@@ -66,25 +66,9 @@ export default function PublishedProjects() {
     navigate(DashboardRoutes.PROJECT_DETAILS.replace(":id", projectId.toString()));
   };
 
-  // Função para agrupar projetos por mês/ano
-  const groupProjectsByMonth = (projects: Job[]) => {
-    const groups: { [key: string]: Job[] } = {};
-    
-    projects.forEach((project) => {
-      const date = new Date(project.created_at);
-      const monthYear = date.toLocaleDateString("pt-BR", { 
-        month: "long", 
-        year: "numeric" 
-      });
-      const capitalizedMonth = monthYear.charAt(0).toUpperCase() + monthYear.slice(1);
-      
-      if (!groups[capitalizedMonth]) {
-        groups[capitalizedMonth] = [];
-      }
-      groups[capitalizedMonth].push(project);
-    });
-    
-    return groups;
+  // Função para navegar para criar projeto
+  const handleCreateProject = () => {
+    navigate(DashboardRoutes.CREATE_PROJECT);
   };
 
   // Renderizar conteúdo principal
@@ -145,52 +129,16 @@ export default function PublishedProjects() {
       );
     }
 
-    // Agrupar projetos por mês
-    const groupedProjects = groupProjectsByMonth(projects);
-
     return (
-      <Box>
-        {Object.entries(groupedProjects).map(([monthYear, monthProjects], groupIndex) => (
-          <Box key={monthYear} sx={{ mb: 4 }}>
-            {/* Título do mês */}
-            <Typography
-              variant="h5"
-              sx={{
-                fontWeight: 700,
-                fontSize: "24px",
-                color: "#001A3D",
-                mb: 3,
-                lineHeight: "1.171875em",
-                letterSpacing: "-2%",
-              }}
-            >
-              {monthYear}
-            </Typography>
-
-            {/* Cards dos projetos */}
-            <Stack spacing={3}>
-              {monthProjects.map((project) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  onViewDetails={() => handleViewDetails(project.id)}
-                />
-              ))}
-            </Stack>
-
-            {/* Linha divisória entre meses (exceto no último grupo) */}
-            {groupIndex < Object.entries(groupedProjects).length - 1 && (
-              <Divider 
-                sx={{ 
-                  mt: 4, 
-                  borderColor: "#B0C7E6",
-                  borderWidth: "1px" 
-                }} 
-              />
-            )}
-          </Box>
+      <Stack spacing={3}>
+        {projects.map((project) => (
+          <ProjectCard
+            key={project.id}
+            project={project}
+            onViewDetails={() => handleViewDetails(project.id)}
+          />
         ))}
-      </Box>
+      </Stack>
     );
   };
 
@@ -205,7 +153,7 @@ export default function PublishedProjects() {
       >
         {/* Header da página */}
         <Box sx={{ mb: 5 }}>
-          <PageTitle>Projetos publicados</PageTitle>
+          <PageTitle>Encontre o projeto perfeito para você!</PageTitle>
           <Typography
             sx={{
               fontSize: "20px",
@@ -216,7 +164,7 @@ export default function PublishedProjects() {
               letterSpacing: "-2%",
             }}
           >
-            Acompanhe o status dos projetos que você publicou.
+            Filtre os melhores projetos e conecte-se!
           </Typography>
         </Box>
 
@@ -227,12 +175,29 @@ export default function PublishedProjects() {
           alignItems="center"
           sx={{ mb: 4 }}
         >
-          <Box />
           <SortDropdown
             sortBy={sortBy}
             orderBy={orderBy}
             onSortChange={handleSortChange}
           />
+          <Button
+            variant="contained"
+            onClick={handleCreateProject}
+            sx={{
+              backgroundColor: "#004AAD",
+              color: "#FFFFFF",
+              fontWeight: 600,
+              fontSize: "16px",
+              padding: "12px 24px",
+              borderRadius: "8px",
+              textTransform: "none",
+              "&:hover": {
+                backgroundColor: "#003A8C",
+              },
+            }}
+          >
+            Publicar projeto
+          </Button>
         </Stack>
 
         {/* Conteúdo principal */}
