@@ -18,9 +18,9 @@
  */
 
 import { useEffect, useState } from "react";
-import { useAppDispatch } from "./redux";
-import { AsyncThunk } from "@reduxjs/toolkit";
+import { type AsyncThunk } from "@reduxjs/toolkit";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAppDispatch } from "@/stores";
 
 /**
  * Props passados para a função de buscar os dados paginados
@@ -45,24 +45,24 @@ export type PaginationFetchProps = {
 /**
  * Formato da resposta da função de buscar os dados paginados
  */
-export type PaginationFetchResponse = {
+export type PaginationFetchResponse<T = any> = {
 	/**
 	 * Array de dados quaisquer
 	 */
-	data: any[];
+	data: T[];
 	/**
 	 * Total de registros da busca
 	 */
 	total: number;
 };
 
-type PaginationProps = {
+type PaginationProps<T = any> = {
 	/**
 	 * Função para busca de dados em api
 	 *
 	 * Essa função deve ser um async thunk do redux toolkit
 	 */
-	fetchData?: AsyncThunk<PaginationFetchResponse, PaginationFetchProps, any>;
+	fetchData?: AsyncThunk<PaginationFetchResponse<T>, PaginationFetchProps, any>;
 	/**
 	 * Limite de registros por página
 	 *
@@ -75,7 +75,7 @@ type PaginationProps = {
 	 * É opicional enviar esse parâmetro. Caso presente, o hook vai fazer uma paginação síncrona dos
 	 * dados do array passado
 	 */
-	initialData?: any[];
+	initialData?: T[];
 	/**
 	 * Chave que identifica a paginação. Obrigatório para o react query
 	 */
@@ -85,11 +85,11 @@ type PaginationProps = {
 /**
  * Hook para gerenciar paginação de dados e busca de dados assíncronos paginados
  */
-export const usePagination = (props: PaginationProps) => {
+export const usePagination = <T = any>(props: PaginationProps<T>) => {
 	const { fetchData, key, limit = 10, initialData } = props;
 
-	const [data, setData] = useState([]);
-	const [pageData, setPageData] = useState([]);
+	const [data, setData] = useState<T[]>([]);
+	const [pageData, setPageData] = useState<T[]>([]);
 	const [page, setInternalPage] = useState(1);
 	const [total, setTotal] = useState(0);
 	const [filters, setFilters] = useState<null | { [key: string]: any }>(null);
@@ -102,6 +102,7 @@ export const usePagination = (props: PaginationProps) => {
 	} = useQuery({
 		queryKey: queryKey,
 		queryFn: async () => {
+			if (!fetchData) return { data: [], total: 0 };
 			const query = await dispatch(fetchData({ page, limit, filters })).unwrap();
 
 			return { data: query.data, total: query.total };
@@ -122,7 +123,7 @@ export const usePagination = (props: PaginationProps) => {
 
 	useEffect(() => {
 		if (initialData && initialData.length) {
-			setPageData(initialData.slice(page * limit, page * limit + limit));
+			setPageData(initialData.slice(0, limit));
 			setData(initialData);
 			setTotal(initialData.length);
 		}
@@ -153,7 +154,6 @@ export const usePagination = (props: PaginationProps) => {
 
 	useEffect(() => {
 		if (fetchData) {
-			processPagination();
 			return;
 		}
 
@@ -177,11 +177,14 @@ export const usePagination = (props: PaginationProps) => {
 
 	const queryClient = useQueryClient();
 
-	const updatePaginatedData = (newData: any) => {
+	const updatePaginatedData = (newData: T) => {
 		if (fetchData) {
-			queryClient.setQueryData(queryKey, {
-				...queryReturn,
-				data: [newData, ...queryReturn.data],
+			queryClient.setQueryData<PaginationFetchResponse<T>>(queryKey, (oldData) => {
+				const data = oldData ?? { data: [], total: 0 };
+				return {
+					...data,
+					data: [newData, ...data.data],
+				};
 			});
 
 			return;
@@ -190,16 +193,19 @@ export const usePagination = (props: PaginationProps) => {
 		setData([newData, ...data]);
 	};
 
-	const updateItem = (newData: any, finder: (data: any) => boolean) => {
+	const updateItem = (newData: T, finder: (data: T) => boolean) => {
 		if (fetchData) {
 			const registerIndex = pageData.findIndex((data) => finder(data));
 			if (registerIndex === -1) return;
 			const newPageData = [...pageData];
 			newPageData[registerIndex] = newData;
 
-			queryClient.setQueryData(queryKey, {
-				...queryReturn,
-				data: newPageData,
+			queryClient.setQueryData<PaginationFetchResponse<T>>(queryKey, (oldData) => {
+				const data = oldData ?? { data: [], total: 0 };
+				return {
+					...data,
+					data: newPageData,
+				};
 			});
 
 			return;
@@ -213,13 +219,16 @@ export const usePagination = (props: PaginationProps) => {
 		setData(newFullData);
 	};
 
-	const deleteItems = (finder: (data: any) => boolean) => {
+	const deleteItems = (finder: (data: T) => boolean) => {
 		if (fetchData) {
 			const newPageData = pageData.filter((data) => !finder(data));
 
-			queryClient.setQueryData(queryKey, {
-				...queryReturn,
-				data: newPageData,
+			queryClient.setQueryData<PaginationFetchResponse<T>>(queryKey, (oldData) => {
+				const data = oldData ?? { data: [], total: 0 };
+				return {
+					...data,
+					data: newPageData,
+				};
 			});
 
 			return;
@@ -244,10 +253,10 @@ export const usePagination = (props: PaginationProps) => {
 		updatePaginatedData,
 		updateItem,
 		deleteItems,
-	} as PaginationReturn;
+	} as PaginationReturn<T>;
 };
 
-type PaginationReturn = {
+type PaginationReturn<T = any> = {
 	/**
 	 * Passar para a próxima página
 	 *
@@ -263,7 +272,7 @@ type PaginationReturn = {
 	/**
 	 * Conteúdo da página atual
 	 */
-	pageData: any[];
+	pageData: T[];
 	/**
 	 * Indica se a paginação está carregando dados
 	 */
@@ -305,7 +314,7 @@ type PaginationReturn = {
 	 *
 	 * Adição apenas local sem chamada de api
 	 */
-	updatePaginatedData: (newData: any) => Promise<void>;
+	updatePaginatedData: (newData: T) => void;
 	/**
 	 * Atualiza um item da página atual
 	 *
@@ -313,11 +322,11 @@ type PaginationReturn = {
 	 *
 	 * Atualização apenas local sem chamada de api
 	 */
-	updateItem: (newData: any, finder: (data: any) => boolean) => Promise<void>;
+	updateItem: (newData: T, finder: (data: T) => boolean) => void;
 	/**
 	 * Deletar um item da página atual
 	 *
 	 * Deletação apenas local sem chamada de api
 	 */
-	deleteItems: (finder: (data: any) => boolean) => Promise<void>;
+	deleteItems: (finder: (data: T) => boolean) => void;
 };
