@@ -4,10 +4,12 @@ import { DashboardRoutes } from "../../router/dashboardRoutes";
 import styles from "./Banner.module.css";
 import logo from "@/assets/imgs/logo.svg";
 import ReportModal from "../common/ReportModal";
+import { createComplaint, mapReportModalDataToComplaintData } from "../../api/complaintApi";
 
 export default function Banner() {
   const navigate = useNavigate();
   const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
 
   const handleCreateProject = () => {
     navigate(DashboardRoutes.CREATE_PROJECT);
@@ -21,9 +23,40 @@ export default function Banner() {
     setReportModalOpen(false);
   };
 
-  const handleReportSubmit = (reportData: any) => {
+  const handleReportSubmit = async (reportData: any) => {
     console.log("Report submitted:", reportData);
-    // Aqui você implementaria o envio da denúncia para o backend
+    
+    try {
+      setIsSubmittingReport(true);
+
+      // Para o teste, vamos usar um job_post_id fictício
+      // Em um cenário real, isso viria do contexto ou seria passado como prop
+      const testJobPostId = 1;
+
+      // Mapear os dados do modal para o formato da API
+      const complaintData = mapReportModalDataToComplaintData(reportData);
+      
+      console.log("Dados mapeados para API:", complaintData);
+
+      // Enviar a denúncia para o backend
+      const response = await createComplaint(testJobPostId, complaintData);
+      
+      console.log("Resposta da API:", response);
+      
+      // Fechar o modal após sucesso
+      setReportModalOpen(false);
+      
+      // Aqui você pode adicionar uma notificação de sucesso
+      alert("Denúncia enviada com sucesso!");
+      
+    } catch (error: any) {
+      console.error("Erro ao enviar denúncia:", error);
+      
+      // Mostrar erro para o usuário
+      alert(`Erro ao enviar denúncia: ${error.message}`);
+    } finally {
+      setIsSubmittingReport(false);
+    }
   };
 
   return (
@@ -59,6 +92,7 @@ export default function Banner() {
         open={reportModalOpen}
         onClose={handleCloseReportModal}
         onSubmit={handleReportSubmit}
+        isSubmitting={isSubmittingReport}
       />
     </div>
   );

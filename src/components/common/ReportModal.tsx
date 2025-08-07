@@ -18,12 +18,14 @@ interface ReportModalProps {
   open: boolean;
   onClose: () => void;
   onSubmit: (reportData: ReportData) => void;
+  isSubmitting?: boolean;
 }
 
 interface ReportData {
-  reason: string;
-  details?: string;
-  evidence?: File[];
+  reportType: string; // Tipo da denúncia
+  description: string; // Descrição/detalhes da denúncia
+  evidenceFile?: File | null; // Arquivo de evidência
+  targetUserId?: number; // ID do usuário denunciado (opcional)
 }
 
 const StyledDialog = styled(Dialog)(() => ({
@@ -457,7 +459,7 @@ const reportReasons = [
   "Outro:"
 ];
 
-export default function ReportModal({ open, onClose, onSubmit }: ReportModalProps) {
+export default function ReportModal({ open, onClose, onSubmit, isSubmitting = false }: ReportModalProps) {
   const [selectedReason, setSelectedReason] = useState<string>("");
   const [details, setDetails] = useState<string>("");
   const [evidence, setEvidence] = useState<File[]>([]);
@@ -487,9 +489,10 @@ export default function ReportModal({ open, onClose, onSubmit }: ReportModalProp
     } else {
       // Segunda etapa: enviar dados e mostrar sucesso
       const reportData: ReportData = {
-        reason: selectedReason,
-        details: details || undefined,
-        evidence: evidence.length > 0 ? evidence : undefined,
+        reportType: selectedReason,
+        description: details || "",
+        evidenceFile: evidence.length > 0 ? evidence[0] : null, // Pegar apenas o primeiro arquivo
+        targetUserId: undefined, // Para implementar futuramente se necessário
       };
 
       onSubmit(reportData);
@@ -640,9 +643,9 @@ export default function ReportModal({ open, onClose, onSubmit }: ReportModalProp
               </CancelButton>
               <ConfirmButton 
                 onClick={handleSubmit}
-                disabled={!selectedReason}
+                disabled={!selectedReason || isSubmitting}
               >
-                Confirmar
+                {isSubmitting ? "Enviando..." : "Confirmar"}
               </ConfirmButton>
             </ActionsContainer>
           </>
@@ -690,8 +693,11 @@ export default function ReportModal({ open, onClose, onSubmit }: ReportModalProp
               <BackButton onClick={handleBackToEdit}>
                 Voltar para editar
               </BackButton>
-              <ConfirmButton onClick={handleSubmit}>
-                Confirmar e enviar
+              <ConfirmButton 
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Enviando..." : "Confirmar e enviar"}
               </ConfirmButton>
             </ActionsContainer>
           </>
