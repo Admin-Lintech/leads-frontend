@@ -6,6 +6,8 @@ import headerReducer from "./layout/header";
 import projectReducer from "./project/projectSlice";
 import publishedProjectsReducer from "./publishedProjects/publishedProjectsSlice";
 import { useSelector } from "react-redux";
+import settingsReducer from "./settings";
+import buyConnectionsReducer from "./freelancer/connections/buyConnections";
 
 export const store = configureStore({
   reducer: {
@@ -14,6 +16,8 @@ export const store = configureStore({
     header: headerReducer,
     project: projectReducer,
     publishedProjects: publishedProjectsReducer,
+    settings: settingsReducer,
+    buyConnections: buyConnectionsReducer,
   },
 });
 
