@@ -4,12 +4,16 @@ import { useDispatch, type TypedUseSelectorHook } from "react-redux";
 import toastReducer from "./toast";
 import headerReducer from "./layout/header";
 import { useSelector } from "react-redux";
+import settingsReducer from "./settings";
+import buyConnectionsReducer from "./freelancer/connections/buyConnections";
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     toast: toastReducer,
     header: headerReducer,
+    settings: settingsReducer,
+    buyConnections: buyConnectionsReducer,
   },
 });
 

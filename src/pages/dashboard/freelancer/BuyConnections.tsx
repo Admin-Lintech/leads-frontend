@@ -1,8 +1,11 @@
 import BuyDetailsCard from "@/components/dashboard/freelancer/buyConnections/BuyDetailsCard";
 import CardPaymentArea from "@/components/dashboard/freelancer/buyConnections/CardPaymentArea";
+import ConfirmedPaymentModal from "@/components/dashboard/freelancer/buyConnections/ConfirmedPaymentModal";
 import PixPaymentArea from "@/components/dashboard/freelancer/buyConnections/PixPaymentArea";
 import { PaymentMethodBox } from "@/components/dashboard/freelancer/buyConnections/styles";
+import useSettings from "@/hooks/useSettings";
 import DashboardLayout from "@/layouts/DashboardLayout";
+import { useAppDispatch, useAppSelector } from "@/stores";
 import { Divider, Grid, Icon, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { FaArrowLeft, FaCreditCard } from "react-icons/fa";
@@ -17,23 +20,7 @@ export default function BuyConnections() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(
     PaymentMethod.CREDIT_CARD
   );
-  const [pixQrCode, setPixQrCode] = useState("");
-  const [pixLoading, setPixLoading] = useState(false);
-
-  const generatePixPayment = () => {
-    setPixLoading(true);
-    // Simulate API call to generate Pix QR code
-    setTimeout(() => {
-      setPixLoading(false);
-      setPixQrCode("00020101021126880014BR.GOV.BCB.PIX0136pix");
-    }, 2000);
-  };
-
-  useEffect(() => {
-    setTimeout(() => {
-      setPixQrCode("");
-    }, 20000);
-  }, [pixQrCode]);
+  const pixQrCode = useAppSelector((state) => state.buyConnections.pixQrCode);
 
   return (
     <DashboardLayout>
@@ -110,20 +97,15 @@ export default function BuyConnections() {
                 </>
               )}
 
-              {paymentMethod === PaymentMethod.PIX && (
-                <PixPaymentArea
-                  pixQrCode={pixQrCode}
-                  generatePixPayment={generatePixPayment}
-                  pixLoading={pixLoading}
-                />
-              )}
+              {paymentMethod === PaymentMethod.PIX && <PixPaymentArea />}
               {paymentMethod === PaymentMethod.CREDIT_CARD && <CardPaymentArea />}
             </Grid>
             <Grid size={5}>
-              <BuyDetailsCard paymentGenerated={!!pixQrCode} />
+              <BuyDetailsCard />
             </Grid>
           </Grid>
         </Grid>
+        <ConfirmedPaymentModal />
       </Grid>
     </DashboardLayout>
   );

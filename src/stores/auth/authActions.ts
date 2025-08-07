@@ -10,7 +10,7 @@ export const loginUser = createAsyncThunk(
 
       const data = response.data;
 
-      localStorage.setItem("token", data.token);
+      localStorage.setItem("token", data.access_token);
 
       return data;
     } catch (error: any) {
@@ -27,7 +27,7 @@ export const registerUser = createAsyncThunk(
 
       const data = response.data;
 
-      localStorage.setItem("token", data.token);
+      localStorage.setItem("token", data.access_token);
 
       return data;
     } catch (error) {

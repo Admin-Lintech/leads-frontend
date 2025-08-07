@@ -4,19 +4,22 @@ import { useEffect, useState } from "react";
 import { FaCopy, FaCreditCard } from "react-icons/fa";
 import QRCode from "qrcode";
 import { IoIosInformationCircleOutline } from "react-icons/io";
+import { useAppDispatch, useAppSelector } from "@/stores";
+import { pixPayment } from "@/stores/freelancer/connections/buyConnectionsActions";
 
-export default function PixPaymentArea({
-  pixQrCode,
-  generatePixPayment,
-  pixLoading,
-}: {
-  pixQrCode?: string;
-  generatePixPayment: () => void;
-  pixLoading: boolean;
-}) {
+export default function PixPaymentArea() {
   const [min, setMin] = useState("");
   const [sec, setSec] = useState("");
   const [qrCodeImage, setQrCodeImage] = useState("");
+
+  const pixQrCode = useAppSelector((state) => state.buyConnections.pixQrCode);
+  const pixLoading = useAppSelector((state) => state.buyConnections.isProcessingPayment);
+  const dispatch = useAppDispatch();
+  const connections = useAppSelector((state) => state.buyConnections.connections);
+
+  const generatePixPayment = async () => {
+    dispatch(pixPayment(connections));
+  };
 
   useEffect(() => {
     if (pixQrCode) {
@@ -122,7 +125,9 @@ export default function PixPaymentArea({
                 backgroundColor: (theme) => (theme.palette as CustomPalette).blue[200],
               }}
             >
-              <img src={qrCodeImage} alt="QR Code" style={{ width: "100%", height: "100%" }} />
+              {qrCodeImage && qrCodeImage.length && (
+                <img src={qrCodeImage} alt="QR Code" style={{ width: "100%", height: "100%" }} />
+              )}
             </Box>
           </Box>
 

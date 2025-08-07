@@ -26,9 +26,7 @@ const toastSlice = createSlice({
     },
     hideToast: (state) => {
       state.isOpen = false;
-      setTimeout(() => {
-        state.message = null;
-      }, 500);
+      state.message = null;
     },
   },
   extraReducers: (builder) => {},
