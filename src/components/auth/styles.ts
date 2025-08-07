@@ -53,17 +53,19 @@ export const AuthTabPanel = styled(Box)<{ active: boolean }>(({ theme, active })
 export const AuthFormContainer = styled(Box)(({ theme }) => ({
   display: "flex",
   flexDirection: "column",
-  gap: theme.spacing(1),
-  padding: "1rem 2rem",
+  gap: theme.spacing(0.5),
+  padding: "0.8rem 1.5rem",
   backgroundColor: "#FCFDFF",
   borderRadius: "0 0 12px 12px ",
   boxShadow: `0px 4px 4px rgba(0, 0, 0, 0.3)`,
   
   [theme.breakpoints.down("md")]: {
     padding: "1rem 1.5rem",
+    gap: theme.spacing(1),
   },
   
   [theme.breakpoints.down("sm")]: {
     padding: "1rem",
+    gap: theme.spacing(1),
   },
 }));

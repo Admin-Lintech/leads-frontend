@@ -117,10 +117,10 @@ export default function Register() {
       <Grid
         sx={{
           backgroundColor: "white",
-          width: isMobile ? "100%" : isSmallMobile ? "95%" : "65%",
-          maxWidth: isMobile ? "500px" : "60rem",
+          width: isMobile ? "100%" : "50%",
+          maxWidth: isMobile ? "500px" : "45rem",
           minHeight: isMobile ? "auto" : "100vh",
-          padding: isMobile ? "1.5rem" : "2rem 5%",
+          padding: isMobile ? "1.5rem" : "1.5rem 3%",
           borderRadius: isMobile ? "15px" : "15px 0 15px 0",
           display: "flex",
           flexDirection: "column",
@@ -174,11 +174,11 @@ export default function Register() {
 
         <AuthFormContainer>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Grid container columnSpacing={2}>
+            <Grid container columnSpacing={2} rowSpacing={0.5}>
               <Grid
                 size={6}
                 sx={{
-                  mb: 1,
+                  mb: 0.5,
                 }}
               >
                 <AuthLabel>{personType === "fisica" ? "CPF" : "CNPJ"}</AuthLabel>
@@ -193,14 +193,14 @@ export default function Register() {
                   error={!!errors.document}
                   helperText={errors.document?.message}
                   placeholder={documentMask.placeholder}
-                  sx={{ mb: 2 }}
+                  sx={{ mb: 1 }}
                 />
               </Grid>
 
               <Grid
                 size={6}
                 sx={{
-                  mb: 1,
+                  mb: 0.5,
                 }}
               >
                 <AuthLabel>{personType === "fisica" ? "Nome completo*" : "Razão social"}</AuthLabel>
@@ -215,7 +215,7 @@ export default function Register() {
                       : "Razão social é obrigatória"
                   }
                   placeholder="Insira seu nome completo"
-                  sx={{ mb: 2 }}
+                  sx={{ mb: 1 }}
                 />
               </Grid>
 
@@ -229,14 +229,14 @@ export default function Register() {
                   error={!!errors.email}
                   helperText={errors.email?.message}
                   placeholder="exemplo@email.com.br"
-                  sx={{ mb: 2 }}
+                  sx={{ mb: 1 }}
                 />
               </Grid>
 
               <Grid
                 size={6}
                 sx={{
-                  mb: 2,
+                  mb: 1,
                 }}
               >
                 <AuthLabel>Senha</AuthLabel>
@@ -288,7 +288,7 @@ export default function Register() {
               <Grid
                 size={6}
                 sx={{
-                  mb: 2,
+                  mb: 1,
                 }}
               >
                 <AuthLabel>Confirmar senha</AuthLabel>
@@ -327,8 +327,8 @@ export default function Register() {
               </Grid>
             </Grid>
           </form>
-          <Box mt={3} textAlign="center">
-            <Typography variant="caption" sx={{ color: "primary.main" }}>
+          <Box mt={2} textAlign="center">
+            <Typography variant="caption" sx={{ color: "primary.main", fontSize: "0.75rem" }}>
               Ao se registrar, você confirma que aceita os{" "}
               <Link to="#" style={{ color: "#1976d2" }}>
                 Termos de Uso
@@ -340,17 +340,17 @@ export default function Register() {
               do Leads Negócios.
             </Typography>
           </Box>
-          <Box mt={3} display="flex" alignItems="center">
+          <Box mt={2} display="flex" alignItems="center">
             <Divider sx={{ flex: 1 }} />
             <Typography variant="body2" sx={{ mx: 2 }}>
               ou
             </Typography>
             <Divider sx={{ flex: 1 }} />
           </Box>
-          <Box mt={3} textAlign="center">
+          <Box mt={2} textAlign="center">
             <GoogleButton />
           </Box>
-          <Box mt={2} textAlign="center">
+          <Box mt={1} textAlign="center">
             <Typography variant="body2" mb={1}>
               Já tem uma conta?{" "}
               <Link to={AuthRoutes.LOGIN} style={{ textDecoration: "none" }}>
