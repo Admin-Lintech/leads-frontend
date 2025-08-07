@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Grid, Typography, Divider, Box, InputAdornment } from "@mui/material";
+import { Grid, Typography, Divider, Box, InputAdornment, useMediaQuery, useTheme } from "@mui/material";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,6 +32,9 @@ export default function Register() {
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const isSmallMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   const {
     register,
@@ -96,51 +99,58 @@ export default function Register() {
   return (
     <Grid
       sx={{
-        height: "100vh",
+        minHeight: "100vh",
         display: "flex",
         width: "100%",
-        backgroundImage:
-          "url('https://img.freepik.com/fotos-gratis/aproxime-se-das-pessoas-que-trabalham-em-casa_23-2149173381.jpg?semt=ais_hybrid&w=740')",
+        backgroundImage: !isMobile
+          ? "url('https://img.freepik.com/fotos-gratis/aproxime-se-das-pessoas-que-trabalham-em-casa_23-2149173381.jpg?semt=ais_hybrid&w=740')"
+          : "none",
+        backgroundColor: isMobile ? "#f5f5f5" : "transparent",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
-        justifyContent: "flex-end",
+        justifyContent: isMobile ? "center" : "flex-end",
+        alignItems: isMobile ? "center" : "stretch",
+        padding: isMobile ? 2 : 0,
       }}
     >
       <Grid
         sx={{
           backgroundColor: "white",
-          width: "65%",
-          height: "100%",
-          padding: "2rem 5%",
-          borderRadius: "15px 0 15px 0",
+          width: isMobile ? "100%" : isSmallMobile ? "95%" : "65%",
+          maxWidth: isMobile ? "500px" : "60rem",
+          minHeight: isMobile ? "auto" : "100vh",
+          padding: isMobile ? "1.5rem" : "2rem 5%",
+          borderRadius: isMobile ? "15px" : "15px 0 15px 0",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          maxWidth: "70rem",
+          justifyContent: isMobile ? "flex-start" : "center",
+          boxShadow: isMobile ? "0 4px 20px rgba(0,0,0,0.1)" : "none",
+          overflow: "auto",
         }}
       >
-        <Grid container alignItems={"center"}>
-          <Grid size={6}>
+        <Grid container alignItems={"center"} spacing={isMobile ? 1 : 2}>
+          <Grid size={isMobile ? 12 : 6}>
             <Typography
               variant="h4"
               sx={{
                 textAlign: "center",
-                fontSize: "1.75rem",
+                fontSize: isMobile ? "1.5rem" : "1.75rem",
                 color: "primary.dark",
                 fontWeight: 600,
-                mb: 1,
+                mb: isMobile ? 0.5 : 1,
               }}
             >
               Bem-vindo(a) ao <br /> Leads Negócios!
             </Typography>
           </Grid>
 
-          <Grid size={6}>
+          <Grid size={isMobile ? 12 : 6}>
             <Typography
               sx={{
                 textAlign: "center",
-                fontSize: "1rem",
+                fontSize: isMobile ? "0.9rem" : "1rem",
+                mb: isMobile ? 1 : 0,
               }}
             >
               Crie sua conta e aproveite!
@@ -148,16 +158,16 @@ export default function Register() {
           </Grid>
         </Grid>
 
-        <Grid container justifyContent="space-between" alignItems="center">
+        <Grid container justifyContent="space-between" alignItems="center" spacing={isMobile ? 0 : 1}>
           <Grid size={6} onClick={() => setValue("personType", "fisica")}>
             <AuthTabPanel active={personType === "fisica"}>
-              <Typography>Pessoa física</Typography>
+              <Typography fontSize={isMobile ? "0.9rem" : "1rem"}>Pessoa física</Typography>
             </AuthTabPanel>
           </Grid>
 
           <Grid size={6} onClick={() => setValue("personType", "juridica")}>
             <AuthTabPanel active={personType === "juridica"}>
-              <Typography>Pessoa jurídica</Typography>
+              <Typography fontSize={isMobile ? "0.9rem" : "1rem"}>Pessoa jurídica</Typography>
             </AuthTabPanel>
           </Grid>
         </Grid>
