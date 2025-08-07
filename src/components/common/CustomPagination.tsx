@@ -6,20 +6,37 @@ import {
   KeyboardArrowRight, 
   KeyboardDoubleArrowRight 
 } from "@mui/icons-material";
+import { usePagination } from "@/utils/usePagination";
+import type { PaginationFetchProps, PaginationFetchResponse } from "@/utils/usePagination";
+import type { AsyncThunk } from "@reduxjs/toolkit";
 
-interface CustomPaginationProps {
-  currentPage: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
+
+interface CustomPaginationProps<T> {
+  fetchData?: AsyncThunk<PaginationFetchResponse<T>, PaginationFetchProps, any>;
+  limit?: number;
+  initialData?: T[];
+  key: string;
   disabled?: boolean;
 }
 
-const CustomPagination: React.FC<CustomPaginationProps> = ({
-  currentPage,
-  totalPages,
-  onPageChange,
+function CustomPagination<T>({
+  fetchData,
+  initialData,
+  limit,
+  key,
   disabled = false,
-}) => {
+}: CustomPaginationProps<T>) {
+  // usePagination hook for managing paginated data
+  const {
+    page: currentPage,
+    totalPages,
+    isLoading,
+    nextPage,
+    previousPage,
+    setPage,
+  } = usePagination<T>({ fetchData, initialData, limit, key });
+  const disabledPagination = disabled || isLoading;
+
   // Função para gerar os números das páginas a serem exibidos
   const generatePageNumbers = () => {
     const pages: (number | string)[] = [];
@@ -66,12 +83,12 @@ const CustomPagination: React.FC<CustomPaginationProps> = ({
 
   const pageNumbers = generatePageNumbers();
 
-  // Handlers para navegação
-  const handleFirstPage = () => onPageChange(1);
-  const handlePreviousPage = () => onPageChange(Math.max(1, currentPage - 1));
-  const handleNextPage = () => onPageChange(Math.min(totalPages, currentPage + 1));
-  const handleLastPage = () => onPageChange(totalPages);
-  const handlePageClick = (page: number) => onPageChange(page);
+  // Handlers using usePagination methods
+  const handleFirstPage = () => setPage(1);
+  const handlePreviousPage = previousPage;
+  const handleNextPage = nextPage;
+  const handleLastPage = () => setPage(totalPages);
+  const handlePageClick = (page: number) => setPage(page);
 
   // Se há apenas uma página, não mostra a paginação
   if (totalPages <= 1) {
@@ -93,7 +110,7 @@ const CustomPagination: React.FC<CustomPaginationProps> = ({
         {/* Botão primeira página */}
         <IconButton
           onClick={handleFirstPage}
-          disabled={disabled || currentPage === 1}
+          disabled={disabledPagination || currentPage === 1}
           sx={{
             width: "48px",
             height: "48px",
@@ -115,7 +132,7 @@ const CustomPagination: React.FC<CustomPaginationProps> = ({
         {/* Botão página anterior */}
         <IconButton
           onClick={handlePreviousPage}
-          disabled={disabled || currentPage === 1}
+          disabled={disabledPagination || currentPage === 1}
           sx={{
             width: "48px",
             height: "48px",
@@ -146,15 +163,16 @@ const CustomPagination: React.FC<CustomPaginationProps> = ({
               justifyContent: "center",
               borderRight: index < pageNumbers.length - 1 ? "1px solid #B0C7E6" : "none",
               backgroundColor: page === currentPage ? "#FCFDFF" : "transparent",
-              cursor: typeof page === "number" && !disabled ? "pointer" : "default",
+              cursor: typeof page === "number" && !disabledPagination ? "pointer" : "default",
               "&:hover": {
-                backgroundColor: typeof page === "number" && page !== currentPage && !disabled
-                  ? "rgba(86, 123, 173, 0.1)"
-                  : undefined,
+                backgroundColor:
+                  typeof page === "number" && page !== currentPage && !disabledPagination
+                    ? "rgba(86, 123, 173, 0.1)"
+                    : undefined,
               },
             }}
             onClick={() => {
-              if (typeof page === "number" && !disabled) {
+              if (typeof page === "number" && !disabledPagination) {
                 handlePageClick(page);
               }
             }}
@@ -178,7 +196,7 @@ const CustomPagination: React.FC<CustomPaginationProps> = ({
         {/* Botão próxima página */}
         <IconButton
           onClick={handleNextPage}
-          disabled={disabled || currentPage === totalPages}
+          disabled={disabledPagination || currentPage === totalPages}
           sx={{
             width: "48px",
             height: "48px",
@@ -200,7 +218,7 @@ const CustomPagination: React.FC<CustomPaginationProps> = ({
         {/* Botão última página */}
         <IconButton
           onClick={handleLastPage}
-          disabled={disabled || currentPage === totalPages}
+          disabled={disabledPagination || currentPage === totalPages}
           sx={{
             width: "48px",
             height: "48px",
