@@ -20,15 +20,15 @@ import CustomPagination from "@/components/common/CustomPagination";
 import { fetchPublishedProjectsForPagination } from "@/stores/publishedProjects/publishedProjectsSlice";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { setSorting, selectFiltersAsApiParams, setFilters } from "@/stores/projectFilters/projectFiltersSlice";
+import { useDebounce } from "@/utils/useDebounce";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  
+
   // Filtros do Redux store
   const filters = useAppSelector((state) => state.projectFilters);
-  const apiParams = useAppSelector((state) => selectFiltersAsApiParams(state));
-  
+
   const {
     pageData: projects,
     totalPages,
@@ -42,11 +42,20 @@ export default function PublishedProjects() {
     fetchData: fetchPublishedProjectsForPagination as any,
   });
 
+  // Debounce para atualizar filtros
+  const debouncedUpdateFilters = useDebounce(updateFilters, 300);
+
+  // Carregar jobs inicialmente
   useEffect(() => {
-    updateFilters(apiParams);
+    const initialParams = selectFiltersAsApiParams({ projectFilters: filters });
+    updateFilters(initialParams);
   }, []);
 
-  const handleSortChange = (newSortBy: "created_at" | "title" | "budget", newOrderBy: "asc" | "desc") => {
+  // Reagir a mudanças nos filtros
+  useEffect(() => {
+    const updatedParams = selectFiltersAsApiParams({ projectFilters: filters });
+    debouncedUpdateFilters(updatedParams);
+  }, [filters.locations, filters.categories, filters.keywords, filters.projectTypes, filters.experienceLevels, debouncedUpdateFilters]);  const handleSortChange = (newSortBy: "created_at" | "title" | "budget", newOrderBy: "asc" | "desc") => {
     dispatch(setSorting({ sortBy: newSortBy, orderBy: newOrderBy }));
     setTimeout(() => {
       const updatedParams = selectFiltersAsApiParams({ projectFilters: { ...filters, sortBy: newSortBy, orderBy: newOrderBy } });
@@ -56,10 +65,6 @@ export default function PublishedProjects() {
 
   const handleFiltersChange = (newFilters: any) => {
     dispatch(setFilters(newFilters));
-    setTimeout(() => {
-      const updatedParams = selectFiltersAsApiParams({ projectFilters: newFilters });
-      updateFilters(updatedParams);
-    }, 0);
   };
 
   const handleViewDetails = (projectId: number) => {
