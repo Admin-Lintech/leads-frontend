@@ -1,11 +1,4 @@
-import {
-  Box,
-  Typography,
-  Stack,
-  CircularProgress,
-  Alert,
-  Button,
-} from "@mui/material";
+import { Box, Typography, Stack, CircularProgress, Alert, Button } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
@@ -19,7 +12,11 @@ import ProjectFilters from "@/components/projects/ProjectFilters";
 import CustomPagination from "@/components/common/CustomPagination";
 import { fetchPublishedProjectsForPagination } from "@/stores/publishedProjects/publishedProjectsSlice";
 import { useAppDispatch, useAppSelector } from "@/stores";
-import { setSorting, selectFiltersAsApiParams, setFilters } from "@/stores/projectFilters/projectFiltersSlice";
+import {
+  setSorting,
+  selectFiltersAsApiParams,
+  setFilters,
+} from "@/stores/projectFilters/projectFiltersSlice";
 import { useDebounce } from "@/utils/useDebounce";
 
 export default function PublishedProjects() {
@@ -49,18 +46,29 @@ export default function PublishedProjects() {
   useEffect(() => {
     const initialParams = selectFiltersAsApiParams({ projectFilters: filters });
     updateFilters(initialParams);
-  }, []);
+  }, []); // Executa apenas uma vez na montagem
 
-  // Reagir a mudanças nos filtros
+  // Reagir a mudanças nos filtros com debounce
   useEffect(() => {
     const updatedParams = selectFiltersAsApiParams({ projectFilters: filters });
+
+    // Usar debounce para evitar muitas chamadas à API
     debouncedUpdateFilters(updatedParams);
-  }, [filters.locations, filters.categories, filters.keywords, filters.projectTypes, filters.experienceLevels, debouncedUpdateFilters]);  const handleSortChange = (newSortBy: "created_at" | "title" | "budget", newOrderBy: "asc" | "desc") => {
+  }, [
+    filters.locations,
+    filters.categories,
+    filters.keywords,
+    filters.projectTypes,
+    filters.experienceLevels,
+    filters.sortBy,
+    filters.orderBy,
+    debouncedUpdateFilters,
+  ]);
+  const handleSortChange = (
+    newSortBy: "created_at" | "title" | "budget",
+    newOrderBy: "asc" | "desc"
+  ) => {
     dispatch(setSorting({ sortBy: newSortBy, orderBy: newOrderBy }));
-    setTimeout(() => {
-      const updatedParams = selectFiltersAsApiParams({ projectFilters: { ...filters, sortBy: newSortBy, orderBy: newOrderBy } });
-      updateFilters(updatedParams);
-    }, 0);
   };
 
   const handleFiltersChange = (newFilters: any) => {
@@ -86,11 +94,11 @@ export default function PublishedProjects() {
 
     if (error) {
       return (
-        <Alert 
-          severity="error" 
-          sx={{ 
+        <Alert
+          severity="error"
+          sx={{
             borderRadius: "12px",
-            marginBottom: 3 
+            marginBottom: 3,
           }}
         >
           {error}
@@ -100,30 +108,30 @@ export default function PublishedProjects() {
 
     if (projects.length === 0) {
       return (
-        <Box 
-          sx={{ 
-            textAlign: "center", 
+        <Box
+          sx={{
+            textAlign: "center",
             py: 8,
             backgroundColor: "#E6EDF7",
             borderRadius: "18px",
             border: "1px solid #B0C7E6",
           }}
         >
-          <Typography 
-            variant="h6" 
-            sx={{ 
+          <Typography
+            variant="h6"
+            sx={{
               color: "#001A3D",
               mb: 2,
-              fontWeight: 600 
+              fontWeight: 600,
             }}
           >
             Nenhum projeto publicado ainda
           </Typography>
-          <Typography 
-            variant="body2" 
-            sx={{ 
+          <Typography
+            variant="body2"
+            sx={{
               color: "#00214E",
-              mb: 3 
+              mb: 3,
             }}
           >
             Quando você publicar seus primeiros projetos, eles aparecerão aqui.
@@ -135,30 +143,30 @@ export default function PublishedProjects() {
     // Verificar se há projetos após filtragem (agora feita pela API)
     if (projects.length === 0) {
       return (
-        <Box 
-          sx={{ 
-            textAlign: "center", 
+        <Box
+          sx={{
+            textAlign: "center",
             py: 8,
             backgroundColor: "#E6EDF7",
             borderRadius: "18px",
             border: "1px solid #B0C7E6",
           }}
         >
-          <Typography 
-            variant="h6" 
-            sx={{ 
+          <Typography
+            variant="h6"
+            sx={{
               color: "#001A3D",
               mb: 2,
-              fontWeight: 600 
+              fontWeight: 600,
             }}
           >
             Nenhum projeto encontrado
           </Typography>
-          <Typography 
-            variant="body2" 
-            sx={{ 
+          <Typography
+            variant="body2"
+            sx={{
               color: "#00214E",
-              mb: 3 
+              mb: 3,
             }}
           >
             Tente ajustar os filtros para encontrar projetos relevantes.
@@ -207,12 +215,7 @@ export default function PublishedProjects() {
         </Box>
 
         {/* Header com filtros */}
-        <Stack
-          direction="row"
-          justifyContent="space-between"
-          alignItems="center"
-          sx={{ mb: 4 }}
-        >
+        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
           <SortDropdown
             sortBy={filters.sortBy}
             orderBy={filters.orderBy}
@@ -240,10 +243,7 @@ export default function PublishedProjects() {
 
         {/* Layout principal com filtros e conteúdo */}
         <Stack direction="row" spacing={3} alignItems="flex-start">
-          <ProjectFilters
-            filters={filters}
-            onFiltersChange={handleFiltersChange}
-          />
+          <ProjectFilters filters={filters} onFiltersChange={handleFiltersChange} />
 
           <Box sx={{ flex: 1, minWidth: 0 }}>
             {renderContent()}
