@@ -1,4 +1,3 @@
-import { useEffect, useCallback } from "react";
 import {
   Box,
   Typography,
@@ -8,99 +7,73 @@ import {
   Button,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
-import { useAppDispatch, useAppSelector } from "@/stores";
-import {
-  fetchPublishedProjects,
-  setSorting,
-  setCurrentPage,
-} from "@/stores/publishedProjects/publishedProjectsSlice";
+import type { Job } from "@/api/jobsApi";
+import { usePagination } from "@/utils/usePagination";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import ProjectCard from "@/components/projects/ProjectCard";
 import SortDropdown from "@/components/projects/SortDropdown";
 import ProjectFilters from "@/components/projects/ProjectFilters";
-import { useProjectFilters } from "@/hooks/useProjectFilters";
 import CustomPagination from "@/components/common/CustomPagination";
-import { useDebounce } from "@/utils/useDebounce";
+import { fetchPublishedProjectsForPagination } from "@/stores/publishedProjects/publishedProjectsSlice";
+import { useAppDispatch, useAppSelector } from "@/stores";
+import { setSorting, selectFiltersAsApiParams, setFilters } from "@/stores/projectFilters/projectFiltersSlice";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   
-  // Estados do Redux
+  // Filtros do Redux store
+  const filters = useAppSelector((state) => state.projectFilters);
+  const apiParams = useAppSelector((state) => selectFiltersAsApiParams(state));
+  
   const {
-    projects,
-    loading,
-    error,
-    currentPage,
+    pageData: projects,
     totalPages,
-    totalProjects,
-    sortBy,
-    orderBy,
-    perPage,
-  } = useAppSelector((state) => state.publishedProjects);
+    total: totalProjects,
+    isLoading: loading,
+    isError,
+    error,
+    updateFilters,
+  } = usePagination<Job>({
+    key: "publishedProjects",
+    fetchData: fetchPublishedProjectsForPagination as any,
+  });
 
-  const { filters, updateFilters, filtersToApiParams } = useProjectFilters();
-
-  // Função para buscar projetos com filtros
-  const fetchProjectsWithFilters = useCallback(() => {
-    const apiParams = filtersToApiParams();
-    dispatch(fetchPublishedProjects({
-      page: currentPage,
-      per_page: perPage,
-      sort_by: sortBy,
-      order_by: orderBy,
-      ...apiParams,
-    }));
-  }, [dispatch, currentPage, perPage, sortBy, orderBy, filtersToApiParams]);
-
-  // Debounce para a busca por filtros (500ms de delay)
-  const debouncedFetchProjects = useDebounce(fetchProjectsWithFilters, 500);
-
-  // Carregar projetos na inicialização e quando parâmetros mudarem
+  // Inicializar a primeira busca quando o componente montar
   useEffect(() => {
-    fetchProjectsWithFilters();
-  }, [fetchProjectsWithFilters]);
+    updateFilters(apiParams);
+  }, []); // Dependência vazia para executar apenas uma vez na montagem
 
-  // Executar busca com debounce quando os filtros mudarem
-  useEffect(() => {
-    debouncedFetchProjects();
-  }, [filters, debouncedFetchProjects]);
-
-  // Função para alterar ordenação
   const handleSortChange = (newSortBy: "created_at" | "title" | "budget", newOrderBy: "asc" | "desc") => {
     dispatch(setSorting({ sortBy: newSortBy, orderBy: newOrderBy }));
+    // Aguardar o estado ser atualizado antes de aplicar os filtros
+    setTimeout(() => {
+      const updatedParams = selectFiltersAsApiParams({ projectFilters: { ...filters, sortBy: newSortBy, orderBy: newOrderBy } });
+      updateFilters(updatedParams);
+    }, 0);
   };
 
-  // Função para alterar página
-  const handlePageChange = (page: number) => {
-    dispatch(setCurrentPage(page));
-    // Scroll suave para o topo
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const handleFiltersChange = (newFilters: any) => {
+    // Atualizar filtros no Redux store
+    dispatch(setFilters(newFilters));
+    // Aguardar o estado ser atualizado e aplicar os filtros
+    setTimeout(() => {
+      const updatedParams = selectFiltersAsApiParams({ projectFilters: newFilters });
+      updateFilters(updatedParams);
+    }, 0);
   };
 
-  // Função para navegar para detalhes do projeto
   const handleViewDetails = (projectId: number) => {
     navigate(DashboardRoutes.PROJECT_DETAILS.replace(":id", projectId.toString()));
   };
 
-  // Função para navegar para criar projeto
   const handleCreateProject = () => {
     navigate(DashboardRoutes.CREATE_PROJECT);
   };
 
-  // Função para alterar filtros
-  const handleFiltersChange = (newFilters: typeof filters) => {
-    updateFilters(newFilters);
-    // Reset para primeira página ao alterar filtros
-    if (currentPage !== 1) {
-      dispatch(setCurrentPage(1));
-    }
-    console.log("Filtros alterados:", newFilters);
-  };
-
-  // Renderizar conteúdo principal
   const renderContent = () => {
     if (loading) {
       return (
@@ -240,8 +213,8 @@ export default function PublishedProjects() {
           sx={{ mb: 4 }}
         >
           <SortDropdown
-            sortBy={sortBy}
-            orderBy={orderBy}
+            sortBy={filters.sortBy}
+            orderBy={filters.orderBy}
             onSortChange={handleSortChange}
           />
           <Button
@@ -274,19 +247,17 @@ export default function PublishedProjects() {
           <Box sx={{ flex: 1, minWidth: 0 }}>
             {renderContent()}
 
-            {/* Paginação personalizada */}
-            {totalPages > 1 && !loading && !error && (
+            {totalPages > 1 && (
               <Box sx={{ display: "flex", justifyContent: "center", mt: 5 }}>
-                <CustomPagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={handlePageChange}
+                <CustomPagination<Job>
+                  fetchData={fetchPublishedProjectsForPagination as any}
+                  key="publishedProjects"
                   disabled={loading}
                 />
               </Box>
             )}
 
-            {!loading && !error && totalProjects > 0 && (
+            {!loading && !isError && totalProjects > 0 && (
               <Typography
                 variant="caption"
                 sx={{

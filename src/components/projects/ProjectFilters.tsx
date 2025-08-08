@@ -9,8 +9,10 @@ import {
   Chip,
   Link,
   CircularProgress,
+  Button,
 } from "@mui/material";
 import { getFreelancerTypes, type FreelancerType } from "@/api/jobsApi";
+import { getStates, formatStatesForDisplay, type StateLocation } from "@/api/statesApi";
 import { useDebounce } from "@/utils/useDebounce";
 
 // Interfaces para os filtros
@@ -26,15 +28,6 @@ interface ProjectFiltersProps {
   filters: ProjectFiltersState;
   onFiltersChange: (filters: ProjectFiltersState) => void;
 }
-
-// Dados estáticos baseados no Figma
-const LOCATIONS = [
-  { id: "belem", label: "Belém" },
-  { id: "manaus", label: "Manaus" },
-  { id: "remote", label: "Remoto" },
-  { id: "rio", label: "Rio de Janeiro" },
-  { id: "sao-paulo", label: "São Paulo" },
-];
 
 const PROJECT_TYPES = [
   { id: "featured", label: "Em destaque" },
@@ -53,8 +46,11 @@ const EXPERIENCE_LEVELS = [
 
 const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChange }) => {
   const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
+  const [locations, setLocations] = useState<StateLocation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [locationsLoading, setLocationsLoading] = useState(true);
   const [keywordValue, setKeywordValue] = useState(filters.keywords);
+  const [showAllLocations, setShowAllLocations] = useState(false);
 
   // Carregar tipos de freelancer da API
   useEffect(() => {
@@ -71,6 +67,52 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
 
     loadFreelancerTypes();
   }, []);
+
+  // Carregar estados da API
+  useEffect(() => {
+    const loadStates = async () => {
+      try {
+        const states = await getStates();
+        const formattedStates = formatStatesForDisplay(states);
+        // Adicionar opção "Remoto" no início
+        const locationsWithRemote = [
+          { id: "remote", label: "Remoto" },
+          ...formattedStates,
+        ];
+        setLocations(locationsWithRemote);
+      } catch (error) {
+        console.error("Erro ao carregar estados:", error);
+        // Fallback para lista estática em caso de erro
+        setLocations([
+          { id: "remote", label: "Remoto" },
+          { id: "belem", label: "Belém" },
+          { id: "manaus", label: "Manaus" },
+          { id: "rio", label: "Rio de Janeiro" },
+          { id: "sao-paulo", label: "São Paulo" },
+        ]);
+      } finally {
+        setLocationsLoading(false);
+      }
+    };
+
+    loadStates();
+  }, []);
+
+  // Calcular quantos estados mostrar (4 primeiros + remoto se estiver na lista)
+  const getVisibleLocations = () => {
+    if (showAllLocations) {
+      return locations;
+    }
+
+    // Pegar primeiro o "Remoto" e depois os próximos 4 estados
+    const remoteOption = locations.find(loc => loc.id === "remote");
+    const otherLocations = locations.filter(loc => loc.id !== "remote").slice(0, 4);
+    
+    return remoteOption ? [remoteOption, ...otherLocations] : otherLocations.slice(0, 5);
+  };
+
+  const visibleLocations = getVisibleLocations();
+  const hasMoreLocations = locations.length > 5;
 
   // Atualizar filtros
   const updateFilters = (newFilters: Partial<ProjectFiltersState>) => {
@@ -227,69 +269,100 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
           Localização
         </Typography>
 
-        <Stack spacing={1}>
-          {LOCATIONS.map((location) => (
-            <FormControlLabel
-              key={location.id}
-              control={
-                <Checkbox
-                  checked={filters.locations.includes(location.id)}
-                  onChange={() => toggleStringArrayFilter(filters.locations, location.id, "locations")}
-                  sx={{
-                    color: "#004AAD",
-                    padding: 0,
-                    marginRight: "4px",
-                    "& .MuiSvgIcon-root": {
-                      fontSize: "20px",
-                    },
-                    "&.Mui-checked": {
+        {locationsLoading ? (
+          <Box display="flex" justifyContent="center" py={2}>
+            <CircularProgress size={24} sx={{ color: "#004AAD" }} />
+          </Box>
+        ) : (
+          <Stack spacing={1}>
+            {visibleLocations.map((location) => (
+              <FormControlLabel
+                key={location.id}
+                control={
+                  <Checkbox
+                    checked={filters.locations.includes(location.id)}
+                    onChange={() => toggleStringArrayFilter(filters.locations, location.id, "locations")}
+                    sx={{
                       color: "#004AAD",
-                    },
-                  }}
-                />
-              }
-              label={
-                <Typography
-                  sx={{
-                    fontFamily: "Roboto",
-                    fontWeight: 400,
-                    fontSize: "16px",
-                    lineHeight: "1.171875em",
-                    letterSpacing: "-2%",
-                    color: "#002C68",
-                  }}
-                >
-                  {location.label}
-                </Typography>
-              }
+                      padding: 0,
+                      marginRight: "4px",
+                      "& .MuiSvgIcon-root": {
+                        fontSize: "20px",
+                      },
+                      "&.Mui-checked": {
+                        color: "#004AAD",
+                      },
+                    }}
+                  />
+                }
+                label={
+                  <Typography
+                    sx={{
+                      fontFamily: "Roboto",
+                      fontWeight: 400,
+                      fontSize: "16px",
+                      lineHeight: "1.171875em",
+                      letterSpacing: "-2%",
+                      color: "#002C68",
+                    }}
+                  >
+                    {location.label}
+                  </Typography>
+                }
+                sx={{
+                  margin: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "4px",
+                }}
+              />
+            ))}
+            
+            {hasMoreLocations && (
+              <Button
+                variant="text"
+                onClick={() => setShowAllLocations(!showAllLocations)}
+                sx={{
+                  fontFamily: "Roboto",
+                  fontWeight: 400,
+                  fontSize: "16px",
+                  lineHeight: "1.171875em",
+                  letterSpacing: "-2%",
+                  color: "#004AAD",
+                  textTransform: "none",
+                  justifyContent: "flex-start",
+                  padding: 0,
+                  minWidth: "auto",
+                  "&:hover": {
+                    backgroundColor: "transparent",
+                    textDecoration: "underline",
+                  },
+                }}
+              >
+                {showAllLocations ? "Mostrar menos" : "Mostrar mais"}
+              </Button>
+            )}
+            
+            <Link
+              href="#"
+              underline="none"
               sx={{
-                margin: 0,
-                display: "flex",
-                alignItems: "center",
-                gap: "4px",
+                fontFamily: "Roboto",
+                fontWeight: 400,
+                fontSize: "16px",
+                lineHeight: "1.171875em",
+                letterSpacing: "-2%",
+                color: "#004AAD",
+                cursor: "pointer",
+                "&:hover": {
+                  textDecoration: "underline",
+                },
               }}
-            />
-          ))}
-          
-          <Link
-            href="#"
-            underline="none"
-            sx={{
-              fontFamily: "Roboto",
-              fontWeight: 400,
-              fontSize: "16px",
-              lineHeight: "1.171875em",
-              letterSpacing: "-2%",
-              color: "#004AAD",
-              cursor: "pointer",
-              "&:hover": {
-                textDecoration: "underline",
-              },
-            }}
-          >
-            Ver mapa
-          </Link>
-        </Stack>
+            >
+              Ver mapa
+            </Link>
+          </Stack>
+        )}
       </Stack>
 
       {/* Categorias */}

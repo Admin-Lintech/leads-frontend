@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import type { ProjectFiltersState } from "@/components/projects/ProjectFilters";
 import type { JobsListParams } from "@/api/jobsApi";
+import { getStateAbbreviation } from "@/api/statesApi";
 
 // Hook personalizado para gerenciar filtros de projetos
 export const useProjectFilters = () => {
@@ -64,17 +65,15 @@ export const useProjectFilters = () => {
       } else if (!hasRemote && otherLocations.length > 0) {
         // Apenas presencial
         params.is_digital = false;
-        // Para simplificar, vamos usar o primeiro estado selecionado
-        // Mapear IDs de localização para siglas dos estados brasileiros
-        const locationStateMap: Record<string, string> = {
-          "belem": "PA",
-          "manaus": "AM", 
-          "rio": "RJ",
-          "sao-paulo": "SP",
-        };
-        const firstLocation = otherLocations[0];
-        if (locationStateMap[firstLocation]) {
-          params.state = locationStateMap[firstLocation];
+        // Usar a nova função de mapeamento de estados
+        for (const locationId of otherLocations) {
+          // Converter ID para nome de estado e então para sigla
+          const stateName = locationId.charAt(0).toUpperCase() + locationId.slice(1);
+          const stateAbbr = getStateAbbreviation(stateName);
+          if (stateAbbr) {
+            params.state = stateAbbr;
+            break; // Usar apenas o primeiro estado encontrado
+          }
         }
       }
       // Se tem ambos remoto e presencial, não filtrar por is_digital
