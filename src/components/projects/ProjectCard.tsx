@@ -16,6 +16,7 @@ import {
   KeyboardArrowDown,
 } from "@mui/icons-material";
 import type { Job } from "@/api/jobsApi";
+import { formatDate } from "@/utils/dateFormat";
 
 // Styled Components baseados no design do Figma
 const ProjectCardContainer = styled(Card)(() => ({
@@ -117,18 +118,6 @@ interface ProjectCardProps {
 
 export default function ProjectCard({ project, onViewDetails }: ProjectCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-
-  // Função para formatar a data
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const day = date.getDate().toString().padStart(2, "0");
-    const month = (date.getMonth() + 1).toString().padStart(2, "0");
-    const year = date.getFullYear();
-    const hours = date.getHours().toString().padStart(2, "0");
-    const minutes = date.getMinutes().toString().padStart(2, "0");
-
-    return `Postado em ${day}/${month}/${year} às ${hours}:${minutes}`;
-  };
 
   // Função para truncar texto
   const truncateText = (text: string, maxLength: number = 200) => {

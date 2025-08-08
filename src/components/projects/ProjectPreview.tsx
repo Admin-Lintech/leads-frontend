@@ -19,6 +19,7 @@ import {
   getFreelancerTypes, 
   type FreelancerType 
 } from "@/api/jobsApi";
+import { formatCurrentDate } from "@/utils/dateFormat";
 import { showToast } from "@/stores/toast";
 import { useNavigate } from "react-router-dom";
 
@@ -249,18 +250,6 @@ export default function ProjectPreview({ onEdit }: ProjectPreviewProps) {
     loadFreelancerTypes();
   }, []);
 
-  // Função para formatar a data atual
-  const getCurrentDate = () => {
-    const now = new Date();
-    const day = now.getDate().toString().padStart(2, "0");
-    const month = (now.getMonth() + 1).toString().padStart(2, "0");
-    const year = now.getFullYear();
-    const hours = now.getHours().toString().padStart(2, "0");
-    const minutes = now.getMinutes().toString().padStart(2, "0");
-    
-    return `Postado em ${day}/${month}/${year} às ${hours}:${minutes}`;
-  };
-
   // Função para obter nomes das skills
   const getSkillNames = () => {
     const freelancerType = freelancerTypes.find(type => type.id === formData.freelancerTypeId);
@@ -338,7 +327,7 @@ export default function ProjectPreview({ onEdit }: ProjectPreviewProps) {
             {/* Project Header */}
             <Box sx={{ mb: 4 }}>
               <ProjectTitle>{formData.title || "Título do projeto aqui"}</ProjectTitle>
-              <ProjectDate>{getCurrentDate()}</ProjectDate>
+              <ProjectDate>{formatCurrentDate()}</ProjectDate>
             </Box>
 
             {/* Project Details */}
