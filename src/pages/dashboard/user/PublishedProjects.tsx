@@ -42,14 +42,12 @@ export default function PublishedProjects() {
     fetchData: fetchPublishedProjectsForPagination as any,
   });
 
-  // Inicializar a primeira busca quando o componente montar
   useEffect(() => {
     updateFilters(apiParams);
-  }, []); // Dependência vazia para executar apenas uma vez na montagem
+  }, []);
 
   const handleSortChange = (newSortBy: "created_at" | "title" | "budget", newOrderBy: "asc" | "desc") => {
     dispatch(setSorting({ sortBy: newSortBy, orderBy: newOrderBy }));
-    // Aguardar o estado ser atualizado antes de aplicar os filtros
     setTimeout(() => {
       const updatedParams = selectFiltersAsApiParams({ projectFilters: { ...filters, sortBy: newSortBy, orderBy: newOrderBy } });
       updateFilters(updatedParams);
@@ -57,9 +55,7 @@ export default function PublishedProjects() {
   };
 
   const handleFiltersChange = (newFilters: any) => {
-    // Atualizar filtros no Redux store
     dispatch(setFilters(newFilters));
-    // Aguardar o estado ser atualizado e aplicar os filtros
     setTimeout(() => {
       const updatedParams = selectFiltersAsApiParams({ projectFilters: newFilters });
       updateFilters(updatedParams);
