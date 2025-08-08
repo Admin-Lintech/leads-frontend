@@ -1,13 +1,8 @@
 import { useState } from "react";
 import {
   Box,
-  Typography,
   Stack,
-  Chip,
   IconButton,
-  Button,
-  Card,
-  styled,
 } from "@mui/material";
 import {
   EmojiEvents,
@@ -17,99 +12,8 @@ import {
 } from "@mui/icons-material";
 import type { Job } from "@/api/jobsApi";
 import { formatDate } from "@/utils/dateFormat";
-
-// Styled Components baseados no design do Figma
-const ProjectCardContainer = styled(Card)(() => ({
-  backgroundColor: "#FCFDFF",
-  border: "1px solid #B0C7E6",
-  borderRadius: "12px",
-  padding: "24px",
-  boxShadow: "none",
-  "&:hover": {
-    boxShadow: "0px 2px 8px rgba(0, 74, 173, 0.1)",
-  },
-}));
-
-const ProjectTitle = styled(Typography)(() => ({
-  fontWeight: 700,
-  fontSize: "24px",
-  color: "#001A3D",
-  marginBottom: "4px",
-  lineHeight: "1.171875em",
-  letterSpacing: "-2%",
-}));
-
-const ProjectLocation = styled(Typography)(() => ({
-  fontWeight: 400,
-  fontSize: "16px",
-  color: "#00214E",
-  marginBottom: "24px",
-  lineHeight: "1.171875em",
-  letterSpacing: "-2%",
-}));
-
-const ProjectDescription = styled(Typography)(() => ({
-  fontWeight: 400,
-  fontSize: "16px",
-  color: "#00214E",
-  lineHeight: "1.5",
-  letterSpacing: "-2%",
-  marginBottom: "8px",
-}));
-
-const ProjectDate = styled(Typography)(() => ({
-  fontWeight: 400,
-  fontSize: "12px",
-  color: "#00214E",
-  lineHeight: "1.171875em",
-  letterSpacing: "-2%",
-  marginBottom: "8px",
-}));
-
-const SkillChip = styled(Chip)(() => ({
-  backgroundColor: "#004AAD",
-  color: "#E6EDF7",
-  borderRadius: "8px",
-  fontSize: "14px",
-  fontWeight: 400,
-  height: "28px",
-  "& .MuiChip-label": {
-    padding: "0 12px",
-  },
-}));
-
-const MoreDetailsButton = styled(Button)(() => ({
-  color: "#004AAD",
-  textDecoration: "underline",
-  fontSize: "20px",
-  fontWeight: 400,
-  textTransform: "none",
-  padding: "8px 12px",
-  borderRadius: "12px",
-  minWidth: "auto",
-  lineHeight: "1.171875em",
-  letterSpacing: "-2%",
-  "&:hover": {
-    backgroundColor: "transparent",
-    textDecoration: "none",
-  },
-}));
-
-const ExpandButton = styled(Button)(() => ({
-  color: "#004AAD",
-  textDecoration: "underline",
-  fontSize: "14px",
-  fontWeight: 400,
-  textTransform: "none",
-  padding: 0,
-  minWidth: "auto",
-  lineHeight: "1.171875em",
-  letterSpacing: "-2%",
-  "&:hover": {
-    backgroundColor: "transparent",
-    textDecoration: "none",
-  },
-}));
+import { ExpandButton, MoreDetailsButton, ProjectCardContainer, ProjectDate, ProjectDescription, ProjectLocation, ProjectTitle } from "./card/card.style";
+import { SkillChip } from "./styles";
 
 interface ProjectCardProps {
   project: Job;
