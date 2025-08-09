@@ -3,7 +3,6 @@ import type { ChangeEvent, FormEvent } from "react";
 import {
   Box,
   Typography,
-  TextField,
   Grid,
   Stack,
   IconButton,
@@ -11,20 +10,22 @@ import {
   InputAdornment,
   Paper,
   FormControl,
-  InputLabel,
   Select,
   MenuItem,
+  useTheme,
 } from "@mui/material";
 import { Edit, Phone } from "@mui/icons-material";
 import { IMaskInput } from "react-imask";
+import { useAppSelector } from "@/stores";
+import { ProfileInput } from "./styles";
 
 // Tipagem do formulário
 interface FormData {
   cnpj: string;
   companyName: string;
   email: string;
-  contact: string;
-  zipCode: string;
+  phone: string;
+  postalCode: string;
   address: string;
   number: string;
   complement: string;
@@ -51,18 +52,15 @@ const MaskedInput = ({ onChange, name, mask, value, ...other }: MaskedInputProps
   );
 };
 
-// Props do componente principal
-type PersonalDataProps = {
-  user: any; // Substitua por uma interface exata se tiver
-};
+export default function PersonalData() {
+  const user = useAppSelector((state) => state.auth.user);
 
-export default function PersonalData({ user }: PersonalDataProps) {
   const [formData, setFormData] = useState<FormData>({
     cnpj: "",
     companyName: "",
     email: "",
-    contact: "",
-    zipCode: "",
+    phone: "",
+    postalCode: "",
     address: "",
     number: "",
     complement: "",
@@ -76,8 +74,8 @@ export default function PersonalData({ user }: PersonalDataProps) {
         cnpj: user.document || "",
         companyName: user.name || "",
         email: user.email || "",
-        contact: user.contact || "",
-        zipCode: user.zipCode || "",
+        phone: user.phone || "",
+        postalCode: user.postal_code || "",
         address: user.address || "",
         number: user.number || "",
         complement: user.complement || "",
@@ -95,25 +93,19 @@ export default function PersonalData({ user }: PersonalDataProps) {
     }));
   };
 
-  const handleMaskedChange = (event: { target: { name: string; value: string } }) => {
-    const { name, value } = event.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     console.log("Form data:", formData);
   };
+
+  const theme = useTheme();
 
   return (
     <Paper
       elevation={0}
       sx={{
         p: 3,
-        mb: 4,
+        mb: 2,
         border: "1px solid transparent",
         borderColor: "transparent",
         borderRadius: 2,
@@ -124,7 +116,7 @@ export default function PersonalData({ user }: PersonalDataProps) {
         <Typography
           variant="h6"
           sx={{
-            color: "var(--layout-base-color)",
+            color: "primary.main",
             fontWeight: 600,
           }}
         >
@@ -134,7 +126,7 @@ export default function PersonalData({ user }: PersonalDataProps) {
           <Typography variant="body2" sx={{ color: "text.secondary" }}>
             Editar meus dados
           </Typography>
-          <IconButton size="small" sx={{ color: "var(--layout-base-color)" }}>
+          <IconButton size="small" sx={{ color: "primary.main" }}>
             <Edit fontSize="small" />
           </IconButton>
         </Stack>
@@ -147,103 +139,74 @@ export default function PersonalData({ user }: PersonalDataProps) {
         <Grid container spacing={3}>
           {/* CNPJ */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <TextField
-              fullWidth
-              label="CNPJ"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              CNPJ *
+            </Typography>
+            <ProfileInput
               name="cnpj"
               value={formData.cnpj}
               onChange={handleChange}
+              variant="outlined"
               InputProps={{
                 inputComponent: MaskedInput as any,
                 inputProps: { mask: "00.000.000/0000-00" },
               }}
-              helperText="Apenas números"
               required
-              sx={{
-                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
-                '& .MuiOutlinedInput-root:hover fieldset, \
-                & .MuiOutlinedInput-root.Mui-focused fieldset, \
-                & .MuiOutlinedInput-root.Mui-error fieldset': {
-                  borderColor: 'var(--layout-base-color)',
-                },
-                '& .MuiOutlinedInput-input, \
-                & .MuiInputLabel-root, \
-                & .MuiInputLabel-root.Mui-focused, \
-                & .MuiFormHelperText-root': {
-                  color: 'var(--layout-base-color)',
-                },
-              }}
             />
-
           </Grid>
 
           {/* Company Name */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <TextField
-              fullWidth
-              label="Company Name"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Razão social *
+            </Typography>
+            <ProfileInput
               name="companyName"
               value={formData.companyName}
               onChange={handleChange}
+              variant="outlined"
               required
-              sx={{
-                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
-                '& .MuiOutlinedInput-root:hover fieldset, \
-                & .MuiOutlinedInput-root.Mui-focused fieldset, \
-                & .MuiOutlinedInput-root.Mui-error fieldset': {
-                  borderColor: 'var(--layout-base-color)',
-                },
-                '& .MuiOutlinedInput-input, \
-                & .MuiInputLabel-root, \
-                & .MuiInputLabel-root.Mui-focused, \
-                & .MuiFormHelperText-root': {
-                  color: 'var(--layout-base-color)',
-                },
-              }}
             />
           </Grid>
 
           {/* Email */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <TextField
-              fullWidth
-              label="Email"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Email *
+            </Typography>
+            <ProfileInput
               name="email"
               type="email"
               value={formData.email}
               onChange={handleChange}
+              variant="outlined"
               required
-              sx={{
-                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
-                '& .MuiOutlinedInput-root:hover fieldset, \
-                & .MuiOutlinedInput-root.Mui-focused fieldset, \
-                & .MuiOutlinedInput-root.Mui-error fieldset': {
-                  borderColor: 'var(--layout-base-color)',
-                },
-                '& .MuiOutlinedInput-input, \
-                & .MuiInputLabel-root, \
-                & .MuiInputLabel-root.Mui-focused, \
-                & .MuiFormHelperText-root': {
-                  color: 'var(--layout-base-color)',
-                },
-              }}
             />
           </Grid>
 
           {/* Contact */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <TextField
-              fullWidth
-              label="Contact"
-              name="contact"
-              value={formData.contact}
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Contato *
+            </Typography>
+            <ProfileInput
+              name="phone"
+              value={formData.phone}
               onChange={handleChange}
+              variant="outlined"
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
                     <Stack direction="row" alignItems="center" spacing={0.5}>
-                      <Phone fontSize="small" />
-                      <Typography variant="body2">+55</Typography>
+                      <Phone fontSize="small" style={{ color: theme.palette.primary.main }} />
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: "primary.main",
+                        }}
+                      >
+                        +55
+                      </Typography>
                     </Stack>
                   </InputAdornment>
                 ),
@@ -253,31 +216,20 @@ export default function PersonalData({ user }: PersonalDataProps) {
                 },
               }}
               required
-              sx={{
-                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
-                '& .MuiOutlinedInput-root:hover fieldset, \
-                & .MuiOutlinedInput-root.Mui-focused fieldset, \
-                & .MuiOutlinedInput-root.Mui-error fieldset': {
-                  borderColor: 'var(--layout-base-color)',
-                },
-                '& .MuiOutlinedInput-input, \
-                & .MuiInputLabel-root, \
-                & .MuiInputLabel-root.Mui-focused, \
-                & .MuiFormHelperText-root': {
-                  color: 'var(--layout-base-color)',
-                },
-              }}
             />
           </Grid>
 
           {/* ZIP Code */}
           <Grid size={{ xs: 12, md: 4 }}>
-            <TextField
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              CEP *
+            </Typography>
+            <ProfileInput
               fullWidth
-              label="ZIP Code"
-              name="zipCode"
-              value={formData.zipCode}
+              name="postalCode"
+              value={formData.postalCode}
               onChange={handleChange}
+              variant="outlined"
               InputProps={{
                 inputComponent: MaskedInput as any,
                 inputProps: {
@@ -285,155 +237,94 @@ export default function PersonalData({ user }: PersonalDataProps) {
                 },
               }}
               placeholder="Ex. 12345-000"
-              helperText="Numbers only"
               required
-              sx={{
-                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
-                '& .MuiOutlinedInput-root:hover fieldset, \
-                & .MuiOutlinedInput-root.Mui-focused fieldset, \
-                & .MuiOutlinedInput-root.Mui-error fieldset': {
-                  borderColor: 'var(--layout-base-color)',
-                },
-                '& .MuiOutlinedInput-input, \
-                & .MuiInputLabel-root, \
-                & .MuiInputLabel-root.Mui-focused, \
-                & .MuiFormHelperText-root': {
-                  color: 'var(--layout-base-color)',
-                },
-              }}
             />
           </Grid>
 
           {/* Address */}
           <Grid size={{ xs: 12, md: 5 }}>
-            <TextField
-              fullWidth
-              label="Address"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Endereço *
+            </Typography>
+            <ProfileInput
               name="address"
               value={formData.address}
               onChange={handleChange}
+              variant="outlined"
               placeholder="Ex. Avenida Leads Negocios"
               required
-              sx={{
-                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
-                '& .MuiOutlinedInput-root:hover fieldset, \
-                & .MuiOutlinedInput-root.Mui-focused fieldset, \
-                & .MuiOutlinedInput-root.Mui-error fieldset': {
-                  borderColor: 'var(--layout-base-color)',
-                },
-                '& .MuiOutlinedInput-input, \
-                & .MuiInputLabel-root, \
-                & .MuiInputLabel-root.Mui-focused, \
-                & .MuiFormHelperText-root': {
-                  color: 'var(--layout-base-color)',
-                },
-              }}
             />
           </Grid>
 
           {/* Number */}
           <Grid size={{ xs: 12, md: 3 }}>
-            <TextField
-              fullWidth
-              label="Number"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Número *
+            </Typography>
+            <ProfileInput
               name="number"
               value={formData.number}
               onChange={handleChange}
-              placeholder="Number"
+              variant="outlined"
+              placeholder="Número"
               required
-              sx={{
-                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
-                '& .MuiOutlinedInput-root:hover fieldset, \
-                & .MuiOutlinedInput-root.Mui-focused fieldset, \
-                & .MuiOutlinedInput-root.Mui-error fieldset': {
-                  borderColor: 'var(--layout-base-color)',
-                },
-                '& .MuiOutlinedInput-input, \
-                & .MuiInputLabel-root, \
-                & .MuiInputLabel-root.Mui-focused, \
-                & .MuiFormHelperText-root': {
-                  color: 'var(--layout-base-color)',
-                },
-              }}
             />
           </Grid>
 
           {/* Complement */}
           <Grid size={{ xs: 12, md: 4 }}>
-            <TextField
-              fullWidth
-              label="Complement"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Complemento
+            </Typography>
+            <ProfileInput
               name="complement"
               value={formData.complement}
               onChange={handleChange}
-              placeholder="Apartment, room, suite, etc"
-              sx={{
-                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
-                '& .MuiOutlinedInput-root:hover fieldset, \
-                & .MuiOutlinedInput-root.Mui-focused fieldset, \
-                & .MuiOutlinedInput-root.Mui-error fieldset': {
-                  borderColor: 'var(--layout-base-color)',
-                },
-                '& .MuiOutlinedInput-input, \
-                & .MuiInputLabel-root, \
-                & .MuiInputLabel-root.Mui-focused, \
-                & .MuiFormHelperText-root': {
-                  color: 'var(--layout-base-color)',
-                },
-              }}
+              variant="outlined"
+              placeholder="Apartamento, sala, andar, etc"
             />
           </Grid>
 
           {/* City */}
           <Grid size={{ xs: 12, md: 4 }}>
-            <TextField
-              fullWidth
-              label="City"
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Cidade *
+            </Typography>
+            <ProfileInput
               name="city"
               value={formData.city}
               onChange={handleChange}
-              placeholder="City"
+              variant="outlined"
+              placeholder="Cidade"
               required
-              sx={{
-                '& .MuiOutlinedInput-root fieldset': { borderColor: 'var(--layout-base-color)' },
-                '& .MuiOutlinedInput-root:hover fieldset, \
-                & .MuiOutlinedInput-root.Mui-focused fieldset, \
-                & .MuiOutlinedInput-root.Mui-error fieldset': {
-                  borderColor: 'var(--layout-base-color)',
-                },
-                '& .MuiOutlinedInput-input, \
-                & .MuiInputLabel-root, \
-                & .MuiInputLabel-root.Mui-focused, \
-                & .MuiFormHelperText-root': {
-                  color: 'var(--layout-base-color)',
-                },
-              }}
             />
           </Grid>
 
           {/* State */}
           <Grid size={{ xs: 12, md: 4 }}>
-            <FormControl fullWidth required
-            sx={{
-  '& .MuiOutlinedInput-root fieldset, \
-   & .MuiOutlinedInput-root:hover fieldset, \
-   & .MuiOutlinedInput-root.Mui-focused fieldset': {
-    borderColor: 'var(--layout-base-color)',
-  },
-  '& .MuiOutlinedInput-input, \
-   & .MuiInputLabel-root, \
-   & .MuiInputLabel-root.Mui-focused, \
-   & .MuiSelect-icon': {
-    color: 'var(--layout-base-color)',
-  },
-}}>
-              <InputLabel>State</InputLabel>
+            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+              Estado *
+            </Typography>
+            <FormControl
+              fullWidth
+              required
+              variant="outlined"
+              sx={{
+                "& .MuiOutlinedInput-root ": {
+                  borderRadius: "8px",
+                },
+                "& .MuiOutlinedInput-input, \
+   & .MuiSelect-icon": {
+                  color: "primary.main",
+                },
+                borderRadius: "8px",
+              }}
+            >
               <Select
                 name="state"
                 value={formData.state}
                 onChange={(e) => handleChange(e as ChangeEvent<HTMLInputElement>)}
-                label="State"
-                
+                displayEmpty
               >
                 <MenuItem value="AC">Acre</MenuItem>
                 <MenuItem value="AL">Alagoas</MenuItem>

@@ -8,55 +8,39 @@ import {
   FormControlLabel,
   Grid,
   Icon,
-  InputLabel,
   MenuItem,
   Select,
-  TextField,
   Typography,
 } from "@mui/material";
 import { useState } from "react";
-import { FaCreditCard, FaPlus, FaArrowLeft } from "react-icons/fa";
+import { FaCreditCard, FaPlus } from "react-icons/fa";
 import { useForm, Controller } from "react-hook-form";
-import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CardRegisterField } from "./styles";
 import { useMask } from "@/hooks/useMask";
+import { useAppDispatch, useAppSelector } from "@/stores";
+import useSettings from "@/hooks/useSettings";
+import { cardSchema, type CardFormData } from "@/schemas/freelancer/connections/cardPayment";
+import { showReviewModal } from "@/stores/freelancer/connections/buyConnections";
+import CardReviewModal from "./CardReviewModal";
 
 const cards = [
   {
-    id: 1,
+    id: "1",
     brand: "Visa",
     last4: "1234",
   },
-  {
-    id: 2,
-    brand: "MasterCard",
-    last4: "5678",
-  },
 ];
 
-const cardSchema = z.object({
-  cardType: z.enum(["credit", "debit"], {
-    required_error: "Selecione o tipo do cartão",
-  }),
-  holderName: z.string().min(8, "Nome deve ser corretamente preenchido"),
-  cardNumber: z
-    .string()
-    .min(16, "Número do cartão deve ter 16 dígitos")
-    .regex(/^[\d\s]+$/, "Apenas números são permitidos"),
-  cvv: z
-    .string()
-    .min(3, "CVV deve ter pelo menos 3 dígitos")
-    .max(4, "CVV deve ter no máximo 4 dígitos")
-    .regex(/^\d+$/, "CVV deve conter apenas números"),
-  expiryDate: z.string().regex(/^(0[1-9]|1[0-2])\/\d{4}$/, "Data inválida"),
-  installments: z.string().min(1, "Selecione o número de parcelas"),
-});
-
-type CardFormData = z.infer<typeof cardSchema>;
-
 export default function CardPaymentArea() {
-  const [showAddCardForm, setShowAddCardForm] = useState(false);
+  const [showAddCardForm, setShowAddCardForm] = useState(true);
+
+  const { connections, isProcessingPayment: isLoading } = useAppSelector(
+    (state) => state.buyConnections
+  );
+  const settings = useSettings();
+  const dispatch = useAppDispatch();
+  const [formSnapshot, setFormSnapshot] = useState<CardFormData | null>(null);
 
   const {
     register,
@@ -74,6 +58,7 @@ export default function CardPaymentArea() {
       cvv: "",
       expiryDate: "",
       installments: "1",
+      holderDocument: "",
     },
   });
 
@@ -89,185 +74,221 @@ export default function CardPaymentArea() {
     placeholder: "MM/AAAA",
   });
 
+  const cpfMask = useMask({
+    pattern: "999.999.999-99",
+    placeholder: "xxx.xxx.xxx-xx",
+  });
+
   const onSubmit = (data: CardFormData) => {
-    console.log("Card data:", data);
-    // Aqui você pode implementar a lógica para salvar o cartão
-    setShowAddCardForm(false);
+    dispatch(showReviewModal());
+    setFormSnapshot(data);
   };
 
   const installmentOptions = Array.from({ length: 12 }, (_, i) => i + 1);
 
+  const totalPrice = connections * settings.creditPrice;
+
   if (showAddCardForm) {
     return (
-      <Box>
-        <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
-          <Button
+      <>
+        <Box>
+          <Box sx={{ display: "flex", alignItems: "center", mb: 3 }}>
+            {/* <Button
             startIcon={<FaArrowLeft />}
             onClick={() => setShowAddCardForm(false)}
             sx={{ color: "primary.main", p: 0, minWidth: "auto", mr: 2 }}
           >
             Voltar
-          </Button>
-          <Typography sx={{ fontWeight: "bold" }}>Adicionar cartão</Typography>
-        </Box>
+          </Button> */}
+            <Typography sx={{ fontWeight: "bold" }}>Pagar com cartão</Typography>
+          </Box>
 
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <Grid container spacing={2}>
-            <Grid size={12}>
-              <Typography sx={{ fontWeight: "medium", mb: 1, color: "text.primary" }}>
-                Tipo do cartão
-              </Typography>
-              <Box sx={{ display: "flex", gap: 3 }}>
-                <Controller
-                  name="cardType"
-                  control={control}
-                  render={({ field }) => (
-                    <>
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={field.value === "credit"}
-                            onChange={() => field.onChange("credit")}
-                            sx={{ color: "primary.main" }}
-                          />
-                        }
-                        label="Crédito"
-                      />
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={field.value === "debit"}
-                            onChange={() => field.onChange("debit")}
-                            sx={{ color: "primary.main" }}
-                          />
-                        }
-                        label="Débito"
-                      />
-                    </>
-                  )}
-                />
-              </Box>
-            </Grid>
-            {cardType === "credit" && (
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <Grid container spacing={2}>
               <Grid size={12}>
                 <Typography sx={{ fontWeight: "medium", mb: 1, color: "text.primary" }}>
-                  Número de parcelas
+                  Tipo do cartão
                 </Typography>
-                <FormControl fullWidth>
-                  <Select
-                    {...register("installments")}
-                    error={!!errors.installments}
-                    displayEmpty
-                    sx={{
-                      borderRadius: "12px",
-                      "& .MuiSelect-select": {
-                        color: "primary.main",
-                      },
-                    }}
-                    defaultValue={"1"}
-                  >
-                    {installmentOptions.map((option) => (
-                      <MenuItem key={option} value={option.toString()}>
-                        {option}x {option === 1 ? "à vista" : `de R$ 0,00`}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+                <Box sx={{ display: "flex", gap: 3 }}>
+                  <Controller
+                    name="cardType"
+                    control={control}
+                    render={({ field }) => (
+                      <>
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={field.value === "credit"}
+                              onChange={() => field.onChange("credit")}
+                              sx={{ color: "primary.main" }}
+                            />
+                          }
+                          label="Crédito"
+                        />
+                        <FormControlLabel
+                          control={
+                            <Checkbox
+                              checked={field.value === "debit"}
+                              onChange={() => field.onChange("debit")}
+                              sx={{ color: "primary.main" }}
+                            />
+                          }
+                          label="Débito"
+                        />
+                      </>
+                    )}
+                  />
+                </Box>
               </Grid>
-            )}
-            <Grid size={12}>
-              <Typography sx={{ fontWeight: "medium", mb: 1, color: "text.primary" }}>
-                Nome no cartão
-              </Typography>
-              <CardRegisterField
-                fullWidth
-                {...register("holderName")}
-                error={!!errors.holderName}
-                helperText={errors.holderName?.message}
-                placeholder="Nome como impresso no cartão"
-              />
-            </Grid>
+              {cardType === "credit" && (
+                <Grid size={12}>
+                  <Typography sx={{ fontWeight: "medium", mb: 1, color: "text.primary" }}>
+                    Número de parcelas
+                  </Typography>
+                  <FormControl fullWidth>
+                    <Select
+                      {...register("installments")}
+                      error={!!errors.installments}
+                      displayEmpty
+                      sx={{
+                        borderRadius: "12px",
+                        "& .MuiSelect-select": {
+                          color: "primary.main",
+                        },
+                      }}
+                      defaultValue={"1"}
+                    >
+                      {installmentOptions.map((option) => (
+                        <MenuItem key={option} value={option.toString()}>
+                          {option}x{" "}
+                          {option === 1
+                            ? "à vista"
+                            : "de " +
+                              (totalPrice / 100 / option).toLocaleString("pt-BR", {
+                                style: "currency",
+                                currency: "BRL",
+                              })}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+              )}
+              <Grid size={12}>
+                <Typography sx={{ fontWeight: "medium", mb: 1, color: "text.primary" }}>
+                  Nome no cartão
+                </Typography>
+                <CardRegisterField
+                  fullWidth
+                  {...register("holderName")}
+                  error={!!errors.holderName}
+                  helperText={errors.holderName?.message}
+                  placeholder="Nome como impresso no cartão"
+                />
+              </Grid>
 
-            <Grid size={12}>
-              <Typography sx={{ fontWeight: "medium", mb: 1, color: "text.primary" }}>
-                Número do cartão
-              </Typography>
-              <CardRegisterField
-                fullWidth
-                error={!!errors.cardNumber}
-                helperText={errors.cardNumber?.message}
-                placeholder={cardNumberMask.placeholder}
-                onChange={(e) => {
-                  const { original } = cardNumberMask.handleChange(e.target.value);
-                  setValue("cardNumber", original);
-                }}
-                value={cardNumberMask.maskedValue}
-              />
-            </Grid>
-
-            <Grid size={6}>
-              <Typography sx={{ fontWeight: "medium", mb: 1, color: "text.primary" }}>
-                Data de validade
-              </Typography>
-              <CardRegisterField
-                fullWidth
-                {...register("expiryDate")}
-                error={!!errors.expiryDate}
-                helperText={errors.expiryDate?.message}
-                placeholder={cardDateMask.placeholder}
-                onChange={(e) => {
-                  const { masked } = cardDateMask.handleChange(e.target.value);
-                  setValue("expiryDate", masked);
-                }}
-                value={cardDateMask.maskedValue}
-              />
-            </Grid>
-
-            <Grid size={6}>
-              <Typography sx={{ fontWeight: "medium", mb: 1, color: "text.primary" }}>
-                CVV
-              </Typography>
-              <CardRegisterField
-                fullWidth
-                {...register("cvv")}
-                error={!!errors.cvv}
-                helperText={errors.cvv?.message}
-                placeholder="123"
-                inputProps={{ maxLength: 4 }}
-              />
-            </Grid>
-
-            <Divider sx={{ width: "100%", my: 2, backgroundColor: "gray.200" }} />
-
-            <Grid size={12}>
-              <Button
-                type="submit"
-                variant="contained"
-                fullWidth
-                sx={{
-                  py: 1,
-                  borderRadius: "12px",
-                  textTransform: "none",
-                  fontSize: "1rem",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.5rem",
-                }}
-              >
-                <Icon
-                  sx={{
-                    display: "flex",
-                    alignItems: "flex-start",
+              <Grid size={12}>
+                <Typography sx={{ fontWeight: "medium", mb: 1, color: "text.primary" }}>
+                  Número do cartão
+                </Typography>
+                <CardRegisterField
+                  fullWidth
+                  error={!!errors.cardNumber}
+                  helperText={errors.cardNumber?.message}
+                  placeholder={cardNumberMask.placeholder}
+                  onChange={(e) => {
+                    const { original } = cardNumberMask.handleChange(e.target.value);
+                    setValue("cardNumber", original);
                   }}
+                  value={cardNumberMask.maskedValue}
+                />
+              </Grid>
+
+              <Grid size={6}>
+                <Typography sx={{ fontWeight: "medium", mb: 1, color: "text.primary" }}>
+                  Data de validade
+                </Typography>
+                <CardRegisterField
+                  fullWidth
+                  {...register("expiryDate")}
+                  error={!!errors.expiryDate}
+                  helperText={errors.expiryDate?.message}
+                  placeholder={cardDateMask.placeholder}
+                  onChange={(e) => {
+                    const { masked } = cardDateMask.handleChange(e.target.value);
+                    setValue("expiryDate", masked);
+                  }}
+                  value={cardDateMask.maskedValue}
+                />
+              </Grid>
+
+              <Grid size={6}>
+                <Typography sx={{ fontWeight: "medium", mb: 1, color: "text.primary" }}>
+                  CVV
+                </Typography>
+                <CardRegisterField
+                  fullWidth
+                  {...register("cvv")}
+                  error={!!errors.cvv}
+                  helperText={errors.cvv?.message}
+                  placeholder="123"
+                  inputProps={{ maxLength: 4 }}
+                />
+              </Grid>
+
+              <Grid size={12}>
+                <Typography sx={{ fontWeight: "medium", mb: 1, color: "text.primary" }}>
+                  Documento do titular
+                </Typography>
+                <CardRegisterField
+                  fullWidth
+                  {...register("holderDocument")}
+                  error={!!errors.holderDocument}
+                  helperText={errors.holderDocument?.message}
+                  placeholder={cpfMask.placeholder}
+                  onChange={(e) => {
+                    const { masked } = cpfMask.handleChange(e.target.value);
+                    setValue("holderDocument", masked);
+                  }}
+                  value={cpfMask.maskedValue}
+                />
+              </Grid>
+
+              <Divider sx={{ width: "100%", my: 2, backgroundColor: "gray.200" }} />
+
+              <Grid size={12}>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  fullWidth
+                  sx={{
+                    py: 1,
+                    borderRadius: "12px",
+                    textTransform: "none",
+                    fontSize: "1rem",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    cursor: isLoading ? "not-allowed" : "pointer",
+                  }}
+                  disabled={isLoading}
                 >
-                  <FaCreditCard />
-                </Icon>
-                <Typography>Finalizar compra</Typography>
-              </Button>
+                  <Icon
+                    sx={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                    }}
+                  >
+                    <FaCreditCard />
+                  </Icon>
+                  <Typography>{isLoading ? "Processando..." : "Finalizar compra"}</Typography>
+                </Button>
+              </Grid>
             </Grid>
-          </Grid>
-        </form>
-      </Box>
+          </form>
+        </Box>
+        <CardReviewModal snapshot={formSnapshot} />
+      </>
     );
   }
 

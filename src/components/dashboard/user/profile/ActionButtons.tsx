@@ -43,50 +43,52 @@ export default function ActionButtons() {
           <Stack direction="row" spacing={2}>
             <Button
               variant="contained"
-              startIcon={<Save />}
               onClick={handleSave}
               sx={{
-                bgcolor: "var(--layout-base-color)",
+                bgcolor: "primary.main",
                 color: "#fff",
                 "&:hover": {
-                  bgcolor: "var(--layout-base-color-dark)",
+                  bgcolor: "primary.dark",
                 },
+                textTransform: "none",
+                borderRadius: "8px",
               }}
             >
-              Save Changes
+              Salvar alterações
             </Button>
             <Button
               variant="text"
-              startIcon={<Undo />}
               onClick={handleDiscard}
               sx={{
-                color: "var(--layout-base-color)",
+                color: "primary.main",
                 textDecoration: "underline",
                 "&:hover": {
                   backgroundColor: "transparent",
                   textDecoration: "underline",
                 },
+                textTransform: "none",
               }}
             >
-              Discard Changes
+              Descartar alterações
             </Button>
           </Stack>
 
           {/* Delete Account Button */}
           <Button
             variant="outlined"
-            startIcon={<Delete />}
             onClick={() => setDeleteDialogOpen(true)}
             sx={{
-              borderColor: "#dc3545",
-              color: "#dc3545",
+              color: "secondary.main",
               "&:hover": {
-                borderColor: "#c82333",
-                backgroundColor: "rgba(220, 53, 69, 0.04)",
+                bgcolor: "secondary.main",
+                color: "#fff",
               },
+              textTransform: "none",
+              fontWeight: "bold",
+              borderRadius: "8px",
             }}
           >
-            Delete My Account
+            Encerrar minha conta
           </Button>
         </Stack>
       </Box>
