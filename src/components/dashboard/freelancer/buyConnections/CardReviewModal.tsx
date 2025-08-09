@@ -1,7 +1,7 @@
 import type { CardFormData } from "@/schemas/freelancer/connections/cardPayment";
 import { useAppDispatch, useAppSelector } from "@/stores";
-import { cardPayment } from "@/stores/freelancer/connections/buyConnectionsActions";
-import { hideReviewModal } from "@/stores/freelancer/connections/buyConnections";
+import { cardPayment } from "@/stores/freelancer/connections/buyConnections/buyConnectionsActions";
+import { hideReviewModal } from "@/stores/freelancer/connections/buyConnections/buyConnections";
 import {
   Dialog,
   DialogTitle,

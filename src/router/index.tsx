@@ -38,12 +38,16 @@ export default function PrivateRoute() {
 export function AppRouter() {
   const toast = useAppSelector((state) => state.toast);
   const dispatch = useAppDispatch();
+  const token = useAppSelector((state) => state.auth.token);
 
   useEffect(() => {
     initializeCSRF();
+  }, []);
+
+  useEffect(() => {
     dispatch(fetchUser());
     dispatch(fetchSettings());
-  }, []);
+  }, [token]);
 
   const handleClose = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
     if (reason === "clickaway") return;

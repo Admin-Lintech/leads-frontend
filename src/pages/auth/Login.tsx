@@ -63,7 +63,7 @@ export default function Login() {
     const emailFilled = data.email?.trim() !== "";
     const passwordFilled = data.password?.trim() !== "";
     const bothFilled = emailFilled && passwordFilled;
-    console.log("Campos preenchidos:", { emailFilled, passwordFilled, bothFilled });
+    // console.log("Campos preenchidos:", { emailFilled, passwordFilled, bothFilled });
     setAreFieldsFilled(bothFilled);
   });
 
@@ -73,9 +73,8 @@ export default function Login() {
       const result = await dispatch(loginUser(data)).unwrap();
       navigate(DashboardRoutes.DASHBOARD_HOME);
     } catch (error: any) {
-      
       let errorMessage = "Credenciais inválidas";
-      
+
       if (error?.status === 401) {
         errorMessage = "Email ou senha incorretos";
       } else if (error?.status === 422) {
@@ -85,7 +84,7 @@ export default function Login() {
       } else if (!error?.status) {
         errorMessage = "Erro de conexão. Verifique sua internet.";
       }
-      
+
       dispatch(
         showToast({
           message: errorMessage,

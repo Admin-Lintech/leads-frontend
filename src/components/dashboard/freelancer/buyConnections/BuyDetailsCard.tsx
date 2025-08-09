@@ -4,7 +4,7 @@ import type { CustomPalette } from "@/theme/palette";
 import { Box, Divider, Grid, Icon, TextField, Typography } from "@mui/material";
 import { useEffect } from "react";
 import { FaLock, FaMinusSquare, FaPlusSquare } from "react-icons/fa";
-import { setConnections } from "@/stores/freelancer/connections/buyConnections";
+import { setConnections } from "@/stores/freelancer/connections/buyConnections/buyConnections";
 
 export default function BuyDetailsCard() {
   const settings = useSettings();

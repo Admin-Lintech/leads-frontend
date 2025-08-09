@@ -1,6 +1,6 @@
 import apiClient from "@/api/api";
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { setConnections } from "./freelancer/connections/buyConnections";
+import { setConnections } from "./freelancer/connections/buyConnections/buyConnections";
 
 export interface SettingState {
   creditPrice: number;
