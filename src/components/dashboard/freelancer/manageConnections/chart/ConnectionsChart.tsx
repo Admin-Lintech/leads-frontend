@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Box, Typography, Paper, Grid, useTheme } from "@mui/material";
 import {
   BarChart,
@@ -12,41 +12,11 @@ import {
 } from "recharts";
 import { ConnectionChartButton } from "./styles";
 import type { CustomPalette } from "@/theme/palette";
-
-// Dados mockados para demonstração
-const monthlyData = [
-  { period: "Jan", connections: 15 },
-  { period: "Fev", connections: 23 },
-  { period: "Mar", connections: 18 },
-  { period: "Abr", connections: 32 },
-  { period: "Mai", connections: 27 },
-  { period: "Jun", connections: 19 },
-  { period: "Jul", connections: 25 },
-  { period: "Ago", connections: 0 },
-  { period: "Set", connections: 0 },
-  { period: "Out", connections: 0 },
-  { period: "Nov", connections: 0 },
-  { period: "Dez", connections: 0 },
-];
-
-const yearlyData = [
-  { period: "2022", connections: 120 },
-  { period: "2023", connections: 185 },
-  { period: "2024", connections: 240 },
-  { period: "2025", connections: 159 },
-];
-
-const dailyData = [
-  { period: "01", connections: 3 },
-  { period: "05", connections: 7 },
-  { period: "10", connections: 2 },
-  { period: "15", connections: 5 },
-  { period: "20", connections: 8 },
-  { period: "25", connections: 4 },
-  { period: "30", connections: 6 },
-];
+import { useAppSelector } from "@/stores";
+import dayjs from "dayjs";
 
 type FilterType = "monthly" | "yearly" | "daily";
+type PeriodData = { period: string; connections: number };
 
 const ConnectionsChart = () => {
   const theme = useTheme();
@@ -56,23 +26,53 @@ const ConnectionsChart = () => {
     (theme.palette as CustomPalette).blue[300],
     (theme.palette as CustomPalette).primary.superDark,
   ];
+  const [data, setData] = useState<{ [key in FilterType]: PeriodData[] }>({
+    monthly: [],
+    yearly: [],
+    daily: [],
+  });
+  const [currentData, setCurrentData] = useState<PeriodData[]>([]);
 
   const handleFilterChange = (filter: FilterType) => {
     setActiveFilter(filter);
   };
 
-  const getCurrentData = () => {
-    switch (activeFilter) {
-      case "yearly":
-        return yearlyData;
-      case "daily":
-        return dailyData;
-      default:
-        return monthlyData;
-    }
-  };
+  const {
+    all: allConnections,
+    year: yearly,
+    week: weekly,
+  } = useAppSelector((state) => state.myConnections.stats);
 
-  const data = getCurrentData();
+  useEffect(() => {
+    const monthlyData = [];
+    for (const key in yearly) {
+      monthlyData.push({ period: dayjs(key).format("MMM"), connections: yearly[key] });
+    }
+
+    const dailyData = [];
+
+    for (const key in weekly) {
+      dailyData.push({ period: dayjs(key).format("ddd"), connections: weekly[key] });
+    }
+
+    const yearlyData = [];
+
+    for (const key in allConnections) {
+      yearlyData.push({ period: dayjs(key).format("YYYY"), connections: allConnections[key] });
+    }
+
+    const newData = {
+      monthly: monthlyData,
+      yearly: yearlyData,
+      daily: dailyData,
+    };
+
+    setData(newData);
+  }, [allConnections, yearly, weekly]);
+
+  useEffect(() => {
+    setCurrentData(data[activeFilter]);
+  }, [activeFilter, data]);
 
   return (
     <Box sx={{ mb: 4 }}>
@@ -134,7 +134,7 @@ const ConnectionsChart = () => {
 
         <Box sx={{ width: "100%", height: 300 }}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 5 }}>
+            <BarChart data={currentData} margin={{ top: 10, right: 30, left: 0, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="period"
@@ -171,7 +171,7 @@ const ConnectionsChart = () => {
                 itemStyle={{ color: theme.palette.primary.main }}
               />
               <Bar dataKey="connections" radius={[5, 5, 0, 0]}>
-                {data.map((_, index) => (
+                {currentData.map((_, index) => (
                   <Cell key={`cell-${index}`} fill={barColors[index % 2]} />
                 ))}
               </Bar>

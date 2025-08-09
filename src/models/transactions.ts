@@ -5,4 +5,5 @@ export interface Transaction {
   created_at: string;
   connections: number;
   payment_method: string;
+  credits: number;
 }

@@ -21,7 +21,7 @@ import { useMask } from "@/hooks/useMask";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import useSettings from "@/hooks/useSettings";
 import { cardSchema, type CardFormData } from "@/schemas/freelancer/connections/cardPayment";
-import { showReviewModal } from "@/stores/freelancer/connections/buyConnections";
+import { showReviewModal } from "@/stores/freelancer/connections/buyConnections/buyConnections";
 import CardReviewModal from "./CardReviewModal";
 
 const cards = [

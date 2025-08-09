@@ -1,27 +1,11 @@
-import { Grid, MenuItem, Select, Typography } from "@mui/material";
-import { useState } from "react";
+import { Grid, MenuItem, Select, Typography, CircularProgress, Box } from "@mui/material";
+import { useEffect, useState } from "react";
 import { useAppSelector } from "@/stores";
 import dayjs from "dayjs";
 import type { CustomPalette } from "@/theme/palette";
-
-const transactions = [
-  {
-    id: "1",
-    user_id: "123",
-    amount: 100,
-    created_at: "2025-07-25",
-    connections: 10,
-    payment_method: "Cartão com final 1234",
-  },
-  {
-    id: "2",
-    user_id: "123",
-    amount: 200,
-    created_at: "2025-07-23",
-    connections: 20,
-    payment_method: "Cartão com final 5678",
-  },
-];
+import { usePagination } from "@/hooks/usePagination";
+import { fetchTransactionHistory } from "@/stores/freelancer/connections/myConnections/myConnectionsActions";
+import type { Transaction } from "@/models/transactions";
 
 export default function TransactionHistory() {
   const user = useAppSelector((state) => state.auth.user);
@@ -36,14 +20,14 @@ export default function TransactionHistory() {
 
   options.push({
     value: start.format("YYYY-MM-DD"),
-    label: start.format("MMMM"),
+    label: start.format("MMMM").charAt(0).toUpperCase() + start.format("MMMM").slice(1),
   });
 
   while (start.isAfter(startOfYear) && start.isAfter(user?.created_at)) {
     start = start.subtract(1, "month");
     options.push({
       value: start.format("YYYY-MM-DD"),
-      label: start.format("MMMM"),
+      label: start.format("MMMM").charAt(0).toUpperCase() + start.format("MMMM").slice(1),
     });
   }
 
@@ -59,7 +43,17 @@ export default function TransactionHistory() {
     }
   }
 
-  const timestamps = transactions.reduce(
+  const {
+    pageData: transactions,
+    isLoading: historyLoading,
+    updateFilters,
+  } = usePagination({
+    fetchData: fetchTransactionHistory,
+    key: "transactionHistory",
+    limit: 20,
+  });
+
+  const timestamps = (transactions as Transaction[]).reduce(
     (acc, transaction) => {
       const date = dayjs(transaction.created_at);
       const dateKey = date.format("YYYY-MM-DD");
@@ -93,6 +87,28 @@ export default function TransactionHistory() {
       transactions: typeof transactions;
     }>
   );
+
+  useEffect(() => {
+    if (period == "todos") {
+      updateFilters({});
+      return;
+    }
+
+    if (!Number.isNaN(+period) && +period == dayjs().year()) {
+      updateFilters({
+        year: +period,
+      });
+      return;
+    }
+
+    const month = dayjs(period.toLowerCase()).month() + 1;
+
+    console.log(month);
+
+    updateFilters({
+      month,
+    });
+  }, [period]);
 
   return (
     <>
@@ -136,9 +152,23 @@ export default function TransactionHistory() {
       </Grid>
 
       <Grid size={12}>
+        {historyLoading && transactions.length === 0 && (
+          <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+            <CircularProgress size={40} />
+          </Box>
+        )}
+
+        {!historyLoading && transactions.length === 0 && (
+          <Typography variant="body1" sx={{ color: "text.secondary", textAlign: "center" }}>
+            Nenhuma transação encontrada.
+          </Typography>
+        )}
+
         {timestamps.map((group) => (
           <>
-            <Typography sx={{ fontWeight: "bold", mb: 0.5, color: "primary.main" }}>
+            <Typography
+              sx={{ fontWeight: "bold", mb: 0.6, color: "primary.main", fontSize: "1.25rem" }}
+            >
               <strong>{group.timestamp}</strong>
             </Typography>
             {group.transactions.map((transaction) => (
@@ -146,7 +176,7 @@ export default function TransactionHistory() {
                 sx={{
                   borderBottom: (theme) =>
                     `1px solid ${(theme.palette as CustomPalette).blue[400]}`,
-                  mb: 2,
+                  mb: 1,
                   py: 1,
                   display: "flex",
                   justifyContent: "space-between",
@@ -156,7 +186,7 @@ export default function TransactionHistory() {
               >
                 <Grid>
                   <Typography sx={{ fontWeight: "bold", color: "primary.main" }}>
-                    {transaction.connections} conexões
+                    {transaction.credits} conexões
                   </Typography>
                   <Typography
                     variant="body1"
@@ -164,7 +194,7 @@ export default function TransactionHistory() {
                       color: (theme) => (theme.palette as CustomPalette).blue.placeholder,
                     }}
                   >
-                    {transaction.payment_method}
+                    {transaction.payment_method === "credit_card" ? "Cartão de Crédito" : "Pix"}
                   </Typography>
                 </Grid>
                 <Typography
@@ -173,7 +203,7 @@ export default function TransactionHistory() {
                     fontWeight: "bold",
                   }}
                 >
-                  {transaction.amount.toLocaleString("pt-BR", {
+                  {(transaction.amount / 100).toLocaleString("pt-BR", {
                     style: "currency",
                     currency: "BRL",
                   })}

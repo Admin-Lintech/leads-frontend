@@ -7,19 +7,29 @@ import type { CustomPalette } from "@/theme/palette";
 import { Box, Button, Divider, Grid, Paper, Typography } from "@mui/material";
 import { useEffect } from "react";
 import { FaCreditCard } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { DashboardRoutes } from "@/router/dashboardRoutes";
+import { useAppDispatch, useAppSelector } from "@/stores";
+import {
+  fetchConnectionsState,
+  fetchConnectionStats,
+} from "@/stores/freelancer/connections/myConnections/myConnectionsActions";
 
 export default function ManageConnections() {
   const { goToConnections, resetHeader } = useHeaderTabs();
+  const navigate = useNavigate();
+  const { connections } = useAppSelector((state) => state.myConnections);
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
+    dispatch(fetchConnectionStats());
+    dispatch(fetchConnectionsState());
     goToConnections();
 
     return () => {
       resetHeader();
     };
   }, []);
-
-  const connections = 10; // Example value, replace with actual data
 
   return (
     <DashboardLayout>
@@ -57,7 +67,7 @@ export default function ManageConnections() {
                   py: 2.5,
                 }}
               >
-                <Typography variant="h2">{connections}</Typography>
+                <Typography variant="h2">{connections.currentConnections}</Typography>
                 <Typography sx={{ fontSize: "1.3rem", textAlign: "center" }}>
                   Conexões <br /> restantes
                 </Typography>
@@ -69,11 +79,11 @@ export default function ManageConnections() {
               sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}
             >
               <Grid>
-                <ConnectionsBox>2</ConnectionsBox>
+                <ConnectionsBox>{connections.lastMonthUsedConnections}</ConnectionsBox>
                 <Typography>Conexões usadas no mês</Typography>
               </Grid>
               <Grid>
-                <ConnectionsBox>5</ConnectionsBox>
+                <ConnectionsBox>{connections.lastMonthPurchasedConnections}</ConnectionsBox>
                 <Typography>Conexões compradas no mês</Typography>
               </Grid>
             </Grid>
@@ -98,6 +108,7 @@ export default function ManageConnections() {
                 borderRadius: "8px",
               }}
               startIcon={<FaCreditCard />}
+              onClick={() => navigate(DashboardRoutes.BUY_CONNECTIONS)}
             >
               Comprar conexões
             </Button>
