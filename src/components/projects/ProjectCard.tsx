@@ -10,13 +10,13 @@ import {
   KeyboardArrowUp,
   KeyboardArrowDown,
 } from "@mui/icons-material";
-import type { Job } from "@/api/jobsApi";
 import { formatDate } from "@/utils/dateFormat";
 import { ExpandButton, MoreDetailsButton, ProjectCardContainer, ProjectDate, ProjectDescription, ProjectLocation, ProjectTitle } from "./card/card.style";
 import { SkillChip } from "./styles";
+import type { Job } from "@/models/job";
 
 interface ProjectCardProps {
-  project: Job;
+  project: Job & { user: any };
   onViewDetails: () => void;
 }
 
