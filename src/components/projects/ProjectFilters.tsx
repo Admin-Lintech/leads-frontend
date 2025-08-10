@@ -195,9 +195,9 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
             {filters.keywords
               .split(" ")
               .filter(Boolean)
-              .map((keyword) => (
+              .map((keyword, index) => (
                 <Chip
-                  key={keyword}
+                  key={`${keyword}-${index}`}
                   label={keyword}
                   onDelete={() => removeKeyword(keyword)}
                   sx={{
@@ -304,7 +304,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
             </Button>
           )}
 
-          <Link
+          {/* <Link
             href="#"
             underline="none"
             sx={{
@@ -321,7 +321,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
             }}
           >
             Ver mapa
-          </Link>
+          </Link> */}
         </Stack>
       </Stack>
 
@@ -342,9 +342,9 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
 
         <Stack spacing={1}>
           {Array.isArray(freelancerTypes) &&
-            freelancerTypes.map((type) => (
+            freelancerTypes.map((type, index) => (
               <FormControlLabel
-                key={type.id}
+                key={`freelancer-${type.id}-${index}`}
                 control={
                   <Checkbox
                     checked={filters?.categories?.includes(type.id)}
@@ -388,8 +388,12 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
             ))}
 
           <Link
-            href="#"
+            component="button"
             underline="none"
+            onClick={(e) => {
+              e.preventDefault();
+              // TODO: Implementar funcionalidade para mostrar todas as categorias
+            }}
             sx={{
               fontFamily: "Roboto",
               fontWeight: 400,
@@ -398,6 +402,10 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
               letterSpacing: "-2%",
               color: "#004AAD",
               cursor: "pointer",
+              background: "none",
+              border: "none",
+              padding: 0,
+              textAlign: "left",
               "&:hover": {
                 textDecoration: "underline",
               },
@@ -409,7 +417,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
       </Stack>
 
       {/* Tipo de projeto */}
-      <Stack spacing={1.5}>
+      {/* <Stack spacing={1.5}>
         <Typography
           sx={{
             fontFamily: "Roboto",
@@ -469,7 +477,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
             />
           ))}
         </Stack>
-      </Stack>
+      </Stack> */}
 
       {/* Nível de experiência */}
       <Stack spacing={1.5}>
@@ -492,7 +500,11 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
               key={level.id}
               control={
                 <Checkbox
-                  checked={filters?.experienceLevels?.includes(level.id) ?? false}
+                  checked={
+                    level.id === "all"
+                      ? !filters?.experienceLevels?.length || filters?.experienceLevels?.includes(level.id)
+                      : filters?.experienceLevels?.includes(level.id) ?? false
+                  }
                   onChange={() =>
                     toggleStringArrayFilter(
                       filters?.experienceLevels || [],

@@ -43,6 +43,7 @@ import ProjectPreview from "@/components/projects/ProjectPreview/ProjectPreview"
 import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
 import { getFreelancerTypes } from "@/stores/project/projectAction";
+import { useDispatch } from "react-redux";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
@@ -69,6 +70,8 @@ export default function CreateProject() {
   const [categoryFilter, setCategoryFilter] = useState("");
   const [skillFilter, setSkillFilter] = useState("");
   const [countryCode, setCountryCode] = useState("+55");
+
+  const dispatch = useDispatch();
 
   // Função para aplicar máscara de telefone
   const formatPhoneNumber = (value: string) => {
@@ -168,7 +171,7 @@ export default function CreateProject() {
   useEffect(() => {
     const fetchFreelancerTypes = async () => {
       try {
-        const types = await getFreelancerTypes().unwrap();
+        const types = await dispatch(getFreelancerTypes()).unwrap();
         setFreelancerTypes(types);
       } catch (error) {
         console.error("Erro ao buscar tipos de freelancer:", error);
