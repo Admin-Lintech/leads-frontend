@@ -29,7 +29,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { createProjectSchema } from "@/schemas/projects/project";
-import { getFreelancerTypes } from "@/api/freelancerTypesApi";
 import {
   FieldLabel,
   PageTitle,
@@ -43,6 +42,7 @@ import {
 import ProjectPreview from "@/components/projects/ProjectPreview/ProjectPreview";
 import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
+import { getFreelancerTypes } from "@/stores/project/projectAction";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
@@ -168,7 +168,7 @@ export default function CreateProject() {
   useEffect(() => {
     const fetchFreelancerTypes = async () => {
       try {
-        const types = await getFreelancerTypes();
+        const types = await getFreelancerTypes().unwrap();
         setFreelancerTypes(types);
       } catch (error) {
         console.error("Erro ao buscar tipos de freelancer:", error);

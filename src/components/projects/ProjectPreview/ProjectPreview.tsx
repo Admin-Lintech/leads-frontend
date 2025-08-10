@@ -1,6 +1,5 @@
 import { Box, Typography, Divider, Stack } from "@mui/material";
 import { Group, Edit, Delete, Login } from "@mui/icons-material";
-import { createJob, mapFormDataToJobData } from "@/api/jobsApi";
 import { formatCurrentDate } from "@/utils/dateFormat";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "@/stores";
@@ -25,6 +24,7 @@ import {
   ActionButton,
 } from "./styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
+import { createJob, mapFormDataToJobData } from "@/stores/project/projectAction";
 
 // Styled Components
 
@@ -43,22 +43,26 @@ interface ProjectPreviewProps {
   isSubmitting: boolean;
 }
 
-export default function ProjectPreview({ 
-  onEdit, 
-  formData, 
-  freelancerTypes, 
-  isSubmitting 
+export default function ProjectPreview({
+  onEdit,
+  formData,
+  freelancerTypes,
+  isSubmitting,
 }: ProjectPreviewProps) {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
   // Função para obter nomes das skills
   const getSkillNames = () => {
-    const freelancerType = freelancerTypes.find((type: FreelancerType) => type.id === formData.freelancerTypeId);
+    const freelancerType = freelancerTypes.find(
+      (type: FreelancerType) => type.id === formData.freelancerTypeId
+    );
     if (!freelancerType) return ["Selecione skills"];
 
     return formData.skills
-      .map((skillId: number) => freelancerType.skills.find((skill: any) => skill.id === skillId)?.name)
+      .map(
+        (skillId: number) => freelancerType.skills.find((skill: any) => skill.id === skillId)?.name
+      )
       .filter(Boolean) as string[];
   };
 
@@ -72,38 +76,20 @@ export default function ProjectPreview({
   };
 
   const handlePublishProject = async () => {
-    try {
-      // Mapear dados do formulário para o formato esperado pelo backend
-      const jobData = mapFormDataToJobData(formData);
+    // Mapear dados do formulário para o formato esperado pelo backend
+    const jobData = mapFormDataToJobData(formData);
 
-      console.log("Enviando dados para o backend:", jobData);
+    console.log("Enviando dados para o backend:", jobData);
 
-      // Fazer chamada para o backend
-      const createdJob = await createJob(jobData);
+    // Fazer chamada para o backend
+    const createdJob = await dispatch(createJob(jobData)).unwrap();
 
-      console.log("Projeto criado com sucesso:", createdJob);
+    console.log("Projeto criado com sucesso:", createdJob);
 
-      // Mostrar mensagem de sucesso
-      dispatch(
-        showToast({
-          message: "Projeto publicado com sucesso!",
-          severity: "success",
-        })
-      );
+    // Mostrar mensagem de sucesso
 
-      // Navegar para página de projetos ou dashboard
-      navigate(DashboardRoutes.DASHBOARD_HOME);
-    } catch (error: any) {
-      console.error("Erro ao publicar projeto:", error);
-
-      // Mostrar mensagem de erro
-      dispatch(
-        showToast({
-          message: error.message || "Erro ao publicar projeto. Tente novamente.",
-          severity: "error",
-        })
-      );
-    }
+    // Navegar para página de projetos ou dashboard
+    navigate(DashboardRoutes.DASHBOARD_HOME);
   };
 
   const handleDiscardProject = () => {
@@ -199,7 +185,9 @@ export default function ProjectPreview({
                 <InfoRow>
                   <InfoLabel>Prazo:</InfoLabel>
                   <InfoValue>
-                    {formData.deadline ? deadlineMap[formData.deadline as keyof typeof deadlineMap] : "Não informado"}
+                    {formData.deadline
+                      ? deadlineMap[formData.deadline as keyof typeof deadlineMap]
+                      : "Não informado"}
                   </InfoValue>
                 </InfoRow>
               </Stack>

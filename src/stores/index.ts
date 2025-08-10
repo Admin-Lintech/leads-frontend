@@ -8,12 +8,14 @@ import settingsReducer from "./settings";
 import buyConnectionsReducer from "./freelancer/connections/buyConnections/buyConnections";
 import myConnectionsReducer from "./freelancer/connections/myConnections/myConnections";
 import statesReducer from "./state";
+import projectReducer from "../stores/project/projectSlice";
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
     toast: toastReducer,
     header: headerReducer,
+    project: projectReducer,
     settings: settingsReducer,
     buyConnections: buyConnectionsReducer,
     myConnections: myConnectionsReducer,

@@ -11,13 +11,12 @@ import CustomPagination from "@/components/common/CustomPagination";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePagination } from "@/hooks/usePagination";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
-import type { FreelancerType } from "@/models/freelancerType";
-import { getFreelancerTypes } from "@/api/freelancerTypesApi";
-import { getPublishedProjects } from "@/api/publishedProjectsApi";
+import { useAppSelector } from "@/stores";
+import { getPublishedProjects } from "@/stores/project/projectAction";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
-  const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
+  const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
 
   const {
     pageData: projects,
@@ -45,19 +44,6 @@ export default function PublishedProjects() {
   useEffect(() => {
     updateFilters({});
     
-    // Buscar freelancer types
-    const fetchFreelancerTypes = async () => {
-      try {
-        const types = await getFreelancerTypes();
-        setFreelancerTypes(types);
-      } catch (error) {
-        console.error("Erro ao buscar tipos de freelancer:", error);
-        // Definir array vazio em caso de erro
-        setFreelancerTypes([]);
-      }
-    };
-
-    fetchFreelancerTypes();
   }, []);
 
   const handleSortChange = (
@@ -83,6 +69,13 @@ export default function PublishedProjects() {
     navigate(DashboardRoutes.CREATE_PROJECT);
   };
 
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
   const renderContent = () => {
     if (loading) {
       return (
@@ -101,7 +94,7 @@ export default function PublishedProjects() {
             marginBottom: 3,
           }}
         >
-          {error}
+          {error instanceof Error ? error.message : "Erro ao carregar projetos. Tente novamente."}
         </Alert>
       );
     }
@@ -224,9 +217,18 @@ export default function PublishedProjects() {
                   disabled={loading || projects.length < 5}
                   currentPage={currentPage}
                   totalPages={totalPages}
-                  nextPage={nextPage}
-                  previousPage={previousPage}
-                  setPage={setPage}
+                  nextPage={() => {
+                    nextPage();
+                    scrollToTop();
+                  }}
+                  previousPage={() => {
+                    previousPage();
+                    scrollToTop();
+                  }}
+                  setPage={(page) => {
+                    setPage(page);
+                    scrollToTop();
+                  }}
                 />
               </Box>
             )}

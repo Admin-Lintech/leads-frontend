@@ -78,18 +78,19 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
   const hasMoreLocations = locations.length > 5;
 
   // Atualizar filtros
-  const updateFilters = (newFilters: Partial<IProjectFilters>) => {
+  const updateFilters = (newFilters: IProjectFilters) => {
     if (filters) onFiltersChange({ ...filters, ...newFilters });
     else onFiltersChange({ ...newFilters });
   };
 
   // Gerenciar seleção múltipla para strings
   const toggleStringArrayFilter = (array: string[], value: string, key: keyof IProjectFilters) => {
-    const newArray = array.includes(value)
-      ? array.filter((item) => item !== value)
-      : [...array, value];
+    const safeArray = array || [];
+    const newArray = safeArray.includes(value)
+      ? safeArray.filter((item) => item !== value)
+      : [...safeArray, value];
 
-    updateFilters({ [key]: newArray });
+    updateFilters({ [key]: newArray } as any);
   };
 
   // Gerenciar seleção múltipla para números
@@ -98,16 +99,17 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
     value: number,
     key: keyof IProjectFilters
   ) => {
-    const newArray = array.includes(value)
-      ? array.filter((item) => item !== value)
-      : [...array, value];
+    const safeArray = array || [];
+    const newArray = safeArray.includes(value)
+      ? safeArray.filter((item) => item !== value)
+      : [...safeArray, value];
 
-    updateFilters({ [key]: newArray });
+    updateFilters({ [key]: newArray } as any);
   };
 
   // Debounce para atualizar keywords (300ms delay)
   const debouncedUpdateKeywords = useDebounce((keywords: string) => {
-    updateFilters({ ...filters, keywords });
+    updateFilters({ ...filters, keywords } as any);
   }, 300);
 
   // Submeter keywords quando o usuário parar de digitar
@@ -119,7 +121,8 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
 
   // Remover keyword específica
   const removeKeyword = (keyword: string) => {
-    const keywords = filters!.keywords
+    const currentKeywords = filters?.keywords || "";
+    const keywords = currentKeywords
       .split(" ")
       .filter((k) => k !== keyword)
       .join(" ")
@@ -189,7 +192,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
         />
 
         {/* Tags das palavras-chaves */}
-        {filters?.keywords && (
+        {filters?.keywords && filters.keywords.trim() && (
           <Stack direction="row" spacing={1} flexWrap="wrap">
             {filters.keywords
               .split(" ")
@@ -238,9 +241,9 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
               key={location.id}
               control={
                 <Checkbox
-                  checked={filters?.locations?.includes(location.id)}
+                  checked={filters?.locations?.includes(location.id) ?? false}
                   onChange={() =>
-                    toggleStringArrayFilter(filters?.locations!, location.id, "locations")
+                    toggleStringArrayFilter(filters?.locations || [], location.id, "locations")
                   }
                   sx={{
                     color: "#004AAD",
@@ -427,9 +430,9 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
               key={type.id}
               control={
                 <Checkbox
-                  checked={filters?.projectTypes?.includes(type.id)}
+                  checked={filters?.projectTypes?.includes(type.id) ?? false}
                   onChange={() =>
-                    toggleStringArrayFilter(filters?.projectTypes!, type.id, "projectTypes")
+                    toggleStringArrayFilter(filters?.projectTypes || [], type.id, "projectTypes")
                   }
                   sx={{
                     color: "#004AAD",
@@ -490,10 +493,10 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
               key={level.id}
               control={
                 <Checkbox
-                  checked={filters?.experienceLevels?.includes(level.id)}
+                  checked={filters?.experienceLevels?.includes(level.id) ?? false}
                   onChange={() =>
                     toggleStringArrayFilter(
-                      filters?.experienceLevels!,
+                      filters?.experienceLevels || [],
                       level.id,
                       "experienceLevels"
                     )
