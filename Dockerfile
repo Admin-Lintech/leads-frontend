@@ -7,7 +7,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Instalar TODAS as dependências (incluindo devDependencies)
-RUN npm ci
+RUN npm i
 
 # Copiar o resto do código
 COPY . .
