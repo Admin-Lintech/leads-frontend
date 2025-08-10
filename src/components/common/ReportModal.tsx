@@ -5,7 +5,7 @@ import {
   RadioGroup,
   Radio,
 } from "@mui/material";
-import { Report, CloudUpload, Close, CheckCircle } from "@mui/icons-material";
+import { Report, CloudUpload, Close, CheckCircle, Error } from "@mui/icons-material";
 import {
   ActionsContainer,
   BackButton,
@@ -46,6 +46,7 @@ interface ReportModalProps {
   onClose: () => void;
   onSubmit: (reportData: ReportData) => void;
   isSubmitting?: boolean;
+  error?: string | null; // Prop para mostrar erros
 }
 
 interface ReportData {
@@ -70,12 +71,14 @@ export default function ReportModal({
   onClose,
   onSubmit,
   isSubmitting = false,
+  error = null,
 }: ReportModalProps) {
   const [selectedReason, setSelectedReason] = useState<string>("");
   const [details, setDetails] = useState<string>("");
   const [evidence, setEvidence] = useState<File[]>([]);
   const [showConfirmation, setShowConfirmation] = useState<boolean>(false);
   const [showSuccess, setShowSuccess] = useState<boolean>(false);
+  const [showError, setShowError] = useState<boolean>(false);
 
   const handleReasonChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedReason(event.target.value);
@@ -98,7 +101,7 @@ export default function ReportModal({
       // Primeira etapa: mostrar confirmação
       setShowConfirmation(true);
     } else {
-      // Segunda etapa: enviar dados e mostrar sucesso
+      // Segunda etapa: enviar dados
       const reportData: ReportData = {
         reportType: selectedReason,
         description: details || "",
@@ -107,9 +110,17 @@ export default function ReportModal({
       };
 
       onSubmit(reportData);
-      setShowSuccess(true);
     }
   };
+
+  // Efeito para detectar quando há erro e mostrar estado de erro
+  React.useEffect(() => {
+    if (error && !isSubmitting) {
+      setShowError(true);
+      setShowConfirmation(false);
+      setShowSuccess(false);
+    }
+  }, [error, isSubmitting]);
 
   const handleBackToEdit = () => {
     setShowConfirmation(false);
@@ -121,7 +132,14 @@ export default function ReportModal({
     setEvidence([]);
     setShowConfirmation(false);
     setShowSuccess(false);
+    setShowError(false);
     onClose();
+  };
+
+  const handleTryAgain = () => {
+    setShowError(false);
+    setShowConfirmation(false);
+    setShowSuccess(false);
   };
 
   return (
@@ -132,7 +150,41 @@ export default function ReportModal({
       aria-labelledby="report-modal-title"
     >
       <DialogContent sx={{ padding: 0, position: "relative" }}>
-        {showSuccess ? (
+        {showError ? (
+          // Estado de erro
+          <>
+            <CloseIconButton onClick={handleClose} aria-label="fechar">
+              <Close />
+            </CloseIconButton>
+            <SuccessContainer>
+              <SuccessIcon sx={{ color: "#d32f2f" }}>
+                <Error />
+              </SuccessIcon>
+              <SuccessTitle sx={{ color: "#d32f2f" }}>Falha ao Enviar Denúncia</SuccessTitle>
+              <Box>
+                <SuccessMessage>
+                  {error || "Ocorreu um erro inesperado. Tente novamente."}
+                </SuccessMessage>
+                <HelpLink>
+                  Se o problema persistir, entre em contato com nossa{" "}
+                  <a
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault(); /* Link para Central de Ajuda */
+                    }}
+                  >
+                    Central de Ajuda
+                  </a>
+                  .
+                </HelpLink>
+              </Box>
+              <ActionsContainer>
+                <BackButton onClick={handleTryAgain}>Tentar Novamente</BackButton>
+                <CancelButton onClick={handleClose}>Fechar</CancelButton>
+              </ActionsContainer>
+            </SuccessContainer>
+          </>
+        ) : showSuccess ? (
           // Estado de sucesso
           <>
             <CloseIconButton onClick={handleClose} aria-label="fechar">

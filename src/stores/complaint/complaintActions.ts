@@ -20,7 +20,7 @@ export const createComplaint = createAsyncThunk(
       if (complaintData.evidence_file) {
         const formData = new FormData();
         formData.append('description', complaintData.description);
-        formData.append('complaint_type', complaintData.complaint_type);
+        formData.append('type', complaintData.type);
         formData.append('evidence_file', complaintData.evidence_file);
         
         if (complaintData.target_user_id) {
@@ -41,7 +41,7 @@ export const createComplaint = createAsyncThunk(
         // Sem arquivo, usar JSON
         const payload = {
           description: complaintData.description,
-          complaint_type: complaintData.complaint_type,
+          type: complaintData.type,
           target_user_id: complaintData.target_user_id,
         };
 
@@ -59,8 +59,15 @@ export const createComplaint = createAsyncThunk(
         // Erro de validação - Laravel retorna detalhes dos campos
         const validationErrors = error.response.data.errors;
         if (validationErrors) {
-          // Concatenar todas as mensagens de erro
-          const errorMessages = Object.values(validationErrors).flat();
+          // Concatenar todas as mensagens de erro de forma segura
+          const errorMessages: string[] = [];
+          Object.values(validationErrors).forEach((errors: any) => {
+            if (Array.isArray(errors)) {
+              errorMessages.push(...errors);
+            } else if (typeof errors === 'string') {
+              errorMessages.push(errors);
+            }
+          });
           return rejectWithValue(`Dados inválidos: ${errorMessages.join(", ")}`);
         }
         return rejectWithValue(
@@ -90,7 +97,7 @@ export const getUserComplaints = createAsyncThunk(
     try {
       console.log(`Buscando denúncias do usuário: ${userId}`);
       
-      const response = await apiClient.get<Complaint[]>(`/compilants/${userId}`);
+      const response = await apiClient.get<Complaint[]>(`/complaints/${userId}`);
       return response.data;
     } catch (error: any) {
       console.error(`Erro ao buscar denúncias do usuário ${userId}:`, error);

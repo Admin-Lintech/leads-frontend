@@ -8,7 +8,7 @@ export interface ComplaintType {
 
 export interface CreateComplaintData {
   description: string;
-  complaint_type: string; // Tipo da denúncia (assedio, bullying, etc.)
+  type: string; // Tipo da denúncia (assedio, bullying, etc.)
   evidence_file?: File | null; // Arquivo de evidência opcional
   target_user_id?: number; // ID do usuário denunciado (opcional)
 }
@@ -21,7 +21,7 @@ export interface CreateComplaintRequest {
 export interface CreateComplaintResponse {
   id: number;
   description: string;
-  complaint_type: string;
+  type: string;
   status: string;
   created_at: string;
   updated_at: string;

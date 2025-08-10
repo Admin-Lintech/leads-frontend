@@ -1,13 +1,29 @@
 import type { CreateComplaintData, ComplaintType } from "./complaintInterfaces";
 
 /**
+ * Mapeamento dos tipos de denúncia do frontend para o backend
+ */
+const COMPLAINT_TYPE_MAPPING: { [key: string]: string } = {
+  "Assédio ou Bullying": "assedio",
+  "Comportamento Ilegal": "outros",
+  "Conteúdo SPAM / Fraude": "spam",
+  "Discurso de ódio": "outros",
+  "Informação Falsa / Desinformação": "outros",
+  "Propriedade Intelectual": "outros",
+  "Outro:": "outros",
+};
+
+/**
  * Função utilitária para mapear dados do formulário do modal para o formato da API
  * Mantém compatibilidade com código existente
  */
 export const mapReportModalDataToComplaintData = (formData: any): CreateComplaintData => {
+  // Mapear o tipo de denúncia do frontend para o formato do backend
+  const mappedComplaintType = COMPLAINT_TYPE_MAPPING[formData.reportType] || "outros";
+  
   return {
     description: formData.description || "",
-    complaint_type: formData.reportType || "",
+    type: mappedComplaintType,
     evidence_file: formData.evidenceFile || null,
     target_user_id: formData.targetUserId || undefined,
   };

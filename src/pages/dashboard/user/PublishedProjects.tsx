@@ -14,13 +14,13 @@ import { usePagination } from "@/hooks/usePagination";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
 import { useAppSelector, useAppDispatch } from "@/stores";
 import { getPublishedProjects } from "@/stores/project/projectAction";
-import { createComplaint, mapReportModalDataToComplaintData } from "@/stores/complaint";
+import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
-  const { isSubmitting } = useAppSelector((state) => state.complaint);
+  const { isSubmitting, error: complaintError } = useAppSelector((state) => state.complaint);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
 
@@ -78,11 +78,15 @@ export default function PublishedProjects() {
   const handleOpenReportModal = (projectId: number) => {
     setSelectedProjectId(projectId);
     setReportModalOpen(true);
+    // Limpar erros anteriores quando abrir o modal
+    dispatch(clearError());
   };
 
   const handleCloseReportModal = () => {
     setReportModalOpen(false);
     setSelectedProjectId(null);
+    // Limpar erros quando fechar o modal
+    dispatch(clearError());
   };
 
   const handleReportSubmit = async (reportData: any) => {
@@ -104,15 +108,13 @@ export default function PublishedProjects() {
         complaintData 
       })).unwrap();
 
-      // Fechar o modal após sucesso
+      // Sucesso - fechar modal e mostrar notificação
       setReportModalOpen(false);
       setSelectedProjectId(null);
-      
-      // Aqui você pode adicionar uma notificação de sucesso
       alert("Denúncia enviada com sucesso!");
     } catch (error: any) {
       console.error("Erro ao enviar denúncia:", error);
-      alert(`Erro ao enviar denúncia: ${error.message}`);
+      // O erro será mostrado no modal via Redux state
     }
   };
 
@@ -304,6 +306,7 @@ export default function PublishedProjects() {
           onClose={handleCloseReportModal}
           onSubmit={handleReportSubmit}
           isSubmitting={isSubmitting}
+          error={complaintError}
         />
       </Box>
     </DashboardLayout>

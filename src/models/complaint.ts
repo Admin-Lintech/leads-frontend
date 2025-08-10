@@ -1,7 +1,7 @@
 export interface Complaint {
   id: number;
   description: string;
-  complaint_type: string;
+  type: string;
   evidence_file_path?: string;
   status: string;
   user_id: number;
