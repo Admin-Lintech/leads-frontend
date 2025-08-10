@@ -3,11 +3,12 @@ import authReducer from "./auth/authSlice";
 import { useDispatch, type TypedUseSelectorHook } from "react-redux";
 import toastReducer from "./toast";
 import headerReducer from "./layout/header";
-import projectReducer from "./project/projectSlice";
 import { useSelector } from "react-redux";
 import settingsReducer from "./settings";
 import buyConnectionsReducer from "./freelancer/connections/buyConnections/buyConnections";
 import myConnectionsReducer from "./freelancer/connections/myConnections/myConnections";
+import statesReducer from "./state";
+import projectReducer from "../stores/project/projectSlice";
 
 export const store = configureStore({
   reducer: {
@@ -18,6 +19,7 @@ export const store = configureStore({
     settings: settingsReducer,
     buyConnections: buyConnectionsReducer,
     myConnections: myConnectionsReducer,
+    states: statesReducer,
   },
 });
 

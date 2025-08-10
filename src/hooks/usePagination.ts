@@ -245,6 +245,7 @@ export const usePagination = (props: PaginationProps) => {
     updatePaginatedData,
     updateItem,
     deleteItems,
+    filters,
   } as PaginationReturn;
 };
 
@@ -280,6 +281,10 @@ type PaginationReturn = {
    * Dispara busca na api se for assíncrono
    */
   updateFilters: (filters: { [key: string]: any }) => Promise<void>;
+  /**
+   * Filtros atuais aplicados
+   */
+  filters: { [key: string]: any };
   /**
    * Indica se houve erro na busca
    */

@@ -215,6 +215,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                       fontSize: "1rem",
                       textTransform: "none",
                     }}
+                    onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}
                   >
                     Projetos
                   </Button>
@@ -250,6 +251,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
           )}
         </Stack>
       </Toolbar>
+
       {/* Navigation Tabs for Logged In Users */}
       {isLoggedIn && (
         <Paper

@@ -1,4 +1,6 @@
+import type { FreelancerType } from "@/models/freelancerType";
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { getFreelancerTypes } from "./projectAction";
 
 export interface ProjectFormData {
   title: string;
@@ -19,6 +21,7 @@ export interface ProjectState {
   isSubmitting: boolean;
   error: string | null;
   currentStep: "form" | "preview";
+  freelancerTypes: FreelancerType[];
 }
 
 const initialState: ProjectState = {
@@ -38,6 +41,7 @@ const initialState: ProjectState = {
   isSubmitting: false,
   error: null,
   currentStep: "form",
+  freelancerTypes: [],
 };
 
 const projectSlice = createSlice({
@@ -57,7 +61,7 @@ const projectSlice = createSlice({
       }
     },
     removeSkill: (state, action: PayloadAction<number>) => {
-      state.formData.skills = state.formData.skills.filter(skill => skill !== action.payload);
+      state.formData.skills = state.formData.skills.filter((skill) => skill !== action.payload);
     },
     addFile: (state, action: PayloadAction<File>) => {
       state.formData.files.push(action.payload);
@@ -80,6 +84,11 @@ const projectSlice = createSlice({
       state.error = null;
       state.currentStep = "form";
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(getFreelancerTypes.fulfilled, (state, action) => {
+      state.freelancerTypes = action.payload;
+    });
   },
 });
 

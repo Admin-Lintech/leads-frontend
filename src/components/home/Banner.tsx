@@ -25,7 +25,7 @@ export default function Banner() {
 
   const handleReportSubmit = async (reportData: any) => {
     console.log("Report submitted:", reportData);
-    
+
     try {
       setIsSubmittingReport(true);
 
@@ -35,23 +35,22 @@ export default function Banner() {
 
       // Mapear os dados do modal para o formato da API
       const complaintData = mapReportModalDataToComplaintData(reportData);
-      
+
       console.log("Dados mapeados para API:", complaintData);
 
       // Enviar a denúncia para o backend
       const response = await createComplaint(testJobPostId, complaintData);
-      
+
       console.log("Resposta da API:", response);
-      
+
       // Fechar o modal após sucesso
       setReportModalOpen(false);
-      
+
       // Aqui você pode adicionar uma notificação de sucesso
       alert("Denúncia enviada com sucesso!");
-      
     } catch (error: any) {
       console.error("Erro ao enviar denúncia:", error);
-      
+
       // Mostrar erro para o usuário
       alert(`Erro ao enviar denúncia: ${error.message}`);
     } finally {
@@ -79,9 +78,8 @@ export default function Banner() {
           </p>
           <div className={styles.actions}>
             <button onClick={handleCreateProject}>Publicar projeto</button>
-            <button>Encontrar serviços</button>
-            <button onClick={handleOpenReportModal} style={{ backgroundColor: "#dc3545", color: "white", marginLeft: "10px" }}>
-              Testar Modal Denúncia
+            <button onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}>
+              Encontrar serviços
             </button>
           </div>
         </div>
