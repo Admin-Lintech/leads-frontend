@@ -151,7 +151,7 @@ export default function CreateProject() {
       freelancerTypeId: undefined,
       description: "",
       skills: [],
-      deadline: undefined,
+      deadline: "asap", // Definir "O mais rápido possível" como padrão
       budget: undefined,
       fullName: "Fernanda Monteiro", // Pré-preenchido como no design
       email: "fernandamonteiro@email.com.br", // Pré-preenchido como no design
@@ -262,11 +262,11 @@ export default function CreateProject() {
         sx={{
           maxWidth: "1136px",
           margin: "0 auto",
-          padding: "40px 16px",
+          padding: "24px 16px", // Reduzido de 40px para 24px
         }}
       >
         {/* Voltar para panel de vagas */}
-        <Box sx={{ mb: 4 }}>
+        <Box sx={{ mb: 2 }}> {/* Reduzido de mb: 4 para mb: 2 */}
           <Button
             variant="text"
             startIcon={<ArrowBack />}
@@ -290,11 +290,11 @@ export default function CreateProject() {
         {currentStep === "form" ? (
           <>
             {/* Header */}
-            <Box sx={{ textAlign: "left", mb: 5 }}>
+            <Box sx={{ textAlign: "left", mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
               <PageTitle>Crie seu projeto</PageTitle>
               <Typography
                 sx={{
-                  fontSize: "24px",
+                  fontSize: "20px", // Reduzido de 24px para 20px
                   fontWeight: 700,
                   color: "#001A3D",
                   textAlign: "left",
@@ -306,10 +306,10 @@ export default function CreateProject() {
 
             <form onSubmit={handleSubmit(onSubmit)}>
               {/* Seção 1: Qual serviço você precisa? */}
-              <Box sx={{ mb: 5 }}>
+              <Box sx={{ mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
                 <SectionTitle>Qual serviço você precisa?</SectionTitle>
 
-                <Grid container spacing={3}>
+                <Grid container spacing={2}> {/* Reduzido de spacing={3} para spacing={2} */}
                   <Grid size={{ xs: 12, md: 6 }}>
                     <FieldLabel>Título do projeto*</FieldLabel>
                     <StyledTextField
@@ -375,20 +375,20 @@ export default function CreateProject() {
                 </Grid>
               </Box>
 
-              <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} /> {/* Reduzido de my: 5 para my: 3 */}
 
               {/* Seção 2: Conte-nos mais sobre o seu projeto */}
-              <Box sx={{ mb: 5 }}>
+              <Box sx={{ mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
                 <SectionTitle>Conte-nos mais sobre o seu projeto.</SectionTitle>
 
-                <Grid container spacing={3}>
+                <Grid container spacing={2}> {/* Reduzido de spacing={3} para spacing={2} */}
                   {/* Coluna Esquerda - Descrição */}
                   <Grid size={{ xs: 12, md: 6 }}>
                     <FieldLabel>Descreva o que você precisa:</FieldLabel>
                     <StyledTextField
                       fullWidth
                       multiline
-                      rows={5}
+                      rows={4}
                       placeholder='Ex.: "Preciso de um eletricista para instalar 3 ventiladores de teto e trocar a fiação de um cômodo. O material (fiação e ventiladores) já foi comprado." ou "Preciso de um logotipo moderno para minha cafeteria'
                       {...register("description")}
                       error={!!errors.description}
@@ -545,10 +545,10 @@ export default function CreateProject() {
                 </Box>
               </Box>
 
-              <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} /> {/* Reduzido de my: 5 para my: 3 */}
 
               {/* Seção 3: Prazo */}
-              <Box sx={{ mb: 5 }}>
+              <Box sx={{ mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
                 <SectionTitle>Qual sua preferência de prazo?</SectionTitle>
 
                 <Controller
@@ -590,10 +590,10 @@ export default function CreateProject() {
                 )}
               </Box>
 
-              <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} /> {/* Reduzido de my: 5 para my: 3 */}
 
               {/* Seção 4: Orçamento */}
-              <Box sx={{ mb: 5 }}>
+              <Box sx={{ mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
                 <SectionTitle>Qual é o seu orçamento para este projeto?</SectionTitle>
 
                 <Grid container spacing={3}>
@@ -626,10 +626,10 @@ export default function CreateProject() {
                 </Grid>
               </Box>
 
-              <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} /> {/* Reduzido de my: 5 para my: 3 */}
 
               {/* Seção 5: Contato */}
-              <Box sx={{ mb: 5 }}>
+              <Box sx={{ mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
                 <SectionTitle>Como os profissionais entrarão em contato com você?</SectionTitle>
 
                 <Grid container spacing={3}>
@@ -762,10 +762,10 @@ export default function CreateProject() {
                 </Grid>
               </Box>
 
-              <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} /> {/* Reduzido de my: 5 para my: 3 */}
 
               {/* Seção 6: Tipo de serviço */}
-              <Box sx={{ mb: 5 }}>
+              <Box sx={{ mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
                 <SectionTitle>Tipo de serviço</SectionTitle>
 
                 <Box>
@@ -810,7 +810,7 @@ export default function CreateProject() {
                       `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
                     color: "#FCFDFF",
                     textTransform: "none",
-                    fontSize: "20px",
+                    fontSize: "15px",
                     fontWeight: 600,
                     padding: "16px 40px",
                     borderRadius: "12px",
