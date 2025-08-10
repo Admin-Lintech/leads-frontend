@@ -50,7 +50,7 @@ export const SkillChip = styled(Chip)(({ theme }) => ({
   backgroundColor: theme.palette.primary.main,
   color: "#FCFDFF",
   borderRadius: "8px",
-  fontSize: "20px",
+  fontSize: "15px",
   fontWeight: 400,
   padding: "12px 24px",
   height: "auto",

@@ -176,13 +176,12 @@ export const SectionDescription = styled(Typography)(() => ({
 export const ProjectContainer = styled(Paper)(() => ({
   backgroundColor: "#FCFDFF",
   border: "1px solid #B0C7E6",
-  borderRadius: "12px",
-  padding: "48px",
-  marginBottom: "40px",
-  maxWidth: "100%",
-  display: "flex",
-  flexDirection: "column",
-  gap: "40px",
+  borderRadius: "16px",
+  padding: "20px", // Reduzido de padding maior
+  marginTop: "16px", // Reduzido
+  marginBottom: "16px", // Reduzido
+  width: "100%",
+  overflow: "hidden", // Evita vazamentos
 }));
 
 // Componente estilizado para a seção superior
@@ -194,53 +193,57 @@ export const TopSection = styled(Box)(() => ({
 
 export const MiddleSection = styled(Box)(() => ({
   display: "flex",
-  gap: "40px",
+  gap: "20px", // Reduzido
   alignItems: "flex-start",
-  margin: "24px 0",
+  marginBottom: "20px", // Reduzido
+  width: "100%",
 }));
 
 export const DescriptionSection = styled(Box)(() => ({
   flex: 1,
-  maxWidth: "calc(100% - 420px)",
+  maxWidth: "calc(100% - 360px)", // Ajustado para acomodar melhor o sidebar
+  minWidth: 0, // Permite que flexione
 }));
 
 export const BottomSection = styled(Box)(() => ({
   width: "100%",
-  marginTop: "24px",
+  marginTop: "16px", // Reduzido
+  paddingTop: "16px", // Adicionado para separar das seções acima
+  borderTop: "1px solid #B0C7E6", // Divider cobrindo toda a largura
 }));
 
 export const ProjectTitle = styled(Typography)(({ theme }) => ({
   fontWeight: 700,
-  fontSize: "36px",
+  fontSize: "28px", // Reduzido de 36px
   color: theme.palette.primary.main,
-  marginBottom: "8px",
+  marginBottom: "6px", // Reduzido
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
 }));
 
 export const ProjectDate = styled(Typography)(() => ({
   fontWeight: 400,
-  fontSize: "20px",
+  fontSize: "16px", // Reduzido de 20px
   color: "#00214E",
-  marginBottom: "32px",
+  marginBottom: "20px", // Reduzido
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
 }));
 
 export const SectionLabel = styled(Typography)(() => ({
   fontWeight: 700,
-  fontSize: "24px",
+  fontSize: "20px", // Reduzido de 24px
   color: "#001A3D",
-  marginBottom: "8px",
+  marginBottom: "6px", // Reduzido
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
 }));
 
 export const SectionContent = styled(Typography)(() => ({
   fontWeight: 400,
-  fontSize: "20px",
+  fontSize: "16px", // Reduzido de 20px
   color: "#00214E",
-  marginBottom: "32px",
+  marginBottom: "20px", // Reduzido
   lineHeight: "1.5",
   letterSpacing: "-2%",
 }));
@@ -249,9 +252,9 @@ export const DetailsSkillChip = styled(Chip)(({ theme }) => ({
   backgroundColor: theme.palette.primary.main,
   color: "#FCFDFF",
   borderRadius: "8px",
-  fontSize: "20px",
+  fontSize: "14px", // Reduzido de 20px
   fontWeight: 400,
-  padding: "12px 24px",
+  padding: "8px 16px", // Reduzido
   height: "auto",
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
@@ -261,14 +264,14 @@ export const DetailsSkillChip = styled(Chip)(({ theme }) => ({
 }));
 
 export const InfoSidebar = styled(Box)(() => ({
-  width: "380px",
-  padding: "24px",
+  width: "320px", // Reduzido de 380px
+  padding: "20px", // Reduzido de 24px
   backgroundColor: "#E6EDF7",
   border: "1px solid #B0C7E6",
   borderRadius: "16px",
   display: "flex",
   flexDirection: "column",
-  gap: "40px",
+  gap: "24px", // Reduzido de 40px
   height: "fit-content",
   flexShrink: 0,
   flexGrow: 0,

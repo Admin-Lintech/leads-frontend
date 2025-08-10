@@ -142,6 +142,8 @@ export default function ProjectPreview({
                   {formData.phone || "Telefone não informado"}
                   <br />
                   <strong>E-mail</strong>: {formData.email || "Email não informado"}
+                  <br />
+                  <a href="#ver-anexos">Ver anexos do projeto</a>
                 </SectionContent>
               </Box>
             </Stack>
@@ -151,7 +153,7 @@ export default function ProjectPreview({
             {/* Skills */}
             <Box>
               <SectionLabel>Habilidades desejadas</SectionLabel>
-              <Stack direction="row" spacing={2} sx={{ mt: 2 }}>
+              <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
                 {getSkillNames().length > 0 ? (
                   getSkillNames().map((skillName, index) => (
                     <SkillChip key={index} label={skillName} />

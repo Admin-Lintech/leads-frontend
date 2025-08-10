@@ -140,7 +140,7 @@ export default function ProjectDetailsView() {
           <DescriptionSection>
             <SectionLabel>Descrição do projeto:</SectionLabel>
             <SectionContent style={{ whiteSpace: "pre-line" }}>{job.description}</SectionContent>
-            <Box mt={4}>
+            <Box mt={3}> {/* Reduzido de mt={4} */}
               <SectionLabel>Informações para contato:</SectionLabel>
               <SectionContent>
                 <strong>Nome do solicitante</strong>: {job.contact_name}
@@ -179,7 +179,7 @@ export default function ProjectDetailsView() {
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                gap: "24px",
+                gap: "20px", // Reduzido de 24px
                 width: "100%",
               }}
             >
@@ -195,7 +195,7 @@ export default function ProjectDetailsView() {
         {/* Bottom Section */}
         <BottomSection>
           <SectionLabel>Habilidades desejadas</SectionLabel>
-          <Stack direction="row" sx={{ mt: 2, flexWrap: "wrap", gap: 1 }}>
+          <Stack direction="row" sx={{ mt: 1.5, flexWrap: "wrap", gap: 1 }}> {/* Reduzido mt de 2 para 1.5 */}
             {job.selected_skills.map((skill: any) => (
               <DetailsSkillChip key={skill.id} label={skill.name} />
             ))}
@@ -207,9 +207,9 @@ export default function ProjectDetailsView() {
 
   return (
     <DashboardLayout>
-      <Box sx={{ maxWidth: "1200px", margin: "0 auto", padding: "0 24px" }}>
+      <Box sx={{ maxWidth: "1200px", margin: "0 auto", padding: "0 16px" }}> {/* Reduzido de padding: "0 24px" */}
         {/* Botão de voltar */}
-        <Box sx={{ mb: 3 }}>
+        <Box sx={{ mb: 2 }}> {/* Reduzido de mb: 3 */}
           <Button
             startIcon={<ArrowBack />}
             onClick={() => navigate(-1)}

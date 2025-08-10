@@ -94,17 +94,11 @@ export default function CreateProject() {
   };
 
   // Função para formatar valor monetário
-  const formatCurrency = (value: string) => {
-    // Remove tudo que não é número
-    const cleanValue = value.replace(/\D/g, "");
-
-    if (!cleanValue) return "";
-
-    // Converte para número e divide por 100 para ter os centavos
-    const numericValue = parseInt(cleanValue) / 100;
+  const formatCurrency = (value: number) => {
+    if (!value || value === 0) return "";
 
     // Formata como moeda brasileira
-    return numericValue.toLocaleString("pt-BR", {
+    return value.toLocaleString("pt-BR", {
       style: "currency",
       currency: "BRL",
     });
@@ -132,7 +126,7 @@ export default function CreateProject() {
       return;
     }
 
-    // Converte para número dividindo por 100 (para considerar centavos)
+    // Converte para número com divisão por 100 para centavos
     const numericValue = parseInt(cleanValue) / 100;
     onChange(numericValue);
   };
@@ -605,15 +599,18 @@ export default function CreateProject() {
                       render={({ field: { onChange, value } }) => (
                         <StyledTextField
                           fullWidth
-                          placeholder="R$ 0,00"
-                          value={value ? formatCurrency((value * 100).toString()) : ""}
+                          placeholder="0,00"
+                          value={value ? formatCurrency(value).replace("R$", "").trim() : ""}
                           onChange={(e) => handleBudgetChange(e, onChange)}
                           error={!!errors.budget}
                           helperText={errors.budget?.message}
                           InputProps={{
                             startAdornment: (
                               <InputAdornment position="start">
-                                <Typography sx={{ color: (theme) => theme.palette.primary.main }}>
+                                <Typography sx={{ 
+                                  color: (theme) => theme.palette.primary.main,
+                                  marginRight: "8px" // Adicionado espaçamento
+                                }}>
                                   R$
                                 </Typography>
                               </InputAdornment>
