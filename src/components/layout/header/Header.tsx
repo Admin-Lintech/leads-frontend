@@ -262,8 +262,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
           <Tabs
             value={activeTab}
             onChange={handleTabChange}
-            variant="scrollable"
-            scrollButtons="auto"
+            variant="standard"
             sx={{
               "& .MuiTab-root": {
                 color: "#567bad",
@@ -284,6 +283,12 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
               },
             }}
           >
+            <Tab
+              value={HEADER_TABS.NONE}
+              sx={{
+                display: "none",
+              }}
+            />
             <Tab
               value={HEADER_TABS.PROFILE}
               icon={<PersonRemove />}
@@ -320,6 +325,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                   fontSize: "20px",
                 },
               }}
+              onClick={() => navigate(DashboardRoutes.MANAGE_CONNECTIONS)}
             />
             <Tab
               value={HEADER_TABS.REPORTS}

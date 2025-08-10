@@ -5,6 +5,9 @@ import toastReducer from "./toast";
 import headerReducer from "./layout/header";
 import projectReducer from "./project/projectSlice";
 import { useSelector } from "react-redux";
+import settingsReducer from "./settings";
+import buyConnectionsReducer from "./freelancer/connections/buyConnections/buyConnections";
+import myConnectionsReducer from "./freelancer/connections/myConnections/myConnections";
 
 export const store = configureStore({
   reducer: {
@@ -12,6 +15,9 @@ export const store = configureStore({
     toast: toastReducer,
     header: headerReducer,
     project: projectReducer,
+    settings: settingsReducer,
+    buyConnections: buyConnectionsReducer,
+    myConnections: myConnectionsReducer,
   },
 });
 
