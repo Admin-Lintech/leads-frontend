@@ -215,6 +215,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                       fontSize: "1rem",
                       textTransform: "none",
                     }}
+                    onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}
                   >
                     Projetos
                   </Button>
@@ -314,7 +315,6 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                   fontSize: "20px",
                 },
               }}
-              onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}
             />
             <Tab
               value={HEADER_TABS.CONNECTIONS}

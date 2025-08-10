@@ -37,9 +37,11 @@ const EXPERIENCE_LEVELS = [
   { id: "all", label: "Todos" },
 ];
 
-const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChange, freelancerTypes }) => {
-  console.log("ProjectFilters received freelancerTypes:", freelancerTypes, typeof freelancerTypes);
-  
+const ProjectFilters: React.FC<ProjectFiltersProps> = ({
+  filters,
+  onFiltersChange,
+  freelancerTypes,
+}) => {
   const [locations, setLocations] = useState<StateLocation[]>([]);
   const [keywordValue, setKeywordValue] = useState(filters?.keywords);
   const [showAllLocations, setShowAllLocations] = useState(false);
@@ -94,11 +96,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
   };
 
   // Gerenciar seleção múltipla para números
-  const toggleNumberArrayFilter = (
-    array: number[],
-    value: number,
-    key: keyof IProjectFilters
-  ) => {
+  const toggleNumberArrayFilter = (array: number[], value: number, key: keyof IProjectFilters) => {
     const safeArray = array || [];
     const newArray = safeArray.includes(value)
       ? safeArray.filter((item) => item !== value)
@@ -343,50 +341,51 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
         </Typography>
 
         <Stack spacing={1}>
-          {Array.isArray(freelancerTypes) && freelancerTypes.map((type) => (
-            <FormControlLabel
-              key={type.id}
-              control={
-                <Checkbox
-                  checked={filters?.categories?.includes(type.id)}
-                  onChange={() =>
-                    toggleNumberArrayFilter(filters?.categories!, type.id, "categories")
-                  }
-                  sx={{
-                    color: "#004AAD",
-                    padding: 0,
-                    marginRight: "4px",
-                    "& .MuiSvgIcon-root": {
-                      fontSize: "20px",
-                    },
-                    "&.Mui-checked": {
+          {Array.isArray(freelancerTypes) &&
+            freelancerTypes.map((type) => (
+              <FormControlLabel
+                key={type.id}
+                control={
+                  <Checkbox
+                    checked={filters?.categories?.includes(type.id)}
+                    onChange={() =>
+                      toggleNumberArrayFilter(filters?.categories!, type.id, "categories")
+                    }
+                    sx={{
                       color: "#004AAD",
-                    },
-                  }}
-                />
-              }
-              label={
-                <Typography
-                  sx={{
-                    fontFamily: "Roboto",
-                    fontWeight: 400,
-                    fontSize: "16px",
-                    lineHeight: "1.171875em",
-                    letterSpacing: "-2%",
-                    color: "#002C68",
-                  }}
-                >
-                  {type.name}
-                </Typography>
-              }
-              sx={{
-                margin: 0,
-                display: "flex",
-                alignItems: "center",
-                gap: "4px",
-              }}
-            />
-          ))}
+                      padding: 0,
+                      marginRight: "4px",
+                      "& .MuiSvgIcon-root": {
+                        fontSize: "20px",
+                      },
+                      "&.Mui-checked": {
+                        color: "#004AAD",
+                      },
+                    }}
+                  />
+                }
+                label={
+                  <Typography
+                    sx={{
+                      fontFamily: "Roboto",
+                      fontWeight: 400,
+                      fontSize: "16px",
+                      lineHeight: "1.171875em",
+                      letterSpacing: "-2%",
+                      color: "#002C68",
+                    }}
+                  >
+                    {type.name}
+                  </Typography>
+                }
+                sx={{
+                  margin: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "4px",
+                }}
+              />
+            ))}
 
           <Link
             href="#"
