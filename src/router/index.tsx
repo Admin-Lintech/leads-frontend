@@ -7,6 +7,8 @@ import { initializeCSRF } from "../api/api";
 import { Alert, Snackbar, type SnackbarCloseReason } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "../stores";
 import { hideToast } from "../stores/toast";
+import { fetchUser } from "@/stores/auth/authActions";
+import { fetchSettings } from "@/stores/settings";
 
 const router = createBrowserRouter([
   {
@@ -36,14 +38,22 @@ export default function PrivateRoute() {
 export function AppRouter() {
   const toast = useAppSelector((state) => state.toast);
   const dispatch = useAppDispatch();
+  const token = useAppSelector((state) => state.auth.token);
 
   useEffect(() => {
     initializeCSRF();
   }, []);
 
+  useEffect(() => {
+    dispatch(fetchUser());
+    dispatch(fetchSettings());
+  }, [token]);
+
   const handleClose = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
     if (reason === "clickaway") return;
-    dispatch(hideToast());
+    setTimeout(() => {
+      dispatch(hideToast());
+    }, 500);
   };
 
   return (

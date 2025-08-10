@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type User from "../../models/user";
-import { loginUser, registerUser } from "./authActions";
+import { fetchUser, loginUser, registerUser } from "./authActions";
 
 export interface AuthState {
   user: User | null;
@@ -48,6 +48,19 @@ const authSlice = createSlice({
         state.token = action.payload.token;
         state.isAuthenticated = true;
         state.error = null;
+      })
+      .addCase(fetchUser.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.user = action.payload;
+        state.error = null;
+      })
+      .addCase(fetchUser.pending, (state) => {
+        state.isLoading = true;
+      })
+      .addCase(fetchUser.rejected, (state, action) => {
+        localStorage.removeItem("token");
+        state.token = null;
+        state.isLoading = false;
       });
   },
 });
