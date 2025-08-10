@@ -186,6 +186,15 @@ export const ProjectContainer = styled(Paper)(() => ({
   overflow: "hidden", // Evita vazamentos
 }));
 
+export const ProjectContainerWithoutBox = styled(Paper)(() => ({
+  /* borderRadius: "16px", */
+  // padding: "20px", // Reduzido de padding maior
+  marginTop: "16px", // Reduzido
+  marginBottom: "16px", // Reduzido
+  width: "100%",
+  overflow: "hidden", // Evita vazamentos
+}));
+
 // Componente estilizado para a seção superior
 export const TopSection = styled(Box)(() => ({
   display: "flex",

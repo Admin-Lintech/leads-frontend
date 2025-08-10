@@ -1,4 +1,12 @@
-import { Box, Typography, Divider, Stack, Button, CircularProgress, IconButton } from "@mui/material";
+import {
+  Box,
+  Typography,
+  Divider,
+  Stack,
+  Button,
+  CircularProgress,
+  IconButton,
+} from "@mui/material";
 import { Group, ArrowBack } from "@mui/icons-material";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -26,10 +34,10 @@ import {
   QuestionText,
   PageTitle,
   SectionDescription,
+  ProjectContainerWithoutBox,
 } from "@/components/projects/styles";
 import { getFreelancerTypes, getJobById } from "@/stores/project/projectAction";
 import { useAppDispatch, useAppSelector } from "@/stores";
-
 
 // Mapear valores para exibição
 const deadlineMap = {
@@ -94,7 +102,7 @@ export default function ProjectDetailsView() {
   const getTypeName = (typeId: number) => {
     const type = freelancerType.find((t: FreelancerType) => t.id === typeId);
     return type ? type.name : "Categoria não encontrada";
-  };  // Renderização condicional baseada no estado
+  }; // Renderização condicional baseada no estado
   const renderContent = () => {
     if (loading) {
       return (
@@ -127,7 +135,7 @@ export default function ProjectDetailsView() {
     }
 
     return (
-      <ProjectContainer elevation={0}>
+      <ProjectContainerWithoutBox elevation={0}>
         {/* Top Section */}
         <TopSection>
           <ProjectTitle>{job.title}</ProjectTitle>
@@ -140,7 +148,11 @@ export default function ProjectDetailsView() {
           <DescriptionSection>
             <SectionLabel>Descrição do projeto:</SectionLabel>
             <SectionContent style={{ whiteSpace: "pre-line" }}>{job.description}</SectionContent>
-            <Box mt={3}> {/* Reduzido de mt={4} */}
+            <SectionLabel>Localização:</SectionLabel>
+            <SectionContent>{job.user.state}</SectionContent>
+            <Box mt={3}>
+              {" "}
+              {/* Reduzido de mt={4} */}
               <SectionLabel>Informações para contato:</SectionLabel>
               <SectionContent>
                 <strong>Nome do solicitante</strong>: {job.contact_name}
@@ -155,21 +167,52 @@ export default function ProjectDetailsView() {
           {/* Info Sidebar */}
           <InfoSidebar>
             <Box>
-              <InfoTitle>Informações extras</InfoTitle>
-              <Stack spacing={2}>
+              <InfoTitle style={{ textAlign: "center"}}>Informações extras</InfoTitle>
+              <Stack spacing={3}>
                 <InfoRow>
-                  <InfoLabel>Categoria:</InfoLabel>
+                  <InfoLabel
+                    style={{
+                      color: "#000",
+                    }}
+                  >
+                    Categoria:
+                  </InfoLabel>
                   <InfoValue>{getTypeName(job.freelancer_type_id)}</InfoValue>
                 </InfoRow>
                 <InfoRow>
-                  <InfoLabel>Orçamento:</InfoLabel>
+                  <InfoLabel
+                    style={{
+                      color: "#000",
+                    }}
+                  >
+                    Orçamento:
+                  </InfoLabel>
                   <InfoValue>{formatBudget(job.budget)}</InfoValue>
                 </InfoRow>
                 <InfoRow>
-                  <InfoLabel>Prazo:</InfoLabel>
+                  <InfoLabel
+                    style={{
+                      color: "#000",
+                    }}
+                  >
+                    Prazo:
+                  </InfoLabel>
                   <InfoValue>
                     {deadlineMap[job.deadline as keyof typeof deadlineMap] || "A combinar"}
                   </InfoValue>
+                </InfoRow>
+                <InfoRow>
+                  <InfoLabel>
+                    <span
+                      style={{
+                        color: "#004AAD",
+                        textDecoration: "underline",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Ver anexos do projeto:
+                    </span>
+                  </InfoLabel>
                 </InfoRow>
               </Stack>
             </Box>
@@ -195,21 +238,27 @@ export default function ProjectDetailsView() {
         {/* Bottom Section */}
         <BottomSection>
           <SectionLabel>Habilidades desejadas</SectionLabel>
-          <Stack direction="row" sx={{ mt: 1.5, flexWrap: "wrap", gap: 1 }}> {/* Reduzido mt de 2 para 1.5 */}
+          <Stack direction="row" sx={{ mt: 1.5, flexWrap: "wrap", gap: 1 }}>
+            {" "}
+            {/* Reduzido mt de 2 para 1.5 */}
             {job.selected_skills.map((skill: any) => (
               <DetailsSkillChip key={skill.id} label={skill.name} />
             ))}
           </Stack>
         </BottomSection>
-      </ProjectContainer>
+      </ProjectContainerWithoutBox>
     );
   };
 
   return (
     <DashboardLayout>
-      <Box sx={{ maxWidth: "1200px", margin: "0 auto", padding: "0 16px" }}> {/* Reduzido de padding: "0 24px" */}
+      <Box sx={{ maxWidth: "1200px", margin: "0 auto", padding: "0 16px" }}>
+        {" "}
+        {/* Reduzido de padding: "0 24px" */}
         {/* Botão de voltar */}
-        <Box sx={{ mb: 2 }}> {/* Reduzido de mb: 3 */}
+        <Box sx={{ mb: 2 }}>
+          {" "}
+          {/* Reduzido de mb: 3 */}
           <Button
             startIcon={<ArrowBack />}
             onClick={() => navigate(-1)}
@@ -227,9 +276,6 @@ export default function ProjectDetailsView() {
             Voltar
           </Button>
         </Box>
-
-        <PageTitle>Detalhes do Projeto</PageTitle>
-        <SectionDescription>Visualize os detalhes do projeto</SectionDescription>
         {renderContent()}
       </Box>
     </DashboardLayout>
