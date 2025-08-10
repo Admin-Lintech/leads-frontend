@@ -28,7 +28,7 @@ export const createComplaint = createAsyncThunk(
         }
 
         const response = await apiClient.post<CreateComplaintResponse>(
-          `/compilants/${jobPostId}`,
+          `/complaints/${jobPostId}`,
           formData,
           {
             headers: {
@@ -46,7 +46,7 @@ export const createComplaint = createAsyncThunk(
         };
 
         const response = await apiClient.post<CreateComplaintResponse>(
-          `/compilants/${jobPostId}`,
+          `/complaints/${jobPostId}`,
           payload
         );
         return response.data;
