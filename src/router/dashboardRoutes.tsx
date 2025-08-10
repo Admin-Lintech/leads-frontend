@@ -6,6 +6,7 @@ import CreateProject from "../pages/dashboard/user/CreateProject";
 import ProjectDetailsView from "../pages/dashboard/user/ProjectDetailsView";
 import PublishedProjects from "@/pages/dashboard/user/PublishedProjects";
 import BuyConnections from "@/pages/dashboard/freelancer/BuyConnections";
+import ManageConnections from "@/pages/dashboard/freelancer/ManageConnections";
 
 export enum DashboardRoutes {
   PROFILE = "/dashboard/perfil",
@@ -16,6 +17,7 @@ export enum DashboardRoutes {
   PROJECT_DETAILS = "/dashboard/projetos/:id",
   PROJECT_PREVIEW = "/dashboard/projetos/preview",
   BUY_CONNECTIONS = "/dashboard/conexoes/comprar",
+  MANAGE_CONNECTIONS = "/dashboard/conexoes/gerenciar",
 }
 
 const dashboardRoutes: RouteObject[] = [
@@ -42,6 +44,10 @@ const dashboardRoutes: RouteObject[] = [
   {
     element: <ProjectDetailsView />,
     path: DashboardRoutes.PROJECT_DETAILS,
+  },
+  {
+    element: <ManageConnections />,
+    path: DashboardRoutes.MANAGE_CONNECTIONS,
   },
   {
     element: <BuyConnections />,

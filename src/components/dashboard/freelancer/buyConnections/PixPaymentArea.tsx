@@ -5,7 +5,7 @@ import { FaCopy, FaCreditCard } from "react-icons/fa";
 import QRCode from "qrcode";
 import { IoIosInformationCircleOutline } from "react-icons/io";
 import { useAppDispatch, useAppSelector } from "@/stores";
-import { pixPayment } from "@/stores/freelancer/connections/buyConnectionsActions";
+import { pixPayment } from "@/stores/freelancer/connections/buyConnections/buyConnectionsActions";
 
 export default function PixPaymentArea() {
   const [min, setMin] = useState("");

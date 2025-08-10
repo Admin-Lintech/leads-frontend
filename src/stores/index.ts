@@ -8,7 +8,8 @@ import publishedProjectsReducer from "./publishedProjects/publishedProjectsSlice
 import projectFiltersReducer from "./projectFilters/projectFiltersSlice";
 import { useSelector } from "react-redux";
 import settingsReducer from "./settings";
-import buyConnectionsReducer from "./freelancer/connections/buyConnections";
+import buyConnectionsReducer from "./freelancer/connections/buyConnections/buyConnections";
+import myConnectionsReducer from "./freelancer/connections/myConnections/myConnections";
 
 export const store = configureStore({
   reducer: {
@@ -20,6 +21,7 @@ export const store = configureStore({
     projectFilters: projectFiltersReducer,
     settings: settingsReducer,
     buyConnections: buyConnectionsReducer,
+    myConnections: myConnectionsReducer,
   },
 });
 

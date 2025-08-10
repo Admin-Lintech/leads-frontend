@@ -6,17 +6,13 @@ import { Provider } from "react-redux";
 import { AppRouter } from "./router/index.tsx";
 import { ThemeProvider } from "@mui/material";
 import theme from "./theme/index.ts";
+import "dayjs/locale/pt-br";
+import dayjs from "dayjs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-// Criar instância do QueryClient
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000, // 5 minutos
-      refetchOnWindowFocus: false,
-    },
-  },
-});
+dayjs.locale("pt-br");
+
+const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

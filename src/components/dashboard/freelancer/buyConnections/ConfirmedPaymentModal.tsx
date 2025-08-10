@@ -1,6 +1,6 @@
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { useAppDispatch, useAppSelector } from "@/stores";
-import { hideSuccessModal } from "@/stores/freelancer/connections/buyConnections";
+import { hideSuccessModal } from "@/stores/freelancer/connections/buyConnections/buyConnections";
 import { Dialog, DialogContent, DialogContentText, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
