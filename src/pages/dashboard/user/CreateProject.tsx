@@ -29,17 +29,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { createProjectSchema } from "@/schemas/projects/project";
-import { useAppDispatch, useAppSelector } from "@/stores";
-import {
-  updateFormData,
-  setFormField,
-  addSkill,
-  removeSkill as removeSkillAction,
-  addFile,
-  removeFile as removeFileAction,
-  setSubmitting,
-  setCurrentStep,
-} from "@/stores/project/projectSlice";
+import { getFreelancerTypes } from "@/api/freelancerTypesApi";
 import {
   FieldLabel,
   PageTitle,
@@ -69,9 +59,12 @@ const countryOptions = [
 
 export default function CreateProject() {
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
-  const { formData, isSubmitting, currentStep } = useAppSelector((state) => state.project);
-
+  
+  // Estado local para gerenciar o fluxo do formulário
+  const [currentStep, setCurrentStep] = useState<"form" | "preview">("form");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
+  
   const [availableSkills, setAvailableSkills] = useState<Skill[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [skillFilter, setSkillFilter] = useState("");
@@ -121,7 +114,6 @@ export default function CreateProject() {
     const { value } = event.target;
     const formattedValue = formatPhoneNumber(value);
     onChange(formattedValue);
-    dispatch(setFormField({ field: "phone", value: formattedValue }));
   };
 
   const handleBudgetChange = (
@@ -134,14 +126,12 @@ export default function CreateProject() {
 
     if (!cleanValue) {
       onChange(0);
-      dispatch(setFormField({ field: "budget", value: 0 }));
       return;
     }
 
     // Converte para número dividindo por 100 (para considerar centavos)
     const numericValue = parseInt(cleanValue) / 100;
     onChange(numericValue);
-    dispatch(setFormField({ field: "budget", value: numericValue }));
   };
 
   const {
@@ -154,24 +144,39 @@ export default function CreateProject() {
   } = useForm<CreateProjectFormData>({
     resolver: zodResolver(createProjectSchema),
     defaultValues: {
-      title: formData.title || "",
-      freelancerTypeId: formData.freelancerTypeId || undefined,
-      description: formData.description || "",
-      skills: formData.skills || [],
-      deadline: formData.deadline || undefined,
-      budget: formData.budget || undefined,
-      fullName: formData.fullName || "Fernanda Monteiro", // Pré-preenchido como no design
-      email: formData.email || "fernandamonteiro@email.com.br", // Pré-preenchido como no design
-      phone: formData.phone || "(91) 9 1234-5678", // Pré-preenchido como no design
-      serviceType: formData.serviceType || undefined,
-      files: formData.files || [],
+      title: "",
+      freelancerTypeId: undefined,
+      description: "",
+      skills: [],
+      deadline: undefined,
+      budget: undefined,
+      fullName: "Fernanda Monteiro", // Pré-preenchido como no design
+      email: "fernandamonteiro@email.com.br", // Pré-preenchido como no design
+      phone: "(91) 9 1234-5678", // Pré-preenchido como no design
+      serviceType: undefined,
+      files: [],
     },
   });
 
   const watchedServiceType = watch("serviceType");
   const watchedFreelancerTypeId = watch("freelancerTypeId");
+  const watchedSkills = watch("skills") || [];
+  const watchedFiles = watch("files") || [];
+  const formData = watch(); // Para usar no ProjectPreview
 
-  const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
+  // Buscar tipos de freelancer da API
+  useEffect(() => {
+    const fetchFreelancerTypes = async () => {
+      try {
+        const types = await getFreelancerTypes();
+        setFreelancerTypes(types);
+      } catch (error) {
+        console.error("Erro ao buscar tipos de freelancer:", error);
+      }
+    };
+
+    fetchFreelancerTypes();
+  }, []);
 
   // Carregar dados do backend
   useEffect(() => {
@@ -189,73 +194,59 @@ export default function CreateProject() {
       if (selectedType) {
         setAvailableSkills(selectedType.skills);
         // Limpar skills selecionadas que não pertencem a esta categoria
-        const validSkills = formData.skills.filter((skillId) =>
+        const validSkills = watchedSkills.filter((skillId) =>
           selectedType.skills.some((skill) => skill.id === skillId)
         );
-        if (validSkills.length !== formData.skills.length) {
-          dispatch(setFormField({ field: "skills", value: validSkills }));
+        if (validSkills.length !== watchedSkills.length) {
           setValue("skills", validSkills);
         }
       }
     }
-  }, [watchedFreelancerTypeId, freelancerTypes, formData.skills, dispatch, setValue]);
+  }, [watchedFreelancerTypeId, freelancerTypes, setValue, watchedSkills]);
 
-  // Sincronizar dados do formulário com o Redux
-  useEffect(() => {
-    const subscription = watch((data) => {
-      dispatch(updateFormData(data as any));
-    });
-    return () => subscription.unsubscribe();
-  }, [watch, dispatch]);
+  // Não precisamos mais sincronizar com Redux
+  // useEffect foi removido
 
   const handleAddSkill = (skillId: number) => {
-    if (!formData.skills.includes(skillId)) {
-      dispatch(addSkill(skillId));
-      setValue("skills", [...formData.skills, skillId]);
+    if (!watchedSkills.includes(skillId)) {
+      setValue("skills", [...watchedSkills, skillId]);
     }
   };
 
   const handleRemoveSkill = (skillToRemove: number) => {
-    dispatch(removeSkillAction(skillToRemove));
-    const newSkills = formData.skills.filter((skillId) => skillId !== skillToRemove);
+    const newSkills = watchedSkills.filter((skillId) => skillId !== skillToRemove);
     setValue("skills", newSkills);
   };
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
       const newFiles = Array.from(event.target.files);
-      newFiles.forEach((file) => {
-        if (formData.files.length < 5) {
-          dispatch(addFile(file));
-        }
-      });
-      setValue("files", [...formData.files, ...newFiles].slice(0, 5));
+      const currentFiles = watch("files") || [];
+      const updatedFiles = [...currentFiles, ...newFiles].slice(0, 5);
+      setValue("files", updatedFiles);
     }
   };
 
   const handleRemoveFile = (index: number) => {
-    dispatch(removeFileAction(index));
-    const newFiles = formData.files.filter((_, i) => i !== index);
+    const currentFiles = watch("files") || [];
+    const newFiles = currentFiles.filter((_, i) => i !== index);
     setValue("files", newFiles);
   };
 
-  const onSubmit = async (data: CreateProjectFormData) => {
+  const onSubmit = async (_data: CreateProjectFormData) => {
     try {
-      dispatch(setSubmitting(true));
-      // Atualizar os dados no Redux antes de ir para o preview
-      dispatch(updateFormData(data));
-
+      setIsSubmitting(true);
       // Mudar para o step de preview
-      dispatch(setCurrentStep("preview"));
+      setCurrentStep("preview");
     } catch (error) {
       console.error("Erro ao processar projeto:", error);
     } finally {
-      dispatch(setSubmitting(false));
+      setIsSubmitting(false);
     }
   };
 
   const handleEditProject = () => {
-    dispatch(setCurrentStep("form"));
+    setCurrentStep("form");
   };
 
   const handleGoBack = () => {
@@ -437,7 +428,6 @@ export default function CreateProject() {
                         }}
                       >
                         <UploadButton
-                          component="span"
                           startIcon={<Add />}
                           sx={{
                             padding: "24px",
@@ -463,9 +453,9 @@ export default function CreateProject() {
                       </Box>
                     </label>
 
-                    {formData.files.length > 0 && (
+                    {watchedFiles.length > 0 && (
                       <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
-                        {formData.files.map((file, index) => (
+                        {watchedFiles.map((file, index) => (
                           <Chip
                             key={index}
                             label={file.name}
@@ -488,12 +478,12 @@ export default function CreateProject() {
                       setSkillFilter(newInputValue);
                     }}
                     onChange={(_, newValue) => {
-                      if (newValue && !formData.skills.includes((newValue as Skill).id)) {
+                      if (newValue && !watchedSkills.includes((newValue as Skill).id)) {
                         handleAddSkill((newValue as Skill).id);
                         setSkillFilter("");
                       }
                     }}
-                    options={availableSkills.filter((skill) => !formData.skills.includes(skill.id))}
+                    options={availableSkills.filter((skill) => !watchedSkills.includes(skill.id))}
                     getOptionLabel={(option) => (option as Skill).name}
                     filterOptions={(options, { inputValue }) =>
                       options.filter((option) =>
@@ -528,9 +518,9 @@ export default function CreateProject() {
                     }}
                   />
 
-                  {formData.skills.length > 0 && (
+                  {watchedSkills.length > 0 && (
                     <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
-                      {formData.skills.map((skillId) => {
+                      {watchedSkills.map((skillId) => {
                         const skill = availableSkills.find((s) => s.id === skillId);
                         return skill ? (
                           <SkillChip
@@ -859,7 +849,12 @@ export default function CreateProject() {
             <Divider sx={{ mb: 5, borderColor: "#B0C7E6" }} />
 
             {/* Componente de Preview */}
-            <ProjectPreview onEdit={handleEditProject} />
+            <ProjectPreview 
+              onEdit={handleEditProject}
+              formData={formData}
+              freelancerTypes={freelancerTypes}
+              isSubmitting={isSubmitting}
+            />
           </>
         )}
       </Box>

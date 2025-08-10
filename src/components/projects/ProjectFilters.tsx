@@ -14,10 +14,12 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useAppSelector } from "@/stores";
 import { type StateLocation } from "@/stores/state";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
+import type { FreelancerType } from "@/models/freelancerType";
 
 interface ProjectFiltersProps {
   filters: IProjectFilters | undefined;
   onFiltersChange: (filters: IProjectFilters) => void;
+  freelancerTypes: FreelancerType[];
 }
 
 const PROJECT_TYPES = [
@@ -35,8 +37,9 @@ const EXPERIENCE_LEVELS = [
   { id: "all", label: "Todos" },
 ];
 
-const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChange }) => {
-  const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
+const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChange, freelancerTypes }) => {
+  console.log("ProjectFilters received freelancerTypes:", freelancerTypes, typeof freelancerTypes);
+  
   const [locations, setLocations] = useState<StateLocation[]>([]);
   const [keywordValue, setKeywordValue] = useState(filters?.keywords);
   const [showAllLocations, setShowAllLocations] = useState(false);
@@ -93,7 +96,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
   const toggleNumberArrayFilter = (
     array: number[],
     value: number,
-    key: keyof ProjectFiltersState
+    key: keyof IProjectFilters
   ) => {
     const newArray = array.includes(value)
       ? array.filter((item) => item !== value)
@@ -337,7 +340,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
         </Typography>
 
         <Stack spacing={1}>
-          {freelancerTypes.map((type) => (
+          {Array.isArray(freelancerTypes) && freelancerTypes.map((type) => (
             <FormControlLabel
               key={type.id}
               control={

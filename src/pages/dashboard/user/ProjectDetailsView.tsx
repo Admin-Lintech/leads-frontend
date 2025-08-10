@@ -4,10 +4,10 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { formatDate } from "@/utils/dateFormat";
-import { useAppDispatch, useAppSelector } from "@/stores";
-import { getFreelancerTypes } from "@/stores/project/projectActions";
+import { getFreelancerTypes } from "@/api/freelancerTypesApi";
 import { getJobById } from "@/api/jobsApi";
 import type { Job } from "@/models/job";
+import type { FreelancerType } from "@/models/freelancerType";
 import {
   BottomSection,
   DetailsSkillChip,
@@ -48,13 +48,10 @@ export default function ProjectDetailsView() {
   const [job, setJob] = useState<Job | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
-  const dispatch = useAppDispatch();
+  const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
 
   // Carregar dados do projeto
   useEffect(() => {
-    dispatch(getFreelancerTypes());
-
     const loadData = async () => {
       if (!id) {
         setError("ID do projeto não fornecido.");
@@ -67,8 +64,12 @@ export default function ProjectDetailsView() {
         setError(null);
 
         // Carregar tipos de freelancer e dados do job em paralelo
-        const jobData = await getJobById(id);
+        const [typesData, jobData] = await Promise.all([
+          getFreelancerTypes(),
+          getJobById(id)
+        ]);
 
+        setFreelancerTypes(typesData);
         setJob(jobData);
       } catch (err: any) {
         console.error("Erro ao carregar dados:", err);
@@ -93,12 +94,10 @@ export default function ProjectDetailsView() {
   };
 
   // Função para obter o nome do tipo de freelancer
-  const getFreelancerTypeName = (typeId: number) => {
-    const type = freelancerTypes.find((t) => t.id === typeId);
-    return type?.name || "Tipo não encontrado";
-  };
-
-  // Renderização condicional baseada no estado
+  const getTypeName = (typeId: number) => {
+    const type = freelancerTypes.find((t: FreelancerType) => t.id === typeId);
+    return type ? type.name : "Categoria não encontrada";
+  };  // Renderização condicional baseada no estado
   const renderContent = () => {
     if (loading) {
       return (
@@ -163,7 +162,7 @@ export default function ProjectDetailsView() {
               <Stack spacing={2}>
                 <InfoRow>
                   <InfoLabel>Categoria:</InfoLabel>
-                  <InfoValue>{getFreelancerTypeName(job.freelancer_type_id)}</InfoValue>
+                  <InfoValue>{getTypeName(job.freelancer_type_id)}</InfoValue>
                 </InfoRow>
                 <InfoRow>
                   <InfoLabel>Orçamento:</InfoLabel>

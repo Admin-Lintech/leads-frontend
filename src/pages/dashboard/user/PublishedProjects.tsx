@@ -1,6 +1,6 @@
 import { Box, Typography, Stack, CircularProgress, Alert, Button } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
@@ -11,10 +11,13 @@ import CustomPagination from "@/components/common/CustomPagination";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePagination } from "@/hooks/usePagination";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
-import { getPublishedProjects } from "@/stores/project/projectActions";
+import type { FreelancerType } from "@/models/freelancerType";
+import { getFreelancerTypes } from "@/api/freelancerTypesApi";
+import { getPublishedProjects } from "@/api/publishedProjectsApi";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
+  const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
 
   const {
     pageData: projects,
@@ -41,6 +44,20 @@ export default function PublishedProjects() {
 
   useEffect(() => {
     updateFilters({});
+    
+    // Buscar freelancer types
+    const fetchFreelancerTypes = async () => {
+      try {
+        const types = await getFreelancerTypes();
+        setFreelancerTypes(types);
+      } catch (error) {
+        console.error("Erro ao buscar tipos de freelancer:", error);
+        // Definir array vazio em caso de erro
+        setFreelancerTypes([]);
+      }
+    };
+
+    fetchFreelancerTypes();
   }, []);
 
   const handleSortChange = (
@@ -195,6 +212,7 @@ export default function PublishedProjects() {
           <ProjectFilters
             filters={filters as IProjectFilters}
             onFiltersChange={handleFiltersChange}
+            freelancerTypes={freelancerTypes}
           />
 
           <Box sx={{ flex: 1, minWidth: 0 }}>
