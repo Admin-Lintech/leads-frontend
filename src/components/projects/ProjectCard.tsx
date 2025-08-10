@@ -36,7 +36,7 @@ export default function ProjectCard({ project, onViewDetails }: ProjectCardProps
 
   // Função para obter localização
   const getLocation = () => {
-    return project.is_digital ? "Remoto" : "Belém - Pará";
+    return project.is_digital ? "Remoto" : project.user.state || "Local não especificado";
   };
 
   // Função para obter skills como tags
