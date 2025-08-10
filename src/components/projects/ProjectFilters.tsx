@@ -8,25 +8,16 @@ import {
   TextField,
   Chip,
   Link,
-  CircularProgress,
   Button,
 } from "@mui/material";
-import { getFreelancerTypes, type FreelancerType } from "@/api/jobsApi";
-import { getStates, formatStatesForDisplay, type StateLocation } from "@/api/statesApi";
-import { useDebounce } from "@/utils/useDebounce";
-
-// Interfaces para os filtros
-export interface ProjectFiltersState {
-  keywords: string;
-  locations: string[];
-  categories: number[]; // IDs dos tipos de freelancer
-  projectTypes: string[];
-  experienceLevels: string[];
-}
+import { useDebounce } from "@/hooks/useDebounce";
+import { useAppSelector } from "@/stores";
+import { type StateLocation } from "@/stores/state";
+import type { IProjectFilters } from "@/interfaces/user/projects/filters";
 
 interface ProjectFiltersProps {
-  filters: ProjectFiltersState;
-  onFiltersChange: (filters: ProjectFiltersState) => void;
+  filters: IProjectFilters | undefined;
+  onFiltersChange: (filters: IProjectFilters) => void;
 }
 
 const PROJECT_TYPES = [
@@ -45,58 +36,27 @@ const EXPERIENCE_LEVELS = [
 ];
 
 const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChange }) => {
-  const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
+  const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const [locations, setLocations] = useState<StateLocation[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [locationsLoading, setLocationsLoading] = useState(true);
-  const [keywordValue, setKeywordValue] = useState(filters.keywords);
+  const [keywordValue, setKeywordValue] = useState(filters?.keywords);
   const [showAllLocations, setShowAllLocations] = useState(false);
-
-  // Carregar tipos de freelancer da API
-  useEffect(() => {
-    const loadFreelancerTypes = async () => {
-      try {
-        const types = await getFreelancerTypes();
-        setFreelancerTypes(types);
-      } catch (error) {
-        console.error("Erro ao carregar tipos de freelancer:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadFreelancerTypes();
-  }, []);
+  const { states, formattedStates } = useAppSelector((state) => state.states);
 
   // Carregar estados da API
   useEffect(() => {
-    const loadStates = async () => {
-      try {
-        const states = await getStates();
-        const formattedStates = formatStatesForDisplay(states);
-        // Adicionar opção "Remoto" no início
-        const locationsWithRemote = [
-          { id: "remote", label: "Remoto" },
-          ...formattedStates,
-        ];
-        setLocations(locationsWithRemote);
-      } catch (error) {
-        console.error("Erro ao carregar estados:", error);
-        // Fallback para lista estática em caso de erro
-        setLocations([
-          { id: "remote", label: "Remoto" },
-          { id: "belem", label: "Belém" },
-          { id: "manaus", label: "Manaus" },
-          { id: "rio", label: "Rio de Janeiro" },
-          { id: "sao-paulo", label: "São Paulo" },
-        ]);
-      } finally {
-        setLocationsLoading(false);
-      }
-    };
-
-    loadStates();
-  }, []);
+    try {
+      const locationsWithRemote = [{ id: "remote", label: "Remoto" }, ...formattedStates];
+      setLocations(locationsWithRemote);
+    } catch (error) {
+      setLocations([
+        { id: "remote", label: "Remoto" },
+        { id: "belem", label: "Belém" },
+        { id: "manaus", label: "Manaus" },
+        { id: "rio", label: "Rio de Janeiro" },
+        { id: "sao-paulo", label: "São Paulo" },
+      ]);
+    }
+  }, [states]);
 
   // Calcular quantos estados mostrar (4 primeiros + remoto se estiver na lista)
   const getVisibleLocations = () => {
@@ -105,9 +65,9 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
     }
 
     // Pegar primeiro o "Remoto" e depois os próximos 4 estados
-    const remoteOption = locations.find(loc => loc.id === "remote");
-    const otherLocations = locations.filter(loc => loc.id !== "remote").slice(0, 4);
-    
+    const remoteOption = locations.find((loc) => loc.id === "remote");
+    const otherLocations = locations.filter((loc) => loc.id !== "remote").slice(0, 4);
+
     return remoteOption ? [remoteOption, ...otherLocations] : otherLocations.slice(0, 5);
   };
 
@@ -115,20 +75,17 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
   const hasMoreLocations = locations.length > 5;
 
   // Atualizar filtros
-  const updateFilters = (newFilters: Partial<ProjectFiltersState>) => {
-    onFiltersChange({ ...filters, ...newFilters });
+  const updateFilters = (newFilters: Partial<IProjectFilters>) => {
+    if (filters) onFiltersChange({ ...filters, ...newFilters });
+    else onFiltersChange({ ...newFilters });
   };
 
   // Gerenciar seleção múltipla para strings
-  const toggleStringArrayFilter = (
-    array: string[],
-    value: string,
-    key: keyof ProjectFiltersState
-  ) => {
+  const toggleStringArrayFilter = (array: string[], value: string, key: keyof IProjectFilters) => {
     const newArray = array.includes(value)
       ? array.filter((item) => item !== value)
       : [...array, value];
-    
+
     updateFilters({ [key]: newArray });
   };
 
@@ -141,7 +98,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
     const newArray = array.includes(value)
       ? array.filter((item) => item !== value)
       : [...array, value];
-    
+
     updateFilters({ [key]: newArray });
   };
 
@@ -152,19 +109,19 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
 
   // Submeter keywords quando o usuário parar de digitar
   useEffect(() => {
-    if (keywordValue !== filters.keywords) {
+    if (keywordValue && keywordValue !== filters?.keywords) {
       debouncedUpdateKeywords(keywordValue);
     }
-  }, [keywordValue, filters.keywords, debouncedUpdateKeywords]);
+  }, [keywordValue, filters?.keywords, debouncedUpdateKeywords]);
 
   // Remover keyword específica
   const removeKeyword = (keyword: string) => {
-    const keywords = filters.keywords
+    const keywords = filters!.keywords
       .split(" ")
       .filter((k) => k !== keyword)
       .join(" ")
       .trim();
-    
+
     setKeywordValue(keywords);
     updateFilters({ keywords });
   };
@@ -197,7 +154,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
         >
           Palavras-chaves
         </Typography>
-        
+
         <TextField
           fullWidth
           placeholder="Informática"
@@ -229,27 +186,30 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
         />
 
         {/* Tags das palavras-chaves */}
-        {filters.keywords && (
+        {filters?.keywords && (
           <Stack direction="row" spacing={1} flexWrap="wrap">
-            {filters.keywords.split(" ").filter(Boolean).map((keyword) => (
-              <Chip
-                key={keyword}
-                label={keyword}
-                onDelete={() => removeKeyword(keyword)}
-                sx={{
-                  backgroundColor: "#004AAD",
-                  color: "#E6EDF7",
-                  borderRadius: "100px",
-                  padding: "8px 12px",
-                  fontSize: "14px",
-                  fontFamily: "Roboto",
-                  "& .MuiChip-deleteIcon": {
+            {filters.keywords
+              .split(" ")
+              .filter(Boolean)
+              .map((keyword) => (
+                <Chip
+                  key={keyword}
+                  label={keyword}
+                  onDelete={() => removeKeyword(keyword)}
+                  sx={{
+                    backgroundColor: "#004AAD",
                     color: "#E6EDF7",
-                    fontSize: "16px",
-                  },
-                }}
-              />
-            ))}
+                    borderRadius: "100px",
+                    padding: "8px 12px",
+                    fontSize: "14px",
+                    fontFamily: "Roboto",
+                    "& .MuiChip-deleteIcon": {
+                      color: "#E6EDF7",
+                      fontSize: "16px",
+                    },
+                  }}
+                />
+              ))}
           </Stack>
         )}
       </Stack>
@@ -269,83 +229,56 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
           Localização
         </Typography>
 
-        {locationsLoading ? (
-          <Box display="flex" justifyContent="center" py={2}>
-            <CircularProgress size={24} sx={{ color: "#004AAD" }} />
-          </Box>
-        ) : (
-          <Stack spacing={1}>
-            {visibleLocations.map((location) => (
-              <FormControlLabel
-                key={location.id}
-                control={
-                  <Checkbox
-                    checked={filters.locations.includes(location.id)}
-                    onChange={() => toggleStringArrayFilter(filters.locations, location.id, "locations")}
-                    sx={{
+        <Stack spacing={1}>
+          {visibleLocations?.map((location) => (
+            <FormControlLabel
+              key={location.id}
+              control={
+                <Checkbox
+                  checked={filters?.locations?.includes(location.id)}
+                  onChange={() =>
+                    toggleStringArrayFilter(filters?.locations!, location.id, "locations")
+                  }
+                  sx={{
+                    color: "#004AAD",
+                    padding: 0,
+                    marginRight: "4px",
+                    "& .MuiSvgIcon-root": {
+                      fontSize: "20px",
+                    },
+                    "&.Mui-checked": {
                       color: "#004AAD",
-                      padding: 0,
-                      marginRight: "4px",
-                      "& .MuiSvgIcon-root": {
-                        fontSize: "20px",
-                      },
-                      "&.Mui-checked": {
-                        color: "#004AAD",
-                      },
-                    }}
-                  />
-                }
-                label={
-                  <Typography
-                    sx={{
-                      fontFamily: "Roboto",
-                      fontWeight: 400,
-                      fontSize: "16px",
-                      lineHeight: "1.171875em",
-                      letterSpacing: "-2%",
-                      color: "#002C68",
-                    }}
-                  >
-                    {location.label}
-                  </Typography>
-                }
-                sx={{
-                  margin: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "4px",
-                }}
-              />
-            ))}
-            
-            {hasMoreLocations && (
-              <Button
-                variant="text"
-                onClick={() => setShowAllLocations(!showAllLocations)}
-                sx={{
-                  fontFamily: "Roboto",
-                  fontWeight: 400,
-                  fontSize: "16px",
-                  lineHeight: "1.171875em",
-                  letterSpacing: "-2%",
-                  color: "#004AAD",
-                  textTransform: "none",
-                  justifyContent: "flex-start",
-                  padding: 0,
-                  minWidth: "auto",
-                  "&:hover": {
-                    backgroundColor: "transparent",
-                    textDecoration: "underline",
-                  },
-                }}
-              >
-                {showAllLocations ? "Mostrar menos" : "Mostrar mais"}
-              </Button>
-            )}
-            
-            <Link
-              href="#"
-              underline="none"
+                    },
+                  }}
+                />
+              }
+              label={
+                <Typography
+                  sx={{
+                    fontFamily: "Roboto",
+                    fontWeight: 400,
+                    fontSize: "16px",
+                    lineHeight: "1.171875em",
+                    letterSpacing: "-2%",
+                    color: "#002C68",
+                  }}
+                >
+                  {location.label}
+                </Typography>
+              }
+              sx={{
+                margin: 0,
+                display: "flex",
+                alignItems: "center",
+                gap: "4px",
+              }}
+            />
+          ))}
+
+          {hasMoreLocations && (
+            <Button
+              variant="text"
+              onClick={() => setShowAllLocations(!showAllLocations)}
               sx={{
                 fontFamily: "Roboto",
                 fontWeight: 400,
@@ -353,16 +286,39 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
                 lineHeight: "1.171875em",
                 letterSpacing: "-2%",
                 color: "#004AAD",
-                cursor: "pointer",
+                textTransform: "none",
+                justifyContent: "flex-start",
+                padding: 0,
+                minWidth: "auto",
                 "&:hover": {
+                  backgroundColor: "transparent",
                   textDecoration: "underline",
                 },
               }}
             >
-              Ver mapa
-            </Link>
-          </Stack>
-        )}
+              {showAllLocations ? "Mostrar menos" : "Mostrar mais"}
+            </Button>
+          )}
+
+          <Link
+            href="#"
+            underline="none"
+            sx={{
+              fontFamily: "Roboto",
+              fontWeight: 400,
+              fontSize: "16px",
+              lineHeight: "1.171875em",
+              letterSpacing: "-2%",
+              color: "#004AAD",
+              cursor: "pointer",
+              "&:hover": {
+                textDecoration: "underline",
+              },
+            }}
+          >
+            Ver mapa
+          </Link>
+        </Stack>
       </Stack>
 
       {/* Categorias */}
@@ -380,75 +336,71 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
           Categorias
         </Typography>
 
-        {loading ? (
-          <Box display="flex" justifyContent="center" py={2}>
-            <CircularProgress size={24} sx={{ color: "#004AAD" }} />
-          </Box>
-        ) : (
-          <Stack spacing={1}>
-            {freelancerTypes.map((type) => (
-              <FormControlLabel
-                key={type.id}
-                control={
-                  <Checkbox
-                    checked={filters.categories.includes(type.id)}
-                    onChange={() => toggleNumberArrayFilter(filters.categories, type.id, "categories")}
-                    sx={{
+        <Stack spacing={1}>
+          {freelancerTypes.map((type) => (
+            <FormControlLabel
+              key={type.id}
+              control={
+                <Checkbox
+                  checked={filters?.categories?.includes(type.id)}
+                  onChange={() =>
+                    toggleNumberArrayFilter(filters?.categories!, type.id, "categories")
+                  }
+                  sx={{
+                    color: "#004AAD",
+                    padding: 0,
+                    marginRight: "4px",
+                    "& .MuiSvgIcon-root": {
+                      fontSize: "20px",
+                    },
+                    "&.Mui-checked": {
                       color: "#004AAD",
-                      padding: 0,
-                      marginRight: "4px",
-                      "& .MuiSvgIcon-root": {
-                        fontSize: "20px",
-                      },
-                      "&.Mui-checked": {
-                        color: "#004AAD",
-                      },
-                    }}
-                  />
-                }
-                label={
-                  <Typography
-                    sx={{
-                      fontFamily: "Roboto",
-                      fontWeight: 400,
-                      fontSize: "16px",
-                      lineHeight: "1.171875em",
-                      letterSpacing: "-2%",
-                      color: "#002C68",
-                    }}
-                  >
-                    {type.name}
-                  </Typography>
-                }
-                sx={{
-                  margin: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "4px",
-                }}
-              />
-            ))}
-            
-            <Link
-              href="#"
-              underline="none"
+                    },
+                  }}
+                />
+              }
+              label={
+                <Typography
+                  sx={{
+                    fontFamily: "Roboto",
+                    fontWeight: 400,
+                    fontSize: "16px",
+                    lineHeight: "1.171875em",
+                    letterSpacing: "-2%",
+                    color: "#002C68",
+                  }}
+                >
+                  {type.name}
+                </Typography>
+              }
               sx={{
-                fontFamily: "Roboto",
-                fontWeight: 400,
-                fontSize: "16px",
-                lineHeight: "1.171875em",
-                letterSpacing: "-2%",
-                color: "#004AAD",
-                cursor: "pointer",
-                "&:hover": {
-                  textDecoration: "underline",
-                },
+                margin: 0,
+                display: "flex",
+                alignItems: "center",
+                gap: "4px",
               }}
-            >
-              Todas as categorias
-            </Link>
-          </Stack>
-        )}
+            />
+          ))}
+
+          <Link
+            href="#"
+            underline="none"
+            sx={{
+              fontFamily: "Roboto",
+              fontWeight: 400,
+              fontSize: "16px",
+              lineHeight: "1.171875em",
+              letterSpacing: "-2%",
+              color: "#004AAD",
+              cursor: "pointer",
+              "&:hover": {
+                textDecoration: "underline",
+              },
+            }}
+          >
+            Todas as categorias
+          </Link>
+        </Stack>
       </Stack>
 
       {/* Tipo de projeto */}
@@ -472,8 +424,10 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
               key={type.id}
               control={
                 <Checkbox
-                  checked={filters.projectTypes.includes(type.id)}
-                  onChange={() => toggleStringArrayFilter(filters.projectTypes, type.id, "projectTypes")}
+                  checked={filters?.projectTypes?.includes(type.id)}
+                  onChange={() =>
+                    toggleStringArrayFilter(filters?.projectTypes!, type.id, "projectTypes")
+                  }
                   sx={{
                     color: "#004AAD",
                     padding: 0,
@@ -533,8 +487,14 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({ filters, onFiltersChang
               key={level.id}
               control={
                 <Checkbox
-                  checked={filters.experienceLevels.includes(level.id)}
-                  onChange={() => toggleStringArrayFilter(filters.experienceLevels, level.id, "experienceLevels")}
+                  checked={filters?.experienceLevels?.includes(level.id)}
+                  onChange={() =>
+                    toggleStringArrayFilter(
+                      filters?.experienceLevels!,
+                      level.id,
+                      "experienceLevels"
+                    )
+                  }
                   sx={{
                     color: "#004AAD",
                     padding: 0,

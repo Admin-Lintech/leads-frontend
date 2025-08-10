@@ -40,7 +40,6 @@ import {
   setSubmitting,
   setCurrentStep,
 } from "@/stores/project/projectSlice";
-import { getFreelancerTypes, type FreelancerType, type Skill } from "@/api/jobsApi";
 import {
   FieldLabel,
   PageTitle,
@@ -48,11 +47,12 @@ import {
   StyledAutocomplete,
   StyledTextField,
   SkillChip,
-  FileUploadBox,
   ServiceTypeButton,
   UploadButton,
 } from "@/components/projects/styles";
-import ProjectPreview from "@/components/projects/ProjectPreview";
+import ProjectPreview from "@/components/projects/ProjectPreview/ProjectPreview";
+import type { Skill } from "@/models/skill";
+import type { FreelancerType } from "@/models/freelancerType";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
@@ -72,12 +72,10 @@ export default function CreateProject() {
   const dispatch = useAppDispatch();
   const { formData, isSubmitting, currentStep } = useAppSelector((state) => state.project);
 
-  const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
   const [availableSkills, setAvailableSkills] = useState<Skill[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [skillFilter, setSkillFilter] = useState("");
   const [countryCode, setCountryCode] = useState("+55");
-  const [loading, setLoading] = useState(true);
 
   // Função para aplicar máscara de telefone
   const formatPhoneNumber = (value: string) => {
@@ -173,29 +171,16 @@ export default function CreateProject() {
   const watchedServiceType = watch("serviceType");
   const watchedFreelancerTypeId = watch("freelancerTypeId");
 
+  const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
+
   // Carregar dados do backend
   useEffect(() => {
-    const loadFreelancerTypes = async () => {
-      try {
-        setLoading(true);
-        const types = await getFreelancerTypes();
-        setFreelancerTypes(types);
-
-        // Extrair todas as skills disponíveis
-        const allSkills: Skill[] = [];
-        types.forEach((type) => {
-          allSkills.push(...type.skills);
-        });
-        setAvailableSkills(allSkills);
-      } catch (error) {
-        console.error("Erro ao carregar tipos de freelancer:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadFreelancerTypes();
-  }, []);
+    const allSkills: Skill[] = [];
+    freelancerTypes.forEach((type) => {
+      allSkills.push(...type.skills);
+    });
+    setAvailableSkills(allSkills);
+  }, [freelancerTypes]);
 
   // Atualizar skills disponíveis quando categoria muda
   useEffect(() => {
@@ -325,532 +310,532 @@ export default function CreateProject() {
               </Typography>
             </Box>
 
-        <form onSubmit={handleSubmit(onSubmit)}>
-          {/* Seção 1: Qual serviço você precisa? */}
-          <Box sx={{ mb: 5 }}>
-            <SectionTitle>Qual serviço você precisa?</SectionTitle>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              {/* Seção 1: Qual serviço você precisa? */}
+              <Box sx={{ mb: 5 }}>
+                <SectionTitle>Qual serviço você precisa?</SectionTitle>
 
-            <Grid container spacing={3}>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <FieldLabel>Título do projeto*</FieldLabel>
-                <StyledTextField
-                  fullWidth
-                  placeholder="Ex.: Preciso de um site..."
-                  {...register("title")}
-                  error={!!errors.title}
-                  helperText={errors.title?.message}
-                />
-              </Grid>
+                <Grid container spacing={3}>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <FieldLabel>Título do projeto*</FieldLabel>
+                    <StyledTextField
+                      fullWidth
+                      placeholder="Ex.: Preciso de um site..."
+                      {...register("title")}
+                      error={!!errors.title}
+                      helperText={errors.title?.message}
+                    />
+                  </Grid>
 
-              <Grid size={{ xs: 12, md: 6 }}>
-                <FieldLabel>Estou procurando por...*</FieldLabel>
-                <Controller
-                  name="freelancerTypeId"
-                  control={control}
-                  render={({ field: { onChange, value } }) => (
-                    <StyledAutocomplete<FreelancerType>
-                      value={freelancerTypes.find((type) => type.id === value) || null}
-                      onChange={(_, newValue) => {
-                        onChange(newValue?.id || undefined);
-                      }}
-                      inputValue={categoryFilter}
-                      onInputChange={(_, newInputValue) => {
-                        setCategoryFilter(newInputValue);
-                      }}
-                      options={freelancerTypes}
-                      getOptionLabel={(option) => option.name}
-                      filterOptions={(options, { inputValue }) =>
-                        options.filter((option) =>
-                          option.name.toLowerCase().includes(inputValue.toLowerCase())
-                        )
-                      }
-                      renderInput={(params) => (
-                        <TextField
-                          {...params}
-                          placeholder="Ex.: Eletricista, Diarista, Designer Gráfico..."
-                          error={!!errors.freelancerTypeId}
-                          helperText={errors.freelancerTypeId?.message}
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <FieldLabel>Estou procurando por...*</FieldLabel>
+                    <Controller
+                      name="freelancerTypeId"
+                      control={control}
+                      render={({ field: { onChange, value } }) => (
+                        <StyledAutocomplete
+                          value={freelancerTypes.find((type) => type.id === value) || null}
+                          onChange={(_, newValue) => {
+                            onChange((newValue as FreelancerType)?.id || undefined);
+                          }}
+                          inputValue={categoryFilter}
+                          onInputChange={(_, newInputValue) => {
+                            setCategoryFilter(newInputValue);
+                          }}
+                          options={freelancerTypes}
+                          getOptionLabel={(option) => (option as FreelancerType).name}
+                          filterOptions={(options, { inputValue }) =>
+                            options.filter((option) =>
+                              (option as FreelancerType).name
+                                .toLowerCase()
+                                .includes(inputValue.toLowerCase())
+                            )
+                          }
+                          renderInput={(params) => (
+                            <TextField
+                              {...params}
+                              placeholder="Ex.: Eletricista, Diarista, Designer Gráfico..."
+                              error={!!errors.freelancerTypeId}
+                              helperText={errors.freelancerTypeId?.message}
+                              sx={{
+                                backgroundColor: "#FCFDFF",
+                                borderRadius: "12px",
+                                "& .MuiOutlinedInput-root": {
+                                  borderRadius: "12px",
+                                  backgroundColor: "#FCFDFF",
+                                  borderColor: "#B0C7E6",
+                                  fontSize: "16px",
+                                },
+                              }}
+                            />
+                          )}
                           sx={{
-                            backgroundColor: "#FCFDFF",
-                            borderRadius: "12px",
-                            "& .MuiOutlinedInput-root": {
-                              borderRadius: "12px",
-                              backgroundColor: "#FCFDFF",
-                              borderColor: "#B0C7E6",
-                              fontSize: "16px",
+                            "& .MuiAutocomplete-inputRoot": {
+                              padding: "4px 14px !important",
                             },
                           }}
                         />
                       )}
+                    />
+                  </Grid>
+                </Grid>
+              </Box>
+
+              <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+
+              {/* Seção 2: Conte-nos mais sobre o seu projeto */}
+              <Box sx={{ mb: 5 }}>
+                <SectionTitle>Conte-nos mais sobre o seu projeto.</SectionTitle>
+
+                <Grid container spacing={3}>
+                  {/* Coluna Esquerda - Descrição */}
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <FieldLabel>Descreva o que você precisa:</FieldLabel>
+                    <StyledTextField
+                      fullWidth
+                      multiline
+                      rows={5}
+                      placeholder='Ex.: "Preciso de um eletricista para instalar 3 ventiladores de teto e trocar a fiação de um cômodo. O material (fiação e ventiladores) já foi comprado." ou "Preciso de um logotipo moderno para minha cafeteria'
+                      {...register("description")}
+                      error={!!errors.description}
+                      helperText={errors.description?.message}
                       sx={{
-                        "& .MuiAutocomplete-inputRoot": {
-                          padding: "4px 14px !important",
+                        "& .MuiOutlinedInput-root": {
+                          alignItems: "flex-start",
                         },
                       }}
-                      loading={loading}
                     />
-                  )}
-                />
-              </Grid>
-            </Grid>
-          </Box>
+                  </Grid>
 
-          <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+                  {/* Coluna Direita - Upload de Arquivos */}
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <FieldLabel>Anexe fotos ou documentos (opcional):</FieldLabel>
+                    <input
+                      type="file"
+                      multiple
+                      accept=".jpg,.png,.pdf,.docx"
+                      onChange={handleFileUpload}
+                      style={{ display: "none" }}
+                      id="file-upload"
+                    />
+                    <label htmlFor="file-upload">
+                      <Box
+                        sx={{
+                          backgroundColor: "#E6EDF7",
+                          border: "1px solid #B0C7E6",
+                          borderRadius: "12px",
+                          padding: "20px 16px",
+                          display: "flex",
+                          flexDirection: "column",
+                          alignItems: "center",
+                          gap: "12px",
+                          cursor: "pointer",
+                          transition: "all 0.3s ease",
+                          "&:hover": {
+                            backgroundColor: alpha("#E6EDF7", 0.8),
+                          },
+                        }}
+                      >
+                        <UploadButton
+                          component="span"
+                          startIcon={<Add />}
+                          sx={{
+                            padding: "24px",
+                            minWidth: "auto",
+                            width: "100%",
+                            justifyContent: "center",
+                          }}
+                        >
+                          Adicionar arquivos
+                        </UploadButton>
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            color: (theme) => theme.palette.primary.main,
+                            fontSize: "14px",
+                            textAlign: "center",
+                            fontWeight: 400,
+                            lineHeight: "1.171875em",
+                          }}
+                        >
+                          Aceita .jpg, .png, .pdf, .docx, etc. - máx. 5 arquivos
+                        </Typography>
+                      </Box>
+                    </label>
 
-          {/* Seção 2: Conte-nos mais sobre o seu projeto */}
-          <Box sx={{ mb: 5 }}>
-            <SectionTitle>Conte-nos mais sobre o seu projeto.</SectionTitle>
+                    {formData.files.length > 0 && (
+                      <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
+                        {formData.files.map((file, index) => (
+                          <Chip
+                            key={index}
+                            label={file.name}
+                            onDelete={() => handleRemoveFile(index)}
+                            sx={{ mb: 1 }}
+                          />
+                        ))}
+                      </Stack>
+                    )}
+                  </Grid>
+                </Grid>
 
-            <Grid container spacing={3}>
-              {/* Coluna Esquerda - Descrição */}
-              <Grid size={{ xs: 12, md: 6 }}>
-                <FieldLabel>Descreva o que você precisa:</FieldLabel>
-                <StyledTextField
-                  fullWidth
-                  multiline
-                  rows={5}
-                  placeholder='Ex.: "Preciso de um eletricista para instalar 3 ventiladores de teto e trocar a fiação de um cômodo. O material (fiação e ventiladores) já foi comprado." ou "Preciso de um logotipo moderno para minha cafeteria'
-                  {...register("description")}
-                  error={!!errors.description}
-                  helperText={errors.description?.message}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      alignItems: "flex-start",
-                    },
-                  }}
-                />
-              </Grid>
-
-              {/* Coluna Direita - Upload de Arquivos */}
-              <Grid size={{ xs: 12, md: 6 }}>
-                <FieldLabel>Anexe fotos ou documentos (opcional):</FieldLabel>
-                <input
-                  type="file"
-                  multiple
-                  accept=".jpg,.png,.pdf,.docx"
-                  onChange={handleFileUpload}
-                  style={{ display: "none" }}
-                  id="file-upload"
-                />
-                <label htmlFor="file-upload">
-                  <Box
-                    sx={{
-                      backgroundColor: "#E6EDF7",
-                      border: "1px solid #B0C7E6",
-                      borderRadius: "12px",
-                      padding: "20px 16px",
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "center",
-                      gap: "12px",
-                      cursor: "pointer",
-                      transition: "all 0.3s ease",
-                      "&:hover": {
-                        backgroundColor: alpha("#E6EDF7", 0.8),
-                      },
+                {/* Seção de Habilidades (full width abaixo) */}
+                <Box sx={{ mt: 3 }}>
+                  <FieldLabel>Habilidades desejadas (mínimo 2)*</FieldLabel>
+                  <StyledAutocomplete
+                    value={null}
+                    inputValue={skillFilter}
+                    onInputChange={(_, newInputValue) => {
+                      setSkillFilter(newInputValue);
                     }}
-                  >
-                    <UploadButton
-                      component="span"
-                      startIcon={<Add />}
-                      sx={{
-                        padding: "24px",
-                        minWidth: "auto",
-                        width: "100%",
-                        justifyContent: "center",
-                      }}
-                    >
-                      Adicionar arquivos
-                    </UploadButton>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        color: (theme) => theme.palette.primary.main,
-                        fontSize: "14px",
-                        textAlign: "center",
-                        fontWeight: 400,
-                        lineHeight: "1.171875em",
-                      }}
-                    >
-                      Aceita .jpg, .png, .pdf, .docx, etc. - máx. 5 arquivos
-                    </Typography>
-                  </Box>
-                </label>
-
-                {formData.files.length > 0 && (
-                  <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
-                    {formData.files.map((file, index) => (
-                      <Chip
-                        key={index}
-                        label={file.name}
-                        onDelete={() => handleRemoveFile(index)}
-                        sx={{ mb: 1 }}
-                      />
-                    ))}
-                  </Stack>
-                )}
-              </Grid>
-            </Grid>
-
-            {/* Seção de Habilidades (full width abaixo) */}
-            <Box sx={{ mt: 3 }}>
-              <FieldLabel>Habilidades desejadas (mínimo 2)*</FieldLabel>
-              <StyledAutocomplete<Skill>
-                value={null}
-                inputValue={skillFilter}
-                onInputChange={(_, newInputValue) => {
-                  setSkillFilter(newInputValue);
-                }}
-                onChange={(_, newValue) => {
-                  if (newValue && !formData.skills.includes(newValue.id)) {
-                    handleAddSkill(newValue.id);
-                    setSkillFilter("");
-                  }
-                }}
-                options={availableSkills.filter((skill) => !formData.skills.includes(skill.id))}
-                getOptionLabel={(option) => option.name}
-                filterOptions={(options, { inputValue }) =>
-                  options.filter((option) =>
-                    option.name.toLowerCase().includes(inputValue.toLowerCase())
-                  )
-                }
-                renderInput={(params) => (
-                  <TextField
-                    {...params}
-                    placeholder={
-                      watchedFreelancerTypeId
-                        ? "Ex.: Instalação Elétrica, Manutenção..."
-                        : "Selecione uma categoria primeiro"
+                    onChange={(_, newValue) => {
+                      if (newValue && !formData.skills.includes((newValue as Skill).id)) {
+                        handleAddSkill((newValue as Skill).id);
+                        setSkillFilter("");
+                      }
+                    }}
+                    options={availableSkills.filter((skill) => !formData.skills.includes(skill.id))}
+                    getOptionLabel={(option) => (option as Skill).name}
+                    filterOptions={(options, { inputValue }) =>
+                      options.filter((option) =>
+                        (option as Skill).name.toLowerCase().includes(inputValue.toLowerCase())
+                      )
                     }
-                    disabled={!watchedFreelancerTypeId}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        placeholder={
+                          watchedFreelancerTypeId
+                            ? "Ex.: Instalação Elétrica, Manutenção..."
+                            : "Selecione uma categoria primeiro"
+                        }
+                        disabled={!watchedFreelancerTypeId}
+                        sx={{
+                          backgroundColor: "#FCFDFF",
+                          borderRadius: "12px",
+                          "& .MuiOutlinedInput-root": {
+                            borderRadius: "12px",
+                            backgroundColor: "#FCFDFF",
+                            borderColor: "#B0C7E6",
+                            fontSize: "16px",
+                          },
+                        }}
+                      />
+                    )}
                     sx={{
-                      backgroundColor: "#FCFDFF",
-                      borderRadius: "12px",
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "12px",
-                        backgroundColor: "#FCFDFF",
-                        borderColor: "#B0C7E6",
-                        fontSize: "16px",
+                      "& .MuiAutocomplete-inputRoot": {
+                        padding: "4px 14px !important",
                       },
                     }}
                   />
-                )}
-                sx={{
-                  "& .MuiAutocomplete-inputRoot": {
-                    padding: "4px 14px !important",
-                  },
-                }}
-                loading={loading}
-              />
 
-              {formData.skills.length > 0 && (
-                <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
-                  {formData.skills.map((skillId) => {
-                    const skill = availableSkills.find((s) => s.id === skillId);
-                    return skill ? (
-                      <SkillChip
-                        key={skillId}
-                        label={skill.name}
-                        onDelete={() => handleRemoveSkill(skillId)}
-                        deleteIcon={<Close />}
-                      />
-                    ) : null;
-                  })}
-                </Stack>
-              )}
+                  {formData.skills.length > 0 && (
+                    <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
+                      {formData.skills.map((skillId) => {
+                        const skill = availableSkills.find((s) => s.id === skillId);
+                        return skill ? (
+                          <SkillChip
+                            key={skillId}
+                            label={skill.name}
+                            onDelete={() => handleRemoveSkill(skillId)}
+                            deleteIcon={<Close />}
+                          />
+                        ) : null;
+                      })}
+                    </Stack>
+                  )}
 
-              {errors.skills && (
-                <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
-                  {errors.skills.message}
-                </Typography>
-              )}
-            </Box>
-          </Box>
+                  {errors.skills && (
+                    <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
+                      {errors.skills.message}
+                    </Typography>
+                  )}
+                </Box>
+              </Box>
 
-          <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+              <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
 
-          {/* Seção 3: Prazo */}
-          <Box sx={{ mb: 5 }}>
-            <SectionTitle>Qual sua preferência de prazo?</SectionTitle>
+              {/* Seção 3: Prazo */}
+              <Box sx={{ mb: 5 }}>
+                <SectionTitle>Qual sua preferência de prazo?</SectionTitle>
 
-            <Controller
-              name="deadline"
-              control={control}
-              render={({ field }) => (
-                <RadioGroup {...field} row sx={{ gap: 3, justifyContent: "space-between" }}>
-                  <FormControlLabel
-                    value="asap"
-                    control={<Radio />}
-                    label="O mais rápido possível"
-                    sx={{ color: "#002C68" }}
-                  />
-                  <FormControlLabel
-                    value="15-days"
-                    control={<Radio />}
-                    label="Nos próximos 15 dias"
-                    sx={{ color: "#002C68" }}
-                  />
-                  <FormControlLabel
-                    value="month"
-                    control={<Radio />}
-                    label="No próximo mês"
-                    sx={{ color: "#002C68" }}
-                  />
-                  <FormControlLabel
-                    value="flexible"
-                    control={<Radio />}
-                    label="Tenho flexibilidade"
-                    sx={{ color: "#002C68" }}
-                  />
-                </RadioGroup>
-              )}
-            />
-            {errors.deadline && (
-              <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
-                {errors.deadline.message}
-              </Typography>
-            )}
-          </Box>
-
-          <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
-
-          {/* Seção 4: Orçamento */}
-          <Box sx={{ mb: 5 }}>
-            <SectionTitle>Qual é o seu orçamento para este projeto?</SectionTitle>
-
-            <Grid container spacing={3}>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <FieldLabel>Orçamento*</FieldLabel>
                 <Controller
-                  name="budget"
+                  name="deadline"
                   control={control}
-                  render={({ field: { onChange, value } }) => (
-                    <StyledTextField
-                      fullWidth
-                      placeholder="R$ 0,00"
-                      value={value ? formatCurrency((value * 100).toString()) : ""}
-                      onChange={(e) => handleBudgetChange(e, onChange)}
-                      error={!!errors.budget}
-                      helperText={errors.budget?.message}
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <Typography sx={{ color: (theme) => theme.palette.primary.main }}>
-                              R$
-                            </Typography>
-                          </InputAdornment>
-                        ),
-                      }}
-                    />
+                  render={({ field }) => (
+                    <RadioGroup {...field} row sx={{ gap: 3, justifyContent: "space-between" }}>
+                      <FormControlLabel
+                        value="asap"
+                        control={<Radio />}
+                        label="O mais rápido possível"
+                        sx={{ color: "#002C68" }}
+                      />
+                      <FormControlLabel
+                        value="15-days"
+                        control={<Radio />}
+                        label="Nos próximos 15 dias"
+                        sx={{ color: "#002C68" }}
+                      />
+                      <FormControlLabel
+                        value="month"
+                        control={<Radio />}
+                        label="No próximo mês"
+                        sx={{ color: "#002C68" }}
+                      />
+                      <FormControlLabel
+                        value="flexible"
+                        control={<Radio />}
+                        label="Tenho flexibilidade"
+                        sx={{ color: "#002C68" }}
+                      />
+                    </RadioGroup>
                   )}
                 />
-              </Grid>
-            </Grid>
-          </Box>
+                {errors.deadline && (
+                  <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
+                    {errors.deadline.message}
+                  </Typography>
+                )}
+              </Box>
 
-          <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+              <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
 
-          {/* Seção 5: Contato */}
-          <Box sx={{ mb: 5 }}>
-            <SectionTitle>Como os profissionais entrarão em contato com você?</SectionTitle>
+              {/* Seção 4: Orçamento */}
+              <Box sx={{ mb: 5 }}>
+                <SectionTitle>Qual é o seu orçamento para este projeto?</SectionTitle>
 
-            <Grid container spacing={3}>
-              <Grid size={{ xs: 12 }}>
-                <FieldLabel>Nome completo*</FieldLabel>
-                <StyledTextField
-                  fullWidth
-                  {...register("fullName")}
-                  error={!!errors.fullName}
-                  helperText={errors.fullName?.message}
-                />
-              </Grid>
+                <Grid container spacing={3}>
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <FieldLabel>Orçamento*</FieldLabel>
+                    <Controller
+                      name="budget"
+                      control={control}
+                      render={({ field: { onChange, value } }) => (
+                        <StyledTextField
+                          fullWidth
+                          placeholder="R$ 0,00"
+                          value={value ? formatCurrency((value * 100).toString()) : ""}
+                          onChange={(e) => handleBudgetChange(e, onChange)}
+                          error={!!errors.budget}
+                          helperText={errors.budget?.message}
+                          InputProps={{
+                            startAdornment: (
+                              <InputAdornment position="start">
+                                <Typography sx={{ color: (theme) => theme.palette.primary.main }}>
+                                  R$
+                                </Typography>
+                              </InputAdornment>
+                            ),
+                          }}
+                        />
+                      )}
+                    />
+                  </Grid>
+                </Grid>
+              </Box>
 
-              <Grid size={{ xs: 12, md: 6 }}>
-                <FieldLabel>E-mail*</FieldLabel>
-                <StyledTextField
-                  fullWidth
-                  type="email"
-                  {...register("email")}
-                  error={!!errors.email}
-                  helperText={errors.email?.message}
-                  sx={{
-                    "& .MuiOutlinedInput-root": {
-                      backgroundColor: "#D9E4F3",
-                    },
-                  }}
-                />
-              </Grid>
+              <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
 
-              <Grid size={{ xs: 12, md: 6 }}>
-                <FieldLabel>Contato*</FieldLabel>
-                <Controller
-                  name="phone"
-                  control={control}
-                  render={({ field: { onChange, onBlur, value, name, ref } }) => (
+              {/* Seção 5: Contato */}
+              <Box sx={{ mb: 5 }}>
+                <SectionTitle>Como os profissionais entrarão em contato com você?</SectionTitle>
+
+                <Grid container spacing={3}>
+                  <Grid size={{ xs: 12 }}>
+                    <FieldLabel>Nome completo*</FieldLabel>
                     <StyledTextField
-                      name={name}
-                      inputRef={ref}
                       fullWidth
-                      value={value || ""}
-                      onChange={(e) => handlePhoneChange(e, onChange)}
-                      onBlur={onBlur}
-                      error={!!errors.phone}
-                      helperText={errors.phone?.message}
-                      placeholder="(99) 9 9999-9999"
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <Box
-                              sx={{
-                                backgroundColor: (theme) => theme.palette.primary.main,
-                                color: "#FCFDFF",
-                                borderRadius: "100px",
-                                padding: "8px 12px",
-                                fontSize: "14px",
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 0.5,
-                                cursor: "pointer",
-                                marginLeft: "8px",
-                              }}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                const menu = document.getElementById("country-menu");
-                                if (menu) {
-                                  menu.style.display =
-                                    menu.style.display === "block" ? "none" : "block";
-                                }
-                              }}
-                            >
-                              {countryCode}
-                              <ArrowDropDown sx={{ fontSize: 16 }} />
-                            </Box>
-                            <Box
-                              id="country-menu"
-                              sx={{
-                                position: "absolute",
-                                top: "100%",
-                                left: "8px",
-                                zIndex: 1000,
-                                backgroundColor: "#FCFDFF",
-                                border: "1px solid #B0C7E6",
-                                borderRadius: "8px",
-                                boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-                                display: "none",
-                                minWidth: "120px",
-                                mt: 1,
-                              }}
-                            >
-                              {countryOptions.map((option) => (
+                      {...register("fullName")}
+                      error={!!errors.fullName}
+                      helperText={errors.fullName?.message}
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <FieldLabel>E-mail*</FieldLabel>
+                    <StyledTextField
+                      fullWidth
+                      type="email"
+                      {...register("email")}
+                      error={!!errors.email}
+                      helperText={errors.email?.message}
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          backgroundColor: "#D9E4F3",
+                        },
+                      }}
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 6 }}>
+                    <FieldLabel>Contato*</FieldLabel>
+                    <Controller
+                      name="phone"
+                      control={control}
+                      render={({ field: { onChange, onBlur, value, name, ref } }) => (
+                        <StyledTextField
+                          name={name}
+                          inputRef={ref}
+                          fullWidth
+                          value={value || ""}
+                          onChange={(e) => handlePhoneChange(e, onChange)}
+                          onBlur={onBlur}
+                          error={!!errors.phone}
+                          helperText={errors.phone?.message}
+                          placeholder="(99) 9 9999-9999"
+                          InputProps={{
+                            startAdornment: (
+                              <InputAdornment position="start">
                                 <Box
-                                  key={option.code}
                                   sx={{
+                                    backgroundColor: (theme) => theme.palette.primary.main,
+                                    color: "#FCFDFF",
+                                    borderRadius: "100px",
                                     padding: "8px 12px",
-                                    cursor: "pointer",
+                                    fontSize: "14px",
                                     display: "flex",
                                     alignItems: "center",
-                                    gap: 1,
-                                    "&:hover": {
-                                      backgroundColor: "#E6EDF7",
-                                    },
-                                    "&:first-of-type": {
-                                      borderTopLeftRadius: "8px",
-                                      borderTopRightRadius: "8px",
-                                    },
-                                    "&:last-of-type": {
-                                      borderBottomLeftRadius: "8px",
-                                      borderBottomRightRadius: "8px",
-                                    },
+                                    gap: 0.5,
+                                    cursor: "pointer",
+                                    marginLeft: "8px",
                                   }}
-                                  onClick={() => {
-                                    setCountryCode(option.code);
+                                  onClick={(e) => {
+                                    e.preventDefault();
                                     const menu = document.getElementById("country-menu");
-                                    if (menu) menu.style.display = "none";
+                                    if (menu) {
+                                      menu.style.display =
+                                        menu.style.display === "block" ? "none" : "block";
+                                    }
                                   }}
                                 >
-                                  <span style={{ fontSize: "14px", color: "#002C68" }}>
-                                    {option.code}
-                                  </span>
+                                  {countryCode}
+                                  <ArrowDropDown sx={{ fontSize: 16 }} />
                                 </Box>
-                              ))}
-                            </Box>
-                          </InputAdornment>
-                        ),
-                      }}
+                                <Box
+                                  id="country-menu"
+                                  sx={{
+                                    position: "absolute",
+                                    top: "100%",
+                                    left: "8px",
+                                    zIndex: 1000,
+                                    backgroundColor: "#FCFDFF",
+                                    border: "1px solid #B0C7E6",
+                                    borderRadius: "8px",
+                                    boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
+                                    display: "none",
+                                    minWidth: "120px",
+                                    mt: 1,
+                                  }}
+                                >
+                                  {countryOptions.map((option) => (
+                                    <Box
+                                      key={option.code}
+                                      sx={{
+                                        padding: "8px 12px",
+                                        cursor: "pointer",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 1,
+                                        "&:hover": {
+                                          backgroundColor: "#E6EDF7",
+                                        },
+                                        "&:first-of-type": {
+                                          borderTopLeftRadius: "8px",
+                                          borderTopRightRadius: "8px",
+                                        },
+                                        "&:last-of-type": {
+                                          borderBottomLeftRadius: "8px",
+                                          borderBottomRightRadius: "8px",
+                                        },
+                                      }}
+                                      onClick={() => {
+                                        setCountryCode(option.code);
+                                        const menu = document.getElementById("country-menu");
+                                        if (menu) menu.style.display = "none";
+                                      }}
+                                    >
+                                      <span style={{ fontSize: "14px", color: "#002C68" }}>
+                                        {option.code}
+                                      </span>
+                                    </Box>
+                                  ))}
+                                </Box>
+                              </InputAdornment>
+                            ),
+                          }}
+                        />
+                      )}
                     />
+                  </Grid>
+                </Grid>
+              </Box>
+
+              <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+
+              {/* Seção 6: Tipo de serviço */}
+              <Box sx={{ mb: 5 }}>
+                <SectionTitle>Tipo de serviço</SectionTitle>
+
+                <Box>
+                  <FieldLabel>Onde o serviço será realizado?</FieldLabel>
+                  <Stack direction="row" spacing={3} sx={{ mt: 2 }}>
+                    <ServiceTypeButton
+                      selected={watchedServiceType === "local"}
+                      onClick={() => setValue("serviceType", "local")}
+                      startIcon={<LocationOn />}
+                      fullWidth
+                    >
+                      Endereço físico
+                    </ServiceTypeButton>
+                    <ServiceTypeButton
+                      selected={watchedServiceType === "remote"}
+                      onClick={() => setValue("serviceType", "remote")}
+                      startIcon={<DesktopWindows />}
+                      fullWidth
+                    >
+                      Remoto
+                    </ServiceTypeButton>
+                  </Stack>
+                  {errors.serviceType && (
+                    <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
+                      {errors.serviceType.message}
+                    </Typography>
                   )}
-                />
-              </Grid>
-            </Grid>
-          </Box>
+                </Box>
+              </Box>
 
-          <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
+              <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
 
-          {/* Seção 6: Tipo de serviço */}
-          <Box sx={{ mb: 5 }}>
-            <SectionTitle>Tipo de serviço</SectionTitle>
-
-            <Box>
-              <FieldLabel>Onde o serviço será realizado?</FieldLabel>
-              <Stack direction="row" spacing={3} sx={{ mt: 2 }}>
-                <ServiceTypeButton
-                  selected={watchedServiceType === "local"}
-                  onClick={() => setValue("serviceType", "local")}
-                  startIcon={<LocationOn />}
-                  fullWidth
+              {/* Botões de ação */}
+              <Stack direction="row" justifyContent="flex-end" alignItems="center" sx={{ mt: 5 }}>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  startIcon={<Send />}
+                  disabled={isSubmitting}
+                  sx={{
+                    background: (theme) =>
+                      `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+                    color: "#FCFDFF",
+                    textTransform: "none",
+                    fontSize: "20px",
+                    fontWeight: 600,
+                    padding: "16px 40px",
+                    borderRadius: "12px",
+                    minWidth: "240px",
+                    "&:hover": {
+                      background: (theme) =>
+                        `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.dark} 100%)`,
+                    },
+                    "&:disabled": {
+                      background: "#B0C7E6",
+                      color: "#FCFDFF",
+                    },
+                  }}
                 >
-                  Endereço físico
-                </ServiceTypeButton>
-                <ServiceTypeButton
-                  selected={watchedServiceType === "remote"}
-                  onClick={() => setValue("serviceType", "remote")}
-                  startIcon={<DesktopWindows />}
-                  fullWidth
-                >
-                  Remoto
-                </ServiceTypeButton>
+                  {isSubmitting ? "Processando..." : "Revisar publicação"}
+                </Button>
               </Stack>
-              {errors.serviceType && (
-                <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
-                  {errors.serviceType.message}
-                </Typography>
-              )}
-            </Box>
-          </Box>
-
-          <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
-
-          {/* Botões de ação */}
-          <Stack direction="row" justifyContent="flex-end" alignItems="center" sx={{ mt: 5 }}>
-            <Button
-              type="submit"
-              variant="contained"
-              startIcon={<Send />}
-              disabled={isSubmitting}
-              sx={{
-                background: (theme) =>
-                  `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
-                color: "#FCFDFF",
-                textTransform: "none",
-                fontSize: "20px",
-                fontWeight: 600,
-                padding: "16px 40px",
-                borderRadius: "12px",
-                minWidth: "240px",
-                "&:hover": {
-                  background: (theme) =>
-                    `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.dark} 100%)`,
-                },
-                "&:disabled": {
-                  background: "#B0C7E6",
-                  color: "#FCFDFF",
-                },
-              }}
-            >
-              {isSubmitting ? "Processando..." : "Revisar publicação"}
-            </Button>
-          </Stack>
-        </form>
+            </form>
           </>
         ) : (
           // Step de Preview
@@ -866,8 +851,8 @@ export default function CreateProject() {
                   textAlign: "left",
                 }}
               >
-                Os detalhes e especificações do seu projeto serão vistos desta forma
-                após a conexão do profissional.
+                Os detalhes e especificações do seu projeto serão vistos desta forma após a conexão
+                do profissional.
               </Typography>
             </Box>
 

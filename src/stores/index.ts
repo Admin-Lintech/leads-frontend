@@ -4,12 +4,11 @@ import { useDispatch, type TypedUseSelectorHook } from "react-redux";
 import toastReducer from "./toast";
 import headerReducer from "./layout/header";
 import projectReducer from "./project/projectSlice";
-import publishedProjectsReducer from "./publishedProjects/publishedProjectsSlice";
-import projectFiltersReducer from "./projectFilters/projectFiltersSlice";
 import { useSelector } from "react-redux";
 import settingsReducer from "./settings";
 import buyConnectionsReducer from "./freelancer/connections/buyConnections/buyConnections";
 import myConnectionsReducer from "./freelancer/connections/myConnections/myConnections";
+import statesReducer from "./state";
 
 export const store = configureStore({
   reducer: {
@@ -17,11 +16,10 @@ export const store = configureStore({
     toast: toastReducer,
     header: headerReducer,
     project: projectReducer,
-    publishedProjects: publishedProjectsReducer,
-    projectFilters: projectFiltersReducer,
     settings: settingsReducer,
     buyConnections: buyConnectionsReducer,
     myConnections: myConnectionsReducer,
+    states: statesReducer,
   },
 });
 

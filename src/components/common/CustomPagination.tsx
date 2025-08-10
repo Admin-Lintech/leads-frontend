@@ -1,46 +1,33 @@
-import React from "react";
 import { Box, Stack, IconButton, Typography } from "@mui/material";
-import { 
-  KeyboardDoubleArrowLeft, 
-  KeyboardArrowLeft, 
-  KeyboardArrowRight, 
-  KeyboardDoubleArrowRight 
+import {
+  KeyboardDoubleArrowLeft,
+  KeyboardArrowLeft,
+  KeyboardArrowRight,
+  KeyboardDoubleArrowRight,
 } from "@mui/icons-material";
-import { usePagination } from "@/utils/usePagination";
-import type { PaginationFetchProps, PaginationFetchResponse } from "@/utils/usePagination";
-import type { AsyncThunk } from "@reduxjs/toolkit";
 
-
-interface CustomPaginationProps<T> {
-  fetchData?: AsyncThunk<PaginationFetchResponse<T>, PaginationFetchProps, any>;
+interface CustomPaginationProps {
   limit?: number;
-  initialData?: T[];
-  key: string;
   disabled?: boolean;
+  currentPage: number;
+  totalPages: number;
+  nextPage: () => void;
+  previousPage: () => void;
+  setPage: (page: number) => void;
 }
 
-function CustomPagination<T>({
-  fetchData,
-  initialData,
-  limit,
-  key,
+function CustomPagination({
+  currentPage,
+  totalPages,
+  nextPage,
+  previousPage,
+  setPage,
   disabled = false,
-}: CustomPaginationProps<T>) {
-  // usePagination hook for managing paginated data
-  const {
-    page: currentPage,
-    totalPages,
-    isLoading,
-    nextPage,
-    previousPage,
-    setPage,
-  } = usePagination<T>({ fetchData, initialData, limit, key });
-  const disabledPagination = disabled || isLoading;
-
+}: CustomPaginationProps) {
   // Função para gerar os números das páginas a serem exibidos
   const generatePageNumbers = () => {
     const pages: (number | string)[] = [];
-    
+
     if (totalPages <= 7) {
       // Se há 7 ou menos páginas, mostra todas
       for (let i = 1; i <= totalPages; i++) {
@@ -77,7 +64,7 @@ function CustomPagination<T>({
         pages.push(totalPages);
       }
     }
-    
+
     return pages;
   };
 
@@ -110,7 +97,7 @@ function CustomPagination<T>({
         {/* Botão primeira página */}
         <IconButton
           onClick={handleFirstPage}
-          disabled={disabledPagination || currentPage === 1}
+          disabled={disabled || currentPage === 1}
           sx={{
             width: "48px",
             height: "48px",
@@ -132,7 +119,7 @@ function CustomPagination<T>({
         {/* Botão página anterior */}
         <IconButton
           onClick={handlePreviousPage}
-          disabled={disabledPagination || currentPage === 1}
+          disabled={disabled || currentPage === 1}
           sx={{
             width: "48px",
             height: "48px",
@@ -163,16 +150,16 @@ function CustomPagination<T>({
               justifyContent: "center",
               borderRight: index < pageNumbers.length - 1 ? "1px solid #B0C7E6" : "none",
               backgroundColor: page === currentPage ? "#FCFDFF" : "transparent",
-              cursor: typeof page === "number" && !disabledPagination ? "pointer" : "default",
+              cursor: typeof page === "number" && !disabled ? "pointer" : "default",
               "&:hover": {
                 backgroundColor:
-                  typeof page === "number" && page !== currentPage && !disabledPagination
+                  typeof page === "number" && page !== currentPage && !disabled
                     ? "rgba(86, 123, 173, 0.1)"
                     : undefined,
               },
             }}
             onClick={() => {
-              if (typeof page === "number" && !disabledPagination) {
+              if (typeof page === "number" && !disabled) {
                 handlePageClick(page);
               }
             }}
@@ -196,7 +183,7 @@ function CustomPagination<T>({
         {/* Botão próxima página */}
         <IconButton
           onClick={handleNextPage}
-          disabled={disabledPagination || currentPage === totalPages}
+          disabled={disabled || currentPage === totalPages}
           sx={{
             width: "48px",
             height: "48px",
@@ -218,7 +205,7 @@ function CustomPagination<T>({
         {/* Botão última página */}
         <IconButton
           onClick={handleLastPage}
-          disabled={disabledPagination || currentPage === totalPages}
+          disabled={disabled || currentPage === totalPages}
           sx={{
             width: "48px",
             height: "48px",
@@ -239,6 +226,6 @@ function CustomPagination<T>({
       </Stack>
     </Box>
   );
-};
+}
 
 export default CustomPagination;

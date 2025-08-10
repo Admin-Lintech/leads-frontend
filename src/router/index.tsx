@@ -9,6 +9,8 @@ import { useAppDispatch, useAppSelector } from "../stores";
 import { hideToast } from "../stores/toast";
 import { fetchUser } from "@/stores/auth/authActions";
 import { fetchSettings } from "@/stores/settings";
+import { getStates } from "@/stores/state";
+import { getFreelancerTypes } from "@/stores/project/projectActions";
 
 const router = createBrowserRouter([
   {
@@ -42,6 +44,8 @@ export function AppRouter() {
 
   useEffect(() => {
     initializeCSRF();
+    dispatch(getStates());
+    dispatch(getFreelancerTypes());
   }, []);
 
   useEffect(() => {

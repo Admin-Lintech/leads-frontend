@@ -1,229 +1,34 @@
-import {
-  Box,
-  Typography,
-  Divider,
-  Stack,
-  Chip,
-  Paper,
-  styled,
-  Button,
-  CircularProgress,
-} from "@mui/material";
+import { Box, Typography, Divider, Stack, Button, CircularProgress } from "@mui/material";
 import { Group } from "@mui/icons-material";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
-import { getFreelancerTypes, getJobById, type FreelancerType, type Job } from "@/api/jobsApi";
 import { formatDate } from "@/utils/dateFormat";
-
-// Styled Components
-const PageTitle = styled(Typography)(({ theme }) => ({
-  fontWeight: 900,
-  fontSize: "42px",
-  color: theme.palette.primary.main,
-  textAlign: "left",
-  marginBottom: "8px",
-}));
-
-const SectionDescription = styled(Typography)(() => ({
-  fontWeight: 700,
-  fontSize: "24px",
-  color: "#001A3D",
-  marginBottom: "40px",
-}));
-
-const ProjectContainer = styled(Paper)(() => ({
-  backgroundColor: "#FCFDFF",
-  border: "1px solid #B0C7E6",
-  borderRadius: "12px",
-  padding: "48px",
-  marginBottom: "40px",
-  maxWidth: "100%",
-  display: "flex",
-  flexDirection: "column",
-  gap: "40px",
-}));
-
-// Componente estilizado para a seção superior
-const TopSection = styled(Box)(() => ({
-  display: "flex",
-  flexDirection: "column",
-  gap: "8px",
-}));
-
-const MiddleSection = styled(Box)(() => ({
-  display: "flex",
-  gap: "40px",
-  alignItems: "flex-start",
-  margin: "24px 0",
-}));
-
-const DescriptionSection = styled(Box)(() => ({
-  flex: 1,
-  maxWidth: "calc(100% - 420px)",
-}));
-
-const BottomSection = styled(Box)(() => ({
-  width: "100%",
-  marginTop: "24px",
-}));
-
-const ProjectTitle = styled(Typography)(({ theme }) => ({
-  fontWeight: 700,
-  fontSize: "36px",
-  color: theme.palette.primary.main,
-  marginBottom: "8px",
-  lineHeight: "1.171875em",
-  letterSpacing: "-2%",
-}));
-
-const ProjectDate = styled(Typography)(() => ({
-  fontWeight: 400,
-  fontSize: "20px",
-  color: "#00214E",
-  marginBottom: "32px",
-  lineHeight: "1.171875em",
-  letterSpacing: "-2%",
-}));
-
-const SectionLabel = styled(Typography)(() => ({
-  fontWeight: 700,
-  fontSize: "24px",
-  color: "#001A3D",
-  marginBottom: "8px",
-  lineHeight: "1.171875em",
-  letterSpacing: "-2%",
-}));
-
-const SectionContent = styled(Typography)(() => ({
-  fontWeight: 400,
-  fontSize: "20px",
-  color: "#00214E",
-  marginBottom: "32px",
-  lineHeight: "1.5",
-  letterSpacing: "-2%",
-}));
-
-const SkillChip = styled(Chip)(({ theme }) => ({
-  backgroundColor: theme.palette.primary.main,
-  color: "#FCFDFF",
-  borderRadius: "8px",
-  fontSize: "20px",
-  fontWeight: 400,
-  padding: "12px 24px",
-  height: "auto",
-  lineHeight: "1.171875em",
-  letterSpacing: "-2%",
-  "& .MuiChip-label": {
-    padding: "0",
-  },
-}));
-
-const InfoSidebar = styled(Box)(() => ({
-  width: "380px",
-  padding: "24px",
-  backgroundColor: "#E6EDF7",
-  border: "1px solid #B0C7E6",
-  borderRadius: "16px",
-  display: "flex",
-  flexDirection: "column",
-  gap: "40px",
-  height: "fit-content",
-  flexShrink: 0,
-  flexGrow: 0,
-}));
-
-const InfoTitle = styled(Typography)(() => ({
-  fontFamily: "Roboto",
-  fontStyle: "normal",
-  fontWeight: 700,
-  fontSize: "18px",
-  lineHeight: "21px",
-  letterSpacing: "-0.02em",
-  color: "#001E47",
-  marginBottom: "16px",
-}));
-
-const InfoRow = styled(Box)(() => ({
-  display: "flex",
-  justifyContent: "space-between",
-  alignItems: "center",
-  width: "100%",
-  marginBottom: "12px",
-}));
-
-const InfoLabel = styled(Typography)(() => ({
-  fontFamily: "Roboto",
-  fontStyle: "normal",
-  fontWeight: 400,
-  fontSize: "14px",
-  lineHeight: "16px",
-  color: "#5A6C84",
-  marginRight: "8px",
-}));
-
-const InfoValue = styled(Typography)(() => ({
-  fontFamily: "Roboto",
-  fontStyle: "normal",
-  fontWeight: 500,
-  fontSize: "14px",
-  lineHeight: "16px",
-  textAlign: "right",
-  color: "#001E47",
-}));
-
-const ConnectButton = styled(Button)(() => ({
-  display: "flex",
-  flexDirection: "row",
-  justifyContent: "center",
-  alignItems: "center",
-  padding: "12px 20px",
-  gap: "8px",
-  width: "100%",
-  height: "48px",
-  background: "linear-gradient(90deg, #004AAD 0%, #001E47 100%)",
-  borderRadius: "8px",
-  fontFamily: "Roboto",
-  fontStyle: "normal",
-  fontWeight: 700,
-  fontSize: "15px",
-  lineHeight: "18px",
-  textAlign: "center",
-  color: "#FCFDFF",
-  textTransform: "none",
-  "&:hover": {
-    background: "linear-gradient(90deg, #003D8F 0%, #001733 100%)",
-  },
-}));
-
-const QuestionText = styled(Typography)({
-  fontFamily: "Roboto",
-  fontStyle: "normal",
-  fontWeight: 400,
-  fontSize: "13px",
-  lineHeight: "15px",
-  textAlign: "center",
-  color: "#5A6C84",
-  cursor: "pointer",
-  "&:hover": {
-    textDecoration: "underline",
-  },
-});
-
-// Componente de link para anexos (mantido para referência futura)
-// const AttachmentsLink = styled(Typography)(({ theme }) => ({
-//   color: theme.palette.primary.main,
-//   textDecoration: "underline",
-//   cursor: "pointer",
-//   fontSize: "16px",
-//   fontWeight: 400,
-//   textAlign: "center",
-//   marginTop: "16px",
-//   display: "inline-block",
-//   "&:hover": {
-//     color: theme.palette.primary.dark,
-//   },
-// }));
+import { useAppDispatch, useAppSelector } from "@/stores";
+import { getFreelancerTypes } from "@/stores/project/projectActions";
+import { getJobById } from "@/api/jobsApi";
+import type { Job } from "@/models/job";
+import {
+  BottomSection,
+  DetailsSkillChip,
+  SectionLabel,
+  SectionContent,
+  ProjectTitle,
+  ProjectDate,
+  ProjectContainer,
+  InfoLabel,
+  InfoValue,
+  InfoRow,
+  InfoSidebar,
+  InfoTitle,
+  TopSection,
+  MiddleSection,
+  DescriptionSection,
+  ConnectButton,
+  QuestionText,
+  PageTitle,
+  SectionDescription,
+} from "@/components/projects/styles";
 
 // Mapear valores para exibição
 const deadlineMap = {
@@ -240,13 +45,16 @@ const deadlineMap = {
 export default function ProjectDetailsView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
   const [job, setJob] = useState<Job | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
+  const dispatch = useAppDispatch();
 
   // Carregar dados do projeto
   useEffect(() => {
+    dispatch(getFreelancerTypes());
+
     const loadData = async () => {
       if (!id) {
         setError("ID do projeto não fornecido.");
@@ -259,9 +67,8 @@ export default function ProjectDetailsView() {
         setError(null);
 
         // Carregar tipos de freelancer e dados do job em paralelo
-        const [types, jobData] = await Promise.all([getFreelancerTypes(), getJobById(id)]);
+        const jobData = await getJobById(id);
 
-        setFreelancerTypes(types);
         setJob(jobData);
       } catch (err: any) {
         console.error("Erro ao carregar dados:", err);
@@ -394,7 +201,7 @@ export default function ProjectDetailsView() {
           <SectionLabel>Habilidades desejadas</SectionLabel>
           <Stack direction="row" sx={{ mt: 2, flexWrap: "wrap", gap: 1 }}>
             {job.selected_skills.map((skill: any) => (
-              <SkillChip key={skill.id} label={skill.name} />
+              <DetailsSkillChip key={skill.id} label={skill.name} />
             ))}
           </Stack>
         </BottomSection>

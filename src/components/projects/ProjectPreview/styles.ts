@@ -1,0 +1,192 @@
+import { alpha, Box, Button, Chip, Paper, styled, Typography } from "@mui/material";
+
+export const ProjectContainer = styled(Paper)(() => ({
+  backgroundColor: "#FCFDFF",
+  border: "1px solid #B0C7E6",
+  borderRadius: "12px",
+  padding: "48px",
+  marginBottom: "40px",
+  display: "block",
+  maxWidth: "100%",
+}));
+
+export const ProjectTitle = styled(Typography)(({ theme }) => ({
+  fontWeight: 700,
+  fontSize: "36px",
+  color: theme.palette.primary.main,
+  marginBottom: "8px",
+  lineHeight: "1.171875em",
+  letterSpacing: "-2%",
+}));
+
+export const ProjectDate = styled(Typography)(() => ({
+  fontWeight: 400,
+  fontSize: "20px",
+  color: "#00214E",
+  marginBottom: "32px",
+  lineHeight: "1.171875em",
+  letterSpacing: "-2%",
+}));
+
+export const SectionLabel = styled(Typography)(() => ({
+  fontWeight: 700,
+  fontSize: "24px",
+  color: "#001A3D",
+  marginBottom: "8px",
+  lineHeight: "1.171875em",
+  letterSpacing: "-2%",
+}));
+
+export const SectionContent = styled(Typography)(() => ({
+  fontWeight: 400,
+  fontSize: "20px",
+  color: "#00214E",
+  marginBottom: "32px",
+  lineHeight: "1.5",
+  letterSpacing: "-2%",
+}));
+
+export const SkillChip = styled(Chip)(({ theme }) => ({
+  backgroundColor: theme.palette.primary.main,
+  color: "#FCFDFF",
+  borderRadius: "8px",
+  fontSize: "20px",
+  fontWeight: 400,
+  padding: "12px 24px",
+  height: "auto",
+  lineHeight: "1.171875em",
+  letterSpacing: "-2%",
+  "& .MuiChip-label": {
+    padding: "0",
+  },
+}));
+
+export const InfoSidebar = styled(Box)(() => ({
+  backgroundColor: "#E6EDF7",
+  border: "2px solid #B0C7E6",
+  borderRadius: "12px",
+  padding: "32px 24px",
+  width: "350px",
+  minHeight: "400px",
+  maxHeight: "fit-content",
+  display: "flex",
+  flexDirection: "column",
+  justifyContent: "space-between",
+  alignItems: "stretch",
+  gap: "24px",
+}));
+
+export const InfoTitle = styled(Typography)(() => ({
+  fontWeight: 700,
+  fontSize: "20px",
+  color: "#001A3D",
+  textAlign: "center",
+  marginBottom: "16px",
+  lineHeight: "1.171875em",
+  letterSpacing: "-2%",
+}));
+
+export const InfoRow = styled(Box)(() => ({
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  gap: "8px",
+  alignSelf: "stretch",
+}));
+
+export const InfoLabel = styled(Typography)(() => ({
+  fontWeight: 400,
+  fontSize: "16px",
+  color: "#001A3D",
+  lineHeight: "1.171875em",
+  letterSpacing: "-2%",
+  textAlign: "left",
+}));
+
+export const InfoValue = styled(Typography)(() => ({
+  fontWeight: 400,
+  fontSize: "16px",
+  color: "#001A3D",
+  lineHeight: "1.171875em",
+  letterSpacing: "-2%",
+  textAlign: "right",
+}));
+
+export const AttachmentsLink = styled(Typography)(({ theme }) => ({
+  fontWeight: 400,
+  fontSize: "16px",
+  color: theme.palette.primary.main,
+  textAlign: "center",
+  cursor: "pointer",
+  textDecoration: "underline",
+  "&:hover": {
+    textDecoration: "none",
+  },
+}));
+
+export const ConnectButton = styled(Button)(({ theme }) => ({
+  background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, #001E47 100%)`,
+  color: "#FCFDFF",
+  borderRadius: "12px",
+  textTransform: "none",
+  fontSize: "16px",
+  fontWeight: 400,
+  padding: "12px 20px",
+  border: "1px solid #E6EDF7",
+  width: "100%",
+  "&:hover": {
+    background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
+  },
+}));
+
+export const QuestionText = styled(Typography)(() => ({
+  fontWeight: 400,
+  fontSize: "14px",
+  color: "#001A3D",
+  textAlign: "center",
+}));
+
+export const BottomDescription = styled(Typography)(() => ({
+  fontWeight: 400,
+  fontSize: "20px",
+  color: "#002C68",
+  textAlign: "center",
+  marginBottom: "40px",
+}));
+
+export const ActionButton = styled(Button, {
+  shouldForwardProp: (prop) => prop !== "buttonVariant",
+})<{ buttonVariant: "primary" | "secondary" | "edit" }>(({ theme, buttonVariant }) => ({
+  borderRadius: "12px",
+  textTransform: "none",
+  fontSize: "20px",
+  fontWeight: 400,
+  padding: "16px 32px",
+  height: "56px",
+  ...(buttonVariant === "primary"
+    ? {
+        background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, #001E47 100%)`,
+        color: "#FCFDFF",
+        border: "1px solid #E6EDF7",
+        "&:hover": {
+          background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
+        },
+      }
+    : buttonVariant === "secondary"
+    ? {
+        backgroundColor: "transparent",
+        color: theme.palette.primary.main,
+        border: `1px solid ${theme.palette.primary.main}`,
+        "&:hover": {
+          backgroundColor: alpha(theme.palette.primary.main, 0.1),
+        },
+      }
+    : {
+        backgroundColor: "#FFF",
+        color: theme.palette.primary.main,
+        border: `1px solid ${theme.palette.primary.main}`,
+        "&:hover": {
+          backgroundColor: alpha(theme.palette.primary.main, 0.05),
+        },
+      }),
+}));

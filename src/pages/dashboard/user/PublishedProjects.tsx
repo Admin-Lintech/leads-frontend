@@ -3,28 +3,18 @@ import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
-import type { Job } from "@/api/jobsApi";
-import { usePagination } from "@/utils/usePagination";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import ProjectCard from "@/components/projects/ProjectCard";
 import SortDropdown from "@/components/projects/SortDropdown";
 import ProjectFilters from "@/components/projects/ProjectFilters";
 import CustomPagination from "@/components/common/CustomPagination";
-import { fetchPublishedProjectsForPagination } from "@/stores/publishedProjects/publishedProjectsSlice";
-import { useAppDispatch, useAppSelector } from "@/stores";
-import {
-  setSorting,
-  selectFiltersAsApiParams,
-  setFilters,
-} from "@/stores/projectFilters/projectFiltersSlice";
-import { useDebounce } from "@/utils/useDebounce";
+import { useDebounce } from "@/hooks/useDebounce";
+import { usePagination } from "@/hooks/usePagination";
+import type { IProjectFilters } from "@/interfaces/user/projects/filters";
+import { getPublishedProjects } from "@/stores/project/projectActions";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
-
-  // Filtros do Redux store
-  const filters = useAppSelector((state) => state.projectFilters);
 
   const {
     pageData: projects,
@@ -34,45 +24,38 @@ export default function PublishedProjects() {
     isError,
     error,
     updateFilters,
-  } = usePagination<Job>({
+    filters,
+    setPage,
+    nextPage,
+    previousPage,
+    page: currentPage,
+  } = usePagination({
     key: "publishedProjects",
-    fetchData: fetchPublishedProjectsForPagination as any,
+    fetchData: getPublishedProjects,
   });
 
   // Debounce para atualizar filtros
-  const debouncedUpdateFilters = useDebounce(updateFilters, 300);
+  const debouncedUpdateFilters = useDebounce((filters: IProjectFilters) => {
+    updateFilters(filters);
+  }, 300);
 
-  // Carregar jobs inicialmente
   useEffect(() => {
-    const initialParams = selectFiltersAsApiParams({ projectFilters: filters });
-    updateFilters(initialParams);
-  }, []); // Executa apenas uma vez na montagem
+    updateFilters({});
+  }, []);
 
-  // Reagir a mudanças nos filtros com debounce
-  useEffect(() => {
-    const updatedParams = selectFiltersAsApiParams({ projectFilters: filters });
-
-    // Usar debounce para evitar muitas chamadas à API
-    debouncedUpdateFilters(updatedParams);
-  }, [
-    filters.locations,
-    filters.categories,
-    filters.keywords,
-    filters.projectTypes,
-    filters.experienceLevels,
-    filters.sortBy,
-    filters.orderBy,
-    debouncedUpdateFilters,
-  ]);
   const handleSortChange = (
-    newSortBy: "created_at" | "title" | "budget",
-    newOrderBy: "asc" | "desc"
+    newSortBy: IProjectFilters["sortBy"],
+    newOrderBy: IProjectFilters["orderBy"]
   ) => {
-    dispatch(setSorting({ sortBy: newSortBy, orderBy: newOrderBy }));
+    debouncedUpdateFilters({
+      ...(filters as IProjectFilters),
+      sortBy: newSortBy,
+      orderBy: newOrderBy,
+    });
   };
 
-  const handleFiltersChange = (newFilters: any) => {
-    dispatch(setFilters(newFilters));
+  const handleFiltersChange = (newFilters: IProjectFilters) => {
+    debouncedUpdateFilters(newFilters);
   };
 
   const handleViewDetails = (projectId: number) => {
@@ -103,40 +86,6 @@ export default function PublishedProjects() {
         >
           {error}
         </Alert>
-      );
-    }
-
-    if (projects.length === 0) {
-      return (
-        <Box
-          sx={{
-            textAlign: "center",
-            py: 8,
-            backgroundColor: "#E6EDF7",
-            borderRadius: "18px",
-            border: "1px solid #B0C7E6",
-          }}
-        >
-          <Typography
-            variant="h6"
-            sx={{
-              color: "#001A3D",
-              mb: 2,
-              fontWeight: 600,
-            }}
-          >
-            Nenhum projeto publicado ainda
-          </Typography>
-          <Typography
-            variant="body2"
-            sx={{
-              color: "#00214E",
-              mb: 3,
-            }}
-          >
-            Quando você publicar seus primeiros projetos, eles aparecerão aqui.
-          </Typography>
-        </Box>
       );
     }
 
@@ -217,8 +166,8 @@ export default function PublishedProjects() {
         {/* Header com filtros */}
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
           <SortDropdown
-            sortBy={filters.sortBy}
-            orderBy={filters.orderBy}
+            sortBy={filters?.sortBy}
+            orderBy={filters?.orderBy}
             onSortChange={handleSortChange}
           />
           <Button
@@ -243,17 +192,23 @@ export default function PublishedProjects() {
 
         {/* Layout principal com filtros e conteúdo */}
         <Stack direction="row" spacing={3} alignItems="flex-start">
-          <ProjectFilters filters={filters} onFiltersChange={handleFiltersChange} />
+          <ProjectFilters
+            filters={filters as IProjectFilters}
+            onFiltersChange={handleFiltersChange}
+          />
 
           <Box sx={{ flex: 1, minWidth: 0 }}>
             {renderContent()}
 
             {totalPages > 1 && (
               <Box sx={{ display: "flex", justifyContent: "center", mt: 5 }}>
-                <CustomPagination<Job>
-                  fetchData={fetchPublishedProjectsForPagination as any}
-                  key="publishedProjects"
-                  disabled={loading}
+                <CustomPagination
+                  disabled={loading || projects.length < 5}
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  nextPage={nextPage}
+                  previousPage={previousPage}
+                  setPage={setPage}
                 />
               </Box>
             )}
