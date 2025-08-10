@@ -62,7 +62,7 @@ export const SkillChip = styled(Chip)(() => ({
 export const MoreDetailsButton = styled(Button)(() => ({
   color: "#004AAD",
   textDecoration: "underline",
-  fontSize: "20px",
+  fontSize: "15px",
   fontWeight: 400,
   textTransform: "none",
   padding: "8px 12px",
