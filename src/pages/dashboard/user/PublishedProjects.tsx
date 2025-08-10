@@ -8,15 +8,21 @@ import ProjectCard from "@/components/projects/ProjectCard";
 import SortDropdown from "@/components/projects/SortDropdown";
 import ProjectFilters from "@/components/projects/ProjectFilters";
 import CustomPagination from "@/components/common/CustomPagination";
+import ReportModal from "@/components/common/ReportModal";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePagination } from "@/hooks/usePagination";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
-import { useAppSelector } from "@/stores";
+import { useAppSelector, useAppDispatch } from "@/stores";
 import { getPublishedProjects } from "@/stores/project/projectAction";
+import { createComplaint, mapReportModalDataToComplaintData } from "@/stores/complaint";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
+  const { isSubmitting } = useAppSelector((state) => state.complaint);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
 
   const {
     pageData: projects,
@@ -67,6 +73,47 @@ export default function PublishedProjects() {
 
   const handleCreateProject = () => {
     navigate(DashboardRoutes.CREATE_PROJECT);
+  };
+
+  const handleOpenReportModal = (projectId: number) => {
+    setSelectedProjectId(projectId);
+    setReportModalOpen(true);
+  };
+
+  const handleCloseReportModal = () => {
+    setReportModalOpen(false);
+    setSelectedProjectId(null);
+  };
+
+  const handleReportSubmit = async (reportData: any) => {
+    console.log("Report submitted:", reportData);
+
+    try {
+      if (!selectedProjectId) {
+        throw new Error("Nenhum projeto selecionado para denúncia");
+      }
+
+      // Mapear os dados do modal para o formato da API
+      const complaintData = mapReportModalDataToComplaintData(reportData);
+
+      console.log("Dados mapeados para API:", complaintData);
+
+      // Enviar a denúncia para o backend usando Redux action com o ID do projeto selecionado
+      await dispatch(createComplaint({ 
+        jobPostId: selectedProjectId, 
+        complaintData 
+      })).unwrap();
+
+      // Fechar o modal após sucesso
+      setReportModalOpen(false);
+      setSelectedProjectId(null);
+      
+      // Aqui você pode adicionar uma notificação de sucesso
+      alert("Denúncia enviada com sucesso!");
+    } catch (error: any) {
+      console.error("Erro ao enviar denúncia:", error);
+      alert(`Erro ao enviar denúncia: ${error.message}`);
+    }
   };
 
   const scrollToTop = () => {
@@ -141,6 +188,7 @@ export default function PublishedProjects() {
             key={project.id}
             project={project}
             onViewDetails={() => handleViewDetails(project.id)}
+            onReport={() => handleOpenReportModal(project.id)}
           />
         ))}
       </Stack>
@@ -249,6 +297,14 @@ export default function PublishedProjects() {
             )}
           </Box>
         </Stack>
+
+        {/* Modal de Denúncia */}
+        <ReportModal
+          open={reportModalOpen}
+          onClose={handleCloseReportModal}
+          onSubmit={handleReportSubmit}
+          isSubmitting={isSubmitting}
+        />
       </Box>
     </DashboardLayout>
   );

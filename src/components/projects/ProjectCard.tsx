@@ -18,9 +18,10 @@ import type { Job } from "@/models/job";
 interface ProjectCardProps {
   project: Job & { user: any };
   onViewDetails: () => void;
+  onReport?: () => void;
 }
 
-export default function ProjectCard({ project, onViewDetails }: ProjectCardProps) {
+export default function ProjectCard({ project, onViewDetails, onReport }: ProjectCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Função para truncar texto
@@ -69,10 +70,21 @@ export default function ProjectCard({ project, onViewDetails }: ProjectCardProps
             <EmojiEvents fontSize="small" />
           </IconButton>
           
-          {/* Report icon - poderia ser baseado em alguma lógica do projeto */}
-          <IconButton size="small" sx={{ color: "#B3261E" }}>
-            <ReportProblem fontSize="small" />
-          </IconButton>
+          {/* Report icon - funcional para denúncias */}
+          {onReport && (
+            <IconButton 
+              size="small" 
+              onClick={onReport}
+              sx={{ 
+                color: "#B3261E",
+                "&:hover": {
+                  backgroundColor: "rgba(179, 38, 30, 0.1)",
+                }
+              }}
+            >
+              <ReportProblem fontSize="small" />
+            </IconButton>
+          )}
         </Stack>
       </Stack>
 
