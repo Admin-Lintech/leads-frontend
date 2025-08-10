@@ -11,6 +11,8 @@ import {
   Paper,
 } from "@mui/material";
 
+// 1rem = 16px
+
 export const StyledTextField = styled(TextField)(({ theme }) => ({
   backgroundColor: "#FCFDFF",
   borderRadius: "12px",
@@ -19,7 +21,7 @@ export const StyledTextField = styled(TextField)(({ theme }) => ({
     borderRadius: "12px",
     backgroundColor: "#FCFDFF",
     borderColor: "#B0C7E6",
-    fontSize: "16px",
+    fontSize: "1rem", // 16px
     padding: "4px 0",
   },
   "& .MuiOutlinedInput-input": {
@@ -43,7 +45,7 @@ export const StyledSelect = styled(TextField)(({ theme }) => ({
     borderRadius: "12px",
     backgroundColor: "#FCFDFF",
     borderColor: "#B0C7E6",
-    fontSize: "16px",
+    fontSize: "1rem", // 16px
   },
   "& .MuiOutlinedInput-input": {
     padding: "16px 14px",
@@ -56,21 +58,21 @@ export const StyledSelect = styled(TextField)(({ theme }) => ({
 
 export const FieldLabel = styled(Typography)(() => ({
   fontWeight: 400,
-  fontSize: "20px",
+  fontSize: "1.25rem", // 20px
   color: "#002C68",
   marginBottom: "12px",
 }));
 
 export const SectionTitle = styled(Typography)(({ theme }) => ({
   fontWeight: 700,
-  fontSize: "24px",
+  fontSize: "1.25rem", // 20px
   color: theme.palette.primary.main,
   marginBottom: "24px",
 }));
 
 export const PageTitle = styled(Typography)(({ theme }) => ({
   fontWeight: 900,
-  fontSize: "42px",
+  fontSize: "2.5rem", // 40px
   color: theme.palette.primary.main,
   textAlign: "left",
   marginBottom: "8px",
@@ -107,7 +109,7 @@ export const StyledAutocomplete = styled(Autocomplete)(({ theme }) => ({
     borderRadius: "12px",
     backgroundColor: "#FCFDFF",
     borderColor: "#B0C7E6",
-    fontSize: "16px",
+    fontSize: "1rem", // 16px
     padding: "4px 14px",
     "& .MuiOutlinedInput-input": {
       color: theme.palette.primary.main,
@@ -142,7 +144,7 @@ export const ServiceTypeButton = styled(Button, {
   backgroundColor: selected ? alpha(theme.palette.primary.main, 0.1) : "#FCFDFF",
   color: selected ? theme.palette.primary.main : "#002C68",
   textTransform: "none",
-  fontSize: "16px",
+  fontSize: "1rem", // 16px
   fontWeight: 500,
   minHeight: "120px",
   width: "100%",
@@ -157,7 +159,7 @@ export const UploadButton = styled(Button)(({ theme }) => ({
   color: "#FCFDFF",
   borderRadius: "12px",
   textTransform: "none",
-  fontSize: "16px",
+  fontSize: "1rem", // 16px
   fontWeight: 400,
   padding: "12px 24px",
   border: "1px solid #E6EDF7",
@@ -168,7 +170,7 @@ export const UploadButton = styled(Button)(({ theme }) => ({
 
 export const SectionDescription = styled(Typography)(() => ({
   fontWeight: 700,
-  fontSize: "24px",
+  fontSize: "1.5rem", // 24px
   color: "#001A3D",
   marginBottom: "40px",
 }));
@@ -214,7 +216,7 @@ export const BottomSection = styled(Box)(() => ({
 
 export const ProjectTitle = styled(Typography)(({ theme }) => ({
   fontWeight: 700,
-  fontSize: "28px", // Reduzido de 36px
+  fontSize: "1.75rem", // 28px
   color: theme.palette.primary.main,
   marginBottom: "6px", // Reduzido
   lineHeight: "1.171875em",
@@ -223,7 +225,7 @@ export const ProjectTitle = styled(Typography)(({ theme }) => ({
 
 export const ProjectDate = styled(Typography)(() => ({
   fontWeight: 400,
-  fontSize: "16px", // Reduzido de 20px
+  fontSize: "1rem", // 16px
   color: "#00214E",
   marginBottom: "20px", // Reduzido
   lineHeight: "1.171875em",
@@ -232,7 +234,7 @@ export const ProjectDate = styled(Typography)(() => ({
 
 export const SectionLabel = styled(Typography)(() => ({
   fontWeight: 700,
-  fontSize: "20px", // Reduzido de 24px
+  fontSize: "1.25rem", // 20px
   color: "#001A3D",
   marginBottom: "6px", // Reduzido
   lineHeight: "1.171875em",
@@ -241,7 +243,7 @@ export const SectionLabel = styled(Typography)(() => ({
 
 export const SectionContent = styled(Typography)(() => ({
   fontWeight: 400,
-  fontSize: "16px", // Reduzido de 20px
+  fontSize: "1rem", // 16px
   color: "#00214E",
   marginBottom: "20px", // Reduzido
   lineHeight: "1.5",
@@ -252,7 +254,7 @@ export const DetailsSkillChip = styled(Chip)(({ theme }) => ({
   backgroundColor: theme.palette.primary.main,
   color: "#FCFDFF",
   borderRadius: "8px",
-  fontSize: "14px", // Reduzido de 20px
+  fontSize: "0.875rem", // 14px
   fontWeight: 400,
   padding: "8px 16px", // Reduzido
   height: "auto",
@@ -281,7 +283,7 @@ export const InfoTitle = styled(Typography)(() => ({
   fontFamily: "Roboto",
   fontStyle: "normal",
   fontWeight: 700,
-  fontSize: "18px",
+  fontSize: "1.125rem", // 18px
   lineHeight: "21px",
   letterSpacing: "-0.02em",
   color: "#001E47",
@@ -300,7 +302,7 @@ export const InfoLabel = styled(Typography)(() => ({
   fontFamily: "Roboto",
   fontStyle: "normal",
   fontWeight: 400,
-  fontSize: "14px",
+  fontSize: "0.875rem", // 14px
   lineHeight: "16px",
   color: "#5A6C84",
   marginRight: "8px",
@@ -310,7 +312,7 @@ export const InfoValue = styled(Typography)(() => ({
   fontFamily: "Roboto",
   fontStyle: "normal",
   fontWeight: 500,
-  fontSize: "14px",
+  fontSize: "0.875rem", // 14px
   lineHeight: "16px",
   textAlign: "right",
   color: "#001E47",
@@ -330,7 +332,7 @@ export const ConnectButton = styled(Button)(() => ({
   fontFamily: "Roboto",
   fontStyle: "normal",
   fontWeight: 700,
-  fontSize: "15px",
+  fontSize: "0.9375rem", // 15px
   lineHeight: "18px",
   textAlign: "center",
   color: "#FCFDFF",
@@ -344,7 +346,7 @@ export const QuestionText = styled(Typography)({
   fontFamily: "Roboto",
   fontStyle: "normal",
   fontWeight: 400,
-  fontSize: "13px",
+  fontSize: "0.8125rem", // 13px
   lineHeight: "15px",
   textAlign: "center",
   color: "#5A6C84",

@@ -288,7 +288,7 @@ export default function CreateProject() {
               <PageTitle>Crie seu projeto</PageTitle>
               <Typography
                 sx={{
-                  fontSize: "20px", // Reduzido de 24px para 20px
+                  fontSize: "1.2rem",
                   fontWeight: 700,
                   color: "#001A3D",
                   textAlign: "left",
@@ -299,8 +299,7 @@ export default function CreateProject() {
             </Box>
 
             <form onSubmit={handleSubmit(onSubmit)}>
-              {/* Seção 1: Qual serviço você precisa? */}
-              <Box sx={{ mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
+              <Box sx={{ mb: 3 }}>
                 <SectionTitle>Qual serviço você precisa?</SectionTitle>
 
                 <Grid container spacing={2}> {/* Reduzido de spacing={3} para spacing={2} */}
