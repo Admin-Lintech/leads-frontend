@@ -1,5 +1,5 @@
-import { Box, Typography, Divider, Stack, Button, CircularProgress } from "@mui/material";
-import { Group } from "@mui/icons-material";
+import { Box, Typography, Divider, Stack, Button, CircularProgress, IconButton } from "@mui/material";
+import { Group, ArrowBack } from "@mui/icons-material";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
@@ -208,6 +208,26 @@ export default function ProjectDetailsView() {
   return (
     <DashboardLayout>
       <Box sx={{ maxWidth: "1200px", margin: "0 auto", padding: "0 24px" }}>
+        {/* Botão de voltar */}
+        <Box sx={{ mb: 3 }}>
+          <Button
+            startIcon={<ArrowBack />}
+            onClick={() => navigate(-1)}
+            sx={{
+              color: "#004AAD",
+              textTransform: "none",
+              fontSize: "16px",
+              fontWeight: 500,
+              padding: "8px 16px",
+              "&:hover": {
+                backgroundColor: "#E6EDF7",
+              },
+            }}
+          >
+            Voltar
+          </Button>
+        </Box>
+
         <PageTitle>Detalhes do Projeto</PageTitle>
         <SectionDescription>Visualize os detalhes do projeto</SectionDescription>
         {renderContent()}

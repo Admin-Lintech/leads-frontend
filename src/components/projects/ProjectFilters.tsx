@@ -7,7 +7,6 @@ import {
   FormControlLabel,
   TextField,
   Chip,
-  Link,
   Button,
 } from "@mui/material";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -45,7 +44,9 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
   const [locations, setLocations] = useState<StateLocation[]>([]);
   const [keywordValue, setKeywordValue] = useState(filters?.keywords);
   const [showAllLocations, setShowAllLocations] = useState(false);
+  const [showAllCategories, setShowAllCategories] = useState(false);
   const { states, formattedStates } = useAppSelector((state) => state.states);
+  const user = useAppSelector((state) => state.auth.user);
 
   // Carregar estados da API
   useEffect(() => {
@@ -63,6 +64,30 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
     }
   }, [states]);
 
+  // Definir localizações padrão (remoto + estado do usuário)
+  useEffect(() => {
+    // Só aplicar padrões se não houver filtros de localização definidos
+    if (!filters?.locations?.length && locations.length > 0 && user?.state) {
+      const defaultLocations = ["remote"];
+      
+      // Buscar o estado do usuário na lista de formattedStates
+      const userStateFormatted = formattedStates.find(state => 
+        state.label.toLowerCase().includes(user.state!.toLowerCase()) ||
+        user.state!.toLowerCase().includes(state.label.toLowerCase())
+      );
+      
+      if (userStateFormatted) {
+        defaultLocations.push(userStateFormatted.id);
+      }
+      
+      // Aplicar as localizações padrão
+      updateFilters({
+        ...(filters || {}),
+        locations: defaultLocations,
+      } as IProjectFilters);
+    }
+  }, [locations, user?.state, formattedStates, filters?.locations]);
+
   // Calcular quantos estados mostrar (4 primeiros + remoto se estiver na lista)
   const getVisibleLocations = () => {
     if (showAllLocations) {
@@ -78,6 +103,17 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
 
   const visibleLocations = getVisibleLocations();
   const hasMoreLocations = locations.length > 5;
+
+  // Calcular quantas categorias mostrar (máximo 5 inicialmente)
+  const getVisibleCategories = () => {
+    if (showAllCategories) {
+      return freelancerTypes;
+    }
+    return freelancerTypes.slice(0, 5);
+  };
+
+  const visibleCategories = getVisibleCategories();
+  const hasMoreCategories = freelancerTypes.length > 5;
 
   // Atualizar filtros
   const updateFilters = (newFilters: IProjectFilters) => {
@@ -127,7 +163,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
       .trim();
 
     setKeywordValue(keywords);
-    updateFilters({ keywords });
+    updateFilters({ ...filters, keywords } as IProjectFilters);
   };
 
   return (
@@ -341,8 +377,8 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
         </Typography>
 
         <Stack spacing={1}>
-          {Array.isArray(freelancerTypes) &&
-            freelancerTypes.map((type, index) => (
+          {Array.isArray(visibleCategories) &&
+            visibleCategories.map((type, index) => (
               <FormControlLabel
                 key={`freelancer-${type.id}-${index}`}
                 control={
@@ -387,32 +423,30 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
               />
             ))}
 
-          <Link
-            component="button"
-            underline="none"
-            onClick={(e) => {
-              e.preventDefault();
-              // TODO: Implementar funcionalidade para mostrar todas as categorias
-            }}
-            sx={{
-              fontFamily: "Roboto",
-              fontWeight: 400,
-              fontSize: "16px",
-              lineHeight: "1.171875em",
-              letterSpacing: "-2%",
-              color: "#004AAD",
-              cursor: "pointer",
-              background: "none",
-              border: "none",
-              padding: 0,
-              textAlign: "left",
-              "&:hover": {
-                textDecoration: "underline",
-              },
-            }}
-          >
-            Todas as categorias
-          </Link>
+          {hasMoreCategories && (
+            <Button
+              variant="text"
+              onClick={() => setShowAllCategories(!showAllCategories)}
+              sx={{
+                fontFamily: "Roboto",
+                fontWeight: 400,
+                fontSize: "16px",
+                lineHeight: "1.171875em",
+                letterSpacing: "-2%",
+                color: "#004AAD",
+                textTransform: "none",
+                justifyContent: "flex-start",
+                padding: 0,
+                minWidth: "auto",
+                "&:hover": {
+                  backgroundColor: "transparent",
+                  textDecoration: "underline",
+                },
+              }}
+            >
+              {showAllCategories ? "Mostrar menos" : "Todas as categorias"}
+            </Button>
+          )}
         </Stack>
       </Stack>
 
