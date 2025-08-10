@@ -1,5 +1,5 @@
 import { Grid, MenuItem, Select, Typography, CircularProgress, Box } from "@mui/material";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useAppSelector } from "@/stores";
 import dayjs from "dayjs";
 import type { CustomPalette } from "@/theme/palette";
@@ -165,7 +165,7 @@ export default function TransactionHistory() {
         )}
 
         {timestamps.map((group) => (
-          <>
+          <Fragment key={group.timestamp}>
             <Typography
               sx={{ fontWeight: "bold", mb: 0.6, color: "primary.main", fontSize: "1.25rem" }}
             >
@@ -210,7 +210,7 @@ export default function TransactionHistory() {
                 </Typography>
               </Grid>
             ))}
-          </>
+          </Fragment>
         ))}
       </Grid>
     </>

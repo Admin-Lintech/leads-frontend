@@ -1,15 +1,27 @@
 import type { CustomPalette } from "@/theme/palette";
-import { alpha, Autocomplete, Box, Chip, styled, TextField, Typography, Button } from "@mui/material";
+import {
+  alpha,
+  Autocomplete,
+  Box,
+  Chip,
+  styled,
+  TextField,
+  Typography,
+  Button,
+  Paper,
+} from "@mui/material";
+
+// 1rem = 16px
 
 export const StyledTextField = styled(TextField)(({ theme }) => ({
   backgroundColor: "#FCFDFF",
   borderRadius: "12px",
-  
+
   "& .MuiOutlinedInput-root": {
     borderRadius: "12px",
     backgroundColor: "#FCFDFF",
     borderColor: "#B0C7E6",
-    fontSize: "16px",
+    fontSize: "1rem", // 16px
     padding: "4px 0",
   },
   "& .MuiOutlinedInput-input": {
@@ -28,12 +40,12 @@ export const StyledTextField = styled(TextField)(({ theme }) => ({
 export const StyledSelect = styled(TextField)(({ theme }) => ({
   backgroundColor: "#FCFDFF",
   borderRadius: "12px",
-  
+
   "& .MuiOutlinedInput-root": {
     borderRadius: "12px",
     backgroundColor: "#FCFDFF",
     borderColor: "#B0C7E6",
-    fontSize: "16px",
+    fontSize: "1rem", // 16px
   },
   "& .MuiOutlinedInput-input": {
     padding: "16px 14px",
@@ -46,21 +58,21 @@ export const StyledSelect = styled(TextField)(({ theme }) => ({
 
 export const FieldLabel = styled(Typography)(() => ({
   fontWeight: 400,
-  fontSize: "20px",
+  fontSize: "1.25rem", // 20px
   color: "#002C68",
   marginBottom: "12px",
 }));
 
 export const SectionTitle = styled(Typography)(({ theme }) => ({
   fontWeight: 700,
-  fontSize: "24px",
+  fontSize: "1.25rem", // 20px
   color: theme.palette.primary.main,
   marginBottom: "24px",
 }));
 
 export const PageTitle = styled(Typography)(({ theme }) => ({
   fontWeight: 900,
-  fontSize: "42px",
+  fontSize: "2.5rem", // 40px
   color: theme.palette.primary.main,
   textAlign: "left",
   marginBottom: "8px",
@@ -97,7 +109,7 @@ export const StyledAutocomplete = styled(Autocomplete)(({ theme }) => ({
     borderRadius: "12px",
     backgroundColor: "#FCFDFF",
     borderColor: "#B0C7E6",
-    fontSize: "16px",
+    fontSize: "1rem", // 16px
     padding: "4px 14px",
     "& .MuiOutlinedInput-input": {
       color: theme.palette.primary.main,
@@ -120,7 +132,7 @@ export const StyledAutocomplete = styled(Autocomplete)(({ theme }) => ({
 }));
 
 export const ServiceTypeButton = styled(Button, {
-  shouldForwardProp: (prop) => prop !== 'selected',
+  shouldForwardProp: (prop) => prop !== "selected",
 })<{ selected?: boolean }>(({ theme, selected }) => ({
   display: "flex",
   flexDirection: "column",
@@ -132,7 +144,7 @@ export const ServiceTypeButton = styled(Button, {
   backgroundColor: selected ? alpha(theme.palette.primary.main, 0.1) : "#FCFDFF",
   color: selected ? theme.palette.primary.main : "#002C68",
   textTransform: "none",
-  fontSize: "16px",
+  fontSize: "1rem", // 16px
   fontWeight: 500,
   minHeight: "120px",
   width: "100%",
@@ -147,7 +159,7 @@ export const UploadButton = styled(Button)(({ theme }) => ({
   color: "#FCFDFF",
   borderRadius: "12px",
   textTransform: "none",
-  fontSize: "16px",
+  fontSize: "1rem", // 16px
   fontWeight: 400,
   padding: "12px 24px",
   border: "1px solid #E6EDF7",
@@ -155,3 +167,200 @@ export const UploadButton = styled(Button)(({ theme }) => ({
     background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
   },
 }));
+
+export const SectionDescription = styled(Typography)(() => ({
+  fontWeight: 700,
+  fontSize: "1.5rem", // 24px
+  color: "#001A3D",
+  marginBottom: "40px",
+}));
+
+export const ProjectContainer = styled(Paper)(() => ({
+  backgroundColor: "#FCFDFF",
+  border: "1px solid #B0C7E6",
+  borderRadius: "16px",
+  padding: "20px", // Reduzido de padding maior
+  marginTop: "16px", // Reduzido
+  marginBottom: "16px", // Reduzido
+  width: "100%",
+  overflow: "hidden", // Evita vazamentos
+}));
+
+export const ProjectContainerWithoutBox = styled(Paper)(() => ({
+  /* borderRadius: "16px", */
+  // padding: "20px", // Reduzido de padding maior
+  marginTop: "16px", // Reduzido
+  marginBottom: "16px", // Reduzido
+  width: "100%",
+  overflow: "hidden", // Evita vazamentos
+}));
+
+// Componente estilizado para a seção superior
+export const TopSection = styled(Box)(() => ({
+  display: "flex",
+  flexDirection: "column",
+  gap: "8px",
+}));
+
+export const MiddleSection = styled(Box)(() => ({
+  display: "flex",
+  gap: "20px", // Reduzido
+  alignItems: "flex-start",
+  marginBottom: "20px", // Reduzido
+  width: "100%",
+}));
+
+export const DescriptionSection = styled(Box)(() => ({
+  flex: 1,
+  maxWidth: "calc(100% - 360px)", // Ajustado para acomodar melhor o sidebar
+  minWidth: 0, // Permite que flexione
+}));
+
+export const BottomSection = styled(Box)(() => ({
+  width: "100%",
+  marginTop: "16px", // Reduzido
+  paddingTop: "16px", // Adicionado para separar das seções acima
+  borderTop: "1px solid #B0C7E6", // Divider cobrindo toda a largura
+}));
+
+export const ProjectTitle = styled(Typography)(({ theme }) => ({
+  fontWeight: 700,
+  fontSize: "1.75rem", // 28px
+  color: theme.palette.primary.main,
+  marginBottom: "6px", // Reduzido
+  lineHeight: "1.171875em",
+  letterSpacing: "-2%",
+}));
+
+export const ProjectDate = styled(Typography)(() => ({
+  fontWeight: 400,
+  fontSize: "1rem", // 16px
+  color: "#00214E",
+  marginBottom: "20px", // Reduzido
+  lineHeight: "1.171875em",
+  letterSpacing: "-2%",
+}));
+
+export const SectionLabel = styled(Typography)(() => ({
+  fontWeight: 700,
+  fontSize: "1.25rem", // 20px
+  color: "#001A3D",
+  marginBottom: "6px", // Reduzido
+  lineHeight: "1.171875em",
+  letterSpacing: "-2%",
+}));
+
+export const SectionContent = styled(Typography)(() => ({
+  fontWeight: 400,
+  fontSize: "1rem", // 16px
+  color: "#00214E",
+  marginBottom: "20px", // Reduzido
+  lineHeight: "1.5",
+  letterSpacing: "-2%",
+}));
+
+export const DetailsSkillChip = styled(Chip)(({ theme }) => ({
+  backgroundColor: theme.palette.primary.main,
+  color: "#FCFDFF",
+  borderRadius: "8px",
+  fontSize: "0.875rem", // 14px
+  fontWeight: 400,
+  padding: "8px 16px", // Reduzido
+  height: "auto",
+  lineHeight: "1.171875em",
+  letterSpacing: "-2%",
+  "& .MuiChip-label": {
+    padding: "0",
+  },
+}));
+
+export const InfoSidebar = styled(Box)(() => ({
+  width: "320px", // Reduzido de 380px
+  padding: "20px", // Reduzido de 24px
+  backgroundColor: "#E6EDF7",
+  border: "1px solid #B0C7E6",
+  borderRadius: "16px",
+  display: "flex",
+  flexDirection: "column",
+  gap: "24px", // Reduzido de 40px
+  height: "fit-content",
+  flexShrink: 0,
+  flexGrow: 0,
+}));
+
+export const InfoTitle = styled(Typography)(() => ({
+  fontFamily: "Roboto",
+  fontStyle: "normal",
+  fontWeight: 700,
+  fontSize: "1.125rem", // 18px
+  lineHeight: "21px",
+  letterSpacing: "-0.02em",
+  color: "#001E47",
+  marginBottom: "16px",
+}));
+
+export const InfoRow = styled(Box)(() => ({
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  width: "100%",
+  marginBottom: "12px",
+}));
+
+export const InfoLabel = styled(Typography)(() => ({
+  fontFamily: "Roboto",
+  fontStyle: "normal",
+  fontWeight: 400,
+  fontSize: "0.875rem", // 14px
+  lineHeight: "16px",
+  color: "#5A6C84",
+  marginRight: "8px",
+}));
+
+export const InfoValue = styled(Typography)(() => ({
+  fontFamily: "Roboto",
+  fontStyle: "normal",
+  fontWeight: 500,
+  fontSize: "0.875rem", // 14px
+  lineHeight: "16px",
+  textAlign: "right",
+  color: "#001E47",
+}));
+
+export const ConnectButton = styled(Button)(() => ({
+  display: "flex",
+  flexDirection: "row",
+  justifyContent: "center",
+  alignItems: "center",
+  padding: "12px 20px",
+  gap: "8px",
+  width: "100%",
+  height: "48px",
+  background: "linear-gradient(90deg, #004AAD 0%, #001E47 100%)",
+  borderRadius: "8px",
+  fontFamily: "Roboto",
+  fontStyle: "normal",
+  fontWeight: 700,
+  fontSize: "0.9375rem", // 15px
+  lineHeight: "18px",
+  textAlign: "center",
+  color: "#FCFDFF",
+  textTransform: "none",
+  "&:hover": {
+    background: "linear-gradient(90deg, #003D8F 0%, #001733 100%)",
+  },
+}));
+
+export const QuestionText = styled(Typography)({
+  fontFamily: "Roboto",
+  fontStyle: "normal",
+  fontWeight: 400,
+  fontSize: "0.8125rem", // 13px
+  lineHeight: "15px",
+  textAlign: "center",
+  color: "#5A6C84",
+  cursor: "pointer",
+  "&:hover": {
+    textDecoration: "underline",
+  },
+});
