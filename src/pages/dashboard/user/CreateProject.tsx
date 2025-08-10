@@ -609,7 +609,8 @@ export default function CreateProject() {
                               <InputAdornment position="start">
                                 <Typography sx={{ 
                                   color: (theme) => theme.palette.primary.main,
-                                  marginRight: "8px" // Adicionado espaçamento
+                                  marginRight: "8px",
+                                  marginLeft: "5px"
                                 }}>
                                   R$
                                 </Typography>
