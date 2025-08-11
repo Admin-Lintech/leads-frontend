@@ -36,21 +36,15 @@ export default function PublishedProjects() {
     fetchData: getPublishedProjects,
   });
 
-  // Debounce para atualizar filtros
-  const debouncedUpdateFilters = useDebounce((filters: IProjectFilters) => {
-    updateFilters(filters);
-  }, 300);
-
   useEffect(() => {
     updateFilters({});
-    
   }, []);
 
   const handleSortChange = (
     newSortBy: IProjectFilters["sortBy"],
     newOrderBy: IProjectFilters["orderBy"]
   ) => {
-    debouncedUpdateFilters({
+    updateFilters({
       ...(filters as IProjectFilters),
       sortBy: newSortBy,
       orderBy: newOrderBy,
@@ -58,7 +52,7 @@ export default function PublishedProjects() {
   };
 
   const handleFiltersChange = (newFilters: IProjectFilters) => {
-    debouncedUpdateFilters(newFilters);
+    updateFilters(newFilters);
   };
 
   const handleViewDetails = (projectId: number) => {
