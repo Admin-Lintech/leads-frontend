@@ -1,0 +1,362 @@
+import React, { useState } from "react";
+import {
+  DialogContent,
+  Box,
+  RadioGroup,
+  Radio,
+} from "@mui/material";
+import { Report, CloudUpload, Close, CheckCircle, Error } from "@mui/icons-material";
+import {
+  ActionsContainer,
+  BackButton,
+  CancelButton,
+  CloseIconButton,
+  ConfirmationMessage,
+  ConfirmButton,
+  Description,
+  DetailsContainer,
+  DetailsInputContainer,
+  DetailsSection,
+  HeaderFrame,
+  HelpLink,
+  InputLabel,
+  OptionsContainer,
+  RadioOption,
+  ReportIcon,
+  ReviewContainer,
+  ReviewItem,
+  SectionDivider,
+  SectionLabel,
+  SectionSubtext,
+  StyledDialog,
+  StyledTextField,
+  SuccessContainer,
+  SuccessIcon,
+  SuccessMessage,
+  SuccessTitle,
+  Title,
+  UploadBox,
+  UploadButton,
+  UploadContainer,
+  UploadHelper,
+} from "../projects/reports/reports.style";
+
+interface ReportModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (reportData: ReportData) => void;
+  isSubmitting?: boolean;
+  error?: string | null; // Prop para mostrar erros
+}
+
+interface ReportData {
+  reportType: string; // Tipo da denúncia
+  description: string; // Descrição/detalhes da denúncia
+  evidenceFile?: File | null; // Arquivo de evidência
+  targetUserId?: number; // ID do usuário denunciado (opcional)
+}
+
+const reportReasons = [
+  "Assédio ou Bullying",
+  "Comportamento Ilegal",
+  "Conteúdo SPAM / Fraude",
+  "Discurso de ódio",
+  "Informação Falsa / Desinformação",
+  "Propriedade Intelectual",
+  "Outro:",
+];
+
+export default function ReportModal({
+  open,
+  onClose,
+  onSubmit,
+  isSubmitting = false,
+  error = null,
+}: ReportModalProps) {
+  const [selectedReason, setSelectedReason] = useState<string>("");
+  const [details, setDetails] = useState<string>("");
+  const [evidence, setEvidence] = useState<File[]>([]);
+  const [showConfirmation, setShowConfirmation] = useState<boolean>(false);
+  const [showSuccess, setShowSuccess] = useState<boolean>(false);
+  const [showError, setShowError] = useState<boolean>(false);
+
+  const handleReasonChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setSelectedReason(event.target.value);
+  };
+
+  const handleDetailsChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setDetails(event.target.value);
+  };
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files) {
+      setEvidence([...evidence, ...Array.from(event.target.files)]);
+    }
+  };
+
+  const handleSubmit = () => {
+    if (!selectedReason) return;
+
+    if (!showConfirmation) {
+      // Primeira etapa: mostrar confirmação
+      setShowConfirmation(true);
+    } else {
+      // Segunda etapa: enviar dados
+      const reportData: ReportData = {
+        reportType: selectedReason,
+        description: details || "",
+        evidenceFile: evidence.length > 0 ? evidence[0] : null, // Pegar apenas o primeiro arquivo
+        targetUserId: undefined, // Para implementar futuramente se necessário
+      };
+
+      onSubmit(reportData);
+    }
+  };
+
+  // Efeito para detectar quando há erro e mostrar estado de erro
+  React.useEffect(() => {
+    if (error && !isSubmitting) {
+      setShowError(true);
+      setShowConfirmation(false);
+      setShowSuccess(false);
+    }
+  }, [error, isSubmitting]);
+
+  const handleBackToEdit = () => {
+    setShowConfirmation(false);
+  };
+
+  const handleClose = () => {
+    setSelectedReason("");
+    setDetails("");
+    setEvidence([]);
+    setShowConfirmation(false);
+    setShowSuccess(false);
+    setShowError(false);
+    onClose();
+  };
+
+  const handleTryAgain = () => {
+    setShowError(false);
+    setShowConfirmation(false);
+    setShowSuccess(false);
+  };
+
+  return (
+    <StyledDialog
+      open={open}
+      onClose={handleClose}
+      maxWidth={false}
+      aria-labelledby="report-modal-title"
+    >
+      <DialogContent sx={{ padding: 0, position: "relative" }}>
+        {showError ? (
+          // Estado de erro
+          <>
+            <CloseIconButton onClick={handleClose} aria-label="fechar">
+              <Close />
+            </CloseIconButton>
+            <SuccessContainer>
+              <SuccessIcon sx={{ color: "#d32f2f" }}>
+                <Error />
+              </SuccessIcon>
+              <SuccessTitle sx={{ color: "#d32f2f" }}>Falha ao Enviar Denúncia</SuccessTitle>
+              <Box>
+                <SuccessMessage>
+                  {error || "Ocorreu um erro inesperado. Tente novamente."}
+                </SuccessMessage>
+                <HelpLink>
+                  Se o problema persistir, entre em contato com nossa{" "}
+                  <a
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault(); /* Link para Central de Ajuda */
+                    }}
+                  >
+                    Central de Ajuda
+                  </a>
+                  .
+                </HelpLink>
+              </Box>
+              <ActionsContainer>
+                <BackButton onClick={handleTryAgain}>Tentar Novamente</BackButton>
+                <CancelButton onClick={handleClose}>Fechar</CancelButton>
+              </ActionsContainer>
+            </SuccessContainer>
+          </>
+        ) : showSuccess ? (
+          // Estado de sucesso
+          <>
+            <CloseIconButton onClick={handleClose} aria-label="fechar">
+              <Close />
+            </CloseIconButton>
+            <SuccessContainer>
+              <SuccessIcon>
+                <CheckCircle />
+              </SuccessIcon>
+              <SuccessTitle>Denúncia Enviada com Sucesso!</SuccessTitle>
+              <Box>
+                <SuccessMessage>
+                  Agradecemos sua ajuda em manter nossa comunidade segura. Nossa equipe analisará a
+                  denúncia o mais rápido possível.
+                </SuccessMessage>
+                <HelpLink>
+                  Para mais informações sobre nossas políticas de comunidade, visite nossa{" "}
+                  <a
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault(); /* Link para Central de Ajuda */
+                    }}
+                  >
+                    Central de Ajuda
+                  </a>
+                  .
+                </HelpLink>
+              </Box>
+            </SuccessContainer>
+          </>
+        ) : !showConfirmation ? (
+          // Estado inicial do formulário
+          <>
+            {/* Header */}
+            <HeaderFrame>
+              <ReportIcon>
+                <Report />
+              </ReportIcon>
+              <Title id="report-modal-title">Denunciar este conteúdo/lead</Title>
+            </HeaderFrame>
+
+            {/* Description */}
+            <Description>
+              Por favor, selecione o motivo que melhor descreve o problema. Suas denúncias são
+              anônimas e nos ajudam a manter a segurança da comunidade.
+            </Description>
+
+            {/* Report Options */}
+            <OptionsContainer>
+              <RadioGroup
+                value={selectedReason}
+                onChange={handleReasonChange}
+                sx={{
+                  display: "flex",
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  gap: "12px",
+                  width: "100%",
+                }}
+              >
+                {reportReasons.map((reason) => (
+                  <RadioOption key={reason} value={reason} control={<Radio />} label={reason} />
+                ))}
+              </RadioGroup>
+            </OptionsContainer>
+
+            <SectionDivider />
+
+            {/* Additional Details Section */}
+            <DetailsSection>
+              <Box sx={{ display: "flex", flexDirection: "column", alignSelf: "stretch" }}>
+                <SectionLabel>Conte-nos mais detalhes (opcional):</SectionLabel>
+                <SectionSubtext>
+                  Sua informação adicional pode nos ajudar a investigar o caso com mais precisão.
+                </SectionSubtext>
+              </Box>
+
+              <DetailsContainer>
+                <DetailsInputContainer>
+                  <InputLabel>Explique o problema</InputLabel>
+                  <StyledTextField
+                    multiline
+                    rows={4}
+                    value={details}
+                    onChange={handleDetailsChange}
+                    placeholder="Descreva o que aconteceu ou o contexto relevante. Seja claro e objetivo."
+                    fullWidth
+                  />
+                </DetailsInputContainer>
+
+                <UploadContainer>
+                  <InputLabel>Anexar evidências (capturas de tela, links, etc.)</InputLabel>
+                  <UploadBox>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*,.pdf,.doc,.docx"
+                      onChange={handleFileUpload}
+                      style={{ display: "none" }}
+                      id="evidence-upload"
+                    />
+                    <label htmlFor="evidence-upload" style={{ width: "100%" }}>
+                      <UploadButton startIcon={<CloudUpload />} fullWidth>
+                        Selecionar ou arrastar arquivo
+                      </UploadButton>
+                    </label>
+                    <UploadHelper>
+                      Ajude nossa equipe de moderação com provas visuais, se possível.
+                    </UploadHelper>
+                  </UploadBox>
+                </UploadContainer>
+              </DetailsContainer>
+            </DetailsSection>
+
+            <SectionDivider />
+
+            {/* Action Buttons */}
+            <ActionsContainer>
+              <CancelButton onClick={handleClose}>Cancelar</CancelButton>
+              <ConfirmButton onClick={handleSubmit} disabled={!selectedReason || isSubmitting}>
+                {isSubmitting ? "Enviando..." : "Confirmar"}
+              </ConfirmButton>
+            </ActionsContainer>
+          </>
+        ) : (
+          // Estado de confirmação
+          <>
+            {/* Header */}
+            <HeaderFrame>
+              <ReportIcon>
+                <Report />
+              </ReportIcon>
+              <Title id="report-modal-title">Revisar Denúncia</Title>
+            </HeaderFrame>
+
+            <SectionDivider />
+
+            {/* Review Information */}
+            <ReviewContainer>
+              <ReviewItem>
+                <strong>Motivo:</strong> {selectedReason}
+              </ReviewItem>
+              {details && (
+                <ReviewItem>
+                  <strong>Detalhes adicionais:</strong> {details}
+                </ReviewItem>
+              )}
+              {evidence.length > 0 && (
+                <ReviewItem>
+                  <strong>Anexos:</strong> {evidence.map((file) => file.name).join(", ")}
+                </ReviewItem>
+              )}
+            </ReviewContainer>
+
+            <SectionDivider />
+
+            {/* Confirmation Message */}
+            <ConfirmationMessage>
+              Você está prestes a denunciar este conteúdo. Lembre-se que todas as denúncias são
+              analisadas e mantidas em sigilo.
+            </ConfirmationMessage>
+
+            {/* Action Buttons */}
+            <ActionsContainer>
+              <BackButton onClick={handleBackToEdit}>Voltar para editar</BackButton>
+              <ConfirmButton onClick={handleSubmit} disabled={isSubmitting}>
+                {isSubmitting ? "Enviando..." : "Confirmar e enviar"}
+              </ConfirmButton>
+            </ActionsContainer>
+          </>
+        )}
+      </DialogContent>
+    </StyledDialog>
+  );
+}
