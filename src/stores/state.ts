@@ -19,11 +19,12 @@ const statesSlice = createSlice({
     builder.addCase(getStates.fulfilled, (state, action: PayloadAction<string[]>) => {
       state.states = action.payload;
       state.formattedStates = action.payload.map((state) => ({
-        // Usar a primeira palavra em lowercase como ID
         id: state
           .toLowerCase()
-          .split(" ")[0]
-          .replace(/[^a-z]/g, ""),
+          .replace(/\s+/g, "-")
+          .replace(/[^a-z0-9-]/g, "")
+          .replace(/-+/g, "-")
+          .replace(/^-|-$/g, ""),
         label: state,
       }));
     });
