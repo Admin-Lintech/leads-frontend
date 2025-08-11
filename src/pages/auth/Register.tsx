@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Grid, Typography, Divider, Box, InputAdornment } from "@mui/material";
-import { z } from "zod";
+import { Grid, Typography, Divider, Box, InputAdornment, useMediaQuery, useTheme } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthRoutes } from "../../router/authRoutes";
@@ -25,6 +24,7 @@ import {
   registerSchema,
   type RegisterFormData,
 } from "@/schemas/auth/register";
+import { validateDocument } from "@/utils/document-validation";
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
@@ -32,6 +32,8 @@ export default function Register() {
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   const {
     register,
@@ -54,6 +56,7 @@ export default function Register() {
 
   const personType = watch("personType");
   const passwordValue = watch("password");
+  const documentValue = watch("document");
 
   // Form submission handler
   const onSubmit = async (data: RegisterFormData) => {
@@ -96,51 +99,58 @@ export default function Register() {
   return (
     <Grid
       sx={{
-        height: "100vh",
+        minHeight: "100vh",
         display: "flex",
         width: "100%",
-        backgroundImage:
-          "url('https://img.freepik.com/fotos-gratis/aproxime-se-das-pessoas-que-trabalham-em-casa_23-2149173381.jpg?semt=ais_hybrid&w=740')",
+        backgroundImage: !isMobile
+          ? "url('https://img.freepik.com/fotos-gratis/aproxime-se-das-pessoas-que-trabalham-em-casa_23-2149173381.jpg?semt=ais_hybrid&w=740')"
+          : "none",
+        backgroundColor: isMobile ? "#f5f5f5" : "transparent",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
-        justifyContent: "flex-end",
+        justifyContent: isMobile ? "center" : "flex-end",
+        alignItems: isMobile ? "center" : "stretch",
+        padding: isMobile ? 2 : 0,
       }}
     >
       <Grid
         sx={{
           backgroundColor: "white",
-          width: "65%",
-          height: "100%",
-          padding: "2rem 5%",
-          borderRadius: "15px 0 15px 0",
+          width: isMobile ? "100%" : "50%",
+          maxWidth: isMobile ? "500px" : "45rem",
+          minHeight: isMobile ? "auto" : "100vh",
+          padding: isMobile ? "1.5rem" : "1.5rem 3%",
+          borderRadius: isMobile ? "15px" : "15px 0 15px 0",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          maxWidth: "70rem",
+          justifyContent: isMobile ? "flex-start" : "center",
+          boxShadow: isMobile ? "0 4px 20px rgba(0,0,0,0.1)" : "none",
+          overflow: "auto",
         }}
       >
-        <Grid container alignItems={"center"}>
-          <Grid size={6}>
+        <Grid container alignItems={"center"} spacing={isMobile ? 1 : 2}>
+          <Grid size={isMobile ? 12 : 6}>
             <Typography
               variant="h4"
               sx={{
                 textAlign: "center",
-                fontSize: "1.75rem",
+                fontSize: isMobile ? "1.5rem" : "1.75rem",
                 color: "primary.dark",
                 fontWeight: 600,
-                mb: 1,
+                mb: isMobile ? 0.5 : 1,
               }}
             >
               Bem-vindo(a) ao <br /> Leads Negócios!
             </Typography>
           </Grid>
 
-          <Grid size={6}>
+          <Grid size={isMobile ? 12 : 6}>
             <Typography
               sx={{
                 textAlign: "center",
-                fontSize: "1rem",
+                fontSize: isMobile ? "0.9rem" : "1rem",
+                mb: isMobile ? 1 : 0,
               }}
             >
               Crie sua conta e aproveite!
@@ -148,27 +158,27 @@ export default function Register() {
           </Grid>
         </Grid>
 
-        <Grid container justifyContent="space-between" alignItems="center">
+        <Grid container justifyContent="space-between" alignItems="center" spacing={isMobile ? 0 : 1}>
           <Grid size={6} onClick={() => setValue("personType", "fisica")}>
             <AuthTabPanel active={personType === "fisica"}>
-              <Typography>Pessoa física</Typography>
+              <Typography fontSize={isMobile ? "0.9rem" : "1rem"}>Pessoa física</Typography>
             </AuthTabPanel>
           </Grid>
 
           <Grid size={6} onClick={() => setValue("personType", "juridica")}>
             <AuthTabPanel active={personType === "juridica"}>
-              <Typography>Pessoa jurídica</Typography>
+              <Typography fontSize={isMobile ? "0.9rem" : "1rem"}>Pessoa jurídica</Typography>
             </AuthTabPanel>
           </Grid>
         </Grid>
 
         <AuthFormContainer>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Grid container columnSpacing={2}>
+            <Grid container columnSpacing={2} rowSpacing={0.5}>
               <Grid
                 size={6}
                 sx={{
-                  mb: 1,
+                  mb: 0.5,
                 }}
               >
                 <AuthLabel>{personType === "fisica" ? "CPF" : "CNPJ"}</AuthLabel>
@@ -183,14 +193,38 @@ export default function Register() {
                   error={!!errors.document}
                   helperText={errors.document?.message}
                   placeholder={documentMask.placeholder}
-                  sx={{ mb: 2 }}
+                  sx={{ mb: 1 }}
                 />
+                {documentValue && documentValue.length > 0 && (
+                  <Box mt={0.5} mb={1}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: validateDocument(documentValue, personType) ? "success.main" : "error.main",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                        fontSize: "0.75rem",
+                      }}
+                    >
+                      {validateDocument(documentValue, personType) ? (
+                        <>
+                          <FaCheckSquare /> {personType === "fisica" ? "CPF válido" : "CNPJ válido"}
+                        </>
+                      ) : (
+                        <>
+                          <AiFillCloseSquare /> {personType === "fisica" ? "CPF inválido" : "CNPJ inválido"}
+                        </>
+                      )}
+                    </Typography>
+                  </Box>
+                )}
               </Grid>
 
               <Grid
                 size={6}
                 sx={{
-                  mb: 1,
+                  mb: 0.5,
                 }}
               >
                 <AuthLabel>{personType === "fisica" ? "Nome completo*" : "Razão social"}</AuthLabel>
@@ -205,7 +239,7 @@ export default function Register() {
                       : "Razão social é obrigatória"
                   }
                   placeholder="Insira seu nome completo"
-                  sx={{ mb: 2 }}
+                  sx={{ mb: 1 }}
                 />
               </Grid>
 
@@ -219,14 +253,14 @@ export default function Register() {
                   error={!!errors.email}
                   helperText={errors.email?.message}
                   placeholder="exemplo@email.com.br"
-                  sx={{ mb: 2 }}
+                  sx={{ mb: 1 }}
                 />
               </Grid>
 
               <Grid
                 size={6}
                 sx={{
-                  mb: 2,
+                  mb: 1,
                 }}
               >
                 <AuthLabel>Senha</AuthLabel>
@@ -278,7 +312,7 @@ export default function Register() {
               <Grid
                 size={6}
                 sx={{
-                  mb: 2,
+                  mb: 1,
                 }}
               >
                 <AuthLabel>Confirmar senha</AuthLabel>
@@ -317,8 +351,8 @@ export default function Register() {
               </Grid>
             </Grid>
           </form>
-          <Box mt={3} textAlign="center">
-            <Typography variant="caption" sx={{ color: "primary.main" }}>
+          <Box mt={2} textAlign="center">
+            <Typography variant="caption" sx={{ color: "primary.main", fontSize: "0.75rem" }}>
               Ao se registrar, você confirma que aceita os{" "}
               <Link to="#" style={{ color: "#1976d2" }}>
                 Termos de Uso
@@ -330,17 +364,17 @@ export default function Register() {
               do Leads Negócios.
             </Typography>
           </Box>
-          <Box mt={3} display="flex" alignItems="center">
+          <Box mt={2} display="flex" alignItems="center">
             <Divider sx={{ flex: 1 }} />
             <Typography variant="body2" sx={{ mx: 2 }}>
               ou
             </Typography>
             <Divider sx={{ flex: 1 }} />
           </Box>
-          <Box mt={3} textAlign="center">
+          <Box mt={2} textAlign="center">
             <GoogleButton />
           </Box>
-          <Box mt={2} textAlign="center">
+          <Box mt={1} textAlign="center">
             <Typography variant="body2" mb={1}>
               Já tem uma conta?{" "}
               <Link to={AuthRoutes.LOGIN} style={{ textDecoration: "none" }}>
