@@ -179,36 +179,6 @@ export default function MyProjects() {
     navigate(-1);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "active":
-        return "#4CAF50";
-      case "paused":
-        return "#FF9800";
-      case "completed":
-        return "#2196F3";
-      case "cancelled":
-        return "#F44336";
-      default:
-        return "#757575";
-    }
-  };
-
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case "active":
-        return "Ativo";
-      case "paused":
-        return "Pausado";
-      case "completed":
-        return "Concluído";
-      case "cancelled":
-        return "Cancelado";
-      default:
-        return "Desconhecido";
-    }
-  };
-
   // Função para agrupar projetos por mês
   const groupProjectsByMonth = (projects: MyProject[]) => {
     const grouped: { [key: string]: MyProject[] } = {};
