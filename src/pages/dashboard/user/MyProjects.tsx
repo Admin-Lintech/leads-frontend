@@ -1,7 +1,7 @@
 import { Box, Typography, Stack, Button, Card, CardContent, Chip, IconButton, Select, MenuItem, FormControl } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { LocationOn, Schedule, Edit, Delete, Visibility } from "@mui/icons-material";
+import { LocationOn, Schedule, Edit, Delete, Visibility, ArrowBack, Warning } from "@mui/icons-material";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
@@ -110,18 +110,17 @@ export default function MyProjects() {
     navigate(DashboardRoutes.CREATE_PROJECT);
   };
 
-  const handleEditProject = (projectId: string) => {
-    // TODO: Implementar edição de projeto
-    console.log("Editar projeto:", projectId);
-  };
-
-  const handleDeleteProject = (projectId: string) => {
-    // TODO: Implementar exclusão de projeto
-    console.log("Excluir projeto:", projectId);
+  const handleReportProject = (projectId: string) => {
+    // TODO: Implementar reporte de projeto
+    console.log("Reportar projeto:", projectId);
   };
 
   const handleViewProject = (projectId: string) => {
     navigate(DashboardRoutes.PROJECT_DETAILS.replace(":id", projectId));
+  };
+
+  const handleGoBack = () => {
+    navigate(-1);
   };
 
   const getStatusColor = (status: string) => {
@@ -163,6 +162,27 @@ export default function MyProjects() {
           padding: "40px 16px",
         }}
       >
+        <Box sx={{ mb: 2 }}>
+                  {" "}
+                  {/* Reduzido de mb: 4 para mb: 2 */}
+                  <Button
+                    variant="text"
+                    startIcon={<ArrowBack />}
+                    onClick={handleGoBack}
+                    sx={{
+                      color: (theme) => theme.palette.primary.main,
+                      textTransform: "none",
+                      fontSize: "16px",
+                      padding: 0,
+                      "&:hover": {
+                        backgroundColor: "transparent",
+                        textDecoration: "underline",
+                      },
+                    }}
+                  >
+                    Voltar para conexões
+                  </Button>
+                </Box>
         {/* Header da página */}
         <Box sx={{ mb: 5 }}>
           <PageTitle>Projetos publicados</PageTitle>
@@ -224,7 +244,6 @@ export default function MyProjects() {
         {/* Lista de projetos */}
         <Box
           sx={{
-            bgcolor: "#E6EDF7",
             borderRadius: "18px",
             p: 3.5,
           }}
@@ -259,22 +278,12 @@ export default function MyProjects() {
                         >
                           {project.title}
                         </Typography>
-                        <Chip
-                          label={getStatusLabel(project.status)}
-                          size="small"
-                          sx={{
-                            backgroundColor: getStatusColor(project.status),
-                            color: "#fff",
-                            fontWeight: 600,
-                            fontSize: "12px",
-                          }}
-                        />
                       </Stack>
                       <Stack direction="row" alignItems="center" spacing={0.5}>
                         <LocationOn
                           sx={{
                             fontSize: "16px",
-                            color: "#00214E",
+                            color: "#002 14E",
                           }}
                         />
                         <Typography
@@ -302,57 +311,13 @@ export default function MyProjects() {
                       </IconButton>
                       <IconButton
                         size="small"
-                        onClick={() => handleEditProject(project.id)}
-                        sx={{ color: "#004AAD" }}
-                        title="Editar"
-                      >
-                        <Edit />
-                      </IconButton>
-                      <IconButton
-                        size="small"
-                        onClick={() => handleDeleteProject(project.id)}
+                        onClick={() => handleReportProject(project.id)}
                         sx={{ color: "#F44336" }}
-                        title="Excluir"
+                        title="Reportar"
                       >
-                        <Delete />
+                        <Warning />
                       </IconButton>
                     </Stack>
-                  </Stack>
-
-                  {/* Métricas */}
-                  <Stack direction="row" spacing={3} sx={{ mb: 2 }}>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600 }}>
-                        Conexões:
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: "#004AAD", fontWeight: 700 }}>
-                        {project.connections}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600 }}>
-                        Visualizações:
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: "#004AAD", fontWeight: 700 }}>
-                        {project.views}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600 }}>
-                        Orçamento:
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: "#4CAF50", fontWeight: 700 }}>
-                        {project.budget}
-                      </Typography>
-                    </Box>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600 }}>
-                        Prazo:
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: "#FF9800", fontWeight: 700 }}>
-                        {project.deadline}
-                      </Typography>
-                    </Box>
                   </Stack>
 
                   {/* Description */}
