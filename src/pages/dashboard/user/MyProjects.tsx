@@ -1,4 +1,18 @@
-import { Box, Typography, Stack, Button, Card, CardContent, Chip, IconButton, Select, MenuItem, FormControl, CircularProgress, Alert } from "@mui/material";
+import {
+  Box,
+  Typography,
+  Stack,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  IconButton,
+  Select,
+  MenuItem,
+  FormControl,
+  CircularProgress,
+  Alert,
+} from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { LocationOn, Schedule, Visibility, ArrowBack, Warning } from "@mui/icons-material";
@@ -19,7 +33,7 @@ export default function MyProjects() {
   const [myProjects, setMyProjects] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Estados de paginação
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -40,16 +54,18 @@ export default function MyProjects() {
     try {
       setLoading(true);
       setError(null);
-      
+
       // Mapear sortBy para parâmetros da API
       const sortParams = getSortParams(sortBy);
-      
-      const result = await dispatch(getMyJobs({
-        page: currentPage,
-        per_page: perPage,
-        ...sortParams
-      })).unwrap();
-      
+
+      const result = await dispatch(
+        getMyJobs({
+          page: currentPage,
+          per_page: perPage,
+          ...sortParams,
+        })
+      ).unwrap();
+
       setMyProjects(result.data);
       setTotalPages(result.last_page);
       setTotalItems(result.total);
@@ -75,6 +91,43 @@ export default function MyProjects() {
         return { sort_by: "created_at", order_by: "desc" };
     }
   };
+
+  const groupProjectsByMonth = (projects: Job[]) => {
+    const grouped: { [key: string]: Job[] } = {};
+
+    projects.forEach((project) => {
+      const date = new Date(project.created_at);
+      const monthKey = date.toLocaleDateString("pt-BR", {
+        year: "numeric",
+        month: "long",
+      });
+
+      if (!grouped[monthKey]) {
+        grouped[monthKey] = [];
+      }
+      grouped[monthKey].push(project);
+    });
+
+    // Ordenar os meses (mais recente primeiro)
+    const sortedKeys = Object.keys(grouped).sort((a, b) => {
+      const dateA = new Date(grouped[a][0].created_at);
+      const dateB = new Date(grouped[b][0].created_at);
+      return dateB.getTime() - dateA.getTime();
+    });
+
+    const result: { [key: string]: Job[] } = {};
+    sortedKeys.forEach((key) => {
+      result[key] = grouped[key].sort((a, b) => {
+        const dateA = new Date(a.created_at);
+        const dateB = new Date(b.created_at);
+        return dateB.getTime() - dateA.getTime();
+      });
+    });
+
+    return result;
+  };
+
+  const groupedProjects = groupProjectsByMonth(myProjects);
 
   const handleSortChange = (event: any) => {
     setSortBy(event.target.value);
@@ -127,99 +180,63 @@ export default function MyProjects() {
     navigate(-1);
   };
 
-  // Função para agrupar projetos por mês
-  const groupProjectsByMonth = (projects: Job[]) => {
-    const grouped: { [key: string]: Job[] } = {};
-    
-    projects.forEach(project => {
-      const date = new Date(project.created_at);
-      const monthKey = date.toLocaleDateString('pt-BR', { 
-        year: 'numeric', 
-        month: 'long' 
-      });
-      
-      if (!grouped[monthKey]) {
-        grouped[monthKey] = [];
-      }
-      grouped[monthKey].push(project);
-    });
-
-    // Ordenar os meses (mais recente primeiro)
-    const sortedKeys = Object.keys(grouped).sort((a, b) => {
-      const dateA = new Date(grouped[a][0].created_at);
-      const dateB = new Date(grouped[b][0].created_at);
-      return dateB.getTime() - dateA.getTime();
-    });
-
-    const result: { [key: string]: Job[] } = {};
-    sortedKeys.forEach(key => {
-      result[key] = grouped[key].sort((a, b) => {
-        const dateA = new Date(a.created_at);
-        const dateB = new Date(b.created_at);
-        return dateB.getTime() - dateA.getTime();
-      });
-    });
-
-    return result;
-  };
-
-  const groupedProjects = groupProjectsByMonth(myProjects);
-
   // Função para formatar data
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    }).replace(',', ' às');
+    return date
+      .toLocaleDateString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+      .replace(",", " às");
   };
 
   // Função para formatar orçamento
   const formatBudget = (budget: string | number) => {
-    const numericBudget = typeof budget === 'string' ? parseFloat(budget) : budget;
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL'
+    const numericBudget = typeof budget === "string" ? parseFloat(budget) : budget;
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
     }).format(numericBudget);
   };
 
   // Função para obter as tags do projeto
   const getProjectTags = (project: Job) => {
     const tags = [];
-    
+
     // Adicionar tag de localização
     if (project.is_digital) {
       tags.push("Remoto");
     } else {
       tags.push("Presencial");
     }
-    
+
     // Adicionar tag da categoria
     if (project.freelancer_type?.name) {
       tags.push(project.freelancer_type.name);
     }
-    
+
     // Adicionar algumas skills principais (limitando a 3)
     if (project.selected_skills && project.selected_skills.length > 0) {
-      const skillNames = project.selected_skills.slice(0, 2).map(skill => skill.name);
+      const skillNames = project.selected_skills.slice(0, 2).map((skill) => skill.name);
       tags.push(...skillNames);
     }
-    
+
     return tags;
   };
 
   // Função para obter deadline formatado
   const getFormattedDeadline = (deadline: string) => {
     const deadlineMap: Record<string, string> = {
-      'very_quick': 'O mais rápido possível',
-      'next_fifteen_days': '15 dias',
-      'until_next_month': '1 mês',
-      'have_flexibility': 'Flexível',
+      very_quick: "O mais rápido possível",
+      next_fifteen_days: "15 dias",
+      until_next_month: "1 mês",
+      have_flexibility: "Flexível",
     };
-    
+
     return deadlineMap[deadline] || deadline;
   };
 
@@ -233,26 +250,26 @@ export default function MyProjects() {
         }}
       >
         <Box sx={{ mb: 2 }}>
-                  {" "}
-                  {/* Reduzido de mb: 4 para mb: 2 */}
-                  <Button
-                    variant="text"
-                    startIcon={<ArrowBack />}
-                    onClick={handleGoBack}
-                    sx={{
-                      color: (theme) => theme.palette.primary.main,
-                      textTransform: "none",
-                      fontSize: "16px",
-                      padding: 0,
-                      "&:hover": {
-                        backgroundColor: "transparent",
-                        textDecoration: "underline",
-                      },
-                    }}
-                  >
-                    Voltar para conexões
-                  </Button>
-                </Box>
+          {" "}
+          {/* Reduzido de mb: 4 para mb: 2 */}
+          <Button
+            variant="text"
+            startIcon={<ArrowBack />}
+            onClick={handleGoBack}
+            sx={{
+              color: (theme) => theme.palette.primary.main,
+              textTransform: "none",
+              fontSize: "16px",
+              padding: 0,
+              "&:hover": {
+                backgroundColor: "transparent",
+                textDecoration: "underline",
+              },
+            }}
+          >
+            Voltar para conexões
+          </Button>
+        </Box>
         {/* Header da página */}
         <Box sx={{ mb: 5 }}>
           <PageTitle>Projetos publicados</PageTitle>
@@ -352,7 +369,7 @@ export default function MyProjects() {
                 >
                   {month}
                 </Typography>
-                
+
                 {/* Projetos do mês */}
                 <Stack spacing={3}>
                   {projects.map((project) => (
@@ -578,6 +595,20 @@ export default function MyProjects() {
             >
               Publicar meu primeiro projeto
             </Button>
+          </Box>
+        )}
+
+        {/* Paginação */}
+        {!loading && !error && myProjects.length > 0 && totalPages > 1 && (
+          <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
+            <CustomPagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              nextPage={handleNextPage}
+              previousPage={handlePreviousPage}
+              setPage={handleSetPage}
+              disabled={loading}
+            />
           </Box>
         )}
       </Box>
