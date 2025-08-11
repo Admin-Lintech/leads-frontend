@@ -247,6 +247,41 @@ export const getMyJobs = createAsyncThunk(
   }
 );
 
+// Interface para a resposta da API de conexões do usuário (padrão Laravel)
+export interface MyConnectionsResponse {
+  current_page: number;
+  data: Job[];
+  first_page_url: string;
+  from: number;
+  last_page: number;
+  last_page_url: string;
+  links: Array<{
+    url: string | null;
+    label: string;
+    active: boolean;
+  }>;
+  next_page_url: string | null;
+  path: string;
+  per_page: number;
+  prev_page_url: string | null;
+  to: number;
+  total: number;
+}
+
+// Action para buscar as conexões do usuário
+export const getMyConnections = createAsyncThunk(
+  "projects/getMyConnections",
+  async (params: { page?: number; per_page?: number; sort_by?: string; order_by?: string } = {}, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.get<MyConnectionsResponse>("/user/connections/my-connections", { params });
+      return response.data; // Retorna a resposta completa com paginação
+    } catch (error: any) {
+      console.error("Erro ao buscar minhas conexões:", error);
+      return rejectWithValue("Erro ao carregar conexões. Tente novamente.");
+    }
+  }
+);
+
 export const getJobById = createAsyncThunk<Job, string>(
   "projects/getJobById",
   async (id, { rejectWithValue }) => {

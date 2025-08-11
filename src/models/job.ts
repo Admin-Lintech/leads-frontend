@@ -1,5 +1,6 @@
 import type { FreelancerType } from "./freelancerType";
 import type { Skill } from "./skill";
+import type User from "./user";
 
 // Interface para o job retornado nas listagens e detalhes
 export interface Job {
@@ -18,4 +19,7 @@ export interface Job {
   freelancer_type_id: number;
   freelancer_type: FreelancerType;
   selected_skills: Skill[];
+  // Campos opcionais para conexões
+  connected_at?: string; // Data em que o usuário se conectou ao projeto
+  user?: Pick<User, 'id' | 'name' | 'state'>; // Dados do usuário que criou o projeto
 }
