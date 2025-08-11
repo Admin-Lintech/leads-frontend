@@ -25,56 +25,112 @@ interface MyProject {
 
 // Dados mockados para projetos do usuário
 const mockMyProjects: MyProject[] = [
+  // Agosto 2025
   {
     id: "1",
-    title: "Desenvolvimento de site institucional",
+    title: "Desenvolvimento de aplicativo mobile",
     location: "Belém - Pará",
-    description: "Preciso de um desenvolvedor para criar um site institucional moderno e responsivo para minha empresa. O site deve ter cerca de 5 páginas principais, formulário de contato, galeria de imagens e integração com redes sociais.",
-    datePosted: "04/06/2025 às 20:12",
+    description: "Preciso de um desenvolvedor para criar um aplicativo mobile nativo para iOS e Android. O app deve ter sistema de login, integração com APIs e interface moderna.",
+    datePosted: "08/08/2025 às 14:30",
     status: "active",
-    tags: ["Remoto", "Tecnologia", "Sites", "WordPress"],
-    connections: 12,
-    budget: "R$ 2.500,00",
-    deadline: "15 dias",
-    views: 45,
+    tags: ["Remoto", "Mobile", "React Native", "APIs"],
+    connections: 15,
+    budget: "R$ 4.500,00",
+    deadline: "2 meses",
+    views: 67,
   },
   {
-    id: "2", 
-    title: "Design de logotipo para cafeteria",
+    id: "2",
+    title: "Consultoria em UX/UI Design",
     location: "São Paulo - SP",
-    description: "Busco um designer criativo para desenvolver uma identidade visual completa para minha nova cafeteria. Preciso de logotipo, cartão de visita, cardápio e materiais de comunicação visual.",
-    datePosted: "02/06/2025 às 14:30",
+    description: "Busco um especialista em UX/UI para redesenhar a interface do meu e-commerce. Preciso de wireframes, protótipos e design system completo.",
+    datePosted: "05/08/2025 às 09:20",
     status: "active",
-    tags: ["Design", "Logotipo", "Identidade Visual"],
-    connections: 8,
-    budget: "R$ 800,00",
+    tags: ["Remoto", "UX/UI", "E-commerce", "Figma"],
+    connections: 22,
+    budget: "R$ 3.200,00",
     deadline: "1 mês",
-    views: 32,
+    views: 89,
   },
+  // Julho 2025
   {
     id: "3",
-    title: "Instalação elétrica residencial",
-    location: "Rio de Janeiro - RJ", 
-    description: "Necessito de um eletricista qualificado para fazer a instalação elétrica completa de uma casa de 120m². Inclui quadro de distribuição, tomadas, interruptores e iluminação.",
-    datePosted: "30/05/2025 às 09:15",
-    status: "completed",
-    tags: ["Presencial", "Elétrica", "Residencial"],
-    connections: 5,
-    budget: "R$ 3.200,00",
-    deadline: "Concluído",
-    views: 28,
+    title: "Desenvolvimento de site institucional",
+    location: "Rio de Janeiro - RJ",
+    description: "Preciso de um desenvolvedor para criar um site institucional moderno e responsivo para minha empresa. O site deve ter cerca de 5 páginas principais, formulário de contato, galeria de imagens e integração com redes sociais.",
+    datePosted: "25/07/2025 às 16:45",
+    status: "active",
+    tags: ["Remoto", "Tecnologia", "Sites", "WordPress"],
+    connections: 18,
+    budget: "R$ 2.500,00",
+    deadline: "15 dias",
+    views: 52,
   },
   {
-    id: "4",
-    title: "Consultoria em marketing digital",
+    id: "4", 
+    title: "Design de logotipo para cafeteria",
     location: "Belo Horizonte - MG",
+    description: "Busco um designer criativo para desenvolver uma identidade visual completa para minha nova cafeteria. Preciso de logotipo, cartão de visita, cardápio e materiais de comunicação visual.",
+    datePosted: "18/07/2025 às 11:15",
+    status: "completed",
+    tags: ["Design", "Logotipo", "Identidade Visual"],
+    connections: 12,
+    budget: "R$ 800,00",
+    deadline: "Concluído",
+    views: 38,
+  },
+  {
+    id: "5",
+    title: "Instalação elétrica residencial",
+    location: "Salvador - BA", 
+    description: "Necessito de um eletricista qualificado para fazer a instalação elétrica completa de uma casa de 120m². Inclui quadro de distribuição, tomadas, interruptores e iluminação.",
+    datePosted: "12/07/2025 às 08:30",
+    status: "completed",
+    tags: ["Presencial", "Elétrica", "Residencial"],
+    connections: 8,
+    budget: "R$ 3.200,00",
+    deadline: "Concluído",
+    views: 31,
+  },
+  // Junho 2025
+  {
+    id: "6",
+    title: "Consultoria em marketing digital",
+    location: "Fortaleza - CE",
     description: "Procuro especialista em marketing digital para desenvolver estratégia de crescimento online para minha startup. Foco em redes sociais, SEO e campanhas pagas.",
-    datePosted: "28/05/2025 às 16:45",
+    datePosted: "28/06/2025 às 13:20",
     status: "paused",
     tags: ["Remoto", "Marketing", "Consultoria", "SEO"],
-    connections: 3,
+    connections: 6,
     budget: "R$ 1.500,00",
     deadline: "Pausado",
+    views: 24,
+  },
+  {
+    id: "7",
+    title: "Desenvolvimento de e-commerce",
+    location: "Brasília - DF",
+    description: "Preciso de um desenvolvedor para criar uma loja virtual completa com sistema de pagamento, gestão de estoque e painel administrativo.",
+    datePosted: "15/06/2025 às 10:45",
+    status: "completed",
+    tags: ["Remoto", "E-commerce", "Laravel", "Vue.js"],
+    connections: 25,
+    budget: "R$ 6.800,00",
+    deadline: "Concluído",
+    views: 95,
+  },
+  // Maio 2025
+  {
+    id: "8",
+    title: "Automação residencial",
+    location: "Curitiba - PR",
+    description: "Busco profissional para implementar sistema de automação residencial com controle de iluminação, climatização e segurança via aplicativo.",
+    datePosted: "22/05/2025 às 15:10",
+    status: "cancelled",
+    tags: ["Presencial", "Automação", "IoT", "Smart Home"],
+    connections: 4,
+    budget: "R$ 5.500,00",
+    deadline: "Cancelado",
     views: 19,
   },
 ];
@@ -152,6 +208,44 @@ export default function MyProjects() {
         return "Desconhecido";
     }
   };
+
+  // Função para agrupar projetos por mês
+  const groupProjectsByMonth = (projects: MyProject[]) => {
+    const grouped: { [key: string]: MyProject[] } = {};
+    
+    projects.forEach(project => {
+      const date = new Date(project.datePosted.split(' ')[0].split('/').reverse().join('-'));
+      const monthKey = date.toLocaleDateString('pt-BR', { 
+        year: 'numeric', 
+        month: 'long' 
+      });
+      
+      if (!grouped[monthKey]) {
+        grouped[monthKey] = [];
+      }
+      grouped[monthKey].push(project);
+    });
+
+    // Ordenar os meses (mais recente primeiro)
+    const sortedKeys = Object.keys(grouped).sort((a, b) => {
+      const dateA = new Date(grouped[a][0].datePosted.split(' ')[0].split('/').reverse().join('-'));
+      const dateB = new Date(grouped[b][0].datePosted.split(' ')[0].split('/').reverse().join('-'));
+      return dateB.getTime() - dateA.getTime();
+    });
+
+    const result: { [key: string]: MyProject[] } = {};
+    sortedKeys.forEach(key => {
+      result[key] = grouped[key].sort((a, b) => {
+        const dateA = new Date(a.datePosted.split(' ')[0].split('/').reverse().join('-'));
+        const dateB = new Date(b.datePosted.split(' ')[0].split('/').reverse().join('-'));
+        return dateB.getTime() - dateA.getTime();
+      });
+    });
+
+    return result;
+  };
+
+  const groupedProjects = groupProjectsByMonth(mockMyProjects);
 
   return (
     <DashboardLayout>
@@ -241,164 +335,183 @@ export default function MyProjects() {
           </Stack>
         </Stack>
 
-        {/* Lista de projetos */}
+        {/* Lista de projetos agrupados por mês */}
         <Box
           sx={{
             borderRadius: "18px",
-            p: 3.5,
+            p: 0,
           }}
         >
-          <Stack spacing={3}>
-            {mockMyProjects.map((project) => (
-              <Card
-                key={project.id}
+          {Object.entries(groupedProjects).map(([month, projects]) => (
+            <Box key={month} sx={{ mb: 4 }}>
+              {/* Título do mês */}
+              <Typography
+                variant="h5"
                 sx={{
-                  border: "1px solid #B0C7E6",
-                  borderRadius: "15px",
-                  boxShadow: "none",
+                  color: "#004AAD",
+                  fontWeight: 700,
+                  fontSize: "1.5rem",
+                  mb: 3,
+                  textTransform: "capitalize",
                 }}
               >
-                <CardContent sx={{ p: 4 }}>
-                  {/* Header */}
-                  <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    alignItems="flex-start"
-                    sx={{ mb: 2 }}
+                {month}
+              </Typography>
+              
+              {/* Projetos do mês */}
+              <Stack spacing={3}>
+                {projects.map((project) => (
+                  <Card
+                    key={project.id}
+                    sx={{
+                      border: "1px solid #B0C7E6",
+                      borderRadius: "15px",
+                      boxShadow: "none",
+                    }}
                   >
-                    <Box sx={{ flex: 1 }}>
-                      <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 1 }}>
-                        <Typography
-                          variant="h6"
-                          sx={{
-                            fontSize: "1.125rem",
-                            fontWeight: 700,
-                            color: "#001A3D",
-                          }}
-                        >
-                          {project.title}
-                        </Typography>
+                    <CardContent sx={{ p: 4 }}>
+                      {/* Header */}
+                      <Stack
+                        direction="row"
+                        justifyContent="space-between"
+                        alignItems="flex-start"
+                        sx={{ mb: 2 }}
+                      >
+                        <Box sx={{ flex: 1 }}>
+                          <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 1 }}>
+                            <Typography
+                              variant="h6"
+                              sx={{
+                                fontSize: "1.125rem",
+                                fontWeight: 700,
+                                color: "#001A3D",
+                              }}
+                            >
+                              {project.title}
+                            </Typography>
+                          </Stack>
+                          <Stack direction="row" alignItems="center" spacing={0.5}>
+                            <LocationOn
+                              sx={{
+                                fontSize: "16px",
+                                color: "#002 14E",
+                              }}
+                            />
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                fontSize: "14px",
+                                fontWeight: 500,
+                                color: "#00214E",
+                              }}
+                            >
+                              {project.location}
+                            </Typography>
+                          </Stack>
+                        </Box>
+
+                        {/* Ações */}
+                        <Stack direction="row" spacing={1}>
+                          <IconButton
+                            size="small"
+                            onClick={() => handleViewProject(project.id)}
+                            sx={{ color: "#004AAD" }}
+                            title="Visualizar"
+                          >
+                            <Visibility />
+                          </IconButton>
+                          <IconButton
+                            size="small"
+                            onClick={() => handleReportProject(project.id)}
+                            sx={{ color: "#F44336" }}
+                            title="Reportar"
+                          >
+                            <Warning />
+                          </IconButton>
+                        </Stack>
                       </Stack>
-                      <Stack direction="row" alignItems="center" spacing={0.5}>
-                        <LocationOn
+
+                      {/* Description */}
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: "#00214E",
+                          fontSize: "14px",
+                          fontWeight: 400,
+                          lineHeight: 1.5,
+                          mb: 2,
+                        }}
+                      >
+                        {expandedProjects[project.id]
+                          ? project.description
+                          : truncateText(project.description)}
+                        {project.description.length > 150 && (
+                          <Button
+                            size="small"
+                            onClick={() => toggleExpanded(project.id)}
+                            sx={{
+                              ml: 1,
+                              textDecoration: "underline",
+                              fontSize: "14px",
+                              color: "#004AAD",
+                              textTransform: "none",
+                              p: 0,
+                              minWidth: "auto",
+                              "&:hover": {
+                                backgroundColor: "transparent",
+                              },
+                            }}
+                          >
+                            {expandedProjects[project.id] ? "Recolher" : "Expandir"}
+                          </Button>
+                        )}
+                      </Typography>
+
+                      {/* Date */}
+                      <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mb: 2 }}>
+                        <Schedule
                           sx={{
-                            fontSize: "16px",
-                            color: "#002 14E",
+                            fontSize: "14px",
+                            color: "#00214E",
                           }}
                         />
                         <Typography
-                          variant="body2"
+                          variant="caption"
                           sx={{
-                            fontSize: "14px",
-                            fontWeight: 500,
+                            fontSize: "12px",
                             color: "#00214E",
                           }}
                         >
-                          {project.location}
+                          Postado em {project.datePosted}
                         </Typography>
                       </Stack>
-                    </Box>
 
-                    {/* Ações */}
-                    <Stack direction="row" spacing={1}>
-                      <IconButton
-                        size="small"
-                        onClick={() => handleViewProject(project.id)}
-                        sx={{ color: "#004AAD" }}
-                        title="Visualizar"
-                      >
-                        <Visibility />
-                      </IconButton>
-                      <IconButton
-                        size="small"
-                        onClick={() => handleReportProject(project.id)}
-                        sx={{ color: "#F44336" }}
-                        title="Reportar"
-                      >
-                        <Warning />
-                      </IconButton>
-                    </Stack>
-                  </Stack>
-
-                  {/* Description */}
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      color: "#00214E",
-                      fontSize: "14px",
-                      fontWeight: 400,
-                      lineHeight: 1.5,
-                      mb: 2,
-                    }}
-                  >
-                    {expandedProjects[project.id]
-                      ? project.description
-                      : truncateText(project.description)}
-                    {project.description.length > 150 && (
-                      <Button
-                        size="small"
-                        onClick={() => toggleExpanded(project.id)}
-                        sx={{
-                          ml: 1,
-                          textDecoration: "underline",
-                          fontSize: "14px",
-                          color: "#004AAD",
-                          textTransform: "none",
-                          p: 0,
-                          minWidth: "auto",
-                          "&:hover": {
-                            backgroundColor: "transparent",
-                          },
-                        }}
-                      >
-                        {expandedProjects[project.id] ? "Recolher" : "Expandir"}
-                      </Button>
-                    )}
-                  </Typography>
-
-                  {/* Date */}
-                  <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mb: 2 }}>
-                    <Schedule
-                      sx={{
-                        fontSize: "14px",
-                        color: "#00214E",
-                      }}
-                    />
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        fontSize: "12px",
-                        color: "#00214E",
-                      }}
-                    >
-                      Postado em {project.datePosted}
-                    </Typography>
-                  </Stack>
-
-                  {/* Tags */}
-                  <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-                    {project.tags.map((tag, index) => (
-                      <Chip
-                        key={index}
-                        label={tag}
-                        size="small"
-                        sx={{
-                          bgcolor: "#004AAD",
-                          color: "#fff",
-                          fontSize: "12px",
-                          height: 24,
-                          borderRadius: "5px",
-                          "& .MuiChip-label": {
-                            px: 1,
-                          },
-                        }}
-                      />
-                    ))}
-                  </Stack>
-                </CardContent>
-              </Card>
-            ))}
-          </Stack>
+                      {/* Tags */}
+                      <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                        {project.tags.map((tag, index) => (
+                          <Chip
+                            key={index}
+                            label={tag}
+                            size="small"
+                            sx={{
+                              bgcolor: "#004AAD",
+                              color: "#fff",
+                              fontSize: "12px",
+                              height: 24,
+                              borderRadius: "5px",
+                              "& .MuiChip-label": {
+                                px: 1,
+                              },
+                            }}
+                          />
+                        ))}
+                      </Stack>
+                    </CardContent>
+                  </Card>
+                ))}
+              </Stack>
+            </Box>
+          ))}
         </Box>
 
         {/* Empty state quando não há projetos */}
