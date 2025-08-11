@@ -233,7 +233,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
               .filter(Boolean)
               .map((keyword, index) => (
                 <Chip
-                  key={`${keyword}-${index}`}
+                  key={`keyword-${keyword}-${index}`}
                   label={keyword}
                   onDelete={() => removeKeyword(keyword)}
                   sx={{
@@ -270,9 +270,9 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
         </Typography>
 
         <Stack spacing={1}>
-          {visibleLocations?.map((location) => (
+          {visibleLocations?.map((location, index) => (
             <FormControlLabel
-              key={location.id}
+              key={`location-${location.id}-${index}`}
               control={
                 <Checkbox
                   checked={filters?.locations?.includes(location.id) ?? false}
@@ -529,9 +529,9 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
         </Typography>
 
         <Stack spacing={1}>
-          {EXPERIENCE_LEVELS.map((level) => (
+          {EXPERIENCE_LEVELS.map((level, index) => (
             <FormControlLabel
-              key={level.id}
+              key={`experience-${level.id}-${index}`}
               control={
                 <Checkbox
                   checked={
