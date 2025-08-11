@@ -13,7 +13,6 @@ import {
   Tabs,
   Tab,
   Paper,
-  Grid,
 } from "@mui/material";
 import {
   Search,
@@ -31,8 +30,8 @@ import {
 } from "@mui/icons-material";
 import logo from "@/assets/imgs/logo.svg";
 import { AuthRoutes } from "@/router/authRoutes";
-import { useAppDispatch, useAppSelector } from "@/stores";
-import { setActiveTab, HEADER_TABS, type HeaderTab } from "@/stores/layout/header";
+import { useAppSelector } from "@/stores";
+import { HEADER_TABS } from "@/stores/layout/header";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 
 interface HeaderProps {
@@ -40,7 +39,6 @@ interface HeaderProps {
 }
 
 const Header = ({ isLoggedIn }: HeaderProps) => {
-  const dispatch = useAppDispatch();
   const { activeTab } = useAppSelector((state) => state.header);
 
   const navigate = useNavigate();
@@ -310,6 +308,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                   fontSize: "20px",
                 },
               }}
+              onClick={() => navigate(DashboardRoutes.MY_PROJECTS)}
             />
             <Tab
               value={HEADER_TABS.CONNECTIONS}
