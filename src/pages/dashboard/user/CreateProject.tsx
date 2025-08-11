@@ -22,8 +22,8 @@ import {
   ArrowBack,
   Send,
 } from "@mui/icons-material";
-import { useState, useEffect, useCallback } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "react-router-dom";
@@ -65,75 +65,14 @@ export default function CreateProject() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [availableSkills, setAvailableSkills] = useState<Skill[]>([]);
-  const [categoryFilter, setCategoryFilter] = useState("");
-  const [skillFilter, setSkillFilter] = useState("");
   const [countryCode, setCountryCode] = useState("+55");
 
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
-
-  // Função para aplicar máscara de telefone
-  const formatPhoneNumber = useCallback((value: string) => {
-    // Remove tudo que não é número
-    const cleanValue = value.replace(/\D/g, "");
-
-    // Aplica a máscara (99) 9 9999-9999
-    if (cleanValue.length <= 2) {
-      return cleanValue;
-    } else if (cleanValue.length <= 3) {
-      return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2)}`;
-    } else if (cleanValue.length <= 7) {
-      return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(3)}`;
-    } else {
-      return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(
-        3,
-        7
-      )}-${cleanValue.slice(7, 11)}`;
-    }
-  }, []);
-
-  // Função para formatar valor monetário
-  const formatCurrency = useCallback((value: number) => {
-    if (!value || value === 0) return "";
-
-    // Formata como moeda brasileira
-    return value.toLocaleString("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    });
-  }, []);
-
-  const handlePhoneChange = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    onChange: (value: string) => void
-  ) => {
-    const { value } = event.target;
-    const formattedValue = formatPhoneNumber(value);
-    onChange(formattedValue);
-  };
-
-  const handleBudgetChange = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    onChange: (value: number) => void
-  ) => {
-    const { value } = event.target;
-    // Remove tudo que não é número
-    const cleanValue = value.replace(/\D/g, "");
-
-    if (!cleanValue) {
-      onChange(0);
-      return;
-    }
-
-    // Converte para número com divisão por 100 para centavos
-    const numericValue = parseInt(cleanValue) / 100;
-    onChange(numericValue);
-  };
 
   const {
     control,
     register,
     handleSubmit,
-    watch,
     setValue,
     formState: { errors },
   } = useForm<CreateProjectFormData>({
@@ -153,64 +92,117 @@ export default function CreateProject() {
     },
   });
 
-  const watchedServiceType = watch("serviceType");
-  const watchedFreelancerTypeId = watch("freelancerTypeId");
-  const watchedSkills = watch("skills") || [];
-  const watchedFiles = watch("files") || [];
+  // Usar useWatch otimizado em vez de múltiplos watch()
+  const [serviceType, freelancerTypeId, skills, files] = useWatch({
+    control,
+    name: ["serviceType", "freelancerTypeId", "skills", "files"]
+  });
+
+
+  // Funções memoizadas para evitar re-criação a cada render
+  const formatPhoneNumber = useCallback((value: string) => {
+    const cleanValue = value.replace(/\D/g, "");
+    if (cleanValue.length <= 2) return cleanValue;
+    if (cleanValue.length <= 3) return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2)}`;
+    if (cleanValue.length <= 7) return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(3)}`;
+    return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(3, 7)}-${cleanValue.slice(7, 11)}`;
+  }, []);
+
+  const formatCurrency = useCallback((value: number) => {
+    if (!value || value === 0) return "";
+    return value.toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    });
+  }, []);
+
+  const handlePhoneChange = useCallback((
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    onChange: (value: string) => void
+  ) => {
+    const { value } = event.target;
+    const formattedValue = formatPhoneNumber(value);
+    onChange(formattedValue);
+  }, [formatPhoneNumber]);
+
+  const handleBudgetChange = useCallback((
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    onChange: (value: number) => void
+  ) => {
+    const { value } = event.target;
+    const cleanValue = value.replace(/\D/g, "");
+    if (!cleanValue) {
+      onChange(0);
+      return;
+    }
+    const numericValue = parseInt(cleanValue) / 100;
+    onChange(numericValue);
+  }, []);
 
   const [formData, setFormData] = useState<CreateProjectFormData | null>(null);
 
-  // Carregar dados do backend
-  useEffect(() => {
+  // Memoização dos skills disponíveis baseado na categoria selecionada
+  const filteredAvailableSkills = useMemo(() => {
+    if (freelancerTypeId) {
+      const selectedType = freelancerTypes.find((type) => type.id === freelancerTypeId);
+      return selectedType ? selectedType.skills : [];
+    }
+    
+    // Se não há categoria selecionada, retorna todos os skills
     const allSkills: Skill[] = [];
     freelancerTypes.forEach((type) => {
       allSkills.push(...type.skills);
     });
-    setAvailableSkills(allSkills);
-  }, [freelancerTypes]);
+    return allSkills;
+  }, [freelancerTypes, freelancerTypeId]);
 
-  // Atualizar skills disponíveis quando categoria muda
+  // Atualizar skills disponíveis localmente (sem watch problemático)
   useEffect(() => {
-    if (watchedFreelancerTypeId) {
-      const selectedType = freelancerTypes.find((type) => type.id === watchedFreelancerTypeId);
+    setAvailableSkills(filteredAvailableSkills);
+  }, [filteredAvailableSkills]);
+
+  // Limpar skills inválidas apenas quando a categoria muda (sem dependência de skills)
+  useEffect(() => {
+    if (freelancerTypeId && skills?.length) {
+      const selectedType = freelancerTypes.find((type) => type.id === freelancerTypeId);
       if (selectedType) {
-        setAvailableSkills(selectedType.skills);
-        // Limpar skills selecionadas que não pertencem a esta categoria
-        const validSkills = watchedSkills.filter((skillId) =>
+        const validSkills = (skills || []).filter((skillId) =>
           selectedType.skills.some((skill) => skill.id === skillId)
         );
-        if (validSkills.length !== watchedSkills.length) {
+        if (validSkills.length !== (skills || []).length) {
           setValue("skills", validSkills);
         }
       }
     }
-  }, [watchedFreelancerTypeId, freelancerTypes, watchedSkills]);
+  }, [freelancerTypeId, freelancerTypes, setValue]); // Removido 'skills' da dependência
 
-  const handleAddSkill = (skillId: number) => {
-    if (!watchedSkills.includes(skillId)) {
-      setValue("skills", [...watchedSkills, skillId]);
+  const handleAddSkill = useCallback((skillId: number) => {
+    const currentSkills = skills || [];
+    if (!currentSkills.includes(skillId)) {
+      setValue("skills", [...currentSkills, skillId]);
     }
-  };
+  }, [skills, setValue]);
 
-  const handleRemoveSkill = (skillToRemove: number) => {
-    const newSkills = watchedSkills.filter((skillId) => skillId !== skillToRemove);
+  const handleRemoveSkill = useCallback((skillToRemove: number) => {
+    const currentSkills = skills || [];
+    const newSkills = currentSkills.filter((skillId) => skillId !== skillToRemove);
     setValue("skills", newSkills);
-  };
+  }, [skills, setValue]);
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
       const newFiles = Array.from(event.target.files);
-      const currentFiles = watch("files") || [];
+      const currentFiles = files || [];
       const updatedFiles = [...currentFiles, ...newFiles].slice(0, 5);
       setValue("files", updatedFiles);
     }
-  };
+  }, [files, setValue]);
 
-  const handleRemoveFile = (index: number) => {
-    const currentFiles = watch("files") || [];
+  const handleRemoveFile = useCallback((index: number) => {
+    const currentFiles = files || [];
     const newFiles = currentFiles.filter((_, i) => i !== index);
     setValue("files", newFiles);
-  };
+  }, [files, setValue]);
 
   const onSubmit = async (_data: CreateProjectFormData) => {
     try {
@@ -312,10 +304,6 @@ export default function CreateProject() {
                           value={freelancerTypes.find((type) => type.id === value) || null}
                           onChange={(_, newValue) => {
                             onChange((newValue as FreelancerType)?.id || undefined);
-                          }}
-                          inputValue={categoryFilter}
-                          onInputChange={(_, newInputValue) => {
-                            setCategoryFilter(newInputValue);
                           }}
                           options={freelancerTypes}
                           getOptionLabel={(option) => (option as FreelancerType).name}
@@ -438,9 +426,9 @@ export default function CreateProject() {
                       </Box>
                     </label>
 
-                    {watchedFiles.length > 0 && (
+                    {(files || []).length > 0 && (
                       <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
-                        {watchedFiles.map((file, index) => (
+                        {(files || []).map((file, index) => (
                           <Chip
                             key={index}
                             label={file.name}
@@ -457,17 +445,12 @@ export default function CreateProject() {
                   <FieldLabel>Habilidades desejadas (mínimo 2)*</FieldLabel>
                   <StyledAutocomplete
                     value={null}
-                    inputValue={skillFilter}
-                    onInputChange={(_, newInputValue) => {
-                      setSkillFilter(newInputValue);
-                    }}
                     onChange={(_, newValue) => {
-                      if (newValue && !watchedSkills.includes((newValue as Skill).id)) {
+                      if (newValue && !(skills || []).includes((newValue as Skill).id)) {
                         handleAddSkill((newValue as Skill).id);
-                        setSkillFilter("");
                       }
                     }}
-                    options={availableSkills.filter((skill) => !watchedSkills.includes(skill.id))}
+                    options={availableSkills.filter((skill) => !(skills || []).includes(skill.id))}
                     getOptionLabel={(option) => (option as Skill).name}
                     filterOptions={(options, { inputValue }) =>
                       options.filter((option) =>
@@ -478,11 +461,11 @@ export default function CreateProject() {
                       <TextField
                         {...params}
                         placeholder={
-                          watchedFreelancerTypeId
+                          freelancerTypeId
                             ? "Ex.: Instalação Elétrica, Manutenção..."
                             : "Selecione uma categoria primeiro"
                         }
-                        disabled={!watchedFreelancerTypeId}
+                        disabled={!freelancerTypeId}
                         sx={{
                           backgroundColor: "#FCFDFF",
                           borderRadius: "12px",
@@ -502,9 +485,9 @@ export default function CreateProject() {
                     }}
                   />
 
-                  {watchedSkills.length > 0 && (
+                  {(skills || []).length > 0 && (
                     <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
-                      {watchedSkills.map((skillId) => {
+                      {(skills || []).map((skillId) => {
                         const skill = availableSkills.find((s) => s.id === skillId);
                         return skill ? (
                           <SkillChip
@@ -759,7 +742,7 @@ export default function CreateProject() {
                   <FieldLabel>Onde o serviço será realizado?</FieldLabel>
                   <Stack direction="row" spacing={3} sx={{ mt: 2 }}>
                     <ServiceTypeButton
-                      selected={watchedServiceType === "local"}
+                      selected={serviceType === "local"}
                       onClick={() => setValue("serviceType", "local")}
                       startIcon={<LocationOn />}
                       fullWidth
@@ -767,7 +750,7 @@ export default function CreateProject() {
                       Endereço físico
                     </ServiceTypeButton>
                     <ServiceTypeButton
-                      selected={watchedServiceType === "remote"}
+                      selected={serviceType === "remote"}
                       onClick={() => setValue("serviceType", "remote")}
                       startIcon={<DesktopWindows />}
                       fullWidth
