@@ -1,153 +1,101 @@
-import { Box, Typography, Stack, Button, Card, CardContent, Chip, IconButton, Select, MenuItem, FormControl } from "@mui/material";
+import { Box, Typography, Stack, Button, Card, CardContent, Chip, IconButton, Select, MenuItem, FormControl, CircularProgress, Alert } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { LocationOn, Schedule, Edit, Delete, Visibility, ArrowBack, Warning } from "@mui/icons-material";
+import { LocationOn, Schedule, Visibility, ArrowBack, Warning } from "@mui/icons-material";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { useAppDispatch } from "@/stores";
 import { setActiveTab, HEADER_TABS } from "@/stores/layout/header";
-
-// Interface para projetos do usuário
-interface MyProject {
-  id: string;
-  title: string;
-  location: string;
-  description: string;
-  datePosted: string;
-  status: "active" | "paused" | "completed" | "cancelled";
-  tags: string[];
-  connections: number;
-  budget: string;
-  deadline: string;
-  views: number;
-}
-
-// Dados mockados para projetos do usuário
-const mockMyProjects: MyProject[] = [
-  // Agosto 2025
-  {
-    id: "1",
-    title: "Desenvolvimento de aplicativo mobile",
-    location: "Belém - Pará",
-    description: "Preciso de um desenvolvedor para criar um aplicativo mobile nativo para iOS e Android. O app deve ter sistema de login, integração com APIs e interface moderna.",
-    datePosted: "08/08/2025 às 14:30",
-    status: "active",
-    tags: ["Remoto", "Mobile", "React Native", "APIs"],
-    connections: 15,
-    budget: "R$ 4.500,00",
-    deadline: "2 meses",
-    views: 67,
-  },
-  {
-    id: "2",
-    title: "Consultoria em UX/UI Design",
-    location: "São Paulo - SP",
-    description: "Busco um especialista em UX/UI para redesenhar a interface do meu e-commerce. Preciso de wireframes, protótipos e design system completo.",
-    datePosted: "05/08/2025 às 09:20",
-    status: "active",
-    tags: ["Remoto", "UX/UI", "E-commerce", "Figma"],
-    connections: 22,
-    budget: "R$ 3.200,00",
-    deadline: "1 mês",
-    views: 89,
-  },
-  // Julho 2025
-  {
-    id: "3",
-    title: "Desenvolvimento de site institucional",
-    location: "Rio de Janeiro - RJ",
-    description: "Preciso de um desenvolvedor para criar um site institucional moderno e responsivo para minha empresa. O site deve ter cerca de 5 páginas principais, formulário de contato, galeria de imagens e integração com redes sociais.",
-    datePosted: "25/07/2025 às 16:45",
-    status: "active",
-    tags: ["Remoto", "Tecnologia", "Sites", "WordPress"],
-    connections: 18,
-    budget: "R$ 2.500,00",
-    deadline: "15 dias",
-    views: 52,
-  },
-  {
-    id: "4", 
-    title: "Design de logotipo para cafeteria",
-    location: "Belo Horizonte - MG",
-    description: "Busco um designer criativo para desenvolver uma identidade visual completa para minha nova cafeteria. Preciso de logotipo, cartão de visita, cardápio e materiais de comunicação visual.",
-    datePosted: "18/07/2025 às 11:15",
-    status: "completed",
-    tags: ["Design", "Logotipo", "Identidade Visual"],
-    connections: 12,
-    budget: "R$ 800,00",
-    deadline: "Concluído",
-    views: 38,
-  },
-  {
-    id: "5",
-    title: "Instalação elétrica residencial",
-    location: "Salvador - BA", 
-    description: "Necessito de um eletricista qualificado para fazer a instalação elétrica completa de uma casa de 120m². Inclui quadro de distribuição, tomadas, interruptores e iluminação.",
-    datePosted: "12/07/2025 às 08:30",
-    status: "completed",
-    tags: ["Presencial", "Elétrica", "Residencial"],
-    connections: 8,
-    budget: "R$ 3.200,00",
-    deadline: "Concluído",
-    views: 31,
-  },
-  // Junho 2025
-  {
-    id: "6",
-    title: "Consultoria em marketing digital",
-    location: "Fortaleza - CE",
-    description: "Procuro especialista em marketing digital para desenvolver estratégia de crescimento online para minha startup. Foco em redes sociais, SEO e campanhas pagas.",
-    datePosted: "28/06/2025 às 13:20",
-    status: "paused",
-    tags: ["Remoto", "Marketing", "Consultoria", "SEO"],
-    connections: 6,
-    budget: "R$ 1.500,00",
-    deadline: "Pausado",
-    views: 24,
-  },
-  {
-    id: "7",
-    title: "Desenvolvimento de e-commerce",
-    location: "Brasília - DF",
-    description: "Preciso de um desenvolvedor para criar uma loja virtual completa com sistema de pagamento, gestão de estoque e painel administrativo.",
-    datePosted: "15/06/2025 às 10:45",
-    status: "completed",
-    tags: ["Remoto", "E-commerce", "Laravel", "Vue.js"],
-    connections: 25,
-    budget: "R$ 6.800,00",
-    deadline: "Concluído",
-    views: 95,
-  },
-  // Maio 2025
-  {
-    id: "8",
-    title: "Automação residencial",
-    location: "Curitiba - PR",
-    description: "Busco profissional para implementar sistema de automação residencial com controle de iluminação, climatização e segurança via aplicativo.",
-    datePosted: "22/05/2025 às 15:10",
-    status: "cancelled",
-    tags: ["Presencial", "Automação", "IoT", "Smart Home"],
-    connections: 4,
-    budget: "R$ 5.500,00",
-    deadline: "Cancelado",
-    views: 19,
-  },
-];
+import { getMyJobs, type MyJobsResponse } from "@/stores/project/projectAction";
+import type { Job } from "@/models/job";
+import CustomPagination from "@/components/common/CustomPagination";
 
 export default function MyProjects() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [sortBy, setSortBy] = useState("recent");
   const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
+  const [myProjects, setMyProjects] = useState<Job[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  
+  // Estados de paginação
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [perPage] = useState(10);
 
   // Definir aba ativa no header
   useEffect(() => {
     dispatch(setActiveTab(HEADER_TABS.PROJECTS));
   }, [dispatch]);
 
+  // Carregar projetos do usuário
+  useEffect(() => {
+    loadMyProjects();
+  }, [currentPage, sortBy]);
+
+  const loadMyProjects = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Mapear sortBy para parâmetros da API
+      const sortParams = getSortParams(sortBy);
+      
+      const result = await dispatch(getMyJobs({
+        page: currentPage,
+        per_page: perPage,
+        ...sortParams
+      })).unwrap();
+      
+      setMyProjects(result.data);
+      setTotalPages(result.last_page);
+      setTotalItems(result.total);
+    } catch (err: any) {
+      console.error("Erro ao carregar meus projetos:", err);
+      setError(err || "Erro ao carregar projetos. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getSortParams = (sortBy: string) => {
+    switch (sortBy) {
+      case "recent":
+        return { sort_by: "created_at", order_by: "desc" };
+      case "oldest":
+        return { sort_by: "created_at", order_by: "asc" };
+      case "title":
+        return { sort_by: "title", order_by: "asc" };
+      case "budget":
+        return { sort_by: "budget", order_by: "desc" };
+      default:
+        return { sort_by: "created_at", order_by: "desc" };
+    }
+  };
+
   const handleSortChange = (event: any) => {
     setSortBy(event.target.value);
+    setCurrentPage(1); // Resetar para página 1 quando mudar ordenação
+  };
+
+  // Funções de paginação
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
+  };
+
+  const handlePreviousPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
+  };
+
+  const handleSetPage = (page: number) => {
+    setCurrentPage(page);
   };
 
   const toggleExpanded = (projectId: string) => {
@@ -180,11 +128,11 @@ export default function MyProjects() {
   };
 
   // Função para agrupar projetos por mês
-  const groupProjectsByMonth = (projects: MyProject[]) => {
-    const grouped: { [key: string]: MyProject[] } = {};
+  const groupProjectsByMonth = (projects: Job[]) => {
+    const grouped: { [key: string]: Job[] } = {};
     
     projects.forEach(project => {
-      const date = new Date(project.datePosted.split(' ')[0].split('/').reverse().join('-'));
+      const date = new Date(project.created_at);
       const monthKey = date.toLocaleDateString('pt-BR', { 
         year: 'numeric', 
         month: 'long' 
@@ -198,16 +146,16 @@ export default function MyProjects() {
 
     // Ordenar os meses (mais recente primeiro)
     const sortedKeys = Object.keys(grouped).sort((a, b) => {
-      const dateA = new Date(grouped[a][0].datePosted.split(' ')[0].split('/').reverse().join('-'));
-      const dateB = new Date(grouped[b][0].datePosted.split(' ')[0].split('/').reverse().join('-'));
+      const dateA = new Date(grouped[a][0].created_at);
+      const dateB = new Date(grouped[b][0].created_at);
       return dateB.getTime() - dateA.getTime();
     });
 
-    const result: { [key: string]: MyProject[] } = {};
+    const result: { [key: string]: Job[] } = {};
     sortedKeys.forEach(key => {
       result[key] = grouped[key].sort((a, b) => {
-        const dateA = new Date(a.datePosted.split(' ')[0].split('/').reverse().join('-'));
-        const dateB = new Date(b.datePosted.split(' ')[0].split('/').reverse().join('-'));
+        const dateA = new Date(a.created_at);
+        const dateB = new Date(b.created_at);
         return dateB.getTime() - dateA.getTime();
       });
     });
@@ -215,7 +163,65 @@ export default function MyProjects() {
     return result;
   };
 
-  const groupedProjects = groupProjectsByMonth(mockMyProjects);
+  const groupedProjects = groupProjectsByMonth(myProjects);
+
+  // Função para formatar data
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).replace(',', ' às');
+  };
+
+  // Função para formatar orçamento
+  const formatBudget = (budget: string | number) => {
+    const numericBudget = typeof budget === 'string' ? parseFloat(budget) : budget;
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(numericBudget);
+  };
+
+  // Função para obter as tags do projeto
+  const getProjectTags = (project: Job) => {
+    const tags = [];
+    
+    // Adicionar tag de localização
+    if (project.is_digital) {
+      tags.push("Remoto");
+    } else {
+      tags.push("Presencial");
+    }
+    
+    // Adicionar tag da categoria
+    if (project.freelancer_type?.name) {
+      tags.push(project.freelancer_type.name);
+    }
+    
+    // Adicionar algumas skills principais (limitando a 3)
+    if (project.selected_skills && project.selected_skills.length > 0) {
+      const skillNames = project.selected_skills.slice(0, 2).map(skill => skill.name);
+      tags.push(...skillNames);
+    }
+    
+    return tags;
+  };
+
+  // Função para obter deadline formatado
+  const getFormattedDeadline = (deadline: string) => {
+    const deadlineMap: Record<string, string> = {
+      'very_quick': 'O mais rápido possível',
+      'next_fifteen_days': '15 dias',
+      'until_next_month': '1 mês',
+      'have_flexibility': 'Flexível',
+    };
+    
+    return deadlineMap[deadline] || deadline;
+  };
 
   return (
     <DashboardLayout>
@@ -298,194 +304,234 @@ export default function MyProjects() {
                 <MenuItem value="recent">Mais recentes</MenuItem>
                 <MenuItem value="oldest">Mais antigos</MenuItem>
                 <MenuItem value="title">Por título</MenuItem>
-                <MenuItem value="status">Por status</MenuItem>
-                <MenuItem value="connections">Por conexões</MenuItem>
+                <MenuItem value="budget">Por orçamento</MenuItem>
               </Select>
             </FormControl>
           </Stack>
         </Stack>
 
+        {/* Estados de carregamento e erro */}
+        {loading && (
+          <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+            <CircularProgress size={48} />
+          </Box>
+        )}
+
+        {error && (
+          <Alert
+            severity="error"
+            sx={{
+              borderRadius: "12px",
+              marginBottom: 3,
+            }}
+          >
+            {error}
+          </Alert>
+        )}
+
         {/* Lista de projetos agrupados por mês */}
-        <Box
-          sx={{
-            borderRadius: "18px",
-            p: 0,
-          }}
-        >
-          {Object.entries(groupedProjects).map(([month, projects]) => (
-            <Box key={month} sx={{ mb: 4 }}>
-              {/* Título do mês */}
-              <Typography
-                variant="h5"
-                sx={{
-                  color: "#004AAD",
-                  fontWeight: 700,
-                  fontSize: "1.5rem",
-                  mb: 3,
-                  textTransform: "capitalize",
-                }}
-              >
-                {month}
-              </Typography>
-              
-              {/* Projetos do mês */}
-              <Stack spacing={3}>
-                {projects.map((project) => (
-                  <Card
-                    key={project.id}
-                    sx={{
-                      border: "1px solid #B0C7E6",
-                      borderRadius: "15px",
-                      boxShadow: "none",
-                    }}
-                  >
-                    <CardContent sx={{ p: 4 }}>
-                      {/* Header */}
-                      <Stack
-                        direction="row"
-                        justifyContent="space-between"
-                        alignItems="flex-start"
-                        sx={{ mb: 2 }}
-                      >
-                        <Box sx={{ flex: 1 }}>
-                          <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 1 }}>
-                            <Typography
-                              variant="h6"
-                              sx={{
-                                fontSize: "1.125rem",
-                                fontWeight: 700,
-                                color: "#001A3D",
-                              }}
-                            >
-                              {project.title}
-                            </Typography>
-                          </Stack>
-                          <Stack direction="row" alignItems="center" spacing={0.5}>
-                            <LocationOn
-                              sx={{
-                                fontSize: "16px",
-                                color: "#002 14E",
-                              }}
-                            />
-                            <Typography
-                              variant="body2"
-                              sx={{
-                                fontSize: "14px",
-                                fontWeight: 500,
-                                color: "#00214E",
-                              }}
-                            >
-                              {project.location}
-                            </Typography>
-                          </Stack>
-                        </Box>
+        {!loading && !error && myProjects.length > 0 && (
+          <Box
+            sx={{
+              borderRadius: "18px",
+              p: 0,
+            }}
+          >
+            {Object.entries(groupedProjects).map(([month, projects]) => (
+              <Box key={month} sx={{ mb: 4 }}>
+                {/* Título do mês */}
+                <Typography
+                  variant="h5"
+                  sx={{
+                    color: "#004AAD",
+                    fontWeight: 700,
+                    fontSize: "1.5rem",
+                    mb: 3,
+                    textTransform: "capitalize",
+                  }}
+                >
+                  {month}
+                </Typography>
+                
+                {/* Projetos do mês */}
+                <Stack spacing={3}>
+                  {projects.map((project) => (
+                    <Card
+                      key={project.id}
+                      sx={{
+                        border: "1px solid #B0C7E6",
+                        borderRadius: "15px",
+                        boxShadow: "none",
+                      }}
+                    >
+                      <CardContent sx={{ p: 4 }}>
+                        {/* Header */}
+                        <Stack
+                          direction="row"
+                          justifyContent="space-between"
+                          alignItems="flex-start"
+                          sx={{ mb: 2 }}
+                        >
+                          <Box sx={{ flex: 1 }}>
+                            <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 1 }}>
+                              <Typography
+                                variant="h6"
+                                sx={{
+                                  fontSize: "1.125rem",
+                                  fontWeight: 700,
+                                  color: "#001A3D",
+                                }}
+                              >
+                                {project.title}
+                              </Typography>
+                            </Stack>
+                            <Stack direction="row" alignItems="center" spacing={0.5}>
+                              <LocationOn
+                                sx={{
+                                  fontSize: "16px",
+                                  color: "#00214E",
+                                }}
+                              />
+                              <Typography
+                                variant="body2"
+                                sx={{
+                                  fontSize: "14px",
+                                  fontWeight: 500,
+                                  color: "#00214E",
+                                }}
+                              >
+                                {project.is_digital ? "Remoto" : "Presencial"}
+                              </Typography>
+                            </Stack>
+                          </Box>
 
-                        {/* Ações */}
-                        <Stack direction="row" spacing={1}>
-                          <IconButton
-                            size="small"
-                            onClick={() => handleViewProject(project.id)}
-                            sx={{ color: "#004AAD" }}
-                            title="Visualizar"
-                          >
-                            <Visibility />
-                          </IconButton>
-                          <IconButton
-                            size="small"
-                            onClick={() => handleReportProject(project.id)}
-                            sx={{ color: "#F44336" }}
-                            title="Reportar"
-                          >
-                            <Warning />
-                          </IconButton>
+                          {/* Ações */}
+                          <Stack direction="row" spacing={1}>
+                            <IconButton
+                              size="small"
+                              onClick={() => handleViewProject(project.id.toString())}
+                              sx={{ color: "#004AAD" }}
+                              title="Visualizar"
+                            >
+                              <Visibility />
+                            </IconButton>
+                            <IconButton
+                              size="small"
+                              onClick={() => handleReportProject(project.id.toString())}
+                              sx={{ color: "#F44336" }}
+                              title="Reportar"
+                            >
+                              <Warning />
+                            </IconButton>
+                          </Stack>
                         </Stack>
-                      </Stack>
 
-                      {/* Description */}
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "#00214E",
-                          fontSize: "14px",
-                          fontWeight: 400,
-                          lineHeight: 1.5,
-                          mb: 2,
-                        }}
-                      >
-                        {expandedProjects[project.id]
-                          ? project.description
-                          : truncateText(project.description)}
-                        {project.description.length > 150 && (
-                          <Button
-                            size="small"
-                            onClick={() => toggleExpanded(project.id)}
-                            sx={{
-                              ml: 1,
-                              textDecoration: "underline",
-                              fontSize: "14px",
-                              color: "#004AAD",
-                              textTransform: "none",
-                              p: 0,
-                              minWidth: "auto",
-                              "&:hover": {
-                                backgroundColor: "transparent",
-                              },
-                            }}
-                          >
-                            {expandedProjects[project.id] ? "Recolher" : "Expandir"}
-                          </Button>
-                        )}
-                      </Typography>
-
-                      {/* Date */}
-                      <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mb: 2 }}>
-                        <Schedule
-                          sx={{
-                            fontSize: "14px",
-                            color: "#00214E",
-                          }}
-                        />
+                        {/* Description */}
                         <Typography
-                          variant="caption"
+                          variant="body2"
                           sx={{
-                            fontSize: "12px",
                             color: "#00214E",
+                            fontSize: "14px",
+                            fontWeight: 400,
+                            lineHeight: 1.5,
+                            mb: 2,
                           }}
                         >
-                          Postado em {project.datePosted}
+                          {expandedProjects[project.id.toString()]
+                            ? project.description
+                            : truncateText(project.description)}
+                          {project.description.length > 150 && (
+                            <Button
+                              size="small"
+                              onClick={() => toggleExpanded(project.id.toString())}
+                              sx={{
+                                ml: 1,
+                                textDecoration: "underline",
+                                fontSize: "14px",
+                                color: "#004AAD",
+                                textTransform: "none",
+                                p: 0,
+                                minWidth: "auto",
+                                "&:hover": {
+                                  backgroundColor: "transparent",
+                                },
+                              }}
+                            >
+                              {expandedProjects[project.id.toString()] ? "Recolher" : "Expandir"}
+                            </Button>
+                          )}
                         </Typography>
-                      </Stack>
 
-                      {/* Tags */}
-                      <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
-                        {project.tags.map((tag, index) => (
-                          <Chip
-                            key={index}
-                            label={tag}
-                            size="small"
+                        {/* Métricas do projeto */}
+                        <Stack direction="row" spacing={3} sx={{ mb: 2 }}>
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600 }}>
+                              Orçamento:
+                            </Typography>
+                            <Typography variant="body2" sx={{ color: "#4CAF50", fontWeight: 700 }}>
+                              {formatBudget(project.budget)}
+                            </Typography>
+                          </Box>
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600 }}>
+                              Prazo:
+                            </Typography>
+                            <Typography variant="body2" sx={{ color: "#FF9800", fontWeight: 700 }}>
+                              {getFormattedDeadline(project.deadline)}
+                            </Typography>
+                          </Box>
+                        </Stack>
+
+                        {/* Date */}
+                        <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mb: 2 }}>
+                          <Schedule
                             sx={{
-                              bgcolor: "#004AAD",
-                              color: "#fff",
-                              fontSize: "12px",
-                              height: 24,
-                              borderRadius: "5px",
-                              "& .MuiChip-label": {
-                                px: 1,
-                              },
+                              fontSize: "14px",
+                              color: "#00214E",
                             }}
                           />
-                        ))}
-                      </Stack>
-                    </CardContent>
-                  </Card>
-                ))}
-              </Stack>
-            </Box>
-          ))}
-        </Box>
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              fontSize: "12px",
+                              color: "#00214E",
+                            }}
+                          >
+                            Postado em {formatDate(project.created_at)}
+                          </Typography>
+                        </Stack>
+
+                        {/* Tags */}
+                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                          {getProjectTags(project).map((tag, index) => (
+                            <Chip
+                              key={index}
+                              label={tag}
+                              size="small"
+                              sx={{
+                                bgcolor: "#004AAD",
+                                color: "#fff",
+                                fontSize: "12px",
+                                height: 24,
+                                borderRadius: "5px",
+                                "& .MuiChip-label": {
+                                  px: 1,
+                                },
+                              }}
+                            />
+                          ))}
+                        </Stack>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </Stack>
+              </Box>
+            ))}
+          </Box>
+        )}
 
         {/* Empty state quando não há projetos */}
-        {mockMyProjects.length === 0 && (
+        {!loading && !error && myProjects.length === 0 && (
           <Box
             sx={{
               textAlign: "center",

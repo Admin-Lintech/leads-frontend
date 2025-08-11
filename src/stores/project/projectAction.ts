@@ -114,6 +114,10 @@ export interface CreateJobRequest {
   freelancer_type_id: number;
   skills: number[];
   files: File[];
+  is_digital: boolean;
+  contact_email: string;
+  contact_phone: string;
+  contact_name: string;
 }
 
 export interface CreateJobResponse {
@@ -209,12 +213,33 @@ export const getPublishedProjects = createAsyncThunk(
   }
 );
 
+// Interface para a resposta da API de jobs do usuário (padrão Laravel)
+export interface MyJobsResponse {
+  current_page: number;
+  data: Job[];
+  first_page_url: string;
+  from: number;
+  last_page: number;
+  last_page_url: string;
+  links: Array<{
+    url: string | null;
+    label: string;
+    active: boolean;
+  }>;
+  next_page_url: string | null;
+  path: string;
+  per_page: number;
+  prev_page_url: string | null;
+  to: number;
+  total: number;
+}
+
 export const getMyJobs = createAsyncThunk(
   "projects/getMyJobs",
-  async (_, { rejectWithValue }) => {
+  async (params: { page?: number; per_page?: number; sort_by?: string; order_by?: string } = {}, { rejectWithValue }) => {
     try {
-      const response = await apiClient.get<Job[]>("/user/jobs");
-      return response.data;
+      const response = await apiClient.get<MyJobsResponse>("/user/jobs", { params });
+      return response.data; // Retorna a resposta completa com paginação
     } catch (error: any) {
       console.error("Erro ao buscar meus projetos:", error);
       return rejectWithValue("Erro ao carregar projetos. Tente novamente.");
@@ -252,7 +277,7 @@ export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
   return {
     title: formData.title || "",
     description: formData.description || "",
-    deadline: (deadlineMap[formData.deadline] as unknown as DeadlineOption) || "have_flexibility",
+    deadline: deadlineMap[formData.deadline] || "have_flexibility",
     is_digital: Boolean(formData.serviceType === "remote"),
     contact_email: formData.email || "",
     contact_phone: formData.phone || "",
@@ -260,5 +285,6 @@ export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
     freelancer_type_id: formData.freelancerTypeId || 1,
     budget: formData.budget || 0, // Budget é obrigatório no backend
     skills: formData.skills || [], // Skills são obrigatórias (min: 2) no backend
+    files: formData.files || [], // Files podem ser vazios
   };
 };
