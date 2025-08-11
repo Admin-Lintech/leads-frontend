@@ -20,14 +20,15 @@ import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { useAppDispatch } from "@/stores";
-import { setActiveTab, HEADER_TABS } from "@/stores/layout/header";
-import { getMyJobs, type MyJobsResponse } from "@/stores/project/projectAction";
+import { useHeaderTabs } from "@/hooks/useHeaderTabs";
+import { getMyJobs } from "@/stores/project/projectAction";
 import type { Job } from "@/models/job";
 import CustomPagination from "@/components/common/CustomPagination";
 
 export default function MyProjects() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const { goToProjects, resetHeader } = useHeaderTabs();
   const [sortBy, setSortBy] = useState("recent");
   const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
   const [myProjects, setMyProjects] = useState<Job[]>([]);
@@ -40,10 +41,13 @@ export default function MyProjects() {
   const [totalItems, setTotalItems] = useState(0);
   const [perPage] = useState(10);
 
-  // Definir aba ativa no header
   useEffect(() => {
-    dispatch(setActiveTab(HEADER_TABS.PROJECTS));
-  }, [dispatch]);
+    goToProjects();
+
+    return () => {
+      resetHeader();
+    };
+  }, []);
 
   // Carregar projetos do usuário
   useEffect(() => {
