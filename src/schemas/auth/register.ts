@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { validateDocument } from "@/utils/document-validation";
 
 export const passwordRequirements = [
   {
@@ -49,6 +50,15 @@ export const registerSchema = z
   .refine((data) => data.password === data.confirmPassword, {
     message: "As senhas não coincidem",
     path: ["confirmPassword"],
-  });
+  })
+  .refine(
+    (data) => {
+      return validateDocument(data.document, data.personType);
+    },
+    {
+      message: "Documento inválido. Verifique os dígitos informados.",
+      path: ["document"],
+    }
+  );
 
 export type RegisterFormData = z.infer<typeof registerSchema>;

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Grid, Typography, Divider, Box, InputAdornment, useMediaQuery, useTheme } from "@mui/material";
-import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthRoutes } from "../../router/authRoutes";
@@ -25,6 +24,7 @@ import {
   registerSchema,
   type RegisterFormData,
 } from "@/schemas/auth/register";
+import { validateDocument } from "@/utils/document-validation";
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
@@ -34,7 +34,6 @@ export default function Register() {
   const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
-  const isSmallMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   const {
     register,
@@ -57,6 +56,7 @@ export default function Register() {
 
   const personType = watch("personType");
   const passwordValue = watch("password");
+  const documentValue = watch("document");
 
   // Form submission handler
   const onSubmit = async (data: RegisterFormData) => {
@@ -195,6 +195,30 @@ export default function Register() {
                   placeholder={documentMask.placeholder}
                   sx={{ mb: 1 }}
                 />
+                {documentValue && documentValue.length > 0 && (
+                  <Box mt={0.5} mb={1}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: validateDocument(documentValue, personType) ? "success.main" : "error.main",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                        fontSize: "0.75rem",
+                      }}
+                    >
+                      {validateDocument(documentValue, personType) ? (
+                        <>
+                          <FaCheckSquare /> {personType === "fisica" ? "CPF válido" : "CNPJ válido"}
+                        </>
+                      ) : (
+                        <>
+                          <AiFillCloseSquare /> {personType === "fisica" ? "CPF inválido" : "CNPJ inválido"}
+                        </>
+                      )}
+                    </Typography>
+                  </Box>
+                )}
               </Grid>
 
               <Grid
