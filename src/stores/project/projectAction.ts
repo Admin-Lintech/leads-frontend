@@ -209,6 +209,19 @@ export const getPublishedProjects = createAsyncThunk(
   }
 );
 
+export const getMyJobs = createAsyncThunk(
+  "projects/getMyJobs",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.get<Job[]>("/user/jobs");
+      return response.data;
+    } catch (error: any) {
+      console.error("Erro ao buscar meus projetos:", error);
+      return rejectWithValue("Erro ao carregar projetos. Tente novamente.");
+    }
+  }
+);
+
 export const getJobById = createAsyncThunk<Job, string>(
   "projects/getJobById",
   async (id, { rejectWithValue }) => {
