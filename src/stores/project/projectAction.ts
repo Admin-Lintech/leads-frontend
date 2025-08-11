@@ -247,6 +247,31 @@ export const getMyJobs = createAsyncThunk(
   }
 );
 
+// Action adaptada para usePagination
+export const getMyJobsPaginated = createAsyncThunk(
+  "projects/getMyJobsPaginated",
+  async (props: PaginationFetchProps, { rejectWithValue, dispatch }) => {
+    try {
+      const response = await dispatch(
+        getMyJobs({
+          page: props.page,
+          per_page: props.limit,
+          sort_by: props.filters?.sort_by || "created_at",
+          order_by: props.filters?.order_by || "desc",
+        })
+      ).unwrap();
+
+      return {
+        data: response.data,
+        total: response.total,
+      } as PaginationFetchResponse;
+    } catch (error: any) {
+      console.error("Erro ao buscar meus projetos paginados:", error);
+      return rejectWithValue("Erro ao carregar projetos. Tente novamente.");
+    }
+  }
+);
+
 // Interface para a resposta da API de conexões do usuário (padrão Laravel)
 export interface MyConnectionsResponse {
   current_page: number;
@@ -277,6 +302,31 @@ export const getMyConnections = createAsyncThunk(
       return response.data; // Retorna a resposta completa com paginação
     } catch (error: any) {
       console.error("Erro ao buscar minhas conexões:", error);
+      return rejectWithValue("Erro ao carregar conexões. Tente novamente.");
+    }
+  }
+);
+
+// Action adaptada para usePagination
+export const getMyConnectionsPaginated = createAsyncThunk(
+  "projects/getMyConnectionsPaginated",
+  async (props: PaginationFetchProps, { rejectWithValue, dispatch }) => {
+    try {
+      const response = await dispatch(
+        getMyConnections({
+          page: props.page,
+          per_page: props.limit,
+          sort_by: props.filters?.sort_by || "connected_at",
+          order_by: props.filters?.order_by || "desc",
+        })
+      ).unwrap();
+
+      return {
+        data: response.data,
+        total: response.total,
+      } as PaginationFetchResponse;
+    } catch (error: any) {
+      console.error("Erro ao buscar minhas conexões paginadas:", error);
       return rejectWithValue("Erro ao carregar conexões. Tente novamente.");
     }
   }

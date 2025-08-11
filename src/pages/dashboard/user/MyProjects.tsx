@@ -19,27 +19,33 @@ import { LocationOn, Schedule, Visibility, ArrowBack, Warning } from "@mui/icons
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
-import { useAppDispatch } from "@/stores";
+import { usePagination } from "@/hooks/usePagination";
 import { useHeaderTabs } from "@/hooks/useHeaderTabs";
-import { getMyJobs } from "@/stores/project/projectAction";
+import { getMyJobsPaginated } from "@/stores/project/projectAction";
 import type { Job } from "@/models/job";
 import CustomPagination from "@/components/common/CustomPagination";
 
 export default function MyProjects() {
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
   const { goToProjects, resetHeader } = useHeaderTabs();
   const [sortBy, setSortBy] = useState("recent");
   const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
-  const [myProjects, setMyProjects] = useState<Job[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  // Estados de paginação
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
-  const [perPage] = useState(10);
+  const {
+    pageData: myProjects,
+    totalPages,
+    isLoading: loading,
+    error,
+    updateFilters,
+    setPage,
+    nextPage,
+    previousPage,
+    page: currentPage,
+  } = usePagination({
+    key: "myProjects",
+    fetchData: getMyJobsPaginated,
+    limit: 10,
+  });
 
   useEffect(() => {
     goToProjects();
@@ -49,37 +55,11 @@ export default function MyProjects() {
     };
   }, []);
 
-  // Carregar projetos do usuário
+  // Inicializar filtros e carregar projetos
   useEffect(() => {
-    loadMyProjects();
-  }, [currentPage, sortBy]);
-
-  const loadMyProjects = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      // Mapear sortBy para parâmetros da API
-      const sortParams = getSortParams(sortBy);
-
-      const result = await dispatch(
-        getMyJobs({
-          page: currentPage,
-          per_page: perPage,
-          ...sortParams,
-        })
-      ).unwrap();
-
-      setMyProjects(result.data);
-      setTotalPages(result.last_page);
-      setTotalItems(result.total);
-    } catch (err: any) {
-      console.error("Erro ao carregar meus projetos:", err);
-      setError(err || "Erro ao carregar projetos. Tente novamente.");
-    } finally {
-      setLoading(false);
-    }
-  };
+    const sortParams = getSortParams(sortBy);
+    updateFilters(sortParams);
+  }, [sortBy]);
 
   const getSortParams = (sortBy: string) => {
     switch (sortBy) {
@@ -135,24 +115,6 @@ export default function MyProjects() {
 
   const handleSortChange = (event: any) => {
     setSortBy(event.target.value);
-    setCurrentPage(1); // Resetar para página 1 quando mudar ordenação
-  };
-
-  // Funções de paginação
-  const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
-    }
-  };
-
-  const handlePreviousPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
-    }
-  };
-
-  const handleSetPage = (page: number) => {
-    setCurrentPage(page);
   };
 
   const toggleExpanded = (projectId: string) => {
@@ -225,7 +187,7 @@ export default function MyProjects() {
 
     // Adicionar algumas skills principais (limitando a 3)
     if (project.selected_skills && project.selected_skills.length > 0) {
-      const skillNames = project.selected_skills.slice(0, 2).map((skill) => skill.name);
+      const skillNames = project.selected_skills.slice(0, 2).map((skill: any) => skill.name);
       tags.push(...skillNames);
     }
 
@@ -346,7 +308,7 @@ export default function MyProjects() {
               marginBottom: 3,
             }}
           >
-            {error}
+            {error instanceof Error ? error.message : "Erro ao carregar projetos. Tente novamente."}
           </Alert>
         )}
 
@@ -608,9 +570,9 @@ export default function MyProjects() {
             <CustomPagination
               currentPage={currentPage}
               totalPages={totalPages}
-              nextPage={handleNextPage}
-              previousPage={handlePreviousPage}
-              setPage={handleSetPage}
+              nextPage={nextPage}
+              previousPage={previousPage}
+              setPage={setPage}
               disabled={loading}
             />
           </Box>
