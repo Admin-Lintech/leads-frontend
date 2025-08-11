@@ -13,7 +13,6 @@ import {
   Tabs,
   Tab,
   Paper,
-  Grid,
   Menu,
   MenuItem,
   ListItemIcon,
@@ -39,7 +38,7 @@ import {
 import logo from "@/assets/imgs/logo.svg";
 import { AuthRoutes } from "@/router/authRoutes";
 import { useAppDispatch, useAppSelector } from "@/stores";
-import { setActiveTab, HEADER_TABS, type HeaderTab } from "@/stores/layout/header";
+import { HEADER_TABS } from "@/stores/layout/header";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { logout } from "@/stores/auth/authSlice";
 import { useState } from "react";
