@@ -149,7 +149,7 @@ export default function ProjectDetailsView() {
             <SectionLabel>Descrição do projeto:</SectionLabel>
             <SectionContent style={{ whiteSpace: "pre-line" }}>{job.description}</SectionContent>
             <SectionLabel>Localização:</SectionLabel>
-            <SectionContent>{job.user.state}</SectionContent>
+            <SectionContent>{(job as any).user.state}</SectionContent>
             <Box mt={3}>
               {" "}
               {/* Reduzido de mt={4} */}

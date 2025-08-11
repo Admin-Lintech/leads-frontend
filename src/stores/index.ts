@@ -9,6 +9,7 @@ import buyConnectionsReducer from "./freelancer/connections/buyConnections/buyCo
 import myConnectionsReducer from "./freelancer/connections/myConnections/myConnections";
 import statesReducer from "./state";
 import projectReducer from "../stores/project/projectSlice";
+import complaintReducer from "./complaint/complaintSlice";
 
 export const store = configureStore({
   reducer: {
@@ -20,6 +21,7 @@ export const store = configureStore({
     buyConnections: buyConnectionsReducer,
     myConnections: myConnectionsReducer,
     states: statesReducer,
+    complaint: complaintReducer,
   },
 });
 
