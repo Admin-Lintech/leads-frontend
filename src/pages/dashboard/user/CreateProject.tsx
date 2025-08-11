@@ -22,7 +22,7 @@ import {
   ArrowBack,
   Send,
 } from "@mui/icons-material";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -42,8 +42,7 @@ import {
 import ProjectPreview from "@/components/projects/ProjectPreview/ProjectPreview";
 import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
-import { getFreelancerTypes } from "@/stores/project/projectAction";
-import { useDispatch } from "react-redux";
+import { useAppSelector } from "@/stores";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
@@ -60,21 +59,20 @@ const countryOptions = [
 
 export default function CreateProject() {
   const navigate = useNavigate();
-  
+
   // Estado local para gerenciar o fluxo do formulário
   const [currentStep, setCurrentStep] = useState<"form" | "preview">("form");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [freelancerTypes, setFreelancerTypes] = useState<FreelancerType[]>([]);
-  
+
   const [availableSkills, setAvailableSkills] = useState<Skill[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("");
   const [skillFilter, setSkillFilter] = useState("");
   const [countryCode, setCountryCode] = useState("+55");
 
-  const dispatch = useDispatch();
+  const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
 
   // Função para aplicar máscara de telefone
-  const formatPhoneNumber = (value: string) => {
+  const formatPhoneNumber = useCallback((value: string) => {
     // Remove tudo que não é número
     const cleanValue = value.replace(/\D/g, "");
 
@@ -91,10 +89,10 @@ export default function CreateProject() {
         7
       )}-${cleanValue.slice(7, 11)}`;
     }
-  };
+  }, []);
 
   // Função para formatar valor monetário
-  const formatCurrency = (value: number) => {
+  const formatCurrency = useCallback((value: number) => {
     if (!value || value === 0) return "";
 
     // Formata como moeda brasileira
@@ -102,7 +100,7 @@ export default function CreateProject() {
       style: "currency",
       currency: "BRL",
     });
-  };
+  }, []);
 
   const handlePhoneChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -147,9 +145,9 @@ export default function CreateProject() {
       skills: [],
       deadline: "asap", // Definir "O mais rápido possível" como padrão
       budget: undefined,
-      fullName: "Fernanda Monteiro", // Pré-preenchido como no design
-      email: "fernandamonteiro@email.com.br", // Pré-preenchido como no design
-      phone: "(91) 9 1234-5678", // Pré-preenchido como no design
+      fullName: "", // Pré-preenchido como no design
+      email: "", // Pré-preenchido como no design
+      phone: "", // Pré-preenchido como no design
       serviceType: undefined,
       files: [],
     },
@@ -159,21 +157,8 @@ export default function CreateProject() {
   const watchedFreelancerTypeId = watch("freelancerTypeId");
   const watchedSkills = watch("skills") || [];
   const watchedFiles = watch("files") || [];
-  const formData = watch(); // Para usar no ProjectPreview
 
-  // Buscar tipos de freelancer da API
-  useEffect(() => {
-    const fetchFreelancerTypes = async () => {
-      try {
-        const types = await dispatch(getFreelancerTypes()).unwrap();
-        setFreelancerTypes(types);
-      } catch (error) {
-        console.error("Erro ao buscar tipos de freelancer:", error);
-      }
-    };
-
-    fetchFreelancerTypes();
-  }, []);
+  const [formData, setFormData] = useState<CreateProjectFormData | null>(null);
 
   // Carregar dados do backend
   useEffect(() => {
@@ -199,10 +184,7 @@ export default function CreateProject() {
         }
       }
     }
-  }, [watchedFreelancerTypeId, freelancerTypes, setValue, watchedSkills]);
-
-  // Não precisamos mais sincronizar com Redux
-  // useEffect foi removido
+  }, [watchedFreelancerTypeId, freelancerTypes, watchedSkills]);
 
   const handleAddSkill = (skillId: number) => {
     if (!watchedSkills.includes(skillId)) {
@@ -233,6 +215,7 @@ export default function CreateProject() {
   const onSubmit = async (_data: CreateProjectFormData) => {
     try {
       setIsSubmitting(true);
+      setFormData(_data);
       // Mudar para o step de preview
       setCurrentStep("preview");
     } catch (error) {
@@ -260,7 +243,9 @@ export default function CreateProject() {
         }}
       >
         {/* Voltar para panel de vagas */}
-        <Box sx={{ mb: 2 }}> {/* Reduzido de mb: 4 para mb: 2 */}
+        <Box sx={{ mb: 2 }}>
+          {" "}
+          {/* Reduzido de mb: 4 para mb: 2 */}
           <Button
             variant="text"
             startIcon={<ArrowBack />}
@@ -284,7 +269,9 @@ export default function CreateProject() {
         {currentStep === "form" ? (
           <>
             {/* Header */}
-            <Box sx={{ textAlign: "left", mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
+            <Box sx={{ textAlign: "left", mb: 3 }}>
+              {" "}
+              {/* Reduzido de mb: 5 para mb: 3 */}
               <PageTitle>Crie seu projeto</PageTitle>
               <Typography
                 sx={{
@@ -302,7 +289,9 @@ export default function CreateProject() {
               <Box sx={{ mb: 3 }}>
                 <SectionTitle>Qual serviço você precisa?</SectionTitle>
 
-                <Grid container spacing={2}> {/* Reduzido de spacing={3} para spacing={2} */}
+                <Grid container spacing={2}>
+                  {" "}
+                  {/* Reduzido de spacing={3} para spacing={2} */}
                   <Grid size={{ xs: 12, md: 6 }}>
                     <FieldLabel>Título do projeto*</FieldLabel>
                     <StyledTextField
@@ -313,7 +302,6 @@ export default function CreateProject() {
                       helperText={errors.title?.message}
                     />
                   </Grid>
-
                   <Grid size={{ xs: 12, md: 6 }}>
                     <FieldLabel>Estou procurando por...*</FieldLabel>
                     <Controller
@@ -367,14 +355,16 @@ export default function CreateProject() {
                   </Grid>
                 </Grid>
               </Box>
-
-              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} /> {/* Reduzido de my: 5 para my: 3 */}
-
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} />{" "}
+              {/* Reduzido de my: 5 para my: 3 */}
               {/* Seção 2: Conte-nos mais sobre o seu projeto */}
-              <Box sx={{ mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
+              <Box sx={{ mb: 3 }}>
+                {" "}
+                {/* Reduzido de mb: 5 para mb: 3 */}
                 <SectionTitle>Conte-nos mais sobre o seu projeto.</SectionTitle>
-
-                <Grid container spacing={2}> {/* Reduzido de spacing={3} para spacing={2} */}
+                <Grid container spacing={2}>
+                  {" "}
+                  {/* Reduzido de spacing={3} para spacing={2} */}
                   {/* Coluna Esquerda - Descrição */}
                   <Grid size={{ xs: 12, md: 6 }}>
                     <FieldLabel>Descreva o que você precisa:</FieldLabel>
@@ -393,7 +383,6 @@ export default function CreateProject() {
                       }}
                     />
                   </Grid>
-
                   {/* Coluna Direita - Upload de Arquivos */}
                   <Grid size={{ xs: 12, md: 6 }}>
                     <FieldLabel>Anexe fotos ou documentos (opcional):</FieldLabel>
@@ -463,7 +452,6 @@ export default function CreateProject() {
                     )}
                   </Grid>
                 </Grid>
-
                 {/* Seção de Habilidades (full width abaixo) */}
                 <Box sx={{ mt: 3 }}>
                   <FieldLabel>Habilidades desejadas (mínimo 2)*</FieldLabel>
@@ -537,13 +525,13 @@ export default function CreateProject() {
                   )}
                 </Box>
               </Box>
-
-              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} /> {/* Reduzido de my: 5 para my: 3 */}
-
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} />{" "}
+              {/* Reduzido de my: 5 para my: 3 */}
               {/* Seção 3: Prazo */}
-              <Box sx={{ mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
+              <Box sx={{ mb: 3 }}>
+                {" "}
+                {/* Reduzido de mb: 5 para mb: 3 */}
                 <SectionTitle>Qual sua preferência de prazo?</SectionTitle>
-
                 <Controller
                   name="deadline"
                   control={control}
@@ -582,13 +570,13 @@ export default function CreateProject() {
                   </Typography>
                 )}
               </Box>
-
-              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} /> {/* Reduzido de my: 5 para my: 3 */}
-
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} />{" "}
+              {/* Reduzido de my: 5 para my: 3 */}
               {/* Seção 4: Orçamento */}
-              <Box sx={{ mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
+              <Box sx={{ mb: 3 }}>
+                {" "}
+                {/* Reduzido de mb: 5 para mb: 3 */}
                 <SectionTitle>Qual é o seu orçamento para este projeto?</SectionTitle>
-
                 <Grid container spacing={3}>
                   <Grid size={{ xs: 12, md: 6 }}>
                     <FieldLabel>Orçamento*</FieldLabel>
@@ -606,11 +594,13 @@ export default function CreateProject() {
                           InputProps={{
                             startAdornment: (
                               <InputAdornment position="start">
-                                <Typography sx={{ 
-                                  color: (theme) => theme.palette.primary.main,
-                                  /* marginRight: "8px", */
-                                  marginLeft: "15px"
-                                }}>
+                                <Typography
+                                  sx={{
+                                    color: (theme) => theme.palette.primary.main,
+                                    /* marginRight: "8px", */
+                                    marginLeft: "15px",
+                                  }}
+                                >
                                   R$
                                 </Typography>
                               </InputAdornment>
@@ -622,13 +612,13 @@ export default function CreateProject() {
                   </Grid>
                 </Grid>
               </Box>
-
-              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} /> {/* Reduzido de my: 5 para my: 3 */}
-
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} />{" "}
+              {/* Reduzido de my: 5 para my: 3 */}
               {/* Seção 5: Contato */}
-              <Box sx={{ mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
+              <Box sx={{ mb: 3 }}>
+                {" "}
+                {/* Reduzido de mb: 5 para mb: 3 */}
                 <SectionTitle>Como os profissionais entrarão em contato com você?</SectionTitle>
-
                 <Grid container spacing={3}>
                   <Grid size={{ xs: 12 }}>
                     <FieldLabel>Nome completo*</FieldLabel>
@@ -758,13 +748,13 @@ export default function CreateProject() {
                   </Grid>
                 </Grid>
               </Box>
-
-              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} /> {/* Reduzido de my: 5 para my: 3 */}
-
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} />{" "}
+              {/* Reduzido de my: 5 para my: 3 */}
               {/* Seção 6: Tipo de serviço */}
-              <Box sx={{ mb: 3 }}> {/* Reduzido de mb: 5 para mb: 3 */}
+              <Box sx={{ mb: 3 }}>
+                {" "}
+                {/* Reduzido de mb: 5 para mb: 3 */}
                 <SectionTitle>Tipo de serviço</SectionTitle>
-
                 <Box>
                   <FieldLabel>Onde o serviço será realizado?</FieldLabel>
                   <Stack direction="row" spacing={3} sx={{ mt: 2 }}>
@@ -792,9 +782,7 @@ export default function CreateProject() {
                   )}
                 </Box>
               </Box>
-
               <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
-
               {/* Botões de ação */}
               <Stack direction="row" justifyContent="flex-end" alignItems="center" sx={{ mt: 5 }}>
                 <Button
@@ -849,7 +837,7 @@ export default function CreateProject() {
             <Divider sx={{ mb: 5, borderColor: "#B0C7E6" }} />
 
             {/* Componente de Preview */}
-            <ProjectPreview 
+            <ProjectPreview
               onEdit={handleEditProject}
               formData={formData}
               freelancerTypes={freelancerTypes}

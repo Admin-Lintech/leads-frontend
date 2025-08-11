@@ -48,10 +48,6 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const isSmallMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
-  const handleTabChange = (_event: React.SyntheticEvent, newValue: HeaderTab) => {
-    dispatch(setActiveTab(newValue));
-  };
-
   return (
     <AppBar
       elevation={0}
@@ -263,7 +259,6 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
         >
           <Tabs
             value={activeTab}
-            onChange={handleTabChange}
             variant="standard"
             sx={{
               "& .MuiTab-root": {

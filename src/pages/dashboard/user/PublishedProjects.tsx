@@ -8,15 +8,21 @@ import ProjectCard from "@/components/projects/ProjectCard";
 import SortDropdown from "@/components/projects/SortDropdown";
 import ProjectFilters from "@/components/projects/ProjectFilters";
 import CustomPagination from "@/components/common/CustomPagination";
+import ReportModal from "@/components/common/ReportModal";
 import { useDebounce } from "@/hooks/useDebounce";
 import { usePagination } from "@/hooks/usePagination";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
-import { useAppSelector } from "@/stores";
+import { useAppSelector, useAppDispatch } from "@/stores";
 import { getPublishedProjects } from "@/stores/project/projectAction";
+import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
+  const { isSubmitting, error: complaintError } = useAppSelector((state) => state.complaint);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
 
   const {
     pageData: projects,
@@ -36,21 +42,15 @@ export default function PublishedProjects() {
     fetchData: getPublishedProjects,
   });
 
-  // Debounce para atualizar filtros
-  const debouncedUpdateFilters = useDebounce((filters: IProjectFilters) => {
-    updateFilters(filters);
-  }, 300);
-
   useEffect(() => {
     updateFilters({});
-    
   }, []);
 
   const handleSortChange = (
     newSortBy: IProjectFilters["sortBy"],
     newOrderBy: IProjectFilters["orderBy"]
   ) => {
-    debouncedUpdateFilters({
+    updateFilters({
       ...(filters as IProjectFilters),
       sortBy: newSortBy,
       orderBy: newOrderBy,
@@ -58,7 +58,7 @@ export default function PublishedProjects() {
   };
 
   const handleFiltersChange = (newFilters: IProjectFilters) => {
-    debouncedUpdateFilters(newFilters);
+    updateFilters(newFilters);
   };
 
   const handleViewDetails = (projectId: number) => {
@@ -67,6 +67,49 @@ export default function PublishedProjects() {
 
   const handleCreateProject = () => {
     navigate(DashboardRoutes.CREATE_PROJECT);
+  };
+
+  const handleOpenReportModal = (projectId: number) => {
+    setSelectedProjectId(projectId);
+    setReportModalOpen(true);
+    // Limpar erros anteriores quando abrir o modal
+    dispatch(clearError());
+  };
+
+  const handleCloseReportModal = () => {
+    setReportModalOpen(false);
+    setSelectedProjectId(null);
+    // Limpar erros quando fechar o modal
+    dispatch(clearError());
+  };
+
+  const handleReportSubmit = async (reportData: any) => {
+    console.log("Report submitted:", reportData);
+
+    try {
+      if (!selectedProjectId) {
+        throw new Error("Nenhum projeto selecionado para denúncia");
+      }
+
+      // Mapear os dados do modal para o formato da API
+      const complaintData = mapReportModalDataToComplaintData(reportData);
+
+      console.log("Dados mapeados para API:", complaintData);
+
+      // Enviar a denúncia para o backend usando Redux action com o ID do projeto selecionado
+      await dispatch(createComplaint({ 
+        jobPostId: selectedProjectId, 
+        complaintData 
+      })).unwrap();
+
+      // Sucesso - fechar modal e mostrar notificação
+      setReportModalOpen(false);
+      setSelectedProjectId(null);
+      alert("Denúncia enviada com sucesso!");
+    } catch (error: any) {
+      console.error("Erro ao enviar denúncia:", error);
+      // O erro será mostrado no modal via Redux state
+    }
   };
 
   const scrollToTop = () => {
@@ -141,6 +184,7 @@ export default function PublishedProjects() {
             key={project.id}
             project={project}
             onViewDetails={() => handleViewDetails(project.id)}
+            onReport={() => handleOpenReportModal(project.id)}
           />
         ))}
       </Stack>
@@ -249,6 +293,15 @@ export default function PublishedProjects() {
             )}
           </Box>
         </Stack>
+
+        {/* Modal de Denúncia */}
+        <ReportModal
+          open={reportModalOpen}
+          onClose={handleCloseReportModal}
+          onSubmit={handleReportSubmit}
+          isSubmitting={isSubmitting}
+          error={complaintError}
+        />
       </Box>
     </DashboardLayout>
   );

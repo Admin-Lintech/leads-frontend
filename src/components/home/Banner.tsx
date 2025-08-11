@@ -1,4 +1,3 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
 import { DashboardRoutes } from "../../router/dashboardRoutes";
 import styles from "./Banner.module.css";
@@ -31,7 +30,9 @@ export default function Banner() {
           </p>
           <div className={styles.actions}>
             <button onClick={handleCreateProject}>Publicar projeto</button>
-            <button onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}>Encontrar serviços</button>
+            <button onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}>
+              Encontrar serviços
+            </button>
           </div>
         </div>
       </div>
