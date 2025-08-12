@@ -89,6 +89,7 @@ export default function CreateProject() {
       phone: "", // Pré-preenchido como no design
       serviceType: undefined,
       files: [],
+      experiencie: "all", // Definir "Todos" como padrão
     },
   });
 
@@ -594,6 +595,146 @@ export default function CreateProject() {
                     />
                   </Grid>
                 </Grid>
+              </Box>
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} />{" "}
+              {/* Seção 4.5: Nível de Experiência */}
+              <Box sx={{ mb: 3 }}>
+                <SectionTitle>Qual o nível de experiência exigido?</SectionTitle>
+                <Controller
+                  name="experiencie"
+                  control={control}
+                  render={({ field }) => (
+                    <RadioGroup
+                      {...field}
+                      sx={{
+                        flexDirection: "column",
+                        gap: 1,
+                        mt: 2,
+                      }}
+                    >
+                      <FormControlLabel
+                        value="assistant"
+                        control={<Radio />}
+                        label={
+                          <Box>
+                            <Typography sx={{ fontWeight: 600, color: "#001A3D" }}>
+                              Assistente
+                            </Typography>
+                            <Typography variant="body2" sx={{ color: "#666" }}>
+                              Profissionais em início de carreira ou estagiários
+                            </Typography>
+                          </Box>
+                        }
+                        sx={{
+                          border: "1px solid #E1E5E9",
+                          borderRadius: "8px",
+                          margin: "4px 0",
+                          padding: "12px",
+                          "&:hover": {
+                            backgroundColor: "#F8FAFC",
+                          },
+                        }}
+                      />
+                      <FormControlLabel
+                        value="junior"
+                        control={<Radio />}
+                        label={
+                          <Box>
+                            <Typography sx={{ fontWeight: 600, color: "#001A3D" }}>
+                              Júnior
+                            </Typography>
+                            <Typography variant="body2" sx={{ color: "#666" }}>
+                              Até 2 anos de experiência
+                            </Typography>
+                          </Box>
+                        }
+                        sx={{
+                          border: "1px solid #E1E5E9",
+                          borderRadius: "8px",
+                          margin: "4px 0",
+                          padding: "12px",
+                          "&:hover": {
+                            backgroundColor: "#F8FAFC",
+                          },
+                        }}
+                      />
+                      <FormControlLabel
+                        value="mid"
+                        control={<Radio />}
+                        label={
+                          <Box>
+                            <Typography sx={{ fontWeight: 600, color: "#001A3D" }}>
+                              Pleno
+                            </Typography>
+                            <Typography variant="body2" sx={{ color: "#666" }}>
+                              Entre 3 e 5 anos de experiência
+                            </Typography>
+                          </Box>
+                        }
+                        sx={{
+                          border: "1px solid #E1E5E9",
+                          borderRadius: "8px",
+                          margin: "4px 0",
+                          padding: "12px",
+                          "&:hover": {
+                            backgroundColor: "#F8FAFC",
+                          },
+                        }}
+                      />
+                      <FormControlLabel
+                        value="senior"
+                        control={<Radio />}
+                        label={
+                          <Box>
+                            <Typography sx={{ fontWeight: 600, color: "#001A3D" }}>
+                              Sênior
+                            </Typography>
+                            <Typography variant="body2" sx={{ color: "#666" }}>
+                              Mais de 5 anos de experiência
+                            </Typography>
+                          </Box>
+                        }
+                        sx={{
+                          border: "1px solid #E1E5E9",
+                          borderRadius: "8px",
+                          margin: "4px 0",
+                          padding: "12px",
+                          "&:hover": {
+                            backgroundColor: "#F8FAFC",
+                          },
+                        }}
+                      />
+                      <FormControlLabel
+                        value="all"
+                        control={<Radio />}
+                        label={
+                          <Box>
+                            <Typography sx={{ fontWeight: 600, color: "#001A3D" }}>
+                              Todos
+                            </Typography>
+                            <Typography variant="body2" sx={{ color: "#666" }}>
+                              Qualquer nível de experiência
+                            </Typography>
+                          </Box>
+                        }
+                        sx={{
+                          border: "1px solid #E1E5E9",
+                          borderRadius: "8px",
+                          margin: "4px 0",
+                          padding: "12px",
+                          "&:hover": {
+                            backgroundColor: "#F8FAFC",
+                          },
+                        }}
+                      />
+                    </RadioGroup>
+                  )}
+                />
+                {errors.experiencie && (
+                  <Typography color="error" variant="body2" sx={{ mt: 1 }}>
+                    {errors.experiencie.message}
+                  </Typography>
+                )}
               </Box>
               <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} />{" "}
               {/* Reduzido de my: 5 para my: 3 */}

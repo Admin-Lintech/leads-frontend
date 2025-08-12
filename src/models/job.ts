@@ -18,4 +18,5 @@ export interface Job {
   freelancer_type_id: number;
   freelancer_type: FreelancerType;
   selected_skills: Skill[];
+  experiencie: "assistant" | "junior" | "mid" | "senior" | "all";
 }
