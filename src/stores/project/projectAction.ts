@@ -6,6 +6,7 @@ import type { Job } from "@/models/job";
 import { getStateAbbreviation } from "@/utils/states";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { showToast } from "../toast";
+import type { PaginationResponse } from "@/interfaces/shared/response-types";
 
 /**
  * Busca a lista paginada de jobs/projetos
@@ -72,25 +73,7 @@ export const getJobs = createAsyncThunk(
 );
 
 // Interface para a resposta paginada da listagem de jobs
-export interface JobsListResponse {
-  current_page: number;
-  data: Job[];
-  first_page_url: string;
-  from: number;
-  last_page: number;
-  last_page_url: string;
-  links: Array<{
-    url: string | null;
-    label: string;
-    active: boolean;
-  }>;
-  next_page_url: string | null;
-  path: string;
-  per_page: number;
-  prev_page_url: string | null;
-  to: number;
-  total: number;
-}
+export interface JobsListResponse extends PaginationResponse<Job> {}
 
 // Parâmetros para busca de jobs
 export interface JobsListParams {
@@ -214,25 +197,7 @@ export const getPublishedProjects = createAsyncThunk(
 );
 
 // Interface para a resposta da API de jobs do usuário (padrão Laravel)
-export interface MyJobsResponse {
-  current_page: number;
-  data: Job[];
-  first_page_url: string;
-  from: number;
-  last_page: number;
-  last_page_url: string;
-  links: Array<{
-    url: string | null;
-    label: string;
-    active: boolean;
-  }>;
-  next_page_url: string | null;
-  path: string;
-  per_page: number;
-  prev_page_url: string | null;
-  to: number;
-  total: number;
-}
+export interface MyJobsResponse extends PaginationResponse<Job> {}
 
 export const getMyJobs = createAsyncThunk(
   "projects/getMyJobs",
@@ -273,25 +238,7 @@ export const getMyJobsPaginated = createAsyncThunk(
 );
 
 // Interface para a resposta da API de conexões do usuário (padrão Laravel)
-export interface MyConnectionsResponse {
-  current_page: number;
-  data: Job[];
-  first_page_url: string;
-  from: number;
-  last_page: number;
-  last_page_url: string;
-  links: Array<{
-    url: string | null;
-    label: string;
-    active: boolean;
-  }>;
-  next_page_url: string | null;
-  path: string;
-  per_page: number;
-  prev_page_url: string | null;
-  to: number;
-  total: number;
-}
+export interface MyConnectionsResponse extends PaginationResponse<Job> {}
 
 // Action para buscar as conexões do usuário
 export const getMyConnections = createAsyncThunk(
