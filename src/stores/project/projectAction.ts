@@ -215,20 +215,20 @@ export const getMyJobs = createAsyncThunk(
 // Action adaptada para usePagination
 export const getMyJobsPaginated = createAsyncThunk(
   "projects/getMyJobsPaginated",
-  async (props: PaginationFetchProps, { rejectWithValue, dispatch }) => {
+  async (props: PaginationFetchProps, { rejectWithValue }) => {
     try {
-      const response = await dispatch(
-        getMyJobs({
-          page: props.page,
-          per_page: props.limit,
-          sort_by: props.filters?.sort_by || "created_at",
-          order_by: props.filters?.order_by || "desc",
-        })
-      ).unwrap();
+      const params = {
+        page: props.page,
+        per_page: props.limit,
+        sort_by: props.filters?.sort_by || "created_at",
+        order_by: props.filters?.order_by || "desc",
+      };
+
+      const response = await apiClient.get<MyJobsResponse>("/user/jobs", { params });
 
       return {
-        data: response.data,
-        total: response.total,
+        data: response.data.data,
+        total: response.data.total,
       } as PaginationFetchResponse;
     } catch (error: any) {
       console.error("Erro ao buscar meus projetos paginados:", error);
@@ -257,20 +257,20 @@ export const getMyConnections = createAsyncThunk(
 // Action adaptada para usePagination
 export const getMyConnectionsPaginated = createAsyncThunk(
   "projects/getMyConnectionsPaginated",
-  async (props: PaginationFetchProps, { rejectWithValue, dispatch }) => {
+  async (props: PaginationFetchProps, { rejectWithValue }) => {
     try {
-      const response = await dispatch(
-        getMyConnections({
-          page: props.page,
-          per_page: props.limit,
-          sort_by: props.filters?.sort_by || "connected_at",
-          order_by: props.filters?.order_by || "desc",
-        })
-      ).unwrap();
+      const params = {
+        page: props.page,
+        per_page: props.limit,
+        sort_by: props.filters?.sort_by || "connected_at",
+        order_by: props.filters?.order_by || "desc",
+      };
+
+      const response = await apiClient.get<MyConnectionsResponse>("/user/connections/my-connections", { params });
 
       return {
-        data: response.data,
-        total: response.total,
+        data: response.data.data,
+        total: response.data.total,
       } as PaginationFetchResponse;
     } catch (error: any) {
       console.error("Erro ao buscar minhas conexões paginadas:", error);
