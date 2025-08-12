@@ -25,6 +25,7 @@ import { getMyJobsPaginated } from "@/stores/project/projectAction";
 import type { Job } from "@/models/job";
 import CustomPagination from "@/components/common/CustomPagination";
 import { formatBudget } from "@/utils/budget";
+import { formatDate } from "@/utils/dateFormat";
 
 export default function MyProjects() {
   const navigate = useNavigate();
@@ -145,20 +146,6 @@ export default function MyProjects() {
 
   const handleGoBack = () => {
     navigate(-1);
-  };
-
-  // Função para formatar data
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date
-      .toLocaleDateString("pt-BR", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-      .replace(",", " às");
   };
 
   // Função para obter as tags do projeto

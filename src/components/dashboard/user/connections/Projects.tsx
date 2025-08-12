@@ -22,6 +22,7 @@ import type { Job } from "@/models/job";
 import CustomPagination from "@/components/common/CustomPagination";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { formatBudget } from "@/utils/budget";
+import { formatConnectionDate } from "@/utils/dateFormat";
 
 export default function Projects() {
   const navigate = useNavigate();
@@ -129,21 +130,6 @@ export default function Projects() {
   const handleViewProject = (projectId: string) => {
     navigate(DashboardRoutes.PROJECT_DETAILS.replace(":id", projectId));
   };
-
-  // Função para formatar data de conexão
-  const formatConnectionDate = (project: Job) => {
-    const dateField = (project as any).connected_at || project.created_at;
-    const date = new Date(dateField);
-    return date
-      .toLocaleDateString("pt-BR", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-      .replace(",", " às");
-  }; 
 
   // Função para obter as tags do projeto
   const getProjectTags = (project: Job) => {

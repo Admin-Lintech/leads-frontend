@@ -1,8 +1,9 @@
-import dayjs from 'dayjs';
-import 'dayjs/locale/pt-br';
+import type { Job } from "@/models/job";
+import dayjs from "dayjs";
+import "dayjs/locale/pt-br";
 
 // Configurar dayjs para português brasileiro
-dayjs.locale('pt-br');
+dayjs.locale("pt-br");
 
 /**
  * Formata uma data para o padrão brasileiro com horário
@@ -10,7 +11,7 @@ dayjs.locale('pt-br');
  * @returns String formatada: "Postado em DD/MM/YYYY às HH:mm"
  */
 export const formatDate = (dateString: string): string => {
-  return `Postado em ${dayjs(dateString).format('DD/MM/YYYY [às] HH:mm')}`;
+  return `Postado em ${dayjs(dateString).format("DD/MM/YYYY [às] HH:mm")}`;
 };
 
 /**
@@ -19,7 +20,7 @@ export const formatDate = (dateString: string): string => {
  * @returns String formatada: "DD/MM/YYYY às HH:mm"
  */
 export const formatDateOnly = (dateString: string): string => {
-  return dayjs(dateString).format('DD/MM/YYYY [às] HH:mm');
+  return dayjs(dateString).format("DD/MM/YYYY [às] HH:mm");
 };
 
 /**
@@ -27,5 +28,11 @@ export const formatDateOnly = (dateString: string): string => {
  * @returns String formatada: "Postado em DD/MM/YYYY às HH:mm"
  */
 export const formatCurrentDate = (): string => {
-  return `Postado em ${dayjs().format('DD/MM/YYYY [às] HH:mm')}`;
+  return `Postado em ${dayjs().format("DD/MM/YYYY [às] HH:mm")}`;
+};
+
+export const formatConnectionDate = (project: Job) => {
+  const dateField = (project as any).connected_at || project.created_at;
+  const date = dayjs(dateField).locale("pt-br");
+  return date.format("DD/MM/YYYY [às] HH:mm");
 };
