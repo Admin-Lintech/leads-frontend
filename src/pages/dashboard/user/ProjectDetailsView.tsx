@@ -51,6 +51,14 @@ const deadlineMap = {
   have_flexibility: "Tenho flexibilidade",
 };
 
+const experienceMap = {
+  assistant: "Assistente",
+  junior: "Júnior",
+  mid: "Pleno",
+  senior: "Sênior",
+  all: "Todos",
+};
+
 export default function ProjectDetailsView() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -199,6 +207,18 @@ export default function ProjectDetailsView() {
                   </InfoLabel>
                   <InfoValue>
                     {deadlineMap[job.deadline as keyof typeof deadlineMap] || "A combinar"}
+                  </InfoValue>
+                </InfoRow>
+                <InfoRow>
+                  <InfoLabel
+                    style={{
+                      color: "#000",
+                    }}
+                  >
+                    Nível de experiência:
+                  </InfoLabel>
+                  <InfoValue>
+                    {experienceMap[job.experiencie as keyof typeof experienceMap] || "Não informado"}
                   </InfoValue>
                 </InfoRow>
                 <InfoRow>
