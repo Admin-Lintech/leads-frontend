@@ -1,5 +1,5 @@
 import { Box, Typography, Stack, CircularProgress, Alert, Button } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
@@ -18,6 +18,7 @@ import { createComplaint, mapReportModalDataToComplaintData, clearError } from "
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const { isSubmitting, error: complaintError } = useAppSelector((state) => state.complaint);
@@ -43,8 +44,18 @@ export default function PublishedProjects() {
   });
 
   useEffect(() => {
-    updateFilters({});
-  }, []);
+    // Verificar se há keywords vindas da busca do header
+    const searchKeywords = location.state?.searchKeywords;
+    if (searchKeywords) {
+      // Aplicar os filtros com as keywords da busca
+      updateFilters({ keywords: searchKeywords });
+      // Limpar o state da navegação para evitar aplicar novamente
+      window.history.replaceState({}, document.title);
+    } else {
+      // Inicializar filtros vazios apenas se não há busca
+      updateFilters({});
+    }
+  }, [location.state, updateFilters]);
 
   const handleSortChange = (
     newSortBy: IProjectFilters["sortBy"],

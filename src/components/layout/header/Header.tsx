@@ -13,7 +13,11 @@ import {
   Tabs,
   Tab,
   Paper,
-  Grid,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+  Divider,
 } from "@mui/material";
 import {
   Search,
@@ -28,12 +32,16 @@ import {
   AccountCircle,
   PersonRemove,
   ReportProblem,
+  Person,
+  Logout,
 } from "@mui/icons-material";
 import logo from "@/assets/imgs/logo.svg";
 import { AuthRoutes } from "@/router/authRoutes";
 import { useAppDispatch, useAppSelector } from "@/stores";
-import { setActiveTab, HEADER_TABS, type HeaderTab } from "@/stores/layout/header";
+import { HEADER_TABS } from "@/stores/layout/header";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
+import { logout } from "@/stores/auth/authSlice";
+import { useState } from "react";
 
 interface HeaderProps {
   isLoggedIn: boolean;
@@ -47,6 +55,47 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const isSmallMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
+  // Estados para controlar o dropdown do perfil e busca
+  const [profileMenuAnchor, setProfileMenuAnchor] = useState<null | HTMLElement>(null);
+  const [searchValue, setSearchValue] = useState("");
+
+  // Handlers para o dropdown do perfil
+  const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setProfileMenuAnchor(event.currentTarget);
+  };
+
+  const handleProfileMenuClose = () => {
+    setProfileMenuAnchor(null);
+  };
+
+  const handleGoToProfile = () => {
+    navigate(DashboardRoutes.PROFILE);
+    handleProfileMenuClose();
+  };
+
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate(AuthRoutes.LOGIN);
+    handleProfileMenuClose();
+  };
+
+  // Handler para a busca
+  const handleSearchSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (searchValue.trim()) {
+      // Navegar para a página de projetos publicados com a busca
+      navigate(DashboardRoutes.PUBLISHED_PROJECTS, {
+        state: { searchKeywords: searchValue.trim() }
+      });
+    }
+  };
+
+  const handleSearchKeyPress = (event: React.KeyboardEvent) => {
+    if (event.key === 'Enter') {
+      handleSearchSubmit(event);
+    }
+  };
 
   return (
     <AppBar
@@ -85,6 +134,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
         {!isSmallMobile && (
           <Paper
             component="form"
+            onSubmit={handleSearchSubmit}
             sx={{
               display: "flex",
               alignItems: "center",
@@ -100,7 +150,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
             elevation={0}
           >
             <IconButton
-              type="button"
+              type="submit"
               sx={{
                 p: "10px",
                 color: "var(--layout-base-color)",
@@ -123,6 +173,9 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
               }}
               placeholder="Qual serviço você procura?"
               inputProps={{ "aria-label": "search services" }}
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              onKeyPress={handleSearchKeyPress}
             />
           </Paper>
         )}
@@ -228,6 +281,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                   <Warning />
                 </IconButton>
                 <IconButton
+                  onClick={handleProfileMenuOpen}
                   sx={{
                     background: "var(--layout-gradient-primary)",
                     color: "#fff",
@@ -247,6 +301,61 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
           )}
         </Stack>
       </Toolbar>
+
+      {/* Dropdown Menu do Perfil */}
+      <Menu
+        anchorEl={profileMenuAnchor}
+        open={Boolean(profileMenuAnchor)}
+        onClose={handleProfileMenuClose}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'right',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'right',
+        }}
+        sx={{
+          '& .MuiPaper-root': {
+            backgroundColor: '#FCFDFF',
+            border: '1px solid #B0C7E6',
+            borderRadius: '12px',
+            boxShadow: '0px 4px 12px rgba(0, 74, 173, 0.15)',
+            minWidth: 200,
+            mt: 1,
+          },
+        }}
+      >
+        <MenuItem onClick={handleGoToProfile}>
+          <ListItemIcon>
+            <Person fontSize="small" sx={{ color: '#004AAD' }} />
+          </ListItemIcon>
+          <ListItemText 
+            primary="Meu Perfil" 
+            sx={{ 
+              '& .MuiTypography-root': { 
+                color: '#004AAD',
+                fontWeight: 400 
+              } 
+            }} 
+          />
+        </MenuItem>
+        <Divider />
+        <MenuItem onClick={handleLogout}>
+          <ListItemIcon>
+            <Logout fontSize="small" sx={{ color: '#dc3545' }} />
+          </ListItemIcon>
+          <ListItemText 
+            primary="Logout" 
+            sx={{ 
+              '& .MuiTypography-root': { 
+                color: '#dc3545',
+                fontWeight: 400 
+              } 
+            }} 
+          />
+        </MenuItem>
+      </Menu>
 
       {/* Navigation Tabs for Logged In Users */}
       {isLoggedIn && (
