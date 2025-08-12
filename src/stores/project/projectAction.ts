@@ -6,6 +6,7 @@ import type { Job } from "@/models/job";
 import { getStateAbbreviation } from "@/utils/states";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { showToast } from "../toast";
+import { Experience } from "@/interfaces/user/projects/types";
 
 /**
  * Busca a lista paginada de jobs/projetos
@@ -124,7 +125,7 @@ export interface CreateJobRequest {
   freelancer_type_id: number;
   skills: number[];
   files: File[];
-  experiencie: "assistant" | "junior" | "mid" | "senior" | "all";
+  experiencie: Experience;
   is_digital: boolean;
   contact_email: string;
   contact_phone: string;
@@ -140,7 +141,7 @@ export interface CreateJobResponse {
   freelancer_type_id: number;
   skills: number[];
   files: File[];
-  experiencie: "assistant" | "junior" | "mid" | "senior" | "all";
+  experiencie: Experience;
 }
 
 export const createJob = createAsyncThunk<CreateJobResponse, CreateJobRequest>(
@@ -263,7 +264,7 @@ export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
     freelancer_type_id: formData.freelancerTypeId || 1,
     budget: formData.budget || 0, // Budget é obrigatório no backend
     skills: formData.skills || [], // Skills são obrigatórias (min: 2) no backend
-    experiencie: formData.experiencie || "all", // Experiência é obrigatória no backend
+    experiencie: formData.experiencie || Experience.ALL, // Experiência é obrigatória no backend
     files: formData.files || [], // Files são opcionais
   };
 };
