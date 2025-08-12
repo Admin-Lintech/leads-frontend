@@ -51,3 +51,19 @@ export const fetchUser = createAsyncThunk(
     }
   }
 );
+
+export const deleteAccount = createAsyncThunk(
+  "auth/deleteAccount",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.delete("/users");
+      
+      // Remove token do localStorage após deletar a conta
+      localStorage.removeItem("token");
+      
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao deletar conta");
+    }
+  }
+);
