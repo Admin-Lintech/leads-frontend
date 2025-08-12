@@ -38,6 +38,7 @@ import {
 } from "@/components/projects/styles";
 import { getFreelancerTypes, getJobById } from "@/stores/project/projectAction";
 import { useAppDispatch, useAppSelector } from "@/stores";
+import { formatBudget } from "@/utils/budget";
 
 // Mapear valores para exibição
 const deadlineMap = {
@@ -88,15 +89,6 @@ export default function ProjectDetailsView() {
 
     loadData();
   }, [id]);
-
-  // Função para formatar o orçamento
-  const formatBudget = (budget: string | number) => {
-    const numericBudget = typeof budget === "string" ? parseFloat(budget) : budget;
-    return numericBudget.toLocaleString("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    });
-  };
 
   // Função para obter o nome do tipo de freelancer
   const getTypeName = (typeId: number) => {

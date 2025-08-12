@@ -25,6 +25,7 @@ import {
 } from "./styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { createJob, mapFormDataToJobData } from "@/stores/project/projectAction";
+import { formatBudget } from "@/utils/budget";
 
 // Styled Components
 
@@ -64,15 +65,6 @@ export default function ProjectPreview({
         (skillId: number) => freelancerType.skills.find((skill: any) => skill.id === skillId)?.name
       )
       .filter(Boolean) as string[];
-  };
-
-  // Função para formatar o orçamento
-  const formatBudget = () => {
-    if (!formData.budget) return "A combinar";
-    return formData.budget.toLocaleString("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    });
   };
 
   const handlePublishProject = async () => {
@@ -181,7 +173,7 @@ export default function ProjectPreview({
 
                 <InfoRow>
                   <InfoLabel>Orçamento:</InfoLabel>
-                  <InfoValue>{formatBudget()}</InfoValue>
+                  <InfoValue>{formatBudget(formData.budget)}</InfoValue>
                 </InfoRow>
 
                 <InfoRow>

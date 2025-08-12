@@ -24,6 +24,7 @@ import { useHeaderTabs } from "@/hooks/useHeaderTabs";
 import { getMyJobsPaginated } from "@/stores/project/projectAction";
 import type { Job } from "@/models/job";
 import CustomPagination from "@/components/common/CustomPagination";
+import { formatBudget } from "@/utils/budget";
 
 export default function MyProjects() {
   const navigate = useNavigate();
@@ -158,15 +159,6 @@ export default function MyProjects() {
         minute: "2-digit",
       })
       .replace(",", " às");
-  };
-
-  // Função para formatar orçamento
-  const formatBudget = (budget: string | number) => {
-    const numericBudget = typeof budget === "string" ? parseFloat(budget) : budget;
-    return new Intl.NumberFormat("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    }).format(numericBudget);
   };
 
   // Função para obter as tags do projeto
