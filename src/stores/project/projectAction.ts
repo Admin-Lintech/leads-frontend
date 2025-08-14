@@ -6,6 +6,7 @@ import type { Job } from "@/models/job";
 import { getStateAbbreviation } from "@/utils/states";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { showToast } from "../toast";
+import { Experience } from "@/interfaces/user/projects/types";
 
 /**
  * Busca a lista paginada de jobs/projetos
@@ -56,6 +57,15 @@ export const getJobs = createAsyncThunk(
       // Se tem ambos remoto e presencial, não filtrar por is_digital
     }
 
+    // Nível de experiência
+    if (filters && filters.experienceLevels && filters.experienceLevels.length > 0) {
+      // Se não for "all" (todos), usar o primeiro selecionado
+      const firstLevel = filters.experienceLevels[0];
+      if (firstLevel !== "all") {
+        params.experiencie = firstLevel;
+      }
+    }
+
     const per_page = 10;
     const page = 1;
 
@@ -104,6 +114,7 @@ export interface JobsListParams {
   skills?: number[];
   is_digital?: boolean;
   title?: string;
+  experiencie?: string;
 }
 
 export interface CreateJobRequest {
@@ -114,6 +125,11 @@ export interface CreateJobRequest {
   freelancer_type_id: number;
   skills: number[];
   files: File[];
+  experiencie: Experience;
+  is_digital: boolean;
+  contact_email: string;
+  contact_phone: string;
+  contact_name: string;
 }
 
 export interface CreateJobResponse {
@@ -125,11 +141,12 @@ export interface CreateJobResponse {
   freelancer_type_id: number;
   skills: number[];
   files: File[];
+  experiencie: Experience;
 }
 
 export const createJob = createAsyncThunk<CreateJobResponse, CreateJobRequest>(
   "projects/createJob",
-  async (jobData, { rejectWithValue, dispatch }) => {
+  async (jobData, { dispatch }) => {
     try {
       console.log("Enviando dados para API:", jobData);
       const response = await apiClient.post<CreateJobResponse>("/user/jobs", jobData);
@@ -239,7 +256,7 @@ export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
   return {
     title: formData.title || "",
     description: formData.description || "",
-    deadline: (deadlineMap[formData.deadline] as unknown as DeadlineOption) || "have_flexibility",
+    deadline: deadlineMap[formData.deadline] || "have_flexibility",
     is_digital: Boolean(formData.serviceType === "remote"),
     contact_email: formData.email || "",
     contact_phone: formData.phone || "",
@@ -247,5 +264,7 @@ export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
     freelancer_type_id: formData.freelancerTypeId || 1,
     budget: formData.budget || 0, // Budget é obrigatório no backend
     skills: formData.skills || [], // Skills são obrigatórias (min: 2) no backend
+    experiencie: formData.experiencie || Experience.ALL, // Experiência é obrigatória no backend
+    files: formData.files || [], // Files são opcionais
   };
 };

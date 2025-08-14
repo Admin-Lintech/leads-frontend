@@ -36,6 +36,14 @@ const deadlineMap = {
   flexible: "Tenho flexibilidade",
 };
 
+const experienceMap = {
+  assistant: "Assistente",
+  junior: "Júnior",
+  mid: "Pleno",
+  senior: "Sênior",
+  all: "Todos",
+};
+
 interface ProjectPreviewProps {
   onEdit: () => void;
   formData: any;
@@ -189,6 +197,15 @@ export default function ProjectPreview({
                   <InfoValue>
                     {formData.deadline
                       ? deadlineMap[formData.deadline as keyof typeof deadlineMap]
+                      : "Não informado"}
+                  </InfoValue>
+                </InfoRow>
+
+                <InfoRow>
+                  <InfoLabel>Nível de experiência:</InfoLabel>
+                  <InfoValue>
+                    {formData.experiencie
+                      ? experienceMap[formData.experiencie as keyof typeof experienceMap]
                       : "Não informado"}
                   </InfoValue>
                 </InfoRow>

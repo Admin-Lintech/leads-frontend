@@ -1,3 +1,4 @@
+import type { Experience } from "@/interfaces/user/projects/types";
 import type { FreelancerType } from "./freelancerType";
 import type { Skill } from "./skill";
 
@@ -18,4 +19,5 @@ export interface Job {
   freelancer_type_id: number;
   freelancer_type: FreelancerType;
   selected_skills: Skill[];
+  experiencie: Experience
 }

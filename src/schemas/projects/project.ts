@@ -11,6 +11,9 @@ export const createProjectSchema = z.object({
   budget: z.number().min(0.01, "Orçamento é obrigatório e deve ser maior que zero"),
   fullName: z.string().min(1, "Nome completo é obrigatório").max(255, "Nome muito longo"),
   email: z.string().email("Email inválido").max(255, "Email muito longo"),
+  experiencie: z.enum(["assistant", "junior", "mid", "senior", "all"], {
+    required_error: "Selecione o nível de experiência",
+  }),
   phone: z.string().min(1, "Telefone é obrigatório").max(20, "Telefone muito longo"),
   serviceType: z.enum(["local", "remote"], {
     required_error: "Selecione o tipo de serviço",
