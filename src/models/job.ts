@@ -1,3 +1,4 @@
+import type { Experience } from "@/interfaces/user/projects/types";
 import type { FreelancerType } from "./freelancerType";
 import type { Skill } from "./skill";
 import type User from "./user";
@@ -22,4 +23,5 @@ export interface Job {
   user?: Pick<User, 'id' | 'name' | 'state'>;
   // campo calculado nas querys do backend
   hasReporter?: number | boolean;
+  experiencie: Experience
 }
