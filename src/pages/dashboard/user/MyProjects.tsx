@@ -26,6 +26,10 @@ import type { Job } from "@/models/job";
 import CustomPagination from "@/components/common/CustomPagination";
 import { formatBudget } from "@/utils/budget";
 import { formatDate } from "@/utils/dateFormat";
+import ReportModal from "@/components/common/ReportModal";
+import { useAppDispatch, useAppSelector } from "@/stores";
+import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
+import { showToast } from "@/stores/toast";
 
 export default function MyProjects() {
   const navigate = useNavigate();
@@ -48,6 +52,11 @@ export default function MyProjects() {
     fetchData: getMyJobsPaginated,
     limit: 10,
   });
+
+  const dispatch = useAppDispatch();
+  const { isSubmitting, error: complaintError } = useAppSelector((s) => s.complaint);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
 
   useEffect(() => {
     goToProjects();
@@ -136,8 +145,28 @@ export default function MyProjects() {
   };
 
   const handleReportProject = (projectId: string) => {
-    // TODO: Implementar reporte de projeto
-    console.log("Reportar projeto:", projectId);
+    setSelectedProjectId(Number(projectId));
+    setReportModalOpen(true);
+    dispatch(clearError());
+  };
+
+  const handleCloseReportModal = () => {
+    setReportModalOpen(false);
+    setSelectedProjectId(null);
+    dispatch(clearError());
+  };
+
+  const handleReportSubmit = async (reportData: any) => {
+    if (!selectedProjectId) return;
+    const complaintData = mapReportModalDataToComplaintData(reportData);
+    try {
+      await dispatch(createComplaint({ jobPostId: selectedProjectId, complaintData })).unwrap();
+      setReportModalOpen(false);
+      setSelectedProjectId(null);
+      dispatch(showToast({ message: "Denúncia enviada com sucesso!", severity: "success" }));
+    } catch (err) {
+      dispatch(showToast({ message: "Erro ao enviar denúncia", severity: "error" }));
+    }
   };
 
   const handleViewProject = (projectId: string) => {
@@ -374,9 +403,19 @@ export default function MyProjects() {
                             </IconButton>
                             <IconButton
                               size="small"
-                              onClick={() => handleReportProject(project.id.toString())}
-                              sx={{ color: "#F44336" }}
-                              title="Reportar"
+                              onClick={() => {
+                                if (!project.hasReporter)
+                                  handleReportProject(project.id.toString());
+                              }}
+                              sx={{
+                                color: project.hasReporter ? "rgba(244,67,54,0.6)" : "#F44336",
+                              }}
+                              title={
+                                project.hasReporter
+                                  ? "Você já fez uma denúncia para este projeto"
+                                  : "Reportar"
+                              }
+                              disabled={Boolean(project.hasReporter)}
                             >
                               <Warning />
                             </IconButton>
@@ -552,6 +591,13 @@ export default function MyProjects() {
           </Box>
         )}
       </Box>
+      <ReportModal
+        open={reportModalOpen}
+        onClose={handleCloseReportModal}
+        onSubmit={handleReportSubmit}
+        isSubmitting={isSubmitting}
+        error={complaintError}
+      />
     </DashboardLayout>
   );
 }

@@ -23,8 +23,12 @@ import CustomPagination from "@/components/common/CustomPagination";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { formatBudget } from "@/utils/budget";
 import { formatConnectionDate } from "@/utils/dateFormat";
+import ReportModal from "@/components/common/ReportModal";
+import { useAppDispatch, useAppSelector } from "@/stores";
+import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
+import { showToast } from "@/stores/toast";
 
 export default function Projects() {
   const navigate = useNavigate();
@@ -47,6 +51,11 @@ export default function Projects() {
     fetchData: getMyConnectionsPaginated,
     limit: 10,
   });
+
+  const dispatch = useAppDispatch();
+  const { isSubmitting, error: complaintError } = useAppSelector((s) => s.complaint);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
   // Inicializar filtros e carregar conexões
   useEffect(() => {
@@ -122,8 +131,28 @@ export default function Projects() {
   };
 
   const handleReportProject = (projectId: string) => {
-    // TODO: Implementar reporte de projeto
-    console.log("Reportar projeto:", projectId);
+    setSelectedProjectId(projectId);
+    setReportModalOpen(true);
+    dispatch(clearError());
+  };
+
+  const handleCloseReportModal = () => {
+    setReportModalOpen(false);
+    setSelectedProjectId(null);
+    dispatch(clearError());
+  };
+
+  const handleReportSubmit = async (reportData: any) => {
+    if (!selectedProjectId) return;
+    const complaintData = mapReportModalDataToComplaintData(reportData);
+    try {
+      await dispatch(createComplaint({ jobPostId: Number(selectedProjectId), complaintData })).unwrap();
+      setReportModalOpen(false);
+      setSelectedProjectId(null);
+      dispatch(showToast({ message: "Denúncia enviada com sucesso!", severity: "success" }));
+    } catch (err) {
+      dispatch(showToast({ message: "Erro ao enviar denúncia", severity: "error" }));
+    }
   };
 
   const handleViewProject = (projectId: string) => {
@@ -332,9 +361,10 @@ export default function Projects() {
                           </IconButton>
                           <IconButton
                             size="small"
-                            onClick={() => handleReportProject(project.id.toString())}
-                            sx={{ color: "#F44336" }}
-                            title="Reportar"
+                            onClick={() => { if (!project.hasReporter) handleReportProject(project.id.toString()); }}
+                            sx={{ color: project.hasReporter ? "rgba(244,67,54,0.6)" : "#F44336" }}
+                            title={project.hasReporter ? "Você já fez uma denúncia para este projeto" : "Reportar"}
+                            disabled={Boolean(project.hasReporter)}
                           >
                             <Warning />
                           </IconButton>
@@ -575,6 +605,13 @@ export default function Projects() {
           />
         </Box>
       )}
+      <ReportModal
+        open={reportModalOpen}
+        onClose={handleCloseReportModal}
+        onSubmit={handleReportSubmit}
+        isSubmitting={isSubmitting}
+        error={complaintError}
+      />
     </Box>
   );
 }
