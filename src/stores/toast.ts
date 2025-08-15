@@ -1,8 +1,15 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
+export enum ToastSeverity {
+  Success = "success",
+  Error = "error",
+  Info = "info",
+  Warning = "warning",
+}
+
 export interface ToastState {
   message: string | null;
-  severity: "success" | "error" | "info" | "warning";
+  severity: ToastSeverity[keyof ToastSeverity];
   isOpen: boolean;
 }
 
@@ -17,14 +24,14 @@ const toastSlice = createSlice({
   initialState,
   reducers: {
     showToast: (
-      state,
+      state: ToastState,
       action: PayloadAction<{ message: string; severity?: ToastState["severity"] }>
     ) => {
       state.message = action.payload.message;
       state.severity = action.payload.severity || "success";
       state.isOpen = true;
     },
-    hideToast: (state) => {
+    hideToast: (state: ToastState) => {
       state.isOpen = false;
       state.message = null;
     },

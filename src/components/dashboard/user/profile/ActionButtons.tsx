@@ -8,11 +8,17 @@ import {
   DialogActions,
   Typography,
 } from "@mui/material";
-import { Save, Delete, Undo } from "@mui/icons-material";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAppDispatch } from "../../../../stores";
+import { deleteAccount } from "../../../../stores/auth/authActions";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 export default function ActionButtons() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
   const handleSave = () => {
     console.log("Saving changes...");
@@ -24,10 +30,19 @@ export default function ActionButtons() {
     // Implement discard logic here
   };
 
-  const handleDeleteAccount = () => {
-    console.log("Deleting account...");
-    setDeleteDialogOpen(false);
-    // Implement delete account logic here
+  const handleDeleteAccount = async () => {
+    try {
+      setIsDeleting(true);
+      await dispatch(deleteAccount()).unwrap();
+      
+      navigate('/');
+    } catch (error) {
+      console.error("Erro ao deletar conta:", error);
+      dispatch(showToast({ message: "Erro ao deletar conta", severity: ToastSeverity.Error }));
+    } finally {
+      setIsDeleting(false);
+      setDeleteDialogOpen(false);
+    }
   };
 
   return (
@@ -102,25 +117,27 @@ export default function ActionButtons() {
       >
         <DialogTitle>
           <Typography variant="h6" component="div">
-            Delete Account
+            Excluir Conta
           </Typography>
         </DialogTitle>
         <DialogContent>
           <Typography variant="body1">
-            Are you sure you want to delete your account? This action cannot be undone. All your
-            data will be permanently removed.
+            Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita. 
+            Todos os seus dados sensíveis serão removidos permanentemente.
           </Typography>
         </DialogContent>
         <DialogActions>
           <Button
             onClick={() => setDeleteDialogOpen(false)}
             sx={{ color: "var(--layout-base-color)" }}
+            disabled={isDeleting}
           >
-            Cancel
+            Cancelar
           </Button>
           <Button
             onClick={handleDeleteAccount}
             variant="contained"
+            disabled={isDeleting}
             sx={{
               bgcolor: "#dc3545",
               "&:hover": {
@@ -128,7 +145,7 @@ export default function ActionButtons() {
               },
             }}
           >
-            Delete Account
+            {isDeleting ? "Excluindo..." : "Excluir Conta"}
           </Button>
         </DialogActions>
       </Dialog>
