@@ -240,20 +240,6 @@ export const getMyJobsPaginated = createAsyncThunk(
 // Interface para a resposta da API de conexões do usuário (padrão Laravel)
 export interface MyConnectionsResponse extends PaginationResponse<Job> {}
 
-// Action para buscar as conexões do usuário
-export const getMyConnections = createAsyncThunk(
-  "projects/getMyConnections",
-  async (params: { page?: number; per_page?: number; sort_by?: string; order_by?: string } = {}, { rejectWithValue }) => {
-    try {
-      const response = await apiClient.get<MyConnectionsResponse>("/user/connections/my-connections", { params });
-      return response.data; // Retorna a resposta completa com paginação
-    } catch (error: any) {
-      console.error("Erro ao buscar minhas conexões:", error);
-      return rejectWithValue("Erro ao carregar conexões. Tente novamente.");
-    }
-  }
-);
-
 // Action adaptada para usePagination
 export const getMyConnectionsPaginated = createAsyncThunk(
   "projects/getMyConnectionsPaginated",
