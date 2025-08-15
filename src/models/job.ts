@@ -20,4 +20,6 @@ export interface Job {
   selected_skills: Skill[];
   connected_at?: string;
   user?: Pick<User, 'id' | 'name' | 'state'>;
+  // campo calculado nas querys do backend
+  hasReporter?: number | boolean;
 }
