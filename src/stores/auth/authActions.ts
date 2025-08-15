@@ -58,7 +58,6 @@ export const deleteAccount = createAsyncThunk(
     try {
       const response = await apiClient.delete("/users");
       
-      // Remove token do localStorage após deletar a conta
       localStorage.removeItem("token");
       
       return response.data;
