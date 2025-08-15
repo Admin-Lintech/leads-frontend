@@ -12,6 +12,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "../../../../stores";
 import { deleteAccount } from "../../../../stores/auth/authActions";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 export default function ActionButtons() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -34,11 +35,10 @@ export default function ActionButtons() {
       setIsDeleting(true);
       await dispatch(deleteAccount()).unwrap();
       
-      // Redirecionar para página inicial ou login após deletar conta
       navigate('/');
     } catch (error) {
       console.error("Erro ao deletar conta:", error);
-      // Aqui você pode adicionar um toast ou alert para mostrar o erro
+      dispatch(showToast({ message: "Erro ao deletar conta", severity: ToastSeverity.Error }));
     } finally {
       setIsDeleting(false);
       setDeleteDialogOpen(false);
