@@ -148,23 +148,20 @@ export default function MyProjects() {
     navigate(-1);
   };
 
-  // Função para obter as tags do projeto
   const getProjectTags = (project: Job) => {
     const tags = [];
 
-    // Adicionar tag de localização
     if (project.is_digital) {
       tags.push("Remoto");
     } else {
       tags.push("Presencial");
     }
 
-    // Adicionar tag da categoria
     if (project.freelancer_type?.name) {
       tags.push(project.freelancer_type.name);
     }
 
-    // Adicionar algumas skills principais (limitando a 3)
+    // skills principais (limitando a 3)
     if (project.selected_skills && project.selected_skills.length > 0) {
       const skillNames = project.selected_skills.slice(0, 2).map((skill: any) => skill.name);
       tags.push(...skillNames);
@@ -173,7 +170,6 @@ export default function MyProjects() {
     return tags;
   };
 
-  // Função para obter deadline formatado
   const getFormattedDeadline = (deadline: string) => {
     const deadlineMap: Record<string, string> = {
       very_quick: "O mais rápido possível",
@@ -196,7 +192,6 @@ export default function MyProjects() {
       >
         <Box sx={{ mb: 2 }}>
           {" "}
-          {/* Reduzido de mb: 4 para mb: 2 */}
           <Button
             variant="text"
             startIcon={<ArrowBack />}

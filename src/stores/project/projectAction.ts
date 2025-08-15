@@ -72,10 +72,8 @@ export const getJobs = createAsyncThunk(
   }
 );
 
-// Interface para a resposta paginada da listagem de jobs
 export interface JobsListResponse extends PaginationResponse<Job> {}
 
-// Parâmetros para busca de jobs
 export interface JobsListParams {
   per_page?: number;
   page?: number;
@@ -237,10 +235,8 @@ export const getMyJobsPaginated = createAsyncThunk(
   }
 );
 
-// Interface para a resposta da API de conexões do usuário (padrão Laravel)
 export interface MyConnectionsResponse extends PaginationResponse<Job> {}
 
-// Action adaptada para usePagination
 export const getMyConnectionsPaginated = createAsyncThunk(
   "projects/getMyConnectionsPaginated",
   async (props: PaginationFetchProps, { rejectWithValue }) => {
@@ -284,7 +280,6 @@ export interface DeadlineOption {
 }
 
 export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
-  // Mapear deadline do frontend para o formato esperado pelo backend
   const deadlineMap: Record<string, string> = {
     asap: "very_quick",
     "15-days": "next_fifteen_days",
@@ -301,8 +296,8 @@ export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
     contact_phone: formData.phone || "",
     contact_name: formData.fullName || "",
     freelancer_type_id: formData.freelancerTypeId || 1,
-    budget: formData.budget || 0, // Budget é obrigatório no backend
-    skills: formData.skills || [], // Skills são obrigatórias (min: 2) no backend
-    files: formData.files || [], // Files podem ser vazios
+    budget: formData.budget || 0,
+    skills: formData.skills || [],
+    files: formData.files || [],
   };
 };

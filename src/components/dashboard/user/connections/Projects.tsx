@@ -23,6 +23,8 @@ import CustomPagination from "@/components/common/CustomPagination";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { formatBudget } from "@/utils/budget";
 import { formatConnectionDate } from "@/utils/dateFormat";
+import dayjs from "dayjs";
+import "dayjs/locale/pt-br";
 
 export default function Projects() {
   const navigate = useNavigate();
@@ -73,11 +75,8 @@ export default function Projects() {
     projects.forEach((project) => {
       // Usar connected_at se disponível, senão created_at
       const dateField = (project as any).connected_at || project.created_at;
-      const date = new Date(dateField);
-      const monthKey = date.toLocaleDateString("pt-BR", {
-        year: "numeric",
-        month: "long",
-      });
+      const date = dayjs(dateField).locale("pt-br");
+      const monthKey = date.format("MMMM [de] YYYY");
 
       if (!grouped[monthKey]) {
         grouped[monthKey] = [];
