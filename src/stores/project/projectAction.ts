@@ -223,7 +223,6 @@ export const getMyJobs = createAsyncThunk(
   }
 );
 
-// Action adaptada para usePagination
 export const getMyJobsPaginated = createAsyncThunk(
   "projects/getMyJobsPaginated",
   async (props: PaginationFetchProps, { rejectWithValue }) => {

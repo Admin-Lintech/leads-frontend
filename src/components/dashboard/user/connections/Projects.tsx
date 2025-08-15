@@ -82,7 +82,6 @@ export default function Projects() {
     const grouped: { [key: string]: Job[] } = {};
 
     projects.forEach((project) => {
-      // Usar connected_at se disponível, senão created_at
       const dateField = (project as any).connected_at || project.created_at;
       const date = dayjs(dateField).locale("pt-br");
       const monthKey = date.format("MMMM [de] YYYY");
@@ -159,7 +158,6 @@ export default function Projects() {
     navigate(DashboardRoutes.PROJECT_DETAILS.replace(":id", projectId));
   };
 
-  // Função para obter as tags do projeto
   const getProjectTags = (project: Job) => {
     const tags = [];
 
@@ -184,7 +182,6 @@ export default function Projects() {
     return tags;
   };
 
-  // Função para obter deadline formatado
   const getFormattedDeadline = (deadline: string) => {
     const deadlineMap: Record<string, string> = {
       very_quick: "O mais rápido possível",
