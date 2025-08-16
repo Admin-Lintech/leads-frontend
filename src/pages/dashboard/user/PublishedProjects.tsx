@@ -1,6 +1,6 @@
 import { Box, Typography, Stack, CircularProgress, Alert, Button } from "@mui/material";
 import { useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
@@ -25,8 +25,8 @@ export default function PublishedProjects() {
   const user = useAppSelector((state) => state.auth.user);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const hasInitialized = useRef(false);
 
-  // Verificar se o usuário não tem coordenadas (latitude e longitude)
   const shouldShowLocationBanner = !user?.latitude || !user?.longitude;
 
   const {
@@ -48,6 +48,10 @@ export default function PublishedProjects() {
   });
 
   useEffect(() => {
+    // prevenir execução múltipla
+    if (hasInitialized.current) return;
+    hasInitialized.current = true;
+
     // Verificar se há keywords vindas da busca do header
     const searchKeywords = location.state?.searchKeywords;
     if (searchKeywords) {
@@ -59,7 +63,7 @@ export default function PublishedProjects() {
       // Inicializar filtros vazios apenas se não há busca
       updateFilters({});
     }
-  }, [location.state, updateFilters]);
+  }, [location.state]); // Removido updateFilters das dependências
 
   const handleSortChange = (
     newSortBy: IProjectFilters["sortBy"],
