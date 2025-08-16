@@ -41,7 +41,9 @@ import { useAppDispatch, useAppSelector } from "@/stores";
 import { HEADER_TABS } from "@/stores/layout/header";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { logout } from "@/stores/auth/authSlice";
-import { useState } from "react";
+import { fetchUnreadCount, markAllNotificationsAsRead } from "@/stores/notification/notificationAction";
+import NotificationDropdown from "./NotificationDropdown";
+import { useState, useEffect } from "react";
 
 interface HeaderProps {
   isLoggedIn: boolean;
@@ -50,15 +52,30 @@ interface HeaderProps {
 const Header = ({ isLoggedIn }: HeaderProps) => {
   const dispatch = useAppDispatch();
   const { activeTab } = useAppSelector((state) => state.header);
+  const { unreadCount } = useAppSelector((state) => state.notifications);
 
   const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const isSmallMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
-  // Estados para controlar o dropdown do perfil e busca
+  // Estados para controlar os dropdowns
   const [profileMenuAnchor, setProfileMenuAnchor] = useState<null | HTMLElement>(null);
+  const [notificationMenuAnchor, setNotificationMenuAnchor] = useState<null | HTMLElement>(null);
   const [searchValue, setSearchValue] = useState("");
+
+  // Buscar contagem de notificações não lidas quando usuário está logado
+  useEffect(() => {
+    if (isLoggedIn) {
+      dispatch(fetchUnreadCount());
+      // Configurar intervalo para atualizar a contagem periodicamente
+      const interval = setInterval(() => {
+        dispatch(fetchUnreadCount());
+      }, 30000); // A cada 30 segundos
+
+      return () => clearInterval(interval);
+    }
+  }, [isLoggedIn, dispatch]);
 
   // Handlers para o dropdown do perfil
   const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
@@ -67,6 +84,15 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
 
   const handleProfileMenuClose = () => {
     setProfileMenuAnchor(null);
+  };
+
+  // Handlers para o dropdown de notificações
+  const handleNotificationMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setNotificationMenuAnchor(event.currentTarget);
+  };
+
+  const handleNotificationMenuClose = () => {
+    setNotificationMenuAnchor(null);
   };
 
   const handleGoToProfile = () => {
@@ -272,8 +298,11 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
               )}
 
               <Stack direction="row" alignItems="center" spacing={1}>
-                <IconButton sx={{ color: "var(--layout-base-color)" }}>
-                  <Badge badgeContent={4} color="primary">
+                <IconButton 
+                  sx={{ color: "var(--layout-base-color)" }}
+                  onClick={handleNotificationMenuOpen}
+                >
+                  <Badge badgeContent={unreadCount} color="primary">
                     <Notifications />
                   </Badge>
                 </IconButton>
@@ -356,6 +385,13 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
           />
         </MenuItem>
       </Menu>
+
+      {/* Dropdown de Notificações */}
+      <NotificationDropdown
+        anchorEl={notificationMenuAnchor}
+        open={Boolean(notificationMenuAnchor)}
+        onClose={handleNotificationMenuClose}
+      />
 
       {/* Navigation Tabs for Logged In Users */}
       {isLoggedIn && (

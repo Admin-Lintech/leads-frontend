@@ -1,0 +1,75 @@
+import apiClient from "@/api/api";
+import type { PaginationFetchProps } from "@/hooks/usePagination";
+import { createAsyncThunk } from "@reduxjs/toolkit";
+
+export interface Notification {
+  id: string;
+  type: string;
+  title: string;
+  message: string;
+  link?: string;
+  read_at: string | null;
+  created_at: string;
+  data: {
+    type: string;
+    title: string;
+    message: string;
+    link?: string;
+    job_post_id?: number;
+    job_title?: string;
+    budget?: number;
+    freelancer_id?: number;
+    freelancer_name?: string;
+    complaint_id?: number;
+    status?: string;
+  };
+}
+
+export interface NotificationResponse {
+  data: Notification[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+  unread_count: number;
+}
+
+export const fetchNotifications = createAsyncThunk(
+  "notifications/fetch",
+  async (filters: PaginationFetchProps) => {
+    const response = await apiClient.get("/notifications", { params: filters });
+    return response.data;
+  }
+);
+
+export const fetchUnreadCount = createAsyncThunk(
+  "notifications/fetchUnreadCount",
+  async () => {
+    const response = await apiClient.get("/notifications/unread-count");
+    return response.data;
+  }
+);
+
+export const markNotificationAsRead = createAsyncThunk(
+  "notifications/markAsRead",
+  async (notificationId: string) => {
+    const response = await apiClient.post(`/notifications/${notificationId}/mark-read`);
+    return response.data;
+  }
+);
+
+export const markAllNotificationsAsRead = createAsyncThunk(
+  "notifications/markAllAsRead",
+  async () => {
+    const response = await apiClient.post("/notifications/mark-all-read");
+    return response.data;
+  }
+);
+
+export const markAsReadBulk = createAsyncThunk(
+  "notifications/markAsReadBulk",
+  async (notificationIds: string[]) => {
+    const response = await apiClient.post("/notifications/mark-read-bulk", { notifications_ids: notificationIds });
+    return response.data;
+  }
+);
