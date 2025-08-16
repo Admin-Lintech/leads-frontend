@@ -36,8 +36,8 @@ export interface NotificationResponse {
 
 export const fetchNotifications = createAsyncThunk(
   "notifications/fetch",
-  async (filters: PaginationFetchProps) => {
-    const response = await apiClient.get("/notifications", { params: filters });
+  async (params: PaginationFetchProps & { read_status?: 'all' | 'read' | 'unread' }) => {
+    const response = await apiClient.get("/notifications", { params });
     return response.data;
   }
 );

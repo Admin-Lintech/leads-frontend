@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import {
   fetchNotifications,
   fetchUnreadCount,
@@ -6,8 +6,7 @@ import {
   markAllNotificationsAsRead,
   markAsReadBulk,
   type Notification,
-  type NotificationResponse,
-} from './notificationAction';
+} from "./notificationAction";
 
 interface NotificationState {
   notifications: Notification[];
@@ -34,7 +33,7 @@ const initialState: NotificationState = {
 };
 
 const notificationSlice = createSlice({
-  name: 'notifications',
+  name: "notifications",
   initialState,
   reducers: {
     clearError: (state) => {
@@ -73,14 +72,16 @@ const notificationSlice = createSlice({
       })
       .addCase(fetchNotifications.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || 'Erro ao buscar notificações';
+        state.error = action.error.message || "Erro ao buscar notificações";
       });
 
     // Fetch Unread Count
-    builder
-      .addCase(fetchUnreadCount.fulfilled, (state, action: PayloadAction<{ unread_count: number }>) => {
+    builder.addCase(
+      fetchUnreadCount.fulfilled,
+      (state, action: PayloadAction<{ unread_count: number }>) => {
         state.unreadCount = action.payload.unread_count;
-      });
+      }
+    );
 
     // Mark Notification as Read
     builder
@@ -91,7 +92,7 @@ const notificationSlice = createSlice({
         state.markingAsRead = false;
         // Update the notification in the list
         const notificationId = action.meta.arg;
-        const notification = state.notifications.find(n => n.id === notificationId);
+        const notification = state.notifications.find((n) => n.id === notificationId);
         if (notification && !notification.read_at) {
           notification.read_at = new Date().toISOString();
           state.unreadCount = Math.max(0, state.unreadCount - 1);
@@ -99,7 +100,7 @@ const notificationSlice = createSlice({
       })
       .addCase(markNotificationAsRead.rejected, (state, action) => {
         state.markingAsRead = false;
-        state.error = action.error.message || 'Erro ao marcar notificação como lida';
+        state.error = action.error.message || "Erro ao marcar notificação como lida";
       });
 
     // Mark All Notifications as Read
@@ -110,7 +111,7 @@ const notificationSlice = createSlice({
       .addCase(markAllNotificationsAsRead.fulfilled, (state) => {
         state.markingAsRead = false;
         // Mark all notifications as read
-        state.notifications.forEach(notification => {
+        state.notifications.forEach((notification) => {
           if (!notification.read_at) {
             notification.read_at = new Date().toISOString();
           }
@@ -119,7 +120,7 @@ const notificationSlice = createSlice({
       })
       .addCase(markAllNotificationsAsRead.rejected, (state, action) => {
         state.markingAsRead = false;
-        state.error = action.error.message || 'Erro ao marcar todas as notificações como lidas';
+        state.error = action.error.message || "Erro ao marcar todas as notificações como lidas";
       });
 
     // Mark As Read Bulk
@@ -132,7 +133,7 @@ const notificationSlice = createSlice({
         // Mark specific notifications as read
         const notificationIds = action.meta.arg;
         let markedCount = 0;
-        state.notifications.forEach(notification => {
+        state.notifications.forEach((notification) => {
           if (notificationIds.includes(notification.id) && !notification.read_at) {
             notification.read_at = new Date().toISOString();
             markedCount++;
@@ -142,7 +143,7 @@ const notificationSlice = createSlice({
       })
       .addCase(markAsReadBulk.rejected, (state, action) => {
         state.markingAsRead = false;
-        state.error = action.error.message || 'Erro ao marcar notificações como lidas';
+        state.error = action.error.message || "Erro ao marcar notificações como lidas";
       });
   },
 });

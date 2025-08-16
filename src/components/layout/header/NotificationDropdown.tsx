@@ -73,7 +73,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
     setLoadingMore(true);
     try {
       const nextPage = currentPage + 1;
-      await dispatch(fetchNotifications({ page: nextPage, limit: 5 }));
+      await dispatch(fetchNotifications({ page: nextPage, limit: 5, read_status: 'unread' }));
     } finally {
       setLoadingMore(false);
     }
@@ -285,7 +285,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
       </Box>
 
       {/* Footer */}
-      {notifications.length > 0 && (
+      {(
         <Box sx={{ p: 1, borderTop: '1px solid #E0E0E0', textAlign: 'center' }}>
           <Button
             size="small"
@@ -295,7 +295,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
               textTransform: 'none',
             }}
             onClick={() => {
-              navigate('/notifications');
+              navigate('/dashboard/notificacoes');
               onClose();
             }}
           >
