@@ -4,7 +4,6 @@ import { Box } from "@mui/material";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import ProfileImage from "@/components/dashboard/user/profile/ProfileImage";
 import PersonalData from "@/components/dashboard/user/profile/PersonalData";
-import Services from "@/components/dashboard/user/profile/Services";
 import ActionButtons from "@/components/dashboard/user/profile/ActionButtons";
 import { useHeaderTabs } from "@/hooks/useHeaderTabs";
 
@@ -32,7 +31,6 @@ export default function Profile() {
       >
         <ProfileImage />
         <PersonalData />
-        <Services />
         <ActionButtons />
       </Box>
     </DashboardLayout>

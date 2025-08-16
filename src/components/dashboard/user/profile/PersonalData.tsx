@@ -13,8 +13,10 @@ import {
   Select,
   MenuItem,
   useTheme,
+  Chip,
+  Button,
 } from "@mui/material";
-import { Edit, Phone } from "@mui/icons-material";
+import { Edit, Phone, Close, Add } from "@mui/icons-material";
 import { IMaskInput } from "react-imask";
 import { useAppSelector } from "@/stores";
 import { ProfileInput } from "./styles";
@@ -31,6 +33,8 @@ interface FormData {
   complement: string;
   city: string;
   state: string;
+  services: string[];
+  interests: string[];
 }
 
 // Componente de input com máscara
@@ -66,6 +70,8 @@ export default function PersonalData() {
     complement: "",
     city: "",
     state: "",
+    services: [],
+    interests: [],
   });
 
   useEffect(() => {
@@ -81,6 +87,8 @@ export default function PersonalData() {
         complement: user.complement || "",
         city: user.city || "",
         state: user.state || "",
+        services: ["UI/UX Design, remoto"],
+        interests: ["Design", "Informática"],
       });
     }
   }, [user]);
@@ -90,6 +98,38 @@ export default function PersonalData() {
     setFormData((prev) => ({
       ...prev,
       [name]: value,
+    }));
+  };
+
+  const handleAddService = (service: string) => {
+    if (!formData.services.includes(service)) {
+      setFormData((prev) => ({
+        ...prev,
+        services: [...prev.services, service],
+      }));
+    }
+  };
+
+  const handleRemoveService = (serviceToRemove: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      services: prev.services.filter((service) => service !== serviceToRemove),
+    }));
+  };
+
+  const handleAddInterest = (interest: string) => {
+    if (!formData.interests.includes(interest)) {
+      setFormData((prev) => ({
+        ...prev,
+        interests: [...prev.interests, interest],
+      }));
+    }
+  };
+
+  const handleRemoveInterest = (interestToRemove: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      interests: prev.interests.filter((interest) => interest !== interestToRemove),
     }));
   };
 
@@ -376,6 +416,173 @@ export default function PersonalData() {
                 <MenuItem value="TO">Tocantins</MenuItem>
               </Select>
             </FormControl>
+          </Grid>
+
+          {/* Services Section */}
+          <Grid size={{ xs: 12 }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2, mt: 2 }}>
+              <Typography
+                variant="h6"
+                sx={{
+                  color: "primary.main",
+                  fontWeight: 600,
+                }}
+              >
+                Serviços
+              </Typography>
+              <Stack direction="row" alignItems="center" spacing={1}>
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                  Editar serviços
+                </Typography>
+                <IconButton size="small" sx={{ color: "primary.main" }}>
+                  <Edit fontSize="small" />
+                </IconButton>
+              </Stack>
+            </Stack>
+            <Divider sx={{ mb: 3 }} />
+          </Grid>
+
+          <Grid size={{ xs: 12 }}>
+            <Typography variant="body1" sx={{ mb: 2, color: "text.primary" }}>
+              Tipo de serviço que você oferece:
+            </Typography>
+            
+            <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mb: 2 }}>
+              {formData.services.map((service, index) => (
+                <Chip
+                  key={index}
+                  label={service}
+                  onDelete={() => handleRemoveService(service)}
+                  deleteIcon={<Close sx={{ fontSize: 16 }} />}
+                  sx={{
+                    backgroundColor: "background.paper",
+                    border: "1px solid",
+                    borderColor: "divider",
+                    "& .MuiChip-label": {
+                      color: "text.primary",
+                    },
+                    "& .MuiChip-deleteIcon": {
+                      color: "error.main",
+                    },
+                  }}
+                />
+              ))}
+            </Box>
+
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 1.5,
+                flexWrap: "wrap",
+              }}
+            >
+              <ProfileInput
+                placeholder="Adicionar serviço"
+                variant="outlined"
+                sx={{
+                  flexGrow: 1,
+                  minWidth: "300px",
+                }}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 0.5,
+                          backgroundColor: "primary.main",
+                          color: "white",
+                          px: 2,
+                          py: 1,
+                          borderRadius: "50px",
+                          fontSize: "0.875rem",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <Typography variant="body2" sx={{ fontSize: "0.875rem" }}>
+                          Remoto
+                        </Typography>
+                        <Box
+                          sx={{
+                            width: 8,
+                            height: 8,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          ▲
+                        </Box>
+                      </Box>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </Box>
+          </Grid>
+
+          {/* Interests Section */}
+          <Grid size={{ xs: 12 }}>
+            <Typography variant="body1" sx={{ mb: 2, color: "text.primary", mt: 4 }}>
+              Áreas de interesse/Habilidades
+            </Typography>
+            
+            <Box
+              sx={{
+                display: "flex",
+                gap: 2,
+                flexWrap: "wrap",
+                alignItems: "center",
+                p: 2,
+                backgroundColor: "background.paper",
+                border: "1px solid",
+                borderColor: "divider",
+                borderRadius: 1.5,
+              }}
+            >
+              <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                {formData.interests.map((interest, index) => (
+                  <Chip
+                    key={index}
+                    label={interest}
+                    onDelete={() => handleRemoveInterest(interest)}
+                    deleteIcon={<Close sx={{ fontSize: 16 }} />}
+                    sx={{
+                      backgroundColor: "#D9E4F3",
+                      border: "1px solid",
+                      borderColor: "divider",
+                      "& .MuiChip-label": {
+                        color: "primary.main",
+                      },
+                      "& .MuiChip-deleteIcon": {
+                        color: "error.main",
+                      },
+                    }}
+                  />
+                ))}
+              </Box>
+              
+              <Button
+                startIcon={<Add />}
+                variant="outlined"
+                size="small"
+                onClick={() => handleAddInterest("Nova habilidade")}
+                sx={{
+                  borderRadius: 1.5,
+                  borderColor: "primary.main",
+                  color: "primary.main",
+                  "&:hover": {
+                    backgroundColor: "primary.light",
+                    borderColor: "primary.main",
+                  },
+                }}
+              >
+                Adicionar
+              </Button>
+            </Box>
           </Grid>
         </Grid>
       </Box>
