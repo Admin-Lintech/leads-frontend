@@ -18,4 +18,6 @@ export default interface User {
   status: boolean;
   updated_at: string;
   number: string | null;
+  latitude: number | null;
+  longitude: number | null;
 }

@@ -107,7 +107,7 @@ export interface JobsListParams {
   per_page?: number;
   page?: number;
   order_by?: "asc" | "desc";
-  sort_by?: "created_at" | "title" | "budget" | "deadline";
+  sort_by?: "created_at" | "title" | "budget" | "deadline" | "distance";
   // Filtros de busca
   state?: string;
   freelancer_type_id?: number;

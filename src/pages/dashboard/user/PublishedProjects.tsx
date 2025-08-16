@@ -9,7 +9,7 @@ import SortDropdown from "@/components/projects/SortDropdown";
 import ProjectFilters from "@/components/projects/ProjectFilters";
 import CustomPagination from "@/components/common/CustomPagination";
 import ReportModal from "@/components/common/ReportModal";
-import { useDebounce } from "@/hooks/useDebounce";
+import LocationBanner from "@/components/location/LocationBanner";
 import { usePagination } from "@/hooks/usePagination";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
 import { useAppSelector, useAppDispatch } from "@/stores";
@@ -22,8 +22,12 @@ export default function PublishedProjects() {
   const dispatch = useAppDispatch();
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const { isSubmitting, error: complaintError } = useAppSelector((state) => state.complaint);
+  const user = useAppSelector((state) => state.auth.user);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+
+  // Verificar se o usuário não tem coordenadas (latitude e longitude)
+  const shouldShowLocationBanner = !user?.latitude || !user?.longitude;
 
   const {
     pageData: projects,
@@ -227,6 +231,9 @@ export default function PublishedProjects() {
             Filtre os melhores projetos e conecte-se!
           </Typography>
         </Box>
+
+        {/* Banner de localização - mostrar apenas se o usuário não tem coordenadas */}
+        {shouldShowLocationBanner && <LocationBanner />}
 
         {/* Header com filtros */}
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
