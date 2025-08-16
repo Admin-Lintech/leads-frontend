@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type User from "../../models/user";
-import { deleteAccount, fetchUser, loginUser, registerUser } from "./authActions";
+import { deleteAccount, fetchUser, loginUser, registerUser, sendVerificationCode, verifyEmailCode } from "./authActions";
 
 export interface AuthState {
   user: User | null;
@@ -8,6 +8,10 @@ export interface AuthState {
   isLoading: boolean;
   error: string | null;
   isAuthenticated: boolean;
+  emailVerificationRequired: boolean;
+  isVerificationLoading: boolean;
+  verificationError: string | null;
+  lastCodeSentAt: Date | null;
 }
 
 const initialState: AuthState = {
@@ -16,6 +20,10 @@ const initialState: AuthState = {
   isLoading: false,
   error: null,
   isAuthenticated: !!localStorage.getItem("token"),
+  emailVerificationRequired: false,
+  isVerificationLoading: false,
+  verificationError: null,
+  lastCodeSentAt: null,
 };
 
 const authSlice = createSlice({
@@ -41,6 +49,7 @@ const authSlice = createSlice({
         state.token = action.payload.token;
         state.isAuthenticated = true;
         state.error = null;
+        state.emailVerificationRequired = action.payload.email_verification_required || false;
       })
       .addCase(registerUser.fulfilled, (state, action) => {
         state.isLoading = false;
@@ -48,6 +57,7 @@ const authSlice = createSlice({
         state.token = action.payload.token;
         state.isAuthenticated = true;
         state.error = null;
+        state.emailVerificationRequired = action.payload.email_verification_required || false;
       })
       .addCase(fetchUser.fulfilled, (state, action) => {
         state.isLoading = false;
@@ -57,7 +67,7 @@ const authSlice = createSlice({
       .addCase(fetchUser.pending, (state) => {
         state.isLoading = true;
       })
-      .addCase(fetchUser.rejected, (state, action) => {
+      .addCase(fetchUser.rejected, (state) => {
         localStorage.removeItem("token");
         state.token = null;
         state.isLoading = false;
@@ -76,6 +86,36 @@ const authSlice = createSlice({
       .addCase(deleteAccount.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
+      })
+      // Email verification actions
+      .addCase(sendVerificationCode.pending, (state) => {
+        state.isVerificationLoading = true;
+        state.verificationError = null;
+      })
+      .addCase(sendVerificationCode.fulfilled, (state) => {
+        state.isVerificationLoading = false;
+        state.lastCodeSentAt = new Date();
+        state.verificationError = null;
+      })
+      .addCase(sendVerificationCode.rejected, (state, action) => {
+        state.isVerificationLoading = false;
+        state.verificationError = action.payload as string;
+      })
+      .addCase(verifyEmailCode.pending, (state) => {
+        state.isVerificationLoading = true;
+        state.verificationError = null;
+      })
+      .addCase(verifyEmailCode.fulfilled, (state) => {
+        state.isVerificationLoading = false;
+        state.emailVerificationRequired = false;
+        state.verificationError = null;
+        if (state.user) {
+          state.user.email_verified_at = new Date().toISOString();
+        }
+      })
+      .addCase(verifyEmailCode.rejected, (state, action) => {
+        state.isVerificationLoading = false;
+        state.verificationError = action.payload as string;
       });
   },
 });

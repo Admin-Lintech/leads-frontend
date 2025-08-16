@@ -71,7 +71,12 @@ export default function Login() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       const result = await dispatch(loginUser(data)).unwrap();
-      navigate(DashboardRoutes.DASHBOARD_HOME);
+      
+      if (result.email_verification_required) {
+        navigate(AuthRoutes.EMAIL_VERIFICATION);
+      } else {
+        navigate(DashboardRoutes.DASHBOARD_HOME);
+      }
     } catch (error: any) {
       let errorMessage = "Credenciais inválidas";
 

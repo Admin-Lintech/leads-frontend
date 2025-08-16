@@ -66,3 +66,27 @@ export const deleteAccount = createAsyncThunk(
     }
   }
 );
+
+export const sendVerificationCode = createAsyncThunk(
+  "auth/sendVerificationCode",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.post("/send-confirmation-code");
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao enviar código");
+    }
+  }
+);
+
+export const verifyEmailCode = createAsyncThunk(
+  "auth/verifyEmailCode",
+  async (code: string, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.post("/validate-confirmation-code", { code });
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao verificar código");
+    }
+  }
+);

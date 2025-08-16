@@ -1,11 +1,13 @@
 import type { RouteObject } from "react-router-dom";
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
+import EmailVerification from "../pages/auth/EmailVerification";
 
 export enum AuthRoutes {
   LOGIN = "/login",
   REGISTER = "/register",
   FORGOT_PASSWORD = "/forgot-password",
+  EMAIL_VERIFICATION = "/email-verification",
 }
 
 const authRoutes: RouteObject[] = [
@@ -16,6 +18,10 @@ const authRoutes: RouteObject[] = [
   {
     element: <Register />,
     path: AuthRoutes.REGISTER,
+  },
+  {
+    element: <EmailVerification />,
+    path: AuthRoutes.EMAIL_VERIFICATION,
   },
 ];
 
