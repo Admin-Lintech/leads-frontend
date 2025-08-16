@@ -71,7 +71,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
       // Configurar intervalo para atualizar a contagem periodicamente
       const interval = setInterval(() => {
         dispatch(fetchUnreadCount());
-      }, 30000); // A cada 30 segundos
+      }, 30 * 1000); // A cada 30 segundos
 
       return () => clearInterval(interval);
     }

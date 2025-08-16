@@ -60,11 +60,11 @@ const notificationSlice = createSlice({
       .addCase(fetchNotifications.fulfilled, (state, action) => {
         state.loading = false;
         // Se for a primeira página, substitui as notificações, senão faz append
-        if (action.meta.arg.page === 1) {
-          state.notifications = action.payload.data;
+        state.notifications = action.payload.data;
+        /* if (action.meta.arg.page === 1) {
         } else {
           state.notifications = [...state.notifications, ...action.payload.data];
-        }
+        } */
         state.currentPage = action.payload.current_page;
         state.lastPage = action.payload.last_page;
         state.perPage = action.payload.per_page;
