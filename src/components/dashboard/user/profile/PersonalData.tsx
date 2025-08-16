@@ -219,30 +219,51 @@ export default function PersonalData() {
             />
           </Grid>
 
-          {/* ZIP Code */}
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
-              CEP *
-            </Typography>
-            <ProfileInput
-              fullWidth
-              name="postalCode"
-              value={formData.postalCode}
-              onChange={handleChange}
-              variant="outlined"
-              InputProps={{
-                inputComponent: MaskedInput as any,
-                inputProps: {
-                  mask: "00000-000",
-                },
+          {/* Address Section */}
+          <Grid size={{ xs: 12 }}>
+            <Typography 
+              variant="h6" 
+              sx={{ 
+                color: "primary.main", 
+                fontWeight: 600, 
+                mb: 2, 
+                mt: 2 
               }}
-              placeholder="Ex. 12345-000"
-              required
-            />
+            >
+              Endereço
+            </Typography>
+            <Divider sx={{ mb: 3 }} />
           </Grid>
 
+          {/* ZIP Code - alone on its own line */}
+          <Grid size={{ xs: 12 }}>
+            <Grid container spacing={3}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+                  CEP *
+                </Typography>
+                <ProfileInput
+                  fullWidth
+                  name="postalCode"
+                  value={formData.postalCode}
+                  onChange={handleChange}
+                  variant="outlined"
+                  InputProps={{
+                    inputComponent: MaskedInput as any,
+                    inputProps: {
+                      mask: "00000-000",
+                    },
+                  }}
+                  placeholder="Ex. 12345-000"
+                  required
+                />
+              </Grid>
+            </Grid>
+          </Grid>
+
+          {/* Address fields in the line below */}
           {/* Address */}
-          <Grid size={{ xs: 12, md: 5 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
               Endereço *
             </Typography>
@@ -257,7 +278,7 @@ export default function PersonalData() {
           </Grid>
 
           {/* Number */}
-          <Grid size={{ xs: 12, md: 3 }}>
+          <Grid size={{ xs: 12, md: 2 }}>
             <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
               Número *
             </Typography>
@@ -281,12 +302,12 @@ export default function PersonalData() {
               value={formData.complement}
               onChange={handleChange}
               variant="outlined"
-              placeholder="Apartamento, sala, andar, etc"
+              placeholder="Apartamento, sala, conjunto, etc"
             />
           </Grid>
 
           {/* City */}
-          <Grid size={{ xs: 12, md: 4 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
               Cidade *
             </Typography>
@@ -301,7 +322,7 @@ export default function PersonalData() {
           </Grid>
 
           {/* State */}
-          <Grid size={{ xs: 12, md: 4 }}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
               Estado *
             </Typography>
