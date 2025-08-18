@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import {
   Box,
@@ -14,14 +14,17 @@ import {
   MenuItem,
   useTheme,
   Chip,
+  TextField,
   Button,
 } from "@mui/material";
-import { Edit, Phone, Close, Add } from "@mui/icons-material";
+import { Edit, Phone, Close } from "@mui/icons-material";
 import { IMaskInput } from "react-imask";
-import { useAppDispatch, useAppSelector } from "@/stores";
+import { useAppSelector } from "@/stores";
 import { ProfileInput } from "./styles";
+import { StyledAutocomplete } from "@/components/projects/styles";
+import type { Skill } from "@/models/skill";
+import type { FreelancerType } from "@/models/freelancerType";
 
-// Tipagem do formulário
 interface FormData {
   cnpj: string;
   companyName: string;
@@ -33,8 +36,8 @@ interface FormData {
   complement: string;
   city: string;
   state: string;
-  services: string[];
-  interests: string[];
+  freelancerTypeIds: number[];
+  skillIds: number[];
 }
 
 // Componente de input com máscara
@@ -71,11 +74,9 @@ export default function PersonalData() {
     complement: "",
     city: "",
     state: "",
-    services: [],
-    interests: [],
+    freelancerTypeIds: [],
+    skillIds: [],
   });
-
-  const dispatch = useAppDispatch();
 
   useEffect(() => {
     if (user) {
@@ -90,11 +91,10 @@ export default function PersonalData() {
         complement: user.complement || "",
         city: user.city || "",
         state: user.state || "",
-        services: ["UI/UX Design, remoto"],
-        interests: ["Design", "Informática"],
+        freelancerTypeIds: [],
+        skillIds: [],
       });
     }
-
   }, [user]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -105,37 +105,81 @@ export default function PersonalData() {
     }));
   };
 
-  const handleAddService = (service: string) => {
-    if (!formData.services.includes(service)) {
+  // Memoização dos skills disponíveis baseado nas categorias selecionadas
+  const availableSkills = useMemo(() => {
+    if (formData.freelancerTypeIds.length > 0) {
+      const allSkills: Skill[] = [];
+      formData.freelancerTypeIds.forEach((typeId) => {
+        const selectedType = freelancerTypes.find((type) => type.id === typeId);
+        if (selectedType) {
+          allSkills.push(...selectedType.skills);
+        }
+      });
+      
+      // Remover duplicatas por ID
+      const uniqueSkills = allSkills.filter(
+        (skill, index, self) => index === self.findIndex((s) => s.id === skill.id)
+      );
+      return uniqueSkills;
+    }
+    return [];
+  }, [freelancerTypes, formData.freelancerTypeIds]);
+
+  const handleAddFreelancerType = useCallback((freelancerType: FreelancerType) => {
+    if (!formData.freelancerTypeIds.includes(freelancerType.id)) {
       setFormData((prev) => ({
         ...prev,
-        services: [...prev.services, service],
+        freelancerTypeIds: [...prev.freelancerTypeIds, freelancerType.id],
       }));
     }
-  };
+  }, [formData.freelancerTypeIds]);
 
-  const handleRemoveService = (serviceToRemove: string) => {
+  const handleRemoveFreelancerType = useCallback((freelancerTypeId: number) => {
     setFormData((prev) => ({
       ...prev,
-      services: prev.services.filter((service) => service !== serviceToRemove),
+      freelancerTypeIds: prev.freelancerTypeIds.filter((id) => id !== freelancerTypeId),
+      
+      // Remover skills que não são mais válidas
+      skillIds: prev.skillIds.filter((skillId) => {
+        const remainingTypeIds = prev.freelancerTypeIds.filter((id) => id !== freelancerTypeId);
+        return remainingTypeIds.some((typeId) => {
+          const type = freelancerTypes.find((t) => t.id === typeId);
+          return type?.skills.some((skill) => skill.id === skillId);
+        });
+      }),
     }));
-  };
+  }, [formData.freelancerTypeIds, freelancerTypes]);
 
-  const handleAddInterest = (interest: string) => {
-    if (!formData.interests.includes(interest)) {
+  const handleAddSkill = useCallback((skill: Skill) => {
+    if (!formData.skillIds.includes(skill.id)) {
       setFormData((prev) => ({
         ...prev,
-        interests: [...prev.interests, interest],
+        skillIds: [...prev.skillIds, skill.id],
       }));
     }
-  };
+  }, [formData.skillIds]);
 
-  const handleRemoveInterest = (interestToRemove: string) => {
+  const handleRemoveSkill = useCallback((skillId: number) => {
     setFormData((prev) => ({
       ...prev,
-      interests: prev.interests.filter((interest) => interest !== interestToRemove),
+      skillIds: prev.skillIds.filter((id) => id !== skillId),
     }));
-  };
+  }, []);
+
+  const handleAddAllSkills = useCallback(() => {
+    const allSkillIds = availableSkills.map((skill) => skill.id);
+    setFormData((prev) => ({
+      ...prev,
+      skillIds: allSkillIds,
+    }));
+  }, [availableSkills]);
+
+  const handleRemoveAllSkills = useCallback(() => {
+    setFormData((prev) => ({
+      ...prev,
+      skillIds: [],
+    }));
+  }, []);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -452,25 +496,28 @@ export default function PersonalData() {
             </Typography>
             
             <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mb: 2 }}>
-              {formData.services.map((service, index) => (
-                <Chip
-                  key={index}
-                  label={service}
-                  onDelete={() => handleRemoveService(service)}
-                  deleteIcon={<Close sx={{ fontSize: 16 }} />}
-                  sx={{
-                    backgroundColor: "background.paper",
-                    border: "1px solid",
-                    borderColor: "divider",
-                    "& .MuiChip-label": {
-                      color: "text.primary",
-                    },
-                    "& .MuiChip-deleteIcon": {
-                      color: "error.main",
-                    },
-                  }}
-                />
-              ))}
+              {formData.freelancerTypeIds.map((typeId) => {
+                const freelancerType = freelancerTypes.find((type) => type.id === typeId);
+                return freelancerType ? (
+                  <Chip
+                    key={typeId}
+                    label={freelancerType.name}
+                    onDelete={() => handleRemoveFreelancerType(typeId)}
+                    deleteIcon={<Close sx={{ fontSize: 16 }} />}
+                    sx={{
+                      backgroundColor: "background.paper",
+                      border: "1px solid",
+                      borderColor: "divider",
+                      "& .MuiChip-label": {
+                        color: "text.primary",
+                      },
+                      "& .MuiChip-deleteIcon": {
+                        color: "error.main",
+                      },
+                    }}
+                  />
+                ) : null;
+              })}
             </Box>
 
             <Box
@@ -482,47 +529,42 @@ export default function PersonalData() {
                 flexWrap: "wrap",
               }}
             >
-              <ProfileInput
-                placeholder="Adicionar serviço"
-                variant="outlined"
+              <StyledAutocomplete
+                value={null}
+                onChange={(_, newValue) => {
+                  if (newValue) {
+                    handleAddFreelancerType(newValue as FreelancerType);
+                  }
+                }}
+                options={freelancerTypes.filter((type) => !formData.freelancerTypeIds.includes(type.id))}
+                getOptionLabel={(option) => (option as FreelancerType).name}
+                filterOptions={(options, { inputValue }) =>
+                  options.filter((option) =>
+                    (option as FreelancerType).name.toLowerCase().includes(inputValue.toLowerCase())
+                  )
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    placeholder="Buscar categoria de serviço..."
+                    sx={{
+                      backgroundColor: "#FCFDFF",
+                      borderRadius: "12px",
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: "12px",
+                        backgroundColor: "#FCFDFF",
+                        borderColor: "#B0C7E6",
+                        fontSize: "16px",
+                      },
+                    }}
+                  />
+                )}
                 sx={{
                   flexGrow: 1,
                   minWidth: "300px",
-                }}
-                InputProps={{
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 0.5,
-                          backgroundColor: "primary.main",
-                          color: "white",
-                          px: 2,
-                          py: 1,
-                          borderRadius: "50px",
-                          fontSize: "0.875rem",
-                          cursor: "pointer",
-                        }}
-                      >
-                        <Typography variant="body2" sx={{ fontSize: "0.875rem" }}>
-                          Remoto
-                        </Typography>
-                        <Box
-                          sx={{
-                            width: 8,
-                            height: 8,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        >
-                          ▲
-                        </Box>
-                      </Box>
-                    </InputAdornment>
-                  ),
+                  "& .MuiAutocomplete-inputRoot": {
+                    padding: "4px 14px !important",
+                  },
                 }}
               />
             </Box>
@@ -530,9 +572,61 @@ export default function PersonalData() {
 
           {/* Interests Section */}
           <Grid size={{ xs: 12 }}>
-            <Typography variant="body1" sx={{ mb: 2, color: "text.primary", mt: 4 }}>
-              Selecione as suas Habilidades
-            </Typography>
+            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2, mt: 4 }}>
+              <Typography variant="body1" sx={{ color: "text.primary" }}>
+                Selecione as suas Habilidades
+              </Typography>
+              
+              <Stack direction="row" spacing={1}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={handleAddAllSkills}
+                  disabled={availableSkills.length === 0 || formData.skillIds.length === availableSkills.length}
+                  sx={{
+                    borderColor: "primary.main",
+                    color: "primary.main",
+                    textTransform: "none",
+                    fontSize: "0.75rem",
+                    padding: "4px 12px",
+                    "&:hover": {
+                      backgroundColor: "primary.light",
+                      borderColor: "primary.main",
+                    },
+                    "&:disabled": {
+                      borderColor: "grey.300",
+                      color: "grey.400",
+                    },
+                  }}
+                >
+                  Adicionar todos as habilidades
+                </Button>
+                
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={handleRemoveAllSkills}
+                  disabled={formData.skillIds.length === 0}
+                  sx={{
+                    borderColor: "error.main",
+                    color: "error.main",
+                    textTransform: "none",
+                    fontSize: "0.75rem",
+                    padding: "4px 12px",
+                    "&:hover": {
+                      backgroundColor: "error.light",
+                      borderColor: "error.main",
+                    },
+                    "&:disabled": {
+                      borderColor: "grey.300",
+                      color: "grey.400",
+                    },
+                  }}
+                >
+                  Remover todas as habilidades
+                </Button>
+              </Stack>
+            </Stack>
             
             <Box
               sx={{
@@ -548,44 +642,72 @@ export default function PersonalData() {
               }}
             >
               <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-                {formData.interests.map((interest, index) => (
-                  <Chip
-                    key={index}
-                    label={interest}
-                    onDelete={() => handleRemoveInterest(interest)}
-                    deleteIcon={<Close sx={{ fontSize: 16 }} />}
+                {formData.skillIds.map((skillId) => {
+                  const skill = availableSkills.find((s) => s.id === skillId);
+                  return skill ? (
+                    <Chip
+                      key={skillId}
+                      label={skill.name}
+                      onDelete={() => handleRemoveSkill(skillId)}
+                      deleteIcon={<Close sx={{ fontSize: 16 }} />}
+                      sx={{
+                        backgroundColor: "#D9E4F3",
+                        border: "1px solid",
+                        borderColor: "divider",
+                        "& .MuiChip-label": {
+                          color: "primary.main",
+                        },
+                        "& .MuiChip-deleteIcon": {
+                          color: "error.main",
+                        },
+                      }}
+                    />
+                  ) : null;
+                })}
+              </Box>
+              
+              <StyledAutocomplete
+                value={null}
+                onChange={(_, newValue) => {
+                  if (newValue) {
+                    handleAddSkill(newValue as Skill);
+                  }
+                }}
+                options={availableSkills.filter((skill) => !formData.skillIds.includes(skill.id))}
+                getOptionLabel={(option) => (option as Skill).name}
+                filterOptions={(options, { inputValue }) =>
+                  options.filter((option) =>
+                    (option as Skill).name.toLowerCase().includes(inputValue.toLowerCase())
+                  )
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    placeholder={
+                      formData.freelancerTypeIds.length > 0
+                        ? "Buscar habilidade..."
+                        : "Selecione uma categoria primeiro"
+                    }
+                    disabled={formData.freelancerTypeIds.length === 0}
                     sx={{
-                      backgroundColor: "#D9E4F3",
-                      border: "1px solid",
-                      borderColor: "divider",
-                      "& .MuiChip-label": {
-                        color: "primary.main",
-                      },
-                      "& .MuiChip-deleteIcon": {
-                        color: "error.main",
+                      backgroundColor: "#FCFDFF",
+                      borderRadius: "12px",
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: "12px",
+                        backgroundColor: "#FCFDFF",
+                        borderColor: "#B0C7E6",
+                        fontSize: "16px",
                       },
                     }}
                   />
-                ))}
-              </Box>
-              
-              <Button
-                startIcon={<Add />}
-                variant="outlined"
-                size="small"
-                onClick={() => handleAddInterest("Nova habilidade")}
+                )}
                 sx={{
-                  borderRadius: 1.5,
-                  borderColor: "primary.main",
-                  color: "primary.main",
-                  "&:hover": {
-                    backgroundColor: "primary.light",
-                    borderColor: "primary.main",
+                  minWidth: "300px",
+                  "& .MuiAutocomplete-inputRoot": {
+                    padding: "4px 14px !important",
                   },
                 }}
-              >
-                Adicionar
-              </Button>
+              />
             </Box>
           </Grid>
         </Grid>
