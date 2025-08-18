@@ -19,11 +19,16 @@ import {
 } from "@mui/material";
 import { Edit, Phone, Close } from "@mui/icons-material";
 import { IMaskInput } from "react-imask";
-import { useAppSelector } from "@/stores";
+import { useAppSelector, useAppDispatch } from "@/stores";
+import { updateProfile } from "@/stores/auth/authActions";
 import { ProfileInput } from "./styles";
 import { StyledAutocomplete } from "@/components/projects/styles";
 import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
+
+interface PersonalDataProps {
+  onFormStateChange?: (isFormDirty: boolean, isSaving: boolean, handleSave: () => void, handleDiscard: () => void) => void;
+}
 
 interface FormData {
   cnpj: string;
@@ -59,9 +64,10 @@ const MaskedInput = ({ onChange, name, mask, value, ...other }: MaskedInputProps
   );
 };
 
-export default function PersonalData() {
+export default function PersonalData({ onFormStateChange }: PersonalDataProps = {}) {
   const user = useAppSelector((state) => state.auth!.user);
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
+  const dispatch = useAppDispatch();
 
   const [formData, setFormData] = useState<FormData>({
     cnpj: "",
@@ -78,9 +84,13 @@ export default function PersonalData() {
     skillIds: [],
   });
 
+  const [originalData, setOriginalData] = useState<FormData | null>(null);
+  const [isFormDirty, setIsFormDirty] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
   useEffect(() => {
     if (user) {
-      setFormData({
+      const initialData = {
         cnpj: user.document || "",
         companyName: user.name || "",
         email: user.email || "",
@@ -91,11 +101,37 @@ export default function PersonalData() {
         complement: user.complement || "",
         city: user.city || "",
         state: user.state || "",
-        freelancerTypeIds: [],
-        skillIds: [],
-      });
+        freelancerTypeIds: user.freelancer_types?.map(ft => ft.id) || [],
+        skillIds: user.skills?.map(skill => skill.id) || [],
+      };
+      
+      setFormData(initialData);
+      setOriginalData(initialData);
+      setIsFormDirty(false);
     }
   }, [user]);
+
+  // Detectar mudanças no formulário
+  useEffect(() => {
+    if (originalData) {
+      const hasChanges = JSON.stringify(formData) !== JSON.stringify(originalData);
+      setIsFormDirty(hasChanges);
+    }
+  }, [formData, originalData]);
+
+  const handleDiscard = useCallback(() => {
+    if (originalData) {
+      setFormData(originalData);
+      setIsFormDirty(false);
+    }
+  }, [originalData]);
+
+  // Notificar mudanças de estado para o componente pai
+  useEffect(() => {
+    if (onFormStateChange) {
+      onFormStateChange(isFormDirty, isSaving, () => handleSubmit(), handleDiscard);
+    }
+  }, [isFormDirty, isSaving, onFormStateChange, handleDiscard]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -181,9 +217,39 @@ export default function PersonalData() {
     }));
   }, []);
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    console.log("Form data:", formData);
+  const handleSubmit = async (e?: FormEvent) => {
+    if (e) e.preventDefault();
+    
+    setIsSaving(true);
+    
+    try {
+      const updateData = {
+        name: formData.companyName,
+        email: formData.email,
+        phone: formData.phone,
+        document: formData.cnpj,
+        postal_code: formData.postalCode,
+        address: formData.address,
+        number: formData.number,
+        complement: formData.complement,
+        city: formData.city,
+        state: formData.state,
+        skill_ids: formData.skillIds,
+        freelancer_type_ids: formData.freelancerTypeIds,
+      };
+
+      await dispatch(updateProfile(updateData)).unwrap();
+      
+      // Atualizar dados originais após salvar com sucesso
+      setOriginalData(formData);
+      setIsFormDirty(false);
+      
+      console.log("Perfil atualizado com sucesso!");
+    } catch (error) {
+      console.error("Erro ao atualizar perfil:", error);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const theme = useTheme();
