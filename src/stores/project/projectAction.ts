@@ -207,7 +207,6 @@ export const getPublishedProjects = createAsyncThunk(
   }
 );
 
-// Interface para a resposta da API de jobs do usuário (padrão Laravel)
 export interface MyJobsResponse extends PaginationResponse<Job> {}
 
 export const getMyJobs = createAsyncThunk(

@@ -27,6 +27,7 @@ import CustomPagination from "@/components/common/CustomPagination";
 import { formatBudget } from "@/utils/budget";
 import { formatDate } from "@/utils/dateFormat";
 import ReportModal from "@/components/common/ReportModal";
+import dayjs from "dayjs";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
 import { showToast } from "@/stores/toast";
@@ -91,11 +92,8 @@ export default function MyProjects() {
     const grouped: { [key: string]: Job[] } = {};
 
     projects.forEach((project) => {
-      const date = new Date(project.created_at);
-      const monthKey = date.toLocaleDateString("pt-BR", {
-        year: "numeric",
-        month: "long",
-      });
+      const date = dayjs(project.created_at);
+      const monthKey = date.format("MMMM [de] YYYY");
 
       if (!grouped[monthKey]) {
         grouped[monthKey] = [];
@@ -105,17 +103,17 @@ export default function MyProjects() {
 
     // Ordenar os meses (mais recente primeiro)
     const sortedKeys = Object.keys(grouped).sort((a, b) => {
-      const dateA = new Date(grouped[a][0].created_at);
-      const dateB = new Date(grouped[b][0].created_at);
-      return dateB.getTime() - dateA.getTime();
+      const dateA = dayjs(grouped[a][0].created_at);
+      const dateB = dayjs(grouped[b][0].created_at);
+      return dateB.valueOf() - dateA.valueOf();
     });
 
     const result: { [key: string]: Job[] } = {};
     sortedKeys.forEach((key) => {
       result[key] = grouped[key].sort((a, b) => {
-        const dateA = new Date(a.created_at);
-        const dateB = new Date(b.created_at);
-        return dateB.getTime() - dateA.getTime();
+        const dateA = dayjs(a.created_at);
+        const dateB = dayjs(b.created_at);
+        return dateB.valueOf() - dateA.valueOf();
       });
     });
 
