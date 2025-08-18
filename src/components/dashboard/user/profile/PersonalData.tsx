@@ -18,7 +18,7 @@ import {
 } from "@mui/material";
 import { Edit, Phone, Close, Add } from "@mui/icons-material";
 import { IMaskInput } from "react-imask";
-import { useAppSelector } from "@/stores";
+import { useAppDispatch, useAppSelector } from "@/stores";
 import { ProfileInput } from "./styles";
 
 // Tipagem do formulário
@@ -57,7 +57,8 @@ const MaskedInput = ({ onChange, name, mask, value, ...other }: MaskedInputProps
 };
 
 export default function PersonalData() {
-  const user = useAppSelector((state) => state.auth.user);
+  const user = useAppSelector((state) => state.auth!.user);
+  const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
 
   const [formData, setFormData] = useState<FormData>({
     cnpj: "",
@@ -73,6 +74,8 @@ export default function PersonalData() {
     services: [],
     interests: [],
   });
+
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     if (user) {
@@ -91,6 +94,7 @@ export default function PersonalData() {
         interests: ["Design", "Informática"],
       });
     }
+
   }, [user]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -527,7 +531,7 @@ export default function PersonalData() {
           {/* Interests Section */}
           <Grid size={{ xs: 12 }}>
             <Typography variant="body1" sx={{ mb: 2, color: "text.primary", mt: 4 }}>
-              Áreas de interesse/Habilidades
+              Selecione as suas Habilidades
             </Typography>
             
             <Box
