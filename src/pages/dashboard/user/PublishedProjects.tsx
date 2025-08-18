@@ -63,7 +63,7 @@ export default function PublishedProjects() {
       // Inicializar filtros vazios apenas se não há busca
       updateFilters({});
     }
-  }, [location.state]); // Removido updateFilters das dependências
+  }, [location.state]);
 
   const handleSortChange = (
     newSortBy: IProjectFilters["sortBy"],
