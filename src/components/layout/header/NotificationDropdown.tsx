@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   Menu,
   MenuItem,
@@ -7,21 +7,17 @@ import {
   CircularProgress,
   Button,
   IconButton,
-} from '@mui/material';
-import { 
-  Notifications as NotificationsIcon,
-  Launch,
-  MarkEmailRead
-} from '@mui/icons-material';
-import { useAppDispatch, useAppSelector } from '@/stores';
+} from "@mui/material";
+import { Notifications as NotificationsIcon, Launch, MarkEmailRead } from "@mui/icons-material";
+import { useAppDispatch, useAppSelector } from "@/stores";
 import {
   fetchNotifications,
   markNotificationAsRead,
   markAllNotificationsAsRead,
   markAsReadBulk,
   type Notification,
-} from '@/stores/notification/notificationAction';
-import { useNavigate } from 'react-router-dom';
+} from "@/stores/notification/notificationAction";
+import { useNavigate } from "react-router-dom";
 
 interface NotificationDropdownProps {
   anchorEl: HTMLElement | null;
@@ -29,16 +25,11 @@ interface NotificationDropdownProps {
   onClose: () => void;
 }
 
-const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
-  anchorEl,
-  open,
-  onClose,
-}) => {
+const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ anchorEl, open, onClose }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { notifications, loading, unreadCount, markingAsRead, currentPage, lastPage } = useAppSelector(
-    (state) => state.notifications
-  );
+  const { notifications, loading, unreadCount, markingAsRead, currentPage, lastPage } =
+    useAppSelector((state) => state.notifications);
 
   const [hasLoadedOnOpen, setHasLoadedOnOpen] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -58,11 +49,11 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
   useEffect(() => {
     if (open && notifications.length > 0 && hasLoadedOnOpen) {
       const unreadNotifications = notifications
-        .filter(notification => !notification.read_at)
+        .filter((notification) => !notification.read_at)
         .slice(0, 5);
-      
+
       if (unreadNotifications.length > 0) {
-        const notificationIds = unreadNotifications.map(notification => notification.id);
+        const notificationIds = unreadNotifications.map((notification) => notification.id);
         dispatch(markAsReadBulk(notificationIds));
       }
     }
@@ -72,7 +63,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
     setLoadingMore(true);
     try {
       const nextPage = currentPage + 1;
-      await dispatch(fetchNotifications({ page: nextPage, limit: 5, read_status: 'unread' }));
+      await dispatch(fetchNotifications({ page: nextPage, limit: 5, read_status: "unread" }));
     } finally {
       setLoadingMore(false);
     }
@@ -108,16 +99,16 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
       const diffInDays = Math.floor(diffInHours / 24);
 
       if (diffInHours < 1) {
-        return 'há poucos minutos';
+        return "há poucos minutos";
       } else if (diffInHours < 24) {
         return `há ${diffInHours}h`;
       } else if (diffInDays < 7) {
         return `há ${diffInDays}d`;
       } else {
-        return date.toLocaleDateString('pt-BR');
+        return date.toLocaleDateString("pt-BR");
       }
     } catch {
-      return 'há pouco tempo';
+      return "há pouco tempo";
     }
   };
 
@@ -127,30 +118,59 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
       open={open}
       onClose={onClose}
       anchorOrigin={{
-        vertical: 'bottom',
-        horizontal: 'right',
+        vertical: "bottom",
+        horizontal: "right",
       }}
       transformOrigin={{
-        vertical: 'top',
-        horizontal: 'right',
+        vertical: "top",
+        horizontal: "right",
       }}
       sx={{
-        '& .MuiPaper-root': {
-          backgroundColor: '#FCFDFF',
-          border: '1px solid #B0C7E6',
-          borderRadius: '12px',
-          boxShadow: '0px 4px 12px rgba(0, 74, 173, 0.15)',
-          minWidth: 380,
-          maxWidth: 450,
-          maxHeight: 500,
+        "& .MuiPaper-root": {
+          backgroundColor: "#FCFDFF",
+          border: "1px solid #B0C7E6",
+          borderRadius: "12px",
+          boxShadow: "0px 4px 12px rgba(0, 74, 173, 0.15)",
+          width: 420,
+          maxHeight: 400,
           mt: 1,
+          overflowY: "auto",
+
+          "&::-webkit-scrollbar": {
+            width: "4px",
+          },
+          "&::-webkit-scrollbar-track": {
+            backgroundColor: "transparent",
+            marginTop: "10px",
+            marginBottom: "10px",
+          },
+          "&::-webkit-scrollbar-thumb": {
+            backgroundColor: "rgba(176, 199, 230, 0.6)",
+            borderRadius: "6px",
+            "&:hover": {
+              backgroundColor: "rgba(0, 74, 173, 0.8)",
+            },
+          },
+          "&::-webkit-scrollbar-thumb:active": {
+            backgroundColor: "#003285",
+          },
+          "&::-webkit-scrollbar-button": {
+            display: "none",
+          },
+          "&::-webkit-scrollbar-corner": {
+            display: "none",
+          },
+        },
+        "& .MuiList-root": {
+          width: "100%",
+          padding: 0,
         },
       }}
     >
       {/* Header */}
-      <Box sx={{ p: 2, borderBottom: '1px solid #E0E0E0' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Typography variant="h6" sx={{ color: '#004AAD', fontWeight: 600 }}>
+      <Box sx={{ p: 2, borderBottom: "1px solid #E0E0E0" }}>
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <Typography variant="h6" sx={{ color: "#004AAD", fontWeight: 600 }}>
             Notificações
           </Typography>
           {unreadCount > 0 && (
@@ -160,9 +180,9 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
               onClick={handleMarkAllAsRead}
               disabled={markingAsRead}
               sx={{
-                color: '#004AAD',
-                fontSize: '0.75rem',
-                textTransform: 'none',
+                color: "#004AAD",
+                fontSize: "0.75rem",
+                textTransform: "none",
               }}
             >
               Marcar todas como lidas
@@ -172,94 +192,122 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
       </Box>
 
       {/* Content */}
-      <Box sx={{ maxHeight: 350, overflow: 'auto' }}>
+      <Box sx={{ width: "100%" }}>
         {loading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+          <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
             <CircularProgress size={24} />
           </Box>
         ) : notifications.length === 0 ? (
-          <Box sx={{ p: 3, textAlign: 'center' }}>
-            <NotificationsIcon sx={{ fontSize: 48, color: '#B0C7E6', mb: 1 }} />
-            <Typography variant="body2" sx={{ color: '#666' }}>
+          <Box sx={{ p: 3, textAlign: "center" }}>
+            <NotificationsIcon sx={{ fontSize: 48, color: "#B0C7E6", mb: 1 }} />
+            <Typography variant="body2" sx={{ color: "#666" }}>
               Nenhuma notificação encontrada
             </Typography>
           </Box>
         ) : (
           notifications.map((notification) => {
-            const hasLink = notification.link || notification.data.link;
-
+            const message = notification.data.message || notification.message;
             return (
               <MenuItem
                 key={notification.id}
                 onClick={() => handleNotificationClick(notification)}
                 sx={{
-                  py: 1.5,
+                  py: 1,
                   px: 2,
-                  borderBottom: '1px solid #F0F0F0',
-                  backgroundColor: !notification.read_at ? '#F8F9FA' : 'transparent',
-                  '&:hover': {
-                    backgroundColor: '#E3F2FD',
+                  borderBottom: "1px solid #F0F0F0",
+                  backgroundColor: !notification.read_at ? "#F8F9FA" : "transparent",
+                  "&:hover": {
+                    backgroundColor: "#E3F2FD",
                   },
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
-                  minHeight: 'auto',
+                  width: "100%",
+                  minWidth: 0,
+                  whiteSpace: "normal",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  wordWrap: "break-word",
                 }}
               >
-                <Box sx={{ width: '100%', display: 'flex', alignItems: 'flex-start', gap: 1 }}>
-                  <Box sx={{ flex: 1 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                <Box
+                  sx={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 1,
+                    minWidth: 0,
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: "100%",
+                      minWidth: 0,
+                      overflow: "hidden",
+                    }}
+                  >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
                       {!notification.read_at && (
                         <Box
                           sx={{
                             width: 8,
                             height: 8,
-                            borderRadius: '50%',
-                            backgroundColor: '#1976d2',
+                            borderRadius: "50%",
+                            backgroundColor: "#1976d2",
+                            flexShrink: 0,
                           }}
                         />
                       )}
                     </Box>
-                    
+
                     <Typography
                       variant="subtitle2"
                       sx={{
-                        color: '#004AAD',
+                        color: "#004AAD",
                         fontWeight: 600,
-                        fontSize: '0.875rem',
+                        fontSize: "0.875rem",
                         mb: 0.5,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        display: "-webkit-box",
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: "vertical",
+                        wordBreak: "break-word",
                       }}
                     >
                       {notification.data.title || notification.title}
                     </Typography>
-                    
+
                     <Typography
                       variant="body2"
                       sx={{
-                        color: '#666',
-                        fontSize: '0.8rem',
+                        color: "#666",
+                        fontSize: "0.8rem",
                         lineHeight: 1.3,
                         mb: 0.5,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        display: "-webkit-box",
+                        WebkitLineClamp: 3,
+                        WebkitBoxOrient: "vertical",
+                        wordBreak: "break-word",
+                        hyphens: "auto",
                       }}
                     >
-                      {notification.data.message || notification.message}
+                      {message}
                     </Typography>
-                    
+
                     <Typography
                       variant="caption"
                       sx={{
-                        color: '#999',
-                        fontSize: '0.7rem',
+                        color: "#999",
+                        fontSize: "0.7rem",
+                        // Garantir que a data não quebre
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
                       }}
                     >
                       {formatTimeAgo(notification.created_at)}
                     </Typography>
                   </Box>
-                  
-                  {hasLink && (
-                    <IconButton size="small" sx={{ color: '#004AAD' }}>
-                      <Launch fontSize="small" />
-                    </IconButton>
-                  )}
                 </Box>
               </MenuItem>
             );
@@ -268,24 +316,24 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
       </Box>
 
       {/* Footer */}
-      {(
-        <Box sx={{ p: 1, borderTop: '1px solid #E0E0E0', textAlign: 'center' }}>
+      {
+        <Box sx={{ p: 1, borderTop: "1px solid #E0E0E0", textAlign: "center" }}>
           <Button
             size="small"
             sx={{
-              color: '#004AAD',
-              fontSize: '0.75rem',
-              textTransform: 'none',
+              color: "#004AAD",
+              fontSize: "0.75rem",
+              textTransform: "none",
             }}
             onClick={() => {
-              navigate('/dashboard/notificacoes');
+              navigate("/dashboard/notificacoes");
               onClose();
             }}
           >
             Ver todas as notificações
           </Button>
         </Box>
-      )}
+      }
     </Menu>
   );
 };
