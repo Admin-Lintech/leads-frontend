@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import {
   Box,
   Typography,
@@ -11,7 +11,7 @@ import {
   Stack,
   Badge,
   Pagination,
-} from '@mui/material';
+} from "@mui/material";
 import {
   Notifications as NotificationsIcon,
   Launch,
@@ -20,19 +20,19 @@ import {
   DoneAll,
   AllInbox,
   ArrowBack,
-} from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
-import { useAppDispatch, useAppSelector } from '@/stores';
-import { usePagination } from '@/hooks/usePagination';
+} from "@mui/icons-material";
+import { useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "@/stores";
+import { usePagination } from "@/hooks/usePagination";
 import {
   markNotificationAsRead,
   markAllNotificationsAsRead,
   type Notification,
   fetchNotificationsPaginated,
-} from '@/stores/notification/notificationAction';
-import DashboardLayout from '@/layouts/DashboardLayout';
+} from "@/stores/notification/notificationAction";
+import DashboardLayout from "@/layouts/DashboardLayout";
 
-type NotificationFilter = 'all' | 'unread' | 'read';
+type NotificationFilter = "all" | "unread" | "read";
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -56,13 +56,19 @@ function TabPanel(props: TabPanelProps) {
   );
 }
 
+const filters: { value: NotificationFilter; label: string; icon: React.ReactNode }[] = [
+  { value: "all", label: "Todas", icon: <AllInbox /> },
+  { value: "unread", label: "Não lidas", icon: <Inbox /> },
+  { value: "read", label: "Lidas", icon: <DoneAll /> },
+];
+
 const Notifications: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { unreadCount, markingAsRead } = useAppSelector((state) => state.notifications);
 
   const [activeTab, setActiveTab] = useState(0);
-  const [currentFilter, setCurrentFilter] = useState<NotificationFilter>('all');
+  const [currentFilter, setCurrentFilter] = useState<NotificationFilter>("all");
 
   const {
     pageData: notifications,
@@ -78,16 +84,10 @@ const Notifications: React.FC = () => {
     limit: 15,
   });
 
-  const filters: { value: NotificationFilter; label: string; icon: React.ReactNode }[] = [
-    { value: 'all', label: 'Todas', icon: <AllInbox /> },
-    { value: 'unread', label: 'Não lidas', icon: <Inbox /> },
-    { value: 'read', label: 'Lidas', icon: <DoneAll /> },
-  ];
-
   // Carregar notificações quando o filtro mudar
   useEffect(() => {
     updateFilters({ read_status: currentFilter });
-  }, [currentFilter, updateFilters]);
+  }, [currentFilter]);
 
   const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
     setActiveTab(newValue);
@@ -126,54 +126,56 @@ const Notifications: React.FC = () => {
       const diffInDays = Math.floor(diffInHours / 24);
 
       if (diffInHours < 1) {
-        return 'há poucos minutos';
+        return "há poucos minutos";
       } else if (diffInHours < 24) {
         return `há ${diffInHours}h`;
       } else if (diffInDays < 7) {
         return `há ${diffInDays}d`;
       } else {
-        return date.toLocaleDateString('pt-BR');
+        return date.toLocaleDateString("pt-BR");
       }
     } catch {
-      return 'há pouco tempo';
+      return "há pouco tempo";
     }
   };
 
   // Para fins de compatibilidade com badges (idealmente, isso viria da API)
-  const unreadNotifications = notifications.filter(n => !n.read_at);
-  const readNotifications = notifications.filter(n => n.read_at);
+  const unreadNotifications = notifications.filter((n) => !n.read_at);
+  const readNotifications = notifications.filter((n) => n.read_at);
 
   return (
     <DashboardLayout>
-      <Box sx={{ maxWidth: '1000px', margin: '0 auto', p: 2 }}>
+      <Box sx={{ maxWidth: "1000px", margin: "0 auto", p: 2 }}>
         {/* Header */}
         <Box sx={{ mb: 3 }}>
           <Button
             startIcon={<ArrowBack />}
             onClick={() => navigate(-1)}
             sx={{
-              color: '#004AAD',
-              textTransform: 'none',
-              fontSize: '16px',
+              color: "#004AAD",
+              textTransform: "none",
+              fontSize: "16px",
               fontWeight: 500,
-              padding: '8px 16px',
+              padding: "8px 16px",
               mb: 2,
-              '&:hover': {
-                backgroundColor: '#E6EDF7',
+              "&:hover": {
+                backgroundColor: "#E6EDF7",
               },
             }}
           >
             Voltar
           </Button>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <NotificationsIcon sx={{ fontSize: 32, color: '#004AAD' }} />
-              <Typography variant="h4" sx={{ color: '#004AAD', fontWeight: 600 }}>
+          <Box
+            sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}
+          >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+              <NotificationsIcon sx={{ fontSize: 32, color: "#004AAD" }} />
+              <Typography variant="h4" sx={{ color: "#004AAD", fontWeight: 600 }}>
                 Notificações
               </Typography>
             </Box>
-            
+
             {unreadCount > 0 && (
               <Button
                 startIcon={<MarkEmailRead />}
@@ -181,12 +183,12 @@ const Notifications: React.FC = () => {
                 disabled={markingAsRead}
                 variant="outlined"
                 sx={{
-                  color: '#004AAD',
-                  borderColor: '#004AAD',
-                  textTransform: 'none',
-                  '&:hover': {
-                    backgroundColor: '#E6EDF7',
-                    borderColor: '#004AAD',
+                  color: "#004AAD",
+                  borderColor: "#004AAD",
+                  textTransform: "none",
+                  "&:hover": {
+                    backgroundColor: "#E6EDF7",
+                    borderColor: "#004AAD",
                   },
                 }}
               >
@@ -195,8 +197,9 @@ const Notifications: React.FC = () => {
             )}
           </Box>
 
-          <Typography variant="body1" sx={{ color: '#666', mb: 3 }}>
-            Gerencie todas as suas notificações em um só lugar. Veja o que aconteceu recentemente na sua conta.
+          <Typography variant="body1" sx={{ color: "#666", mb: 3 }}>
+            Gerencie todas as suas notificações em um só lugar. Veja o que aconteceu recentemente na
+            sua conta.
           </Typography>
         </Box>
 
@@ -206,8 +209,8 @@ const Notifications: React.FC = () => {
             value={activeTab}
             onChange={handleTabChange}
             sx={{
-              '& .MuiTabs-indicator': {
-                backgroundColor: '#004AAD',
+              "& .MuiTabs-indicator": {
+                backgroundColor: "#004AAD",
               },
               px: 2,
               pt: 1,
@@ -219,9 +222,11 @@ const Notifications: React.FC = () => {
                 icon={
                   <Badge
                     badgeContent={
-                      filter.value === 'unread' ? unreadNotifications.length :
-                      filter.value === 'read' ? readNotifications.length :
-                      notifications.length
+                      filter.value === "unread"
+                        ? unreadNotifications.length
+                        : filter.value === "read"
+                        ? readNotifications.length
+                        : notifications.length
                     }
                     color="primary"
                     showZero={false}
@@ -233,10 +238,10 @@ const Notifications: React.FC = () => {
                 iconPosition="start"
                 label={filter.label}
                 sx={{
-                  textTransform: 'none',
-                  color: activeTab === index ? '#004AAD' : '#666',
+                  textTransform: "none",
+                  color: activeTab === index ? "#004AAD" : "#666",
                   fontWeight: activeTab === index ? 600 : 400,
-                  '& .MuiTab-iconWrapper': {
+                  "& .MuiTab-iconWrapper": {
                     marginRight: 1,
                   },
                 }}
@@ -249,21 +254,25 @@ const Notifications: React.FC = () => {
         {filters.map((filter, index) => (
           <TabPanel key={filter.value} value={activeTab} index={index}>
             {loading ? (
-              <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+              <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
                 <CircularProgress size={40} />
               </Box>
             ) : notifications.length === 0 ? (
-              <Paper sx={{ p: 6, textAlign: 'center', borderRadius: 2 }}>
-                <NotificationsIcon sx={{ fontSize: 64, color: '#B0C7E6', mb: 2 }} />
-                <Typography variant="h6" sx={{ color: '#666', mb: 1 }}>
-                  {filter.value === 'unread' ? 'Nenhuma notificação não lida' :
-                   filter.value === 'read' ? 'Nenhuma notificação lida' :
-                   'Nenhuma notificação encontrada'}
+              <Paper sx={{ p: 6, textAlign: "center", borderRadius: 2 }}>
+                <NotificationsIcon sx={{ fontSize: 64, color: "#B0C7E6", mb: 2 }} />
+                <Typography variant="h6" sx={{ color: "#666", mb: 1 }}>
+                  {filter.value === "unread"
+                    ? "Nenhuma notificação não lida"
+                    : filter.value === "read"
+                    ? "Nenhuma notificação lida"
+                    : "Nenhuma notificação encontrada"}
                 </Typography>
-                <Typography variant="body2" sx={{ color: '#999' }}>
-                  {filter.value === 'unread' ? 'Você está em dia com suas notificações!' :
-                   filter.value === 'read' ? 'Você ainda não leu nenhuma notificação.' :
-                   'Quando você tiver notificações, elas aparecerão aqui.'}
+                <Typography variant="body2" sx={{ color: "#999" }}>
+                  {filter.value === "unread"
+                    ? "Você está em dia com suas notificações!"
+                    : filter.value === "read"
+                    ? "Você ainda não leu nenhuma notificação."
+                    : "Quando você tiver notificações, elas aparecerão aqui."}
                 </Typography>
               </Paper>
             ) : (
@@ -276,77 +285,81 @@ const Notifications: React.FC = () => {
                       key={notification.id}
                       sx={{
                         p: 3,
-                        cursor: hasLink ? 'pointer' : 'default',
-                        backgroundColor: !notification.read_at ? '#F8F9FA' : 'white',
-                        border: '1px solid',
-                        borderColor: !notification.read_at ? '#B0C7E6' : '#E0E0E0',
+                        cursor: hasLink ? "pointer" : "default",
+                        backgroundColor: !notification.read_at ? "#F8F9FA" : "white",
+                        border: "1px solid",
+                        borderColor: !notification.read_at ? "#B0C7E6" : "#E0E0E0",
                         borderRadius: 2,
-                        transition: 'all 0.2s ease',
-                        '&:hover': {
-                          backgroundColor: hasLink ? '#E3F2FD' : (!notification.read_at ? '#F8F9FA' : 'white'),
-                          borderColor: '#004AAD',
+                        transition: "all 0.2s ease",
+                        "&:hover": {
+                          backgroundColor: hasLink
+                            ? "#E3F2FD"
+                            : !notification.read_at
+                            ? "#F8F9FA"
+                            : "white",
+                          borderColor: "#004AAD",
                         },
                       }}
                       onClick={() => hasLink && handleNotificationClick(notification)}
                     >
-                      <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
+                      <Box sx={{ display: "flex", alignItems: "flex-start", gap: 2 }}>
                         <Box sx={{ flex: 1 }}>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
                             {!notification.read_at && (
                               <Box
                                 sx={{
                                   width: 8,
                                   height: 8,
-                                  borderRadius: '50%',
-                                  backgroundColor: '#1976d2',
+                                  borderRadius: "50%",
+                                  backgroundColor: "#1976d2",
                                 }}
                               />
                             )}
                           </Box>
-                          
+
                           <Typography
                             variant="h6"
                             sx={{
-                              color: '#004AAD',
+                              color: "#004AAD",
                               fontWeight: 600,
-                              fontSize: '1rem',
+                              fontSize: "1rem",
                               mb: 1,
                             }}
                           >
                             {notification.data.title || notification.title}
                           </Typography>
-                          
+
                           <Typography
                             variant="body1"
                             sx={{
-                              color: '#333',
-                              fontSize: '0.9rem',
+                              color: "#333",
+                              fontSize: "0.9rem",
                               lineHeight: 1.5,
                               mb: 1,
                             }}
                           >
                             {notification.data.message || notification.message}
                           </Typography>
-                          
+
                           <Typography
                             variant="caption"
                             sx={{
-                              color: '#999',
-                              fontSize: '0.8rem',
+                              color: "#999",
+                              fontSize: "0.8rem",
                             }}
                           >
                             {formatTimeAgo(notification.created_at)}
                           </Typography>
                         </Box>
-                        
+
                         {hasLink && (
-                          <IconButton 
-                            size="small" 
-                            sx={{ 
-                              color: '#004AAD',
-                              '&:hover': {
-                                backgroundColor: '#E6EDF7',
-                              }
+                          <IconButton
+                            size="small"
+                            sx={{
+                              color: "#004AAD",
+                              "&:hover": {
+                                backgroundColor: "#E6EDF7",
+                              },
                             }}
                           >
                             <Launch fontSize="small" />
@@ -361,7 +374,7 @@ const Notifications: React.FC = () => {
 
             {/* Paginação */}
             {!loading && notifications.length > 0 && totalPages > 1 && (
-              <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+              <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
                 <Pagination
                   count={totalPages}
                   page={currentPage}
@@ -378,12 +391,12 @@ const Notifications: React.FC = () => {
 
         {/* Informações de estatísticas no rodapé */}
         {!loading && notifications.length > 0 && (
-          <Paper sx={{ p: 2, mt: 3, backgroundColor: '#F8F9FA', borderRadius: 2 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Typography variant="body2" sx={{ color: '#666' }}>
+          <Paper sx={{ p: 2, mt: 3, backgroundColor: "#F8F9FA", borderRadius: 2 }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <Typography variant="body2" sx={{ color: "#666" }}>
                 Total de notificações: {total} | Não lidas: {unreadCount}
               </Typography>
-              <Typography variant="body2" sx={{ color: '#666' }}>
+              <Typography variant="body2" sx={{ color: "#666" }}>
                 Página {currentPage} de {totalPages}
               </Typography>
             </Box>
