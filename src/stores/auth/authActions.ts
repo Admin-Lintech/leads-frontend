@@ -1,7 +1,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import type { LoginCredentials, RegisterCredentials } from "./authInterfaces";
+import type { LoginCredentials, RegisterCredentials, UpdateProfileData } from "./authInterfaces";
 import apiClient from "../../api/api";
-
 
 export const loginUser = createAsyncThunk(
   "auth/login",
@@ -37,32 +36,65 @@ export const registerUser = createAsyncThunk(
   }
 );
 
+export const fetchUser = createAsyncThunk("auth/me", async (_, { rejectWithValue }) => {
+  try {
+    // localStorage.setItem("token", 'dsdfdfd');
+    const response = await apiClient.get("/auth/me");
 
-export const fetchUser = createAsyncThunk(
-  "auth/me",
-  async (_, { rejectWithValue }) => {
-    try {
-      // localStorage.setItem("token", 'dsdfdfd');
-      const response = await apiClient.get("/auth/me");
-
-      return response.data;
-    } catch (error: any) {
-      return rejectWithValue(error?.response?.data || "Erro ao buscar usuário");
-    }
+    return response.data;
+  } catch (error: any) {
+    return rejectWithValue(error?.response?.data || "Erro ao buscar usuário");
   }
-);
+});
 
 export const deleteAccount = createAsyncThunk(
   "auth/deleteAccount",
   async (_, { rejectWithValue }) => {
     try {
       const response = await apiClient.delete("/users");
-      
+
       localStorage.removeItem("token");
-      
+
       return response.data;
     } catch (error: any) {
       return rejectWithValue(error?.response?.data || "Erro ao deletar conta");
+    }
+  }
+);
+
+export const updateProfile = createAsyncThunk(
+  "auth/updateProfile",
+  async (profileData: UpdateProfileData, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.put("/users", profileData);
+
+      return response.data.data; // Assumindo que o backend retorna { data: user }
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao atualizar perfil");
+    }
+  }
+);
+
+export const sendVerificationCode = createAsyncThunk(
+  "auth/sendVerificationCode",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.post("/send-confirmation-code");
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao enviar código");
+    }
+  }
+);
+
+export const verifyEmailCode = createAsyncThunk(
+  "auth/verifyEmailCode",
+  async (code: string, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.post("/validate-confirmation-code", { code });
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao verificar código");
     }
   }
 );

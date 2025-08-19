@@ -16,7 +16,7 @@ import { SkillChip } from "./styles";
 import type { Job } from "@/models/job";
 
 interface ProjectCardProps {
-  project: Job & { user: any };
+  project: Job & { user: any; };
   onViewDetails: () => void;
   onReport?: () => void;
 }
@@ -49,6 +49,8 @@ export default function ProjectCard({ project, onViewDetails, onReport }: Projec
     return [location, category, ...skills.slice(0, 2)]; // Limitar a 4 tags total
   };
 
+  const isReported = Boolean(project.hasReporter === 1 || project.hasReporter === true);
+
   return (
     <ProjectCardContainer>
       {/* Header do projeto */}
@@ -74,11 +76,13 @@ export default function ProjectCard({ project, onViewDetails, onReport }: Projec
           {onReport && (
             <IconButton 
               size="small" 
-              onClick={onReport}
+              onClick={() => { if (!isReported && onReport) onReport(); }}
+              disabled={isReported}
+              title={isReported ? "Você já fez uma denúncia para este projeto" : undefined}
               sx={{ 
-                color: "#B3261E",
+                color: isReported ? "rgba(179,38,30,0.5)" : "#B3261E",
                 "&:hover": {
-                  backgroundColor: "rgba(179, 38, 30, 0.1)",
+                  backgroundColor: isReported ? 'transparent' : "rgba(179, 38, 30, 0.1)",
                 }
               }}
             >

@@ -61,7 +61,7 @@ export default function Register() {
   // Form submission handler
   const onSubmit = async (data: RegisterFormData) => {
     try {
-      await dispatch(
+      const result = await dispatch(
         registerUser({
           email: data.email,
           password: data.password,
@@ -69,7 +69,12 @@ export default function Register() {
           document: data.document,
         })
       ).unwrap();
-      navigate("/dashboard");
+      
+      if (result.email_verification_required) {
+        navigate(AuthRoutes.EMAIL_VERIFICATION);
+      } else {
+        navigate("/dashboard");
+      }
     } catch (error) {
       dispatch(
         showToast({

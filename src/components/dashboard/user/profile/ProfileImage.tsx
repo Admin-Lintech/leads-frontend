@@ -11,6 +11,7 @@ export default function ProfileImage() {
         alignItems: "center",
         p: 3,
         pb: 0,
+        pl: 0,
       }}
     >
       <Avatar

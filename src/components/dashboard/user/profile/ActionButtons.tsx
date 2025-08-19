@@ -14,20 +14,34 @@ import { useAppDispatch } from "../../../../stores";
 import { deleteAccount } from "../../../../stores/auth/authActions";
 import { showToast, ToastSeverity } from "@/stores/toast";
 
-export default function ActionButtons() {
+interface ActionButtonsProps {
+  onSave?: () => void;
+  onDiscard?: () => void;
+  isFormDirty?: boolean;
+  isSaving?: boolean;
+}
+
+export default function ActionButtons({ 
+  onSave, 
+  onDiscard, 
+  isFormDirty = false,
+  isSaving = false 
+}: ActionButtonsProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const handleSave = () => {
-    console.log("Saving changes...");
-    // Implement save logic here
+    if (onSave) {
+      onSave();
+    }
   };
 
   const handleDiscard = () => {
-    console.log("Discarding changes...");
-    // Implement discard logic here
+    if (onDiscard) {
+      onDiscard();
+    }
   };
 
   const handleDeleteAccount = async () => {
@@ -59,27 +73,37 @@ export default function ActionButtons() {
             <Button
               variant="contained"
               onClick={handleSave}
+              disabled={!isFormDirty || isSaving}
               sx={{
                 bgcolor: "primary.main",
                 color: "#fff",
                 "&:hover": {
                   bgcolor: "primary.dark",
                 },
+                "&:disabled": {
+                  bgcolor: "grey.400",
+                  color: "grey.600",
+                },
                 textTransform: "none",
                 borderRadius: "8px",
               }}
             >
-              Salvar alterações
+              {isSaving ? "Salvando..." : "Salvar alterações"}
             </Button>
             <Button
               variant="text"
               onClick={handleDiscard}
+              disabled={!isFormDirty || isSaving}
               sx={{
                 color: "primary.main",
                 textDecoration: "underline",
                 "&:hover": {
                   backgroundColor: "transparent",
                   textDecoration: "underline",
+                },
+                "&:disabled": {
+                  color: "grey.400",
+                  textDecoration: "none",
                 },
                 textTransform: "none",
               }}
