@@ -23,4 +23,6 @@ export default interface User {
   number: string | null;
   skills?: Skill[];
   freelancer_types?: FreelancerType[];
+  latitude: number | null;
+  longitude: number | null;
 }

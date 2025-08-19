@@ -28,10 +28,10 @@ export const getJobs = createAsyncThunk(
     }
 
     // Ordenação
-    if (filters?.sortBy) params.sort_by = filters.sortBy;
+    /* if (filters?.sortBy) params.sort_by = filters.sortBy;
     else params.sort_by = "created_at";
     if (filters?.orderBy) params.order_by = filters.orderBy;
-    else params.order_by = "desc";
+    else params.order_by = "desc"; */
 
     // Localização -> is_digital e state
     if (filters && filters.locations && filters.locations.length > 0) {
@@ -88,7 +88,7 @@ export interface JobsListParams {
   per_page?: number;
   page?: number;
   order_by?: "asc" | "desc";
-  sort_by?: "created_at" | "title" | "budget" | "deadline";
+  //sort_by?: "created_at" | "title" | "budget" | "deadline" | "distance";
   // Filtros de busca
   state?: string;
   freelancer_type_id?: number;
