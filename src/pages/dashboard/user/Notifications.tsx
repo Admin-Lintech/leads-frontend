@@ -3,7 +3,6 @@ import {
   Box,
   Typography,
   Paper,
-  Chip,
   Button,
   CircularProgress,
   IconButton,
@@ -116,15 +115,6 @@ const Notifications: React.FC = () => {
 
   const handlePageChange = (_event: React.ChangeEvent<unknown>, value: number) => {
     setPage(value);
-  };
-
-  const formatNotificationType = (type: string) => {
-    const types: Record<string, { label: string; color: 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning' }> = {
-      new_job_published: { label: 'Novo Projeto', color: 'primary' },
-      first_connection: { label: 'Conexão', color: 'success' },
-      complaint_reviewed: { label: 'Denúncia', color: 'warning' },
-    };
-    return types[type] || { label: 'Notificação', color: 'default' };
   };
 
   const formatTimeAgo = (dateString: string) => {
@@ -279,7 +269,6 @@ const Notifications: React.FC = () => {
             ) : (
               <Stack spacing={1}>
                 {notifications.map((notification: Notification) => {
-                  const typeInfo = formatNotificationType(notification.data.type || notification.type);
                   const hasLink = notification.link || notification.data.link;
 
                   return (
@@ -303,12 +292,6 @@ const Notifications: React.FC = () => {
                       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
                         <Box sx={{ flex: 1 }}>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                            <Chip
-                              label={typeInfo.label}
-                              size="small"
-                              color={typeInfo.color}
-                              sx={{ fontSize: '0.75rem' }}
-                            />
                             {!notification.read_at && (
                               <Box
                                 sx={{

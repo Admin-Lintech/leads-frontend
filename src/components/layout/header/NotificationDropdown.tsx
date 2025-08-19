@@ -6,7 +6,6 @@ import {
   Box,
   CircularProgress,
   Button,
-  Chip,
   IconButton,
 } from '@mui/material';
 import { 
@@ -100,15 +99,6 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
     }
   };
 
-  const formatNotificationType = (type: string) => {
-    const types: Record<string, { label: string; color: 'default' | 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning' }> = {
-      new_job_published: { label: 'Novo Projeto', color: 'primary' },
-      first_connection: { label: 'Conexão', color: 'success' },
-      complaint_reviewed: { label: 'Denúncia', color: 'warning' },
-    };
-    return types[type] || { label: 'Notificação', color: 'default' };
-  };
-
   const formatTimeAgo = (dateString: string) => {
     try {
       const date = new Date(dateString);
@@ -196,7 +186,6 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
           </Box>
         ) : (
           notifications.map((notification) => {
-            const typeInfo = formatNotificationType(notification.data.type || notification.type);
             const hasLink = notification.link || notification.data.link;
 
             return (
@@ -219,12 +208,6 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({
                 <Box sx={{ width: '100%', display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                   <Box sx={{ flex: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                      <Chip
-                        label={typeInfo.label}
-                        size="small"
-                        color={typeInfo.color}
-                        sx={{ fontSize: '0.7rem', height: 20 }}
-                      />
                       {!notification.read_at && (
                         <Box
                           sx={{
