@@ -11,7 +11,7 @@ dayjs.locale("pt-br");
  * @returns String formatada: "Postado em DD/MM/YYYY às HH:mm"
  */
 export const formatDate = (dateString: string): string => {
-  return `Postado em ${dayjs(dateString).format("DD/MM/YYYY [às] HH:mm")}`;
+  return `${dayjs(dateString).format("DD/MM/YYYY [às] HH:mm")}`;
 };
 
 /**
