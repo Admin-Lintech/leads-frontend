@@ -139,9 +139,7 @@ const Notifications: React.FC = () => {
     }
   };
 
-  // Para fins de compatibilidade com badges (idealmente, isso viria da API)
   const unreadNotifications = notifications.filter((n) => !n.read_at);
-  const readNotifications = notifications.filter((n) => n.read_at);
 
   return (
     <DashboardLayout>
@@ -221,13 +219,7 @@ const Notifications: React.FC = () => {
                 key={filter.value}
                 icon={
                   <Badge
-                    badgeContent={
-                      filter.value === "unread"
-                        ? unreadNotifications.length
-                        : filter.value === "read"
-                        ? readNotifications.length
-                        : notifications.length
-                    }
+                    badgeContent={filter.value === "unread" ? unreadNotifications.length : null}
                     color="primary"
                     showZero={false}
                     max={99}
