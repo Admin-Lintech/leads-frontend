@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type User from "../../models/user";
-import { deleteAccount, fetchUser, loginUser, registerUser } from "./authActions";
+import { deleteAccount, fetchUser, loginUser, registerUser, updateProfile } from "./authActions";
 
 export interface AuthState {
   user: User | null;
@@ -74,6 +74,19 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(deleteAccount.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      .addCase(updateProfile.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(updateProfile.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.user = action.payload;
+        state.error = null;
+      })
+      .addCase(updateProfile.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       });

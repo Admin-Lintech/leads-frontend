@@ -1,5 +1,5 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import type { LoginCredentials, RegisterCredentials } from "./authInterfaces";
+import type { LoginCredentials, RegisterCredentials, UpdateProfileData } from "./authInterfaces";
 import apiClient from "../../api/api";
 
 
@@ -63,6 +63,19 @@ export const deleteAccount = createAsyncThunk(
       return response.data;
     } catch (error: any) {
       return rejectWithValue(error?.response?.data || "Erro ao deletar conta");
+    }
+  }
+);
+
+export const updateProfile = createAsyncThunk(
+  "auth/updateProfile",
+  async (profileData: UpdateProfileData, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.put("/users", profileData);
+      
+      return response.data.data; // Assumindo que o backend retorna { data: user }
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao atualizar perfil");
     }
   }
 );
