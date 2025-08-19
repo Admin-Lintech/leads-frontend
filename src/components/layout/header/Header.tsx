@@ -48,13 +48,13 @@ interface HeaderProps {
 }
 
 const Header = ({ isLoggedIn }: HeaderProps) => {
-  const dispatch = useAppDispatch();
   const { activeTab } = useAppSelector((state) => state.header);
 
   const navigate = useNavigate();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const isSmallMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const dispatch = useAppDispatch();
 
   // Estados para controlar o dropdown do perfil e busca
   const [profileMenuAnchor, setProfileMenuAnchor] = useState<null | HTMLElement>(null);
@@ -419,6 +419,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                   fontSize: "20px",
                 },
               }}
+              onClick={() => navigate(DashboardRoutes.MY_PROJECTS)}
             />
             <Tab
               value={HEADER_TABS.CONNECTIONS}
