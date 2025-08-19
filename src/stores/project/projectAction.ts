@@ -6,6 +6,7 @@ import type { Job } from "@/models/job";
 import { getStateAbbreviation } from "@/utils/states";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { showToast } from "../toast";
+import type { PaginationResponse } from "@/interfaces/shared/response-types";
 import { Experience } from "@/interfaces/user/projects/types";
 
 /**
@@ -81,28 +82,8 @@ export const getJobs = createAsyncThunk(
   }
 );
 
-// Interface para a resposta paginada da listagem de jobs
-export interface JobsListResponse {
-  current_page: number;
-  data: Job[];
-  first_page_url: string;
-  from: number;
-  last_page: number;
-  last_page_url: string;
-  links: Array<{
-    url: string | null;
-    label: string;
-    active: boolean;
-  }>;
-  next_page_url: string | null;
-  path: string;
-  per_page: number;
-  prev_page_url: string | null;
-  to: number;
-  total: number;
-}
+export interface JobsListResponse extends PaginationResponse<Job> {}
 
-// Parâmetros para busca de jobs
 export interface JobsListParams {
   per_page?: number;
   page?: number;
@@ -226,6 +207,71 @@ export const getPublishedProjects = createAsyncThunk(
   }
 );
 
+export interface MyJobsResponse extends PaginationResponse<Job> {}
+
+export const getMyJobs = createAsyncThunk(
+  "projects/getMyJobs",
+  async (params: { page?: number; per_page?: number; sort_by?: string; order_by?: string } = {}, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.get<MyJobsResponse>("/user/jobs", { params });
+      return response.data; // Retorna a resposta completa com paginação
+    } catch (error: any) {
+      console.error("Erro ao buscar meus projetos:", error);
+      return rejectWithValue("Erro ao carregar projetos. Tente novamente.");
+    }
+  }
+);
+
+export const getMyJobsPaginated = createAsyncThunk(
+  "projects/getMyJobsPaginated",
+  async (props: PaginationFetchProps, { rejectWithValue }) => {
+    try {
+      const params = {
+        page: props.page,
+        per_page: props.limit,
+        sort_by: props.filters?.sort_by || "created_at",
+        order_by: props.filters?.order_by || "desc",
+      };
+
+      const response = await apiClient.get<MyJobsResponse>("/user/jobs", { params });
+
+      return {
+        data: response.data.data,
+        total: response.data.total,
+      } as PaginationFetchResponse;
+    } catch (error: any) {
+      console.error("Erro ao buscar meus projetos paginados:", error);
+      return rejectWithValue("Erro ao carregar projetos. Tente novamente.");
+    }
+  }
+);
+
+export interface MyConnectionsResponse extends PaginationResponse<Job> {}
+
+export const getMyConnectionsPaginated = createAsyncThunk(
+  "projects/getMyConnectionsPaginated",
+  async (props: PaginationFetchProps, { rejectWithValue }) => {
+    try {
+      const params = {
+        page: props.page,
+        per_page: props.limit,
+        sort_by: props.filters?.sort_by || "connected_at",
+        order_by: props.filters?.order_by || "desc",
+      };
+
+      const response = await apiClient.get<MyConnectionsResponse>("/user/connections/my-connections", { params });
+
+      return {
+        data: response.data.data,
+        total: response.data.total,
+      } as PaginationFetchResponse;
+    } catch (error: any) {
+      console.error("Erro ao buscar minhas conexões paginadas:", error);
+      return rejectWithValue("Erro ao carregar conexões. Tente novamente.");
+    }
+  }
+);
+
 export const getJobById = createAsyncThunk<Job, string>(
   "projects/getJobById",
   async (id, { rejectWithValue }) => {
@@ -245,7 +291,6 @@ export interface DeadlineOption {
 }
 
 export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
-  // Mapear deadline do frontend para o formato esperado pelo backend
   const deadlineMap: Record<string, string> = {
     asap: "very_quick",
     "15-days": "next_fifteen_days",
