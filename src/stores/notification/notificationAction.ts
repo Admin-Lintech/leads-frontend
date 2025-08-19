@@ -1,5 +1,5 @@
 import apiClient from "@/api/api";
-import type { PaginationFetchProps } from "@/hooks/usePagination";
+import type { PaginationFetchProps, PaginationFetchResponse } from "@/hooks/usePagination";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
 export interface Notification {
@@ -39,6 +39,26 @@ export const fetchNotifications = createAsyncThunk(
   async (params: PaginationFetchProps & { read_status?: 'all' | 'read' | 'unread' }) => {
     const response = await apiClient.get("/notifications", { params });
     return response.data;
+  }
+);
+
+export const fetchNotificationsPaginated = createAsyncThunk(
+  "notifications/fetchPaginated", 
+  async (filters: PaginationFetchProps & { read_status?: 'all' | 'read' | 'unread' }) => {
+    const params = {
+      page: filters.page,
+      limit: filters.limit,
+      read_status: filters.read_status || 'all',
+      ...filters.filters,
+    };
+
+    const response = await apiClient.get("/notifications", { params });
+    const data = response.data as NotificationResponse;
+
+    return {
+      data: data.data,
+      total: data.total,
+    } as PaginationFetchResponse;
   }
 );
 

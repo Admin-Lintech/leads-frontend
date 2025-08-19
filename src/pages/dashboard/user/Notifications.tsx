@@ -24,11 +24,12 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/stores';
+import { usePagination } from '@/hooks/usePagination';
 import {
   markNotificationAsRead,
   markAllNotificationsAsRead,
   type Notification,
-  fetchNotifications,
+  fetchNotificationsPaginated,
 } from '@/stores/notification/notificationAction';
 import DashboardLayout from '@/layouts/DashboardLayout';
 
@@ -59,13 +60,24 @@ function TabPanel(props: TabPanelProps) {
 const Notifications: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { notifications, loading, unreadCount, markingAsRead, currentPage, lastPage, total } = useAppSelector(
-    (state) => state.notifications
-  );
+  const { unreadCount, markingAsRead } = useAppSelector((state) => state.notifications);
 
   const [activeTab, setActiveTab] = useState(0);
   const [currentFilter, setCurrentFilter] = useState<NotificationFilter>('all');
-  const [page, setPage] = useState(1);
+
+  const {
+    pageData: notifications,
+    totalPages,
+    total,
+    isLoading: loading,
+    updateFilters,
+    setPage,
+    page: currentPage,
+  } = usePagination({
+    key: "notifications",
+    fetchData: fetchNotificationsPaginated,
+    limit: 15,
+  });
 
   const filters: { value: NotificationFilter; label: string; icon: React.ReactNode }[] = [
     { value: 'all', label: 'Todas', icon: <AllInbox /> },
@@ -73,23 +85,10 @@ const Notifications: React.FC = () => {
     { value: 'read', label: 'Lidas', icon: <DoneAll /> },
   ];
 
-  // Carregar notificações quando o filtro ou página mudar
+  // Carregar notificações quando o filtro mudar
   useEffect(() => {
-    const loadNotifications = () => {
-      dispatch(fetchNotifications({
-        page,
-        limit: 15,
-        read_status: currentFilter
-      }));
-    };
-
-    loadNotifications();
-  }, [dispatch, currentFilter, page]);
-
-  // Resetar página quando mudar de filtro
-  useEffect(() => {
-    setPage(1);
-  }, [currentFilter]);
+    updateFilters({ read_status: currentFilter });
+  }, [currentFilter, updateFilters]);
 
   const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
     setActiveTab(newValue);
@@ -150,14 +149,7 @@ const Notifications: React.FC = () => {
     }
   };
 
-  const getFilteredNotifications = () => {
-    if (currentFilter === 'all') return notifications;
-    if (currentFilter === 'unread') return notifications.filter(n => !n.read_at);
-    if (currentFilter === 'read') return notifications.filter(n => n.read_at);
-    return notifications;
-  };
-
-  const filteredNotifications = getFilteredNotifications();
+  // Para fins de compatibilidade com badges (idealmente, isso viria da API)
   const unreadNotifications = notifications.filter(n => !n.read_at);
   const readNotifications = notifications.filter(n => n.read_at);
 
@@ -270,7 +262,7 @@ const Notifications: React.FC = () => {
               <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
                 <CircularProgress size={40} />
               </Box>
-            ) : filteredNotifications.length === 0 ? (
+            ) : notifications.length === 0 ? (
               <Paper sx={{ p: 6, textAlign: 'center', borderRadius: 2 }}>
                 <NotificationsIcon sx={{ fontSize: 64, color: '#B0C7E6', mb: 2 }} />
                 <Typography variant="h6" sx={{ color: '#666', mb: 1 }}>
@@ -286,7 +278,7 @@ const Notifications: React.FC = () => {
               </Paper>
             ) : (
               <Stack spacing={1}>
-                {filteredNotifications.map((notification) => {
+                {notifications.map((notification: Notification) => {
                   const typeInfo = formatNotificationType(notification.data.type || notification.type);
                   const hasLink = notification.link || notification.data.link;
 
@@ -385,10 +377,10 @@ const Notifications: React.FC = () => {
             )}
 
             {/* Paginação */}
-            {!loading && filteredNotifications.length > 0 && lastPage > 1 && (
+            {!loading && notifications.length > 0 && totalPages > 1 && (
               <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
                 <Pagination
-                  count={lastPage}
+                  count={totalPages}
                   page={currentPage}
                   onChange={handlePageChange}
                   color="primary"
@@ -409,7 +401,7 @@ const Notifications: React.FC = () => {
                 Total de notificações: {total} | Não lidas: {unreadCount}
               </Typography>
               <Typography variant="body2" sx={{ color: '#666' }}>
-                Página {currentPage} de {lastPage}
+                Página {currentPage} de {totalPages}
               </Typography>
             </Box>
           </Paper>
