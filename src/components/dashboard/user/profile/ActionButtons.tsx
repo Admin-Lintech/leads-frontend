@@ -8,26 +8,55 @@ import {
   DialogActions,
   Typography,
 } from "@mui/material";
-import { Save, Delete, Undo } from "@mui/icons-material";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAppDispatch } from "../../../../stores";
+import { deleteAccount } from "../../../../stores/auth/authActions";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
-export default function ActionButtons() {
+interface ActionButtonsProps {
+  onSave?: () => void;
+  onDiscard?: () => void;
+  isFormDirty?: boolean;
+  isSaving?: boolean;
+}
+
+export default function ActionButtons({ 
+  onSave, 
+  onDiscard, 
+  isFormDirty = false,
+  isSaving = false 
+}: ActionButtonsProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
   const handleSave = () => {
-    console.log("Saving changes...");
-    // Implement save logic here
+    if (onSave) {
+      onSave();
+    }
   };
 
   const handleDiscard = () => {
-    console.log("Discarding changes...");
-    // Implement discard logic here
+    if (onDiscard) {
+      onDiscard();
+    }
   };
 
-  const handleDeleteAccount = () => {
-    console.log("Deleting account...");
-    setDeleteDialogOpen(false);
-    // Implement delete account logic here
+  const handleDeleteAccount = async () => {
+    try {
+      setIsDeleting(true);
+      await dispatch(deleteAccount()).unwrap();
+      
+      navigate('/');
+    } catch (error) {
+      console.error("Erro ao deletar conta:", error);
+      dispatch(showToast({ message: "Erro ao deletar conta", severity: ToastSeverity.Error }));
+    } finally {
+      setIsDeleting(false);
+      setDeleteDialogOpen(false);
+    }
   };
 
   return (
@@ -44,27 +73,37 @@ export default function ActionButtons() {
             <Button
               variant="contained"
               onClick={handleSave}
+              disabled={!isFormDirty || isSaving}
               sx={{
                 bgcolor: "primary.main",
                 color: "#fff",
                 "&:hover": {
                   bgcolor: "primary.dark",
                 },
+                "&:disabled": {
+                  bgcolor: "grey.400",
+                  color: "grey.600",
+                },
                 textTransform: "none",
                 borderRadius: "8px",
               }}
             >
-              Salvar alterações
+              {isSaving ? "Salvando..." : "Salvar alterações"}
             </Button>
             <Button
               variant="text"
               onClick={handleDiscard}
+              disabled={!isFormDirty || isSaving}
               sx={{
                 color: "primary.main",
                 textDecoration: "underline",
                 "&:hover": {
                   backgroundColor: "transparent",
                   textDecoration: "underline",
+                },
+                "&:disabled": {
+                  color: "grey.400",
+                  textDecoration: "none",
                 },
                 textTransform: "none",
               }}
@@ -102,25 +141,27 @@ export default function ActionButtons() {
       >
         <DialogTitle>
           <Typography variant="h6" component="div">
-            Delete Account
+            Excluir Conta
           </Typography>
         </DialogTitle>
         <DialogContent>
           <Typography variant="body1">
-            Are you sure you want to delete your account? This action cannot be undone. All your
-            data will be permanently removed.
+            Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita. 
+            Todos os seus dados sensíveis serão removidos permanentemente.
           </Typography>
         </DialogContent>
         <DialogActions>
           <Button
             onClick={() => setDeleteDialogOpen(false)}
             sx={{ color: "var(--layout-base-color)" }}
+            disabled={isDeleting}
           >
-            Cancel
+            Cancelar
           </Button>
           <Button
             onClick={handleDeleteAccount}
             variant="contained"
+            disabled={isDeleting}
             sx={{
               bgcolor: "#dc3545",
               "&:hover": {
@@ -128,7 +169,7 @@ export default function ActionButtons() {
               },
             }}
           >
-            Delete Account
+            {isDeleting ? "Excluindo..." : "Excluir Conta"}
           </Button>
         </DialogActions>
       </Dialog>

@@ -1,13 +1,15 @@
 # Etapa 1: build da aplicação
-FROM node:20-alpine as build
+FROM node:20 as build
 
 WORKDIR /app
 
 # Copiar package files primeiro para melhor cache
 COPY package*.json ./
 
-# Instalar TODAS as dependências (incluindo devDependencies)
-RUN npm i
+# Limpar cache e instalar dependências
+RUN rm -rf node_modules package-lock.json && \
+    npm cache clean --force && \
+    npm install
 
 # Copiar o resto do código
 COPY . .

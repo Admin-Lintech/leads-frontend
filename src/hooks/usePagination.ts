@@ -108,7 +108,7 @@ export const usePagination = (props: PaginationProps) => {
   }, [isError]);
 
   useEffect(() => {
-    if (queryLoading) setIsLoading(true);
+    if (queryLoading && !pageData.length) setIsLoading(true);
   }, [queryLoading]);
 
   useEffect(() => {

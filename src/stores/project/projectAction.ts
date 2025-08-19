@@ -6,6 +6,8 @@ import type { Job } from "@/models/job";
 import { getStateAbbreviation } from "@/utils/states";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { showToast } from "../toast";
+import type { PaginationResponse } from "@/interfaces/shared/response-types";
+import { Experience } from "@/interfaces/user/projects/types";
 
 /**
  * Busca a lista paginada de jobs/projetos
@@ -26,10 +28,10 @@ export const getJobs = createAsyncThunk(
     }
 
     // Ordenação
-    if (filters?.sortBy) params.sort_by = filters.sortBy;
+    /* if (filters?.sortBy) params.sort_by = filters.sortBy;
     else params.sort_by = "created_at";
     if (filters?.orderBy) params.order_by = filters.orderBy;
-    else params.order_by = "desc";
+    else params.order_by = "desc"; */
 
     // Localização -> is_digital e state
     if (filters && filters.locations && filters.locations.length > 0) {
@@ -56,6 +58,15 @@ export const getJobs = createAsyncThunk(
       // Se tem ambos remoto e presencial, não filtrar por is_digital
     }
 
+    // Nível de experiência
+    if (filters && filters.experienceLevels && filters.experienceLevels.length > 0) {
+      // Se não for "all" (todos), usar o primeiro selecionado
+      const firstLevel = filters.experienceLevels[0];
+      if (firstLevel !== "all") {
+        params.experiencie = firstLevel;
+      }
+    }
+
     const per_page = 10;
     const page = 1;
 
@@ -71,39 +82,20 @@ export const getJobs = createAsyncThunk(
   }
 );
 
-// Interface para a resposta paginada da listagem de jobs
-export interface JobsListResponse {
-  current_page: number;
-  data: Job[];
-  first_page_url: string;
-  from: number;
-  last_page: number;
-  last_page_url: string;
-  links: Array<{
-    url: string | null;
-    label: string;
-    active: boolean;
-  }>;
-  next_page_url: string | null;
-  path: string;
-  per_page: number;
-  prev_page_url: string | null;
-  to: number;
-  total: number;
-}
+export interface JobsListResponse extends PaginationResponse<Job> {}
 
-// Parâmetros para busca de jobs
 export interface JobsListParams {
   per_page?: number;
   page?: number;
   order_by?: "asc" | "desc";
-  sort_by?: "created_at" | "title" | "budget" | "deadline";
+  //sort_by?: "created_at" | "title" | "budget" | "deadline" | "distance";
   // Filtros de busca
   state?: string;
   freelancer_type_id?: number;
   skills?: number[];
   is_digital?: boolean;
   title?: string;
+  experiencie?: string;
 }
 
 export interface CreateJobRequest {
@@ -114,6 +106,11 @@ export interface CreateJobRequest {
   freelancer_type_id: number;
   skills: number[];
   files: File[];
+  experiencie: Experience;
+  is_digital: boolean;
+  contact_email: string;
+  contact_phone: string;
+  contact_name: string;
 }
 
 export interface CreateJobResponse {
@@ -125,11 +122,12 @@ export interface CreateJobResponse {
   freelancer_type_id: number;
   skills: number[];
   files: File[];
+  experiencie: Experience;
 }
 
 export const createJob = createAsyncThunk<CreateJobResponse, CreateJobRequest>(
   "projects/createJob",
-  async (jobData, { rejectWithValue, dispatch }) => {
+  async (jobData, { dispatch }) => {
     try {
       console.log("Enviando dados para API:", jobData);
       const response = await apiClient.post<CreateJobResponse>("/user/jobs", jobData);
@@ -209,6 +207,71 @@ export const getPublishedProjects = createAsyncThunk(
   }
 );
 
+export interface MyJobsResponse extends PaginationResponse<Job> {}
+
+export const getMyJobs = createAsyncThunk(
+  "projects/getMyJobs",
+  async (params: { page?: number; per_page?: number; sort_by?: string; order_by?: string } = {}, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.get<MyJobsResponse>("/user/jobs", { params });
+      return response.data; // Retorna a resposta completa com paginação
+    } catch (error: any) {
+      console.error("Erro ao buscar meus projetos:", error);
+      return rejectWithValue("Erro ao carregar projetos. Tente novamente.");
+    }
+  }
+);
+
+export const getMyJobsPaginated = createAsyncThunk(
+  "projects/getMyJobsPaginated",
+  async (props: PaginationFetchProps, { rejectWithValue }) => {
+    try {
+      const params = {
+        page: props.page,
+        per_page: props.limit,
+        sort_by: props.filters?.sort_by || "created_at",
+        order_by: props.filters?.order_by || "desc",
+      };
+
+      const response = await apiClient.get<MyJobsResponse>("/user/jobs", { params });
+
+      return {
+        data: response.data.data,
+        total: response.data.total,
+      } as PaginationFetchResponse;
+    } catch (error: any) {
+      console.error("Erro ao buscar meus projetos paginados:", error);
+      return rejectWithValue("Erro ao carregar projetos. Tente novamente.");
+    }
+  }
+);
+
+export interface MyConnectionsResponse extends PaginationResponse<Job> {}
+
+export const getMyConnectionsPaginated = createAsyncThunk(
+  "projects/getMyConnectionsPaginated",
+  async (props: PaginationFetchProps, { rejectWithValue }) => {
+    try {
+      const params = {
+        page: props.page,
+        per_page: props.limit,
+        sort_by: props.filters?.sort_by || "connected_at",
+        order_by: props.filters?.order_by || "desc",
+      };
+
+      const response = await apiClient.get<MyConnectionsResponse>("/user/connections/my-connections", { params });
+
+      return {
+        data: response.data.data,
+        total: response.data.total,
+      } as PaginationFetchResponse;
+    } catch (error: any) {
+      console.error("Erro ao buscar minhas conexões paginadas:", error);
+      return rejectWithValue("Erro ao carregar conexões. Tente novamente.");
+    }
+  }
+);
+
 export const getJobById = createAsyncThunk<Job, string>(
   "projects/getJobById",
   async (id, { rejectWithValue }) => {
@@ -228,7 +291,6 @@ export interface DeadlineOption {
 }
 
 export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
-  // Mapear deadline do frontend para o formato esperado pelo backend
   const deadlineMap: Record<string, string> = {
     asap: "very_quick",
     "15-days": "next_fifteen_days",
@@ -239,7 +301,7 @@ export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
   return {
     title: formData.title || "",
     description: formData.description || "",
-    deadline: (deadlineMap[formData.deadline] as unknown as DeadlineOption) || "have_flexibility",
+    deadline: deadlineMap[formData.deadline] || "have_flexibility",
     is_digital: Boolean(formData.serviceType === "remote"),
     contact_email: formData.email || "",
     contact_phone: formData.phone || "",
@@ -247,5 +309,7 @@ export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
     freelancer_type_id: formData.freelancerTypeId || 1,
     budget: formData.budget || 0, // Budget é obrigatório no backend
     skills: formData.skills || [], // Skills são obrigatórias (min: 2) no backend
+    experiencie: formData.experiencie || Experience.ALL, // Experiência é obrigatória no backend
+    files: formData.files || [], // Files são opcionais
   };
 };

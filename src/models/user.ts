@@ -1,3 +1,6 @@
+import type { Skill } from "./skill";
+import type { FreelancerType } from "./freelancerType";
+
 export default interface User {
   id: string;
   email: string;
@@ -18,4 +21,8 @@ export default interface User {
   status: boolean;
   updated_at: string;
   number: string | null;
+  skills?: Skill[];
+  freelancer_types?: FreelancerType[];
+  latitude: number | null;
+  longitude: number | null;
 }

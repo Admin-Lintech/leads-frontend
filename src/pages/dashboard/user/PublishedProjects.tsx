@@ -1,6 +1,6 @@
 import { Box, Typography, Stack, CircularProgress, Alert, Button } from "@mui/material";
-import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useState, useRef } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
@@ -9,7 +9,7 @@ import SortDropdown from "@/components/projects/SortDropdown";
 import ProjectFilters from "@/components/projects/ProjectFilters";
 import CustomPagination from "@/components/common/CustomPagination";
 import ReportModal from "@/components/common/ReportModal";
-import { useDebounce } from "@/hooks/useDebounce";
+import LocationBanner from "@/components/location/LocationBanner";
 import { usePagination } from "@/hooks/usePagination";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
 import { useAppSelector, useAppDispatch } from "@/stores";
@@ -18,11 +18,16 @@ import { createComplaint, mapReportModalDataToComplaintData, clearError } from "
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const { isSubmitting, error: complaintError } = useAppSelector((state) => state.complaint);
+  const user = useAppSelector((state) => state.auth.user);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const hasInitialized = useRef(false);
+
+  const shouldShowLocationBanner = !user?.latitude || !user?.longitude;
 
   const {
     pageData: projects,
@@ -43,8 +48,22 @@ export default function PublishedProjects() {
   });
 
   useEffect(() => {
-    updateFilters({});
-  }, []);
+    // prevenir execução múltipla
+    if (hasInitialized.current) return;
+    hasInitialized.current = true;
+
+    // Verificar se há keywords vindas da busca do header
+    const searchKeywords = location.state?.searchKeywords;
+    if (searchKeywords) {
+      // Aplicar os filtros com as keywords da busca
+      updateFilters({ keywords: searchKeywords });
+      // Limpar o state da navegação para evitar aplicar novamente
+      window.history.replaceState({}, document.title);
+    } else {
+      // Inicializar filtros vazios apenas se não há busca
+      updateFilters({});
+    }
+  }, [location.state]);
 
   const handleSortChange = (
     newSortBy: IProjectFilters["sortBy"],
@@ -216,6 +235,9 @@ export default function PublishedProjects() {
             Filtre os melhores projetos e conecte-se!
           </Typography>
         </Box>
+
+        {/* Banner de localização - mostrar apenas se o usuário não tem coordenadas */}
+        {shouldShowLocationBanner && <LocationBanner />}
 
         {/* Header com filtros */}
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>

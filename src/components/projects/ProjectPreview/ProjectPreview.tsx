@@ -25,6 +25,7 @@ import {
 } from "./styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { createJob, mapFormDataToJobData } from "@/stores/project/projectAction";
+import { formatBudget } from "@/utils/budget";
 
 // Styled Components
 
@@ -34,6 +35,14 @@ const deadlineMap = {
   "15-days": "Nos próximos 15 dias",
   month: "No próximo mês",
   flexible: "Tenho flexibilidade",
+};
+
+const experienceMap = {
+  assistant: "Assistente",
+  junior: "Júnior",
+  mid: "Pleno",
+  senior: "Sênior",
+  all: "Todos",
 };
 
 interface ProjectPreviewProps {
@@ -66,15 +75,6 @@ export default function ProjectPreview({
       .filter(Boolean) as string[];
   };
 
-  // Função para formatar o orçamento
-  const formatBudget = () => {
-    if (!formData.budget) return "A combinar";
-    return formData.budget.toLocaleString("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    });
-  };
-
   const handlePublishProject = async () => {
     // Mapear dados do formulário para o formato esperado pelo backend
     const jobData = mapFormDataToJobData(formData);
@@ -105,9 +105,8 @@ export default function ProjectPreview({
     <Box>
       {/* Project Preview - Single Card with Sidebar */}
       <ProjectContainer elevation={0}>
-        <Box sx={{ display: "flex", gap: "64px" }}>
-          {/* Main Content */}
-          <Box sx={{ flex: 1 }}>
+        <Box sx={{ display: "flex", gap: "32px", alignItems: "flex-start" }}>
+          <Box sx={{ flex: "1 1 50%", minWidth: 0 }}>
             {/* Project Header */}
             <Box sx={{ mb: 4 }}>
               <ProjectTitle>{formData.title || "Título do projeto aqui"}</ProjectTitle>
@@ -165,7 +164,7 @@ export default function ProjectPreview({
             </Box>
           </Box>
 
-          {/* Info Sidebar */}
+          {/* Info Sidebar - 50% */}
           <InfoSidebar>
             <Box>
               <InfoTitle>Informações extras</InfoTitle>
@@ -181,7 +180,7 @@ export default function ProjectPreview({
 
                 <InfoRow>
                   <InfoLabel>Orçamento:</InfoLabel>
-                  <InfoValue>{formatBudget()}</InfoValue>
+                  <InfoValue>{formatBudget(formData.budget)}</InfoValue>
                 </InfoRow>
 
                 <InfoRow>
@@ -189,6 +188,15 @@ export default function ProjectPreview({
                   <InfoValue>
                     {formData.deadline
                       ? deadlineMap[formData.deadline as keyof typeof deadlineMap]
+                      : "Não informado"}
+                  </InfoValue>
+                </InfoRow>
+
+                <InfoRow>
+                  <InfoLabel>Nível de experiência:</InfoLabel>
+                  <InfoValue>
+                    {formData.experiencie
+                      ? experienceMap[formData.experiencie as keyof typeof experienceMap]
                       : "Não informado"}
                   </InfoValue>
                 </InfoRow>

@@ -38,6 +38,7 @@ import {
 } from "@/components/projects/styles";
 import { getFreelancerTypes, getJobById } from "@/stores/project/projectAction";
 import { useAppDispatch, useAppSelector } from "@/stores";
+import { formatBudget } from "@/utils/budget";
 
 // Mapear valores para exibição
 const deadlineMap = {
@@ -49,6 +50,14 @@ const deadlineMap = {
   next_fifteen_days: "Nos próximos 15 dias",
   until_next_month: "No próximo mês",
   have_flexibility: "Tenho flexibilidade",
+};
+
+const experienceMap = {
+  assistant: "Assistente",
+  junior: "Júnior",
+  mid: "Pleno",
+  senior: "Sênior",
+  all: "Todos",
 };
 
 export default function ProjectDetailsView() {
@@ -88,15 +97,6 @@ export default function ProjectDetailsView() {
 
     loadData();
   }, [id]);
-
-  // Função para formatar o orçamento
-  const formatBudget = (budget: string | number) => {
-    const numericBudget = typeof budget === "string" ? parseFloat(budget) : budget;
-    return numericBudget.toLocaleString("pt-BR", {
-      style: "currency",
-      currency: "BRL",
-    });
-  };
 
   // Função para obter o nome do tipo de freelancer
   const getTypeName = (typeId: number) => {
@@ -199,6 +199,18 @@ export default function ProjectDetailsView() {
                   </InfoLabel>
                   <InfoValue>
                     {deadlineMap[job.deadline as keyof typeof deadlineMap] || "A combinar"}
+                  </InfoValue>
+                </InfoRow>
+                <InfoRow>
+                  <InfoLabel
+                    style={{
+                      color: "#000",
+                    }}
+                  >
+                    Nível de experiência:
+                  </InfoLabel>
+                  <InfoValue>
+                    {experienceMap[job.experiencie as keyof typeof experienceMap] || "Não informado"}
                   </InfoValue>
                 </InfoRow>
                 <InfoRow>
