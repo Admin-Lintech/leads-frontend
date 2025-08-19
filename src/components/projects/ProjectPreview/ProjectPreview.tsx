@@ -105,9 +105,8 @@ export default function ProjectPreview({
     <Box>
       {/* Project Preview - Single Card with Sidebar */}
       <ProjectContainer elevation={0}>
-        <Box sx={{ display: "flex", gap: "64px" }}>
-          {/* Main Content */}
-          <Box sx={{ flex: 1 }}>
+        <Box sx={{ display: "flex", gap: "32px", alignItems: "flex-start" }}>
+          <Box sx={{ flex: "1 1 50%", minWidth: 0 }}>
             {/* Project Header */}
             <Box sx={{ mb: 4 }}>
               <ProjectTitle>{formData.title || "Título do projeto aqui"}</ProjectTitle>
@@ -165,7 +164,7 @@ export default function ProjectPreview({
             </Box>
           </Box>
 
-          {/* Info Sidebar */}
+          {/* Info Sidebar - 50% */}
           <InfoSidebar>
             <Box>
               <InfoTitle>Informações extras</InfoTitle>
