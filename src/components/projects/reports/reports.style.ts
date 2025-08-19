@@ -1,4 +1,13 @@
-import { Box, Button, Dialog, FormControlLabel, IconButton, styled, TextField, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Dialog,
+  FormControlLabel,
+  IconButton,
+  styled,
+  TextField,
+  Typography,
+} from "@mui/material";
 
 export const StyledDialog = styled(Dialog)(() => ({
   "& .MuiDialog-paper": {
@@ -269,14 +278,18 @@ export const CancelButton = styled(Button)(() => ({
   },
 }));
 
-export const ConfirmButton = styled(Button)(() => ({
+export const ConfirmButton = styled(Button, {
+  shouldForwardProp: (prop) => prop !== "isSubmitting",
+})<{ isSubmitting?: boolean }>(({ isSubmitting = false }) => ({
   display: "flex",
   justifyContent: "center",
   alignItems: "center",
   gap: "8px",
   padding: "16px 32px",
   height: "56px",
-  background: "linear-gradient(135deg, #004AAD 0%, #001E47 100%)",
+  background: isSubmitting 
+    ? "linear-gradient(135deg, #9E9E9E 0%, #757575 100%)" 
+    : "linear-gradient(135deg, #004AAD 0%, #001E47 100%)",
   border: "1px solid #E6EDF7",
   borderRadius: "12px",
   color: "#FCFDFF",
@@ -286,8 +299,20 @@ export const ConfirmButton = styled(Button)(() => ({
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
   textTransform: "none",
+  opacity: isSubmitting ? 0.7 : 1,
+  pointerEvents: isSubmitting ? "none" : "auto",
+  cursor: isSubmitting ? "not-allowed" : "pointer",
+  transition: "all 0.3s ease",
   "&:hover": {
-    background: "linear-gradient(135deg, #003D8F 0%, #001733 100%)",
+    background: isSubmitting 
+      ? "linear-gradient(135deg, #9E9E9E 0%, #757575 100%)"
+      : "linear-gradient(135deg, #003D8F 0%, #001733 100%)",
+  },
+  "&:disabled": {
+    background: "linear-gradient(135deg, #9E9E9E 0%, #757575 100%)",
+    color: "#FCFDFF",
+    opacity: 0.7,
+    pointerEvents: "none",
   },
 }));
 

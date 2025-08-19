@@ -304,7 +304,11 @@ export default function ReportModal({
             {/* Action Buttons */}
             <ActionsContainer>
               <CancelButton onClick={handleClose}>Cancelar</CancelButton>
-              <ConfirmButton onClick={handleSubmit} disabled={!selectedReason || isSubmitting}>
+              <ConfirmButton 
+                onClick={handleSubmit} 
+                disabled={!selectedReason || isSubmitting}
+                isSubmitting={isSubmitting}
+              >
                 {isSubmitting ? "Enviando..." : "Confirmar"}
               </ConfirmButton>
             </ActionsContainer>
@@ -350,7 +354,11 @@ export default function ReportModal({
             {/* Action Buttons */}
             <ActionsContainer>
               <BackButton onClick={handleBackToEdit}>Voltar para editar</BackButton>
-              <ConfirmButton onClick={handleSubmit} disabled={isSubmitting}>
+              <ConfirmButton 
+                onClick={handleSubmit} 
+                disabled={isSubmitting}
+                isSubmitting={isSubmitting}
+              >
                 {isSubmitting ? "Enviando..." : "Confirmar e enviar"}
               </ConfirmButton>
             </ActionsContainer>
