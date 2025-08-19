@@ -27,12 +27,17 @@ import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
 
 interface PersonalDataProps {
-  onFormStateChange?: (isFormDirty: boolean, isSaving: boolean, handleSave: () => void, handleDiscard: () => void) => void;
+  onFormStateChange?: (
+    isFormDirty: boolean,
+    isSaving: boolean,
+    handleSave: () => void,
+    handleDiscard: () => void
+  ) => void;
 }
 
 interface FormData {
-  cnpj: string;
-  companyName: string;
+  document: string;
+  name: string;
   email: string;
   phone: string;
   postalCode: string;
@@ -70,8 +75,8 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
   const dispatch = useAppDispatch();
 
   const [formData, setFormData] = useState<FormData>({
-    cnpj: "",
-    companyName: "",
+    document: "",
+    name: "",
     email: "",
     phone: "",
     postalCode: "",
@@ -88,11 +93,14 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
   const [isFormDirty, setIsFormDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
+  const [freelancerTypeInputValue, setFreelancerTypeInputValue] = useState("");
+  const [skillInputValue, setSkillInputValue] = useState("");
+
   useEffect(() => {
     if (user) {
       const initialData = {
-        cnpj: user.document || "",
-        companyName: user.name || "",
+        document: user.document || "",
+        name: user.name || "",
         email: user.email || "",
         phone: user.phone || "",
         postalCode: user.postal_code || "",
@@ -101,14 +109,16 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
         complement: user.complement || "",
         city: user.city || "",
         state: user.state || "",
-        freelancerTypeIds: user.freelancer_types?.map(ft => ft.id) || [],
-        skillIds: user.skills?.map(skill => skill.id) || [],
+        freelancerTypeIds: user.freelancer_types?.map((ft) => ft.id) || [],
+        skillIds: user.skills?.map((skill) => skill.id) || [],
       };
-      
+
       setFormData(initialData);
       setOriginalData(initialData);
       setIsFormDirty(false);
     }
+
+    console.log("Running user");
   }, [user]);
 
   // Detectar mudanças no formulário
@@ -117,6 +127,8 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
       const hasChanges = JSON.stringify(formData) !== JSON.stringify(originalData);
       setIsFormDirty(hasChanges);
     }
+
+    console.log("Running formData and originalData");
   }, [formData, originalData]);
 
   const handleDiscard = useCallback(() => {
@@ -131,7 +143,9 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
     if (onFormStateChange) {
       onFormStateChange(isFormDirty, isSaving, () => handleSubmit(), handleDiscard);
     }
-  }, [isFormDirty, isSaving, onFormStateChange, handleDiscard]);
+
+    console.log("Running onFormStateChange");
+  }, [isFormDirty, isSaving, handleDiscard]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -151,7 +165,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
           allSkills.push(...selectedType.skills);
         }
       });
-      
+
       // Remover duplicatas por ID
       const uniqueSkills = allSkills.filter(
         (skill, index, self) => index === self.findIndex((s) => s.id === skill.id)
@@ -161,39 +175,52 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
     return [];
   }, [freelancerTypes, formData.freelancerTypeIds]);
 
-  const handleAddFreelancerType = useCallback((freelancerType: FreelancerType) => {
-    if (!formData.freelancerTypeIds.includes(freelancerType.id)) {
+  const handleAddFreelancerType = useCallback(
+    (freelancerType: FreelancerType) => {
+      if (!formData.freelancerTypeIds.includes(freelancerType.id)) {
+        setFormData((prev) => ({
+          ...prev,
+          freelancerTypeIds: [...prev.freelancerTypeIds, freelancerType.id],
+        }));
+
+        setFreelancerTypeInputValue("");
+      }
+    },
+    [formData.freelancerTypeIds]
+  );
+
+  const handleRemoveFreelancerType = useCallback(
+    (freelancerTypeId: number) => {
       setFormData((prev) => ({
         ...prev,
-        freelancerTypeIds: [...prev.freelancerTypeIds, freelancerType.id],
-      }));
-    }
-  }, [formData.freelancerTypeIds]);
+        freelancerTypeIds: prev.freelancerTypeIds.filter((id) => id !== freelancerTypeId),
 
-  const handleRemoveFreelancerType = useCallback((freelancerTypeId: number) => {
-    setFormData((prev) => ({
-      ...prev,
-      freelancerTypeIds: prev.freelancerTypeIds.filter((id) => id !== freelancerTypeId),
-      
-      // Remover skills que não são mais válidas
-      skillIds: prev.skillIds.filter((skillId) => {
-        const remainingTypeIds = prev.freelancerTypeIds.filter((id) => id !== freelancerTypeId);
-        return remainingTypeIds.some((typeId) => {
-          const type = freelancerTypes.find((t) => t.id === typeId);
-          return type?.skills.some((skill) => skill.id === skillId);
-        });
-      }),
-    }));
-  }, [formData.freelancerTypeIds, freelancerTypes]);
-
-  const handleAddSkill = useCallback((skill: Skill) => {
-    if (!formData.skillIds.includes(skill.id)) {
-      setFormData((prev) => ({
-        ...prev,
-        skillIds: [...prev.skillIds, skill.id],
+        // Remover skills que não são mais válidas
+        skillIds: prev.skillIds.filter((skillId) => {
+          const remainingTypeIds = prev.freelancerTypeIds.filter((id) => id !== freelancerTypeId);
+          return remainingTypeIds.some((typeId) => {
+            const type = freelancerTypes.find((t) => t.id === typeId);
+            return type?.skills.some((skill) => skill.id === skillId);
+          });
+        }),
       }));
-    }
-  }, [formData.skillIds]);
+    },
+    [formData.freelancerTypeIds, freelancerTypes]
+  );
+
+  const handleAddSkill = useCallback(
+    (skill: Skill) => {
+      if (!formData.skillIds.includes(skill.id)) {
+        setFormData((prev) => ({
+          ...prev,
+          skillIds: [...prev.skillIds, skill.id],
+        }));
+
+        setSkillInputValue("");
+      }
+    },
+    [formData.skillIds]
+  );
 
   const handleRemoveSkill = useCallback((skillId: number) => {
     setFormData((prev) => ({
@@ -219,15 +246,15 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
 
   const handleSubmit = async (e?: FormEvent) => {
     if (e) e.preventDefault();
-    
+
     setIsSaving(true);
-    
+
     try {
       const updateData = {
-        name: formData.companyName,
+        name: formData.name,
         email: formData.email,
         phone: formData.phone,
-        document: formData.cnpj,
+        document: formData.document,
         postal_code: formData.postalCode,
         address: formData.address,
         number: formData.number,
@@ -239,11 +266,11 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
       };
 
       await dispatch(updateProfile(updateData)).unwrap();
-      
+
       // Atualizar dados originais após salvar com sucesso
       setOriginalData(formData);
       setIsFormDirty(false);
-      
+
       console.log("Perfil atualizado com sucesso!");
     } catch (error) {
       console.error("Erro ao atualizar perfil:", error);
@@ -258,7 +285,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
     <Paper
       elevation={0}
       sx={{
-        p: 3,
+        py: 3,
         mb: 2,
         border: "1px solid transparent",
         borderColor: "transparent",
@@ -294,16 +321,18 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
           {/* CNPJ */}
           <Grid size={{ xs: 12, md: 6 }}>
             <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
-              CNPJ *
+              {user?.document.length === 11 ? "CPF *" : "CNPJ *"}
             </Typography>
             <ProfileInput
-              name="cnpj"
-              value={formData.cnpj}
+              name="document"
+              value={formData.document}
               onChange={handleChange}
               variant="outlined"
               InputProps={{
                 inputComponent: MaskedInput as any,
-                inputProps: { mask: "00.000.000/0000-00" },
+                inputProps: {
+                  mask: user?.document.length === 11 ? "000.000.000-00" : "00.000.000/0000-00",
+                },
               }}
               required
             />
@@ -312,11 +341,11 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
           {/* Company Name */}
           <Grid size={{ xs: 12, md: 6 }}>
             <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
-              Razão social *
+              {user?.document.length === 11 ? "Nome" : "Razão Social"}
             </Typography>
             <ProfileInput
-              name="companyName"
-              value={formData.companyName}
+              name="name"
+              value={formData.name}
               onChange={handleChange}
               variant="outlined"
               required
@@ -375,13 +404,13 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
 
           {/* Address Section */}
           <Grid size={{ xs: 12 }}>
-            <Typography 
-              variant="h6" 
-              sx={{ 
-                color: "primary.main", 
-                fontWeight: 600, 
-                mb: 2, 
-                mt: 2 
+            <Typography
+              variant="h6"
+              sx={{
+                color: "primary.main",
+                fontWeight: 600,
+                mb: 2,
+                mt: 2,
               }}
             >
               Endereço
@@ -534,7 +563,12 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
 
           {/* Services Section */}
           <Grid size={{ xs: 12 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2, mt: 2 }}>
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+              sx={{ mb: 2, mt: 2 }}
+            >
               <Typography
                 variant="h6"
                 sx={{
@@ -560,7 +594,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             <Typography variant="body1" sx={{ mb: 2, color: "text.primary" }}>
               Tipo de serviço que você oferece:
             </Typography>
-            
+
             <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mb: 2 }}>
               {formData.freelancerTypeIds.map((typeId) => {
                 const freelancerType = freelancerTypes.find((type) => type.id === typeId);
@@ -569,7 +603,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
                     key={typeId}
                     label={freelancerType.name}
                     onDelete={() => handleRemoveFreelancerType(typeId)}
-                    deleteIcon={<Close sx={{ fontSize: 16 }} />}
+                    deleteIcon={<Close sx={{ fontSize: "1.1rem !important" }} />}
                     sx={{
                       backgroundColor: "background.paper",
                       border: "1px solid",
@@ -597,12 +631,18 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             >
               <StyledAutocomplete
                 value={null}
+                inputValue={freelancerTypeInputValue}
+                onInputChange={(_, newInputValue) => {
+                  setFreelancerTypeInputValue(newInputValue);
+                }}
                 onChange={(_, newValue) => {
                   if (newValue) {
                     handleAddFreelancerType(newValue as FreelancerType);
                   }
                 }}
-                options={freelancerTypes.filter((type) => !formData.freelancerTypeIds.includes(type.id))}
+                options={freelancerTypes.filter(
+                  (type) => !formData.freelancerTypeIds.includes(type.id)
+                )}
                 getOptionLabel={(option) => (option as FreelancerType).name}
                 filterOptions={(options, { inputValue }) =>
                   options.filter((option) =>
@@ -638,17 +678,25 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
 
           {/* Interests Section */}
           <Grid size={{ xs: 12 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2, mt: 4 }}>
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+              sx={{ mb: 2, mt: 4 }}
+            >
               <Typography variant="body1" sx={{ color: "text.primary" }}>
                 Selecione as suas Habilidades
               </Typography>
-              
+
               <Stack direction="row" spacing={1}>
                 <Button
                   variant="outlined"
                   size="small"
                   onClick={handleAddAllSkills}
-                  disabled={availableSkills.length === 0 || formData.skillIds.length === availableSkills.length}
+                  disabled={
+                    availableSkills.length === 0 ||
+                    formData.skillIds.length === availableSkills.length
+                  }
                   sx={{
                     borderColor: "primary.main",
                     color: "primary.main",
@@ -667,7 +715,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
                 >
                   Adicionar todos as habilidades
                 </Button>
-                
+
                 <Button
                   variant="outlined"
                   size="small"
@@ -693,7 +741,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
                 </Button>
               </Stack>
             </Stack>
-            
+
             <Box
               sx={{
                 display: "flex",
@@ -731,9 +779,13 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
                   ) : null;
                 })}
               </Box>
-              
+
               <StyledAutocomplete
                 value={null}
+                inputValue={skillInputValue}
+                onInputChange={(_, newInputValue) => {
+                  setSkillInputValue(newInputValue);
+                }}
                 onChange={(_, newValue) => {
                   if (newValue) {
                     handleAddSkill(newValue as Skill);
