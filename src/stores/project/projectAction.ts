@@ -14,8 +14,9 @@ import { Experience } from "@/interfaces/user/projects/types";
  */
 export const getJobs = createAsyncThunk(
   "projects/getJobs",
-  async (filters: IProjectFilters | undefined): Promise<JobsListResponse> => {
+  async (props: PaginationFetchProps): Promise<JobsListResponse> => {
     const params: Partial<JobsListParams> = {};
+    const filters = props.filters as IProjectFilters | undefined;
 
     // Palavras-chave -> title
     if (filters && filters?.keywords?.trim()) {
@@ -67,8 +68,8 @@ export const getJobs = createAsyncThunk(
       }
     }
 
-    const per_page = 10;
-    const page = 1;
+    const per_page = props.limit || 10;
+    const page = props.page || 1;
 
     const response = await apiClient.get<JobsListResponse>(`/jobs`, {
       params: {
@@ -190,11 +191,7 @@ export const getPublishedProjects = createAsyncThunk(
   "projects/getPublishedProjects",
   async (filters: PaginationFetchProps, { rejectWithValue, dispatch }) => {
     try {
-      const response = await dispatch(
-        getJobs({
-          ...(filters.filters as IProjectFilters),
-        })
-      ).unwrap();
+      const response = await dispatch(getJobs(filters)).unwrap();
 
       return {
         data: response.data,
@@ -211,7 +208,10 @@ export interface MyJobsResponse extends PaginationResponse<Job> {}
 
 export const getMyJobs = createAsyncThunk(
   "projects/getMyJobs",
-  async (params: { page?: number; per_page?: number; sort_by?: string; order_by?: string } = {}, { rejectWithValue }) => {
+  async (
+    params: { page?: number; per_page?: number; sort_by?: string; order_by?: string } = {},
+    { rejectWithValue }
+  ) => {
     try {
       const response = await apiClient.get<MyJobsResponse>("/user/jobs", { params });
       return response.data; // Retorna a resposta completa com paginação
@@ -259,7 +259,10 @@ export const getMyConnectionsPaginated = createAsyncThunk(
         order_by: props.filters?.order_by || "desc",
       };
 
-      const response = await apiClient.get<MyConnectionsResponse>("/user/connections/my-connections", { params });
+      const response = await apiClient.get<MyConnectionsResponse>(
+        "/user/connections/my-connections",
+        { params }
+      );
 
       return {
         data: response.data.data,

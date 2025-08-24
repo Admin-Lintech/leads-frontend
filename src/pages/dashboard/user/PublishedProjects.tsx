@@ -116,10 +116,12 @@ export default function PublishedProjects() {
       console.log("Dados mapeados para API:", complaintData);
 
       // Enviar a denúncia para o backend usando Redux action com o ID do projeto selecionado
-      await dispatch(createComplaint({ 
-        jobPostId: selectedProjectId, 
-        complaintData 
-      })).unwrap();
+      await dispatch(
+        createComplaint({
+          jobPostId: selectedProjectId,
+          complaintData,
+        })
+      ).unwrap();
 
       // Sucesso - fechar modal e mostrar notificação
       setReportModalOpen(false);
@@ -280,7 +282,7 @@ export default function PublishedProjects() {
             {totalPages > 1 && (
               <Box sx={{ display: "flex", justifyContent: "center", mt: 5 }}>
                 <CustomPagination
-                  disabled={loading || projects.length < 5}
+                  disabled={loading}
                   currentPage={currentPage}
                   totalPages={totalPages}
                   nextPage={() => {

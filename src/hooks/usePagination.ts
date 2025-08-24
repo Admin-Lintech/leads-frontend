@@ -49,130 +49,158 @@ type PaginationProps = {
  * Hook para gerenciar paginação de dados e busca de dados assíncronos paginados
  */
 export const usePagination = (props: PaginationProps) => {
-  const dispatch = useAppDispatch();
-
   const { fetchData, key, limit = 10, initialData } = props;
+
+  const dispatch = useAppDispatch();
 
   const [data, setData] = useState<any[]>([]);
   const [pageData, setPageData] = useState<any[]>([]);
   const [page, setInternalPage] = useState(1);
-  const [total, setTotal] = useState(0);
+  const [total, setTotal] = useState<undefined | number>(undefined);
   const [filters, setFilters] = useState<undefined | { [key: string]: any }>(undefined);
   const queryKey = [key, page, limit, filters];
+
   const [isLoading, setIsLoading] = useState(true);
-  const [loadingTimer, setLoadingTimer] = useState<NodeJS.Timeout | null>(null);
+  const [loadedPages, setLoadedPages] = useState<Set<string>>(new Set());
+  const [waitingData, setWaitingData] = useState(false);
+  const [hasInitialized, setHasInitialized] = useState(false);
+  const [isFirstLoad, setIsFirstLoad] = useState(true);
+
+  const getPageKey = (page: number, filters: any) => JSON.stringify({ page, filters });
 
   const {
     data: queryReturn,
     isError,
     error,
-    isLoading: queryLoading,
   } = useQuery({
     queryKey: queryKey,
     queryFn: async () => {
-      setIsLoading(true);
+      setWaitingData(true);
 
       if (!fetchData) {
         setIsLoading(false);
+        setWaitingData(false);
+        setTotal(0);
         return { data: [], total: 0 };
       }
 
       const query = await dispatch(fetchData({ page, limit, filters })).unwrap();
+      setTotal(query.total);
 
       return { data: query.data, total: query.total };
     },
     enabled: !!fetchData,
-    initialData: { data: [], total: 0 },
+    initialData: { data: [], total: -1 },
     placeholderData: keepPreviousData,
   });
 
+  // Effect principal para gerenciar loading e atualizações de página
   useEffect(() => {
-    if (isLoading) {
-      if (loadingTimer) clearTimeout(loadingTimer);
-      setLoadingTimer(setTimeout(() => setIsLoading(false), 10 * 1000));
+    const pageKey = getPageKey(page, filters);
+
+    // Se não fetchData (dados locais)
+    if (!fetchData) {
+      if (initialData || data.length > 0) {
+        const arr = initialData && initialData.length ? initialData : data;
+        const start = (page - 1) * limit;
+        const newPageData = arr.slice(start, start + limit);
+
+        // Para dados locais, atualiza imediatamente
+        setPageData(newPageData);
+        setTotal(arr.length);
+        setLoadedPages((prev) => {
+          const newSet = new Set(prev);
+          newSet.add(pageKey);
+          return newSet;
+        });
+
+        // Só mostra loading se ainda não inicializou
+        if (!hasInitialized) {
+          setHasInitialized(true);
+        }
+        setIsLoading(false);
+      }
+      return;
     }
-  }, [isLoading]);
 
+    // Para dados remotos - verifica se precisa fazer loading
+    if (!loadedPages.has(pageKey)) {
+      setIsLoading(true);
+    }
+  }, [page, filters, initialData, fetchData, limit]);
+
+  // Effect para processar dados assíncronos quando chegam
   useEffect(() => {
-    setIsLoading(true);
+    if (!fetchData || !queryReturn || queryReturn.data === undefined) return;
 
-    if (fetchData) {
+    const pageKey = getPageKey(page, filters);
+
+    // Só atualiza pageData se não for o primeiro load OU se for o primeiro load e tiver dados
+    if (
+      (!isFirstLoad && queryReturn.total !== -1) ||
+      (isFirstLoad && queryReturn.data.length > 0)
+    ) {
       setPageData(queryReturn.data);
-      setTotal(queryReturn.total);
-      if (data.length && !queryReturn.total) setIsLoading(false);
+      setIsLoading(false);
     }
-  }, [queryReturn]);
 
+    setLoadedPages((prev) => {
+      const newSet = new Set(prev);
+      newSet.add(pageKey);
+      return newSet;
+    });
+
+    // Desliga loading quando dados chegam e são processados
+    if (waitingData) {
+      setWaitingData(false);
+      setHasInitialized(true);
+
+      // Só será verdade quando vir algo da api
+      if (queryReturn.total !== -1) {
+        setIsLoading(false);
+      }
+
+      if (isFirstLoad) {
+        setIsFirstLoad(false);
+      }
+    }
+  }, [fetchData, queryReturn]);
+
+  // Erro desativa loading
   useEffect(() => {
     if (isError) setIsLoading(false);
   }, [isError]);
 
-  useEffect(() => {
-    if (queryLoading && !pageData.length) setIsLoading(true);
-  }, [queryLoading]);
-
-  useEffect(() => {
-    if (initialData && initialData.length) {
-      setPageData(initialData.slice(page * limit, page * limit + limit));
-      setData(initialData);
-      setTotal(initialData.length);
-      setIsLoading(false);
-    }
-  }, [initialData]);
-
-  useEffect(() => {
-    if (pageData.length) setIsLoading(false);
-  }, [pageData]);
-
-  const processPagination = () => {
-    if (fetchData) return;
-
-    if (initialData && initialData.length) {
-      setPageData(data.slice((page - 1) * limit, page * limit));
-    }
-  };
-
   const nextPage = async () => {
-    setIsLoading(true);
-    setInternalPage(page + 1);
-    processPagination();
+    const next = page + 1;
+    setInternalPage(next);
   };
 
   const previousPage = async () => {
-    setIsLoading(true);
-    setInternalPage(page - 1);
-    processPagination();
+    const prev = page - 1;
+    setInternalPage(prev);
   };
 
-  const setPage = async (page: number) => {
-    setIsLoading(true);
-    setInternalPage(page);
-    processPagination();
+  const setPage = async (newPage: number) => {
+    setInternalPage(newPage);
   };
 
+  // Inicializa dados locais se fornecidos
   useEffect(() => {
-    if (fetchData) {
-      setIsLoading(true);
-      processPagination();
-      return;
-    }
-
-    if (initialData) {
-      setTotal(initialData.length);
-      setPageData(initialData.slice(0, limit));
+    if (initialData && initialData.length > 0) {
       setData(initialData);
     }
-  }, []);
+  }, [initialData]);
 
-  const updateFilters = async (filters: { [key: string]: any }) => {
+  // Mudança de filtros deve resetar loadedPages e acionar loading
+  const updateFilters = async (newFilters: { [key: string]: any }) => {
     setIsLoading(true);
-    setFilters(filters);
+    setFilters(newFilters);
     setInternalPage(1);
+    setLoadedPages(new Set());
+    setHasInitialized(false);
+    setIsFirstLoad(true);
   };
-
-  useEffect(() => {
-    if (filters) processPagination();
-  }, [filters]);
 
   const totalPages = Math.ceil((total ?? 0) / limit);
 
@@ -236,7 +264,7 @@ export const usePagination = (props: PaginationProps) => {
     pageData,
     isLoading,
     page,
-    total,
+    total: total && total > 0 ? total : 0,
     updateFilters,
     isError,
     error,
