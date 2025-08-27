@@ -116,7 +116,7 @@ export const getUserOpportunities = createAsyncThunk(
       // Ordenar por mais recente
       params.order_by = "desc";
 
-      const response = await apiClient.get<PaginationResponse<Job>>(`/jobs`, {
+      const response = await apiClient.get<PaginationResponse<Job>>(`/jobs/oportunities`, {
         params: {
           ...params,
           per_page: 10, // Limitar a 10 oportunidades
