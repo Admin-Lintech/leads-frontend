@@ -4,10 +4,10 @@
 
 /* color palette from <https://github.com/vuejs/theme> */
 :root {
-  --layout-base-color: #004aad;
-  --layout-base-color-dark: #001a3d;
-  --layout-base-color-light: #b0c7e6;
-  --layout-gradient-primary: linear-gradient(90deg, #004aad, #001e47);
+  --layout-base-color: #1588be;
+  --layout-base-color-dark: #0a4f7a;
+  --layout-base-color-light: #7fb3d5;
+  --layout-gradient-primary: linear-gradient(90deg, #1588be, #0a4f7a);
 
   --layout-dashboard-max-width: 900px;
 }
@@ -41,7 +41,7 @@ button {
   background-color: #fcfdff;
   margin-left: 10px;
   border: 1px solid #b0c7e6;
-  color: #004aad;
+  color: var(--layout-base-color);
 }
 
 .layoutTitle {
