@@ -6,6 +6,7 @@ import type { CustomPalette } from "@/theme/palette";
 import { usePagination } from "@/hooks/usePagination";
 import { fetchTransactionHistory } from "@/stores/freelancer/connections/myConnections/myConnectionsActions";
 import type { Transaction } from "@/models/transactions";
+import CustomPagination from "@/components/common/CustomPagination";
 
 export default function TransactionHistory() {
   const user = useAppSelector((state) => state.auth.user);
@@ -47,6 +48,11 @@ export default function TransactionHistory() {
     pageData: transactions,
     isLoading: historyLoading,
     updateFilters,
+    page,
+    totalPages,
+    nextPage,
+    previousPage,
+    setPage,
   } = usePagination({
     fetchData: fetchTransactionHistory,
     key: "transactionHistory",
@@ -212,6 +218,19 @@ export default function TransactionHistory() {
             ))}
           </Fragment>
         ))}
+
+        {totalPages > 1 && (
+          <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
+            <CustomPagination
+              currentPage={page}
+              totalPages={totalPages}
+              nextPage={nextPage}
+              previousPage={previousPage}
+              setPage={setPage}
+              disabled={historyLoading}
+            />
+          </Box>
+        )}
       </Grid>
     </>
   );
