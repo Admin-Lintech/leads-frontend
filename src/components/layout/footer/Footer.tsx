@@ -1,7 +1,15 @@
 import styles from "./Footer.module.css";
 import logo from "../../../assets/imgs/logo.svg";
+import { useAppSelector } from "@/stores";
 
 export default function Footer() {
+  const { freelancerTypes } = useAppSelector((state) => state.project);
+
+  // Dividir os serviços em duas colunas
+  const midIndex = Math.ceil(freelancerTypes.length / 2);
+  const firstColumn = freelancerTypes.slice(0, midIndex);
+  const secondColumn = freelancerTypes.slice(midIndex);
+
   return (
     <div className={styles.footer}>
       <div className={styles.footerBody}>
@@ -51,11 +59,9 @@ export default function Footer() {
                 <i className="bi bi-postcard-fill"></i>Serviços
               </h4>
               <ul>
-                <li>Aparelhos Eletrônicos</li>
-                <li>Artes e Entretenimento</li>
-                <li>Beleza e Bem-estar</li>
-                <li>Design e Tecnologia</li>
-                <li>Eletrodomésticos</li>
+                {firstColumn.map((service, index) => (
+                  <li key={index}>{service.name}</li>
+                ))}
               </ul>
             </div>
           </div>
@@ -63,11 +69,9 @@ export default function Footer() {
             <div>
               <h4 style={{ color: "transparent" }}>*</h4>
               <ul>
-                <li>Gestão e Monitoramento</li>
-                <li>Informática e Telefonia</li>
-                <li>Educação e Acadêmicos</li>
-                <li>Esportes e Lazer</li>
-                <li>Jurídico</li>
+                {secondColumn.map((service, index) => (
+                  <li key={index}>{service.name}</li>
+                ))}
               </ul>
             </div>
           </div>
