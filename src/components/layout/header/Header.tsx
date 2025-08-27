@@ -34,6 +34,7 @@ import {
   ReportProblem,
   Person,
   Logout,
+  Report,
 } from "@mui/icons-material";
 import logo from "@/assets/imgs/logo.svg";
 import { AuthRoutes } from "@/router/authRoutes";
@@ -294,6 +295,18 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                   >
                     Projetos
                   </Button>
+                  <Button
+                    startIcon={<Report />}
+                    sx={{
+                      color: "var(--layout-base-color)",
+                      fontWeight: 900,
+                      fontSize: "1rem",
+                      textTransform: "none",
+                    }}
+                    onClick={() => navigate(DashboardRoutes.MY_COMPLAINTS)}
+                  >
+                    Denúncias
+                  </Button>
                 </>
               )}
 
@@ -481,6 +494,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                   fontSize: "20px",
                 },
               }}
+              onClick={() => navigate(DashboardRoutes.MY_COMPLAINTS)}
             />
           </Tabs>
         </Paper>
