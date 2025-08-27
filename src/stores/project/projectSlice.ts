@@ -1,6 +1,8 @@
 import type { FreelancerType } from "@/models/freelancerType";
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { getFreelancerTypes } from "./projectAction";
+import { getFreelancerTypes, getJobs, getUserOpportunities } from "./projectAction";
+import type { Job } from "@/models/job";
+import type { PaginationResponse } from "@/interfaces/shared/response-types";
 
 export interface ProjectFormData {
   title: string;
@@ -22,6 +24,9 @@ export interface ProjectState {
   error: string | null;
   currentStep: "form" | "preview";
   freelancerTypes: FreelancerType[];
+  jobs: Job[];
+  jobsLoading: boolean;
+  jobsError: string | null;
 }
 
 const initialState: ProjectState = {
@@ -42,6 +47,9 @@ const initialState: ProjectState = {
   error: null,
   currentStep: "form",
   freelancerTypes: [],
+  jobs: [],
+  jobsLoading: false,
+  jobsError: null,
 };
 
 const projectSlice = createSlice({
@@ -85,10 +93,38 @@ const projectSlice = createSlice({
       state.currentStep = "form";
     },
   },
+  // mais metodos para faciltiar a busca e chamada dos dados/stats
   extraReducers: (builder) => {
-    builder.addCase(getFreelancerTypes.fulfilled, (state, action) => {
-      state.freelancerTypes = action.payload;
-    });
+    builder
+      .addCase(getFreelancerTypes.fulfilled, (state, action) => {
+        state.freelancerTypes = action.payload;
+      })
+      .addCase(getJobs.pending, (state) => {
+        state.jobsLoading = true;
+        state.jobsError = null;
+      })
+      .addCase(getJobs.fulfilled, (state, action: PayloadAction<PaginationResponse<Job>>) => {
+        state.jobsLoading = false;
+        state.jobs = action.payload.data;
+        state.jobsError = null;
+      })
+      .addCase(getJobs.rejected, (state, action) => {
+        state.jobsLoading = false;
+        state.jobsError = action.payload as string || "Erro ao buscar oportunidades";
+      })
+      .addCase(getUserOpportunities.pending, (state) => {
+        state.jobsLoading = true;
+        state.jobsError = null;
+      })
+      .addCase(getUserOpportunities.fulfilled, (state, action: PayloadAction<PaginationResponse<Job>>) => {
+        state.jobsLoading = false;
+        state.jobs = action.payload.data;
+        state.jobsError = null;
+      })
+      .addCase(getUserOpportunities.rejected, (state, action) => {
+        state.jobsLoading = false;
+        state.jobsError = action.payload as string || "Erro ao buscar oportunidades";
+      });
   },
 });
 

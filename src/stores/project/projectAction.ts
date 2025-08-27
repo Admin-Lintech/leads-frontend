@@ -8,13 +8,15 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { showToast } from "../toast";
 import type { PaginationResponse } from "@/interfaces/shared/response-types";
 import { Experience } from "@/interfaces/user/projects/types";
+import type { Skill } from "@/models/skill";
+
 
 /**
  * Busca a lista paginada de jobs/projetos
  */
 export const getJobs = createAsyncThunk(
   "projects/getJobs",
-  async (props: PaginationFetchProps): Promise<JobsListResponse> => {
+  async (props: PaginationFetchProps): Promise<PaginationResponse<Job>> => {
     const params: Partial<JobsListParams> = {};
     const filters = props.filters as IProjectFilters | undefined;
 
@@ -71,7 +73,7 @@ export const getJobs = createAsyncThunk(
     const per_page = props.limit || 10;
     const page = props.page || 1;
 
-    const response = await apiClient.get<JobsListResponse>(`/jobs`, {
+    const response = await apiClient.get<PaginationResponse<Job>>(`/jobs`, {
       params: {
         ...params,
         per_page,
@@ -79,11 +81,51 @@ export const getJobs = createAsyncThunk(
       },
     });
 
-    return response.data as JobsListResponse;
+    return response.data;
   }
 );
 
-export interface JobsListResponse extends PaginationResponse<Job> {}
+/**
+ * Busca oportunidades baseadas nas habilidades e estado do usuário
+ */
+export const getUserOpportunities = createAsyncThunk(
+  "projects/getUserOpportunities",
+  async (user: { skills?: Skill[]; state?: string | null }, { rejectWithValue }) => {
+    try {
+      const params: Partial<JobsListParams> = {};
+
+      // Se o usuário tem habilidades, usar elas
+      if (user.skills && user.skills.length > 0) {
+        params.skills = user.skills.map(skill => skill.id);
+      }
+
+      // Se o usuário tem estado, incluir remoto e local do estado
+      if (user.state) {
+        // Buscar tanto remoto quanto local do estado
+        // Como a API pode não suportar múltiplos filtros, vamos fazer duas chamadas ou usar uma lógica
+        // Por enquanto, vamos priorizar remoto se não tiver skills, ou misturar
+      } else {
+        // Se não tem estado, buscar apenas remoto
+        params.is_digital = true;
+      }
+
+      // Ordenar por mais recente
+      params.order_by = "desc";
+
+      const response = await apiClient.get<PaginationResponse<Job>>(`/jobs`, {
+        params: {
+          ...params,
+          per_page: 10, // Limitar a 10 oportunidades
+          page: 1,
+        },
+      });
+
+      return response.data as PaginationResponse<Job>;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao buscar oportunidades");
+    }
+  }
+);
 
 export interface JobsListParams {
   per_page?: number;
