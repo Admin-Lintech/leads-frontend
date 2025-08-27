@@ -22,10 +22,18 @@ interface ConnectionData {
   conexoes: number;
 }
 
+interface InterestData {
+  id: number;
+  name: string;
+  freelancer_type: string;
+  count: number;
+}
+
 interface PerformanceState {
   jobTypes: JobTypeData | null;
   topCities: CityData[];
   connectionsByPeriod: ConnectionData[];
+  topInterests: InterestData[];
   loading: boolean;
   error: string | null;
 }
@@ -34,6 +42,7 @@ const initialState: PerformanceState = {
   jobTypes: null,
   topCities: [],
   connectionsByPeriod: [],
+  topInterests: [],
   loading: false,
   error: null,
 };
@@ -62,10 +71,22 @@ export const fetchConnectionsByPeriod = createAsyncThunk(
   }
 );
 
+export const fetchTopInterests = createAsyncThunk(
+  "performance/fetchTopInterests",
+  async () => {
+    const response = await apiClient.get("/user/jobs/stats/interests");
+    return response.data;
+  }
+);
+
 const performanceSlice = createSlice({
   name: "performance",
   initialState,
-  reducers: {},
+  reducers: {
+    setLoading: (state, action) => {
+      state.loading = action.payload;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchJobTypes.pending, (state) => {
@@ -100,8 +121,20 @@ const performanceSlice = createSlice({
       .addCase(fetchConnectionsByPeriod.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message || "Erro ao buscar dados de conexões";
+      })
+      .addCase(fetchTopInterests.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(fetchTopInterests.fulfilled, (state, action) => {
+        state.loading = false;
+        state.topInterests = action.payload;
+      })
+      .addCase(fetchTopInterests.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || "Erro ao buscar dados de interesses";
       });
   },
 });
 
+export const { setLoading } = performanceSlice.actions;
 export default performanceSlice.reducer;

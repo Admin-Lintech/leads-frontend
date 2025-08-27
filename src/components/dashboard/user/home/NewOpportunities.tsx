@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   Box,
   Typography,
@@ -12,9 +13,34 @@ import {
 } from "@mui/material";
 import { LocationOn, WorkOutline } from "@mui/icons-material";
 import { opportunitiesData } from "@/data/userDashboardData";
+import LoadingPlaceholder from "../../../common/LoadingPlaceholder";
 
 export default function NewOpportunities() {
   const theme = useTheme();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Simular carregamento
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          maxWidth: "var(--layout-dashboard-max-width)",
+          margin: "0 auto",
+          padding: "0 16px",
+        }}
+      >
+        <LoadingPlaceholder message="Carregando oportunidades..." height={300} />
+      </Box>
+    );
+  }
 
   return (
     <Box

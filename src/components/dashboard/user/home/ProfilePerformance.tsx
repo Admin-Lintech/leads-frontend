@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   Box,
   Typography,
@@ -10,18 +11,55 @@ import {
   Avatar,
   useTheme,
 } from "@mui/material";
-import { LocationOn, WorkOutline } from "@mui/icons-material";
-import { performanceData } from "@/data/userDashboardData";
+import { DesignServices, Code, BusinessCenter } from "@mui/icons-material";
+import { useAppDispatch, useAppSelector } from "../../../../stores/index";
+import {
+  fetchTopInterests,
+} from "../../../../stores/performance/performanceSlice";
+import LoadingPlaceholder from "../../../common/LoadingPlaceholder";
 
 export default function ProfilePerformance() {
+  const dispatch = useAppDispatch();
+  const { topInterests, loading } = useAppSelector(
+    (state: any) => state.performance
+  );
   const theme = useTheme();
+
+  useEffect(() => {
+    dispatch(fetchTopInterests());
+  }, [dispatch]);
+
+  // Mapeamento de ícones baseado no tipo de interesse
+  const getInterestIcon = (interestName: string) => {
+    if (interestName.toLowerCase().includes('design')) {
+      return <DesignServices />;
+    } else if (interestName.toLowerCase().includes('desenvolvimento') || interestName.toLowerCase().includes('programa')) {
+      return <Code />;
+    } else {
+      return <BusinessCenter />;
+    }
+  };
+
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          maxWidth: "var(--layout-dashboard-max-width)",
+          margin: "0 auto",
+          mt: 9,
+        }}
+      >
+        <LoadingPlaceholder message="Carregando dados de desempenho..." height={300} />
+      </Box>
+    );
+  }
 
   return (
     <Box
       sx={{
         maxWidth: "var(--layout-dashboard-max-width)",
         margin: "0 auto",
-        mt: 9, // equivalent to margin-top: 70px
+        mt: 9,
       }}
     >
       {/* Header */}
@@ -50,8 +88,8 @@ export default function ProfilePerformance() {
 
       {/* Performance Cards Grid */}
       <Grid container spacing={2}>
-        {performanceData.map((item) => (
-          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={item.id}>
+        {topInterests.map((interest: any) => (
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={interest.id}>
             <Card
               sx={{
                 height: "100%",
@@ -82,7 +120,7 @@ export default function ProfilePerformance() {
                         height: 24,
                       }}
                     >
-                      {item.icon}
+                      {getInterestIcon(interest.name)}
                     </Avatar>
                     <Typography
                       variant="h6"
@@ -92,12 +130,12 @@ export default function ProfilePerformance() {
                         fontSize: "1.125rem",
                       }}
                     >
-                      {item.category}
+                      {interest.name}
                     </Typography>
                   </Stack>
 
                   <Chip
-                    label={item.total}
+                    label={interest.count}
                     size="small"
                     sx={{
                       bgcolor: "#D9E4F3",
@@ -111,64 +149,19 @@ export default function ProfilePerformance() {
                   />
                 </Stack>
 
-                {/* Location breakdown */}
+                {/* Interest type */}
                 <Stack spacing={1.5} sx={{ mb: 2 }}>
                   <Stack direction="row" alignItems="center" spacing={1}>
-                    <Chip
-                      label={item.locations.local}
-                      size="small"
+                    <Typography
+                      variant="body2"
                       sx={{
-                        bgcolor: "#D9E4F3",
-                        color: "var(--layout-base-color)",
-                        minWidth: 28,
-                        height: 22,
-                        fontSize: "0.75rem",
-                        borderRadius: "3px",
+                        color: "#D9E4F3",
+                        fontSize: "0.875rem",
+                        fontWeight: 300,
                       }}
-                    />
-                    <Stack direction="row" alignItems="center" spacing={0.5}>
-                      <LocationOn sx={{ fontSize: 16, color: "#D9E4F3" }} />
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "#D9E4F3",
-                          fontSize: "0.875rem",
-                          fontWeight: 300,
-                          textDecoration: "underline",
-                        }}
-                      >
-                        Em Belém
-                      </Typography>
-                    </Stack>
-                  </Stack>
-
-                  <Stack direction="row" alignItems="center" spacing={1}>
-                    <Chip
-                      label={item.locations.remote}
-                      size="small"
-                      sx={{
-                        bgcolor: "#D9E4F3",
-                        color: "var(--layout-base-color)",
-                        minWidth: 28,
-                        height: 22,
-                        fontSize: "0.75rem",
-                        borderRadius: "3px",
-                      }}
-                    />
-                    <Stack direction="row" alignItems="center" spacing={0.5}>
-                      <WorkOutline sx={{ fontSize: 16, color: "#D9E4F3" }} />
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "#D9E4F3",
-                          fontSize: "0.875rem",
-                          fontWeight: 300,
-                          textDecoration: "underline",
-                        }}
-                      >
-                        Remoto
-                      </Typography>
-                    </Stack>
+                    >
+                      Tipo: {interest.freelancer_type}
+                    </Typography>
                   </Stack>
                 </Stack>
 
@@ -189,7 +182,7 @@ export default function ProfilePerformance() {
                     },
                   }}
                 >
-                  Ver todas
+                  Ver projetos
                 </Button>
               </CardContent>
             </Card>

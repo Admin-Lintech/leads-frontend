@@ -15,10 +15,11 @@ import {
   fetchTopCities,
   fetchConnectionsByPeriod,
 } from "../../../../stores/performance/performanceSlice";
+import LoadingPlaceholder from "../../../common/LoadingPlaceholder";
 
 const HomeChart = () => {
   const dispatch = useAppDispatch();
-  const { jobTypes, topCities, connectionsByPeriod } = useAppSelector(
+  const { jobTypes, topCities, connectionsByPeriod, loading } = useAppSelector(
     (state: any) => state.performance
   );
 
@@ -29,6 +30,14 @@ const HomeChart = () => {
     dispatch(fetchTopCities());
     dispatch(fetchConnectionsByPeriod());
   }, [dispatch]);
+
+  if (loading) {
+    return (
+      <Container maxWidth="lg" sx={{ mt: 10 }}>
+        <LoadingPlaceholder message="Carregando gráficos..." height={300} />
+      </Container>
+    );
+  }
 
   const handleChartChange = (chart: string) => {
     setActiveChart(chart);
