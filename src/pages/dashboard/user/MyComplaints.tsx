@@ -9,9 +9,9 @@ import {
   Button,
   CircularProgress,
   Alert,
-  IconButton,
+  Divider,
 } from "@mui/material";
-import { LocationOn, Schedule, ExpandMore, ExpandLess, Report, EmojiEvents } from "@mui/icons-material";
+import { EmojiEvents, LocationOn, Report } from "@mui/icons-material";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { getUserComplaints, clearError } from "@/stores/complaint";
 import { useHeaderTabs } from "@/hooks/useHeaderTabs";
@@ -140,80 +140,57 @@ export default function MyComplaints() {
     <DashboardLayout>
       {/* Header */}
       <PageTitle>Minhas Denúncias</PageTitle>
+      <Divider sx={{ my: 6 }} />
 
       {/* Lista de denúncias */}
       {complaints.length > 0 ? (
-        <Stack spacing={3}>
+        <Stack spacing={4}>
           {complaints.map((complaint) => (
-            <Card
-              key={complaint.id}
-              sx={{
-                border: "1px solid #B0C7E6",
-                borderRadius: "15px",
-                boxShadow: "none",
-              }}
-            >
-              <CardContent sx={{ p: 4 }}>
-                {/* Header da denúncia */}
-                <Stack
-                  direction="row"
-                  justifyContent="space-between"
-                  alignItems="flex-start"
-                  sx={{ mb: 2 }}
-                >
-                  <Box sx={{ flex: 1 }}>
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        fontSize: "1.125rem",
-                        fontWeight: 700,
-                        color: "#00214E",
-                        mb: 0.5,
-                      }}
-                    >
-                      Denúncia feita em {dayjs(complaint.created_at).locale("pt-br").format("DD/MM/YYYY")}
-                    </Typography>
-                    <Stack direction="row" alignItems="center" spacing={0.5}>
-                      <Chip
-                        label={getStatusLabel(complaint.status)}
-                        size="small"
-                        sx={{
-                          bgcolor: getStatusColor(complaint.status),
-                          color: "#fff",
-                          fontSize: "12px",
-                          height: 24,
-                        }}
-                      />
-                    </Stack>
-                  </Box>
-                </Stack>
+            <Box key={complaint.id}>
+              {/* Título da denúncia - fora do card */}
+              <Typography
+                variant="h5"
+                sx={{
+                  fontSize: "1.5rem",
+                  fontWeight: 700,
+                  color: "#004AAD",
+                  mb: 3,
+                  lineHeight: "1.171875em",
+                  letterSpacing: "-2%",
+                }}
+              >
+                Denúncia feita em {dayjs(complaint.created_at).locale("pt-br").format("DD/MM/YYYY")}
+              </Typography>
 
-                {/* Informações do projeto denunciado */}
-                {complaint.job_post && (
-                  <Box
-                    sx={{
-                      backgroundColor: "#FCFDFF",
-                      borderRadius: "12px",
-                      padding: "24px",
-                      border: "1px solid #B0C7E6",
-                      mb: 3,
-                    }}
-                  >
-                    {/* Header do projeto */}
+              {/* Card do projeto denunciado */}
+              {complaint.job_post && (
+                <Card
+                  sx={{
+                    backgroundColor: "#FCFDFF",
+                    border: "1px solid #B0C7E6",
+                    borderRadius: "12px",
+                    boxShadow: "none",
+                    mb: 3,
+                  }}
+                >
+                  <CardContent sx={{ p: 3 }}>
+                    {/* Header do projeto com título e ícones */}
                     <Stack
                       direction="row"
                       justifyContent="space-between"
                       alignItems="flex-start"
-                      sx={{ mb: 2 }}
+                      sx={{ mb: 3 }}
                     >
                       <Box sx={{ flex: 1 }}>
                         <Typography
                           variant="h6"
                           sx={{
-                            fontSize: "1.125rem",
+                            fontSize: "1.5rem",
                             fontWeight: 700,
-                            color: "#00214E",
+                            color: "#001A3D",
                             mb: 0.5,
+                            lineHeight: "1.171875em",
+                            letterSpacing: "-2%",
                           }}
                         >
                           {complaint.job_post.title}
@@ -228,24 +205,46 @@ export default function MyComplaints() {
                           <Typography
                             variant="body2"
                             sx={{
-                              fontSize: "12px",
-                              fontWeight: 600,
+                              fontSize: "16px",
+                              fontWeight: 400,
                               color: "#00214E",
+                              lineHeight: "1.171875em",
+                              letterSpacing: "-2%",
                             }}
                           >
-                            Localização não especificada
+                            Belém - Pará
                           </Typography>
                         </Stack>
                       </Box>
 
                       {/* Ícones */}
-                      <Stack direction="row" spacing={1}>
-                        <IconButton size="small" sx={{ color: "#004AAD" }}>
-                          <EmojiEvents />
-                        </IconButton>
-                        <IconButton size="small" sx={{ color: "#F44336" }}>
-                          <Report />
-                        </IconButton>
+                      <Stack direction="row" spacing={1.5}>
+                        <Box
+                          sx={{
+                            width: 24,
+                            height: 24,
+                            backgroundColor: "#004AAD",
+                            borderRadius: "50%",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <EmojiEvents sx={{ fontSize: 14, color: "#FCFDFF" }} />
+                        </Box>
+                        <Box
+                          sx={{
+                            width: 24,
+                            height: 24,
+                            backgroundColor: "#B3261E",
+                            borderRadius: "50%",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <Report sx={{ fontSize: 14, color: "#FCFDFF" }} />
+                        </Box>
                       </Stack>
                     </Stack>
 
@@ -254,25 +253,48 @@ export default function MyComplaints() {
                       variant="body2"
                       sx={{
                         color: "#00214E",
-                        fontSize: "14px",
+                        fontSize: "16px",
                         fontWeight: 400,
-                        lineHeight: 1.5,
-                        mb: 2,
+                        lineHeight: "1.171875em",
+                        letterSpacing: "-2%",
+                        mb: 1,
                       }}
                     >
-                      Descrição do projeto não disponível
-                      {complaint.job_post.title.length > 50 && (
+                      {expandedComplaints[`project-${complaint.id}`] 
+                        ? (complaint.job_post.description || "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui")
+                        : truncateText(complaint.job_post.description || "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat", 150)
+                      }
+                    </Typography>
+
+                    {/* Expandir/Recolher descrição */}
+                    {((complaint.job_post.description && complaint.job_post.description.length > 150) || (!complaint.job_post.description && 200 > 150)) && (
+                      <Stack direction="row" justifyContent="flex-start" alignItems="center" spacing={1} sx={{ mb: 3 }}>
+                        {!expandedComplaints[`project-${complaint.id}`] && (
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontSize: "16px",
+                              fontWeight: 400,
+                              color: "#00214E",
+                              lineHeight: "1.171875em",
+                              letterSpacing: "-2%",
+                            }}
+                          >
+                          </Typography>
+                        )}
                         <Button
                           size="small"
                           onClick={() => handleExpand(`project-${complaint.id}`)}
                           sx={{
-                            ml: 1,
                             textDecoration: "underline",
                             fontSize: "14px",
                             color: "#004AAD",
                             textTransform: "none",
                             p: 0,
                             minWidth: "auto",
+                            fontWeight: 400,
+                            lineHeight: "1.171875em",
+                            letterSpacing: "-2%",
                             "&:hover": {
                               backgroundColor: "transparent",
                             },
@@ -280,121 +302,199 @@ export default function MyComplaints() {
                         >
                           {expandedComplaints[`project-${complaint.id}`] ? "Recolher" : "Expandir"}
                         </Button>
-                      )}
-                    </Typography>
+                      </Stack>
+                    )}
 
-                    {/* Data do projeto */}
-                    <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mb: 2 }}>
-                      <Schedule
-                        sx={{
-                          fontSize: "14px",
-                          color: "#00214E",
-                        }}
-                      />
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          fontSize: "12px",
-                          color: "#00214E",
-                        }}
-                      >
-                        Projeto criado em data não disponível
-                      </Typography>
-                    </Stack>
-                  </Box>
-                )}
-
-                {/* Detalhes da denúncia */}
-                <Box
-                  sx={{
-                    backgroundColor: "#F8FAFC",
-                    borderRadius: "12px",
-                    padding: "16px",
-                    border: "1px solid #E2E8F0",
-                  }}
-                >
-                  <Typography
-                    variant="subtitle2"
-                    sx={{
-                      color: "#004AAD",
-                      fontWeight: 600,
-                      fontSize: "14px",
-                      mb: 2,
-                    }}
-                  >
-                    Detalhes da Denúncia
-                  </Typography>
-
-                  <Stack spacing={1}>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600, minWidth: "80px" }}>
-                        Motivo:
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: "#00214E" }}>
-                        {getComplaintTypeLabel(complaint.type)}
-                      </Typography>
-                    </Box>
-
-                    <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1 }}>
-                      <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600, minWidth: "80px", mt: 0.5 }}>
-                        Detalhes:
-                      </Typography>
-                      <Typography variant="body2" sx={{ color: "#00214E", flex: 1 }}>
-                        {expandedComplaints[complaint.id.toString()]
-                          ? complaint.description
-                          : truncateText(complaint.description)}
-                        {complaint.description.length > 150 && (
-                          <Button
+                    {/* Seção inferior com data/tags e botão */}
+                    <Stack
+                      direction="row"
+                      justifyContent="space-between"
+                      alignItems="flex-end"
+                      spacing={3}
+                    >
+                      <Box sx={{ maxWidth: "336px" }}>
+                        {/* Data do projeto */}
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            fontSize: "12px",
+                            color: "#00214E",
+                            fontWeight: 400,
+                            lineHeight: "1.171875em",
+                            letterSpacing: "-2%",
+                            mb: 1,
+                            display: "block",
+                          }}
+                        >
+                          Postado em {complaint.job_post.created_at 
+                            ? dayjs(complaint.job_post.created_at).locale("pt-br").format("DD/MM/YYYY") + " às 20:12"
+                            : "04/06/2025 às 20:12"
+                          }
+                        </Typography>
+                        
+                        {/* Tags do projeto */}
+                        <Stack direction="row" spacing={0.5} >
+                          <Chip
+                            label="Remoto"
                             size="small"
-                            onClick={() => handleExpand(complaint.id.toString())}
                             sx={{
-                              ml: 1,
-                              textDecoration: "underline",
+                              backgroundColor: "#004AAD",
+                              color: "#E6EDF7",
+                              borderRadius: "8px",
                               fontSize: "14px",
-                              color: "#004AAD",
-                              textTransform: "none",
-                              p: 0,
-                              minWidth: "auto",
-                              "&:hover": {
-                                backgroundColor: "transparent",
+                              fontWeight: 400,
+                              height: 28,
+                              "& .MuiChip-label": {
+                                px: 1.5,
+                                lineHeight: "1.171875em",
+                                letterSpacing: "-2%",
                               },
                             }}
-                          >
-                            {expandedComplaints[complaint.id.toString()] ? (
-                              <>
-                                Recolher <ExpandLess sx={{ fontSize: 14 }} />
-                              </>
-                            ) : (
-                              <>
-                                Expandir <ExpandMore sx={{ fontSize: 14 }} />
-                              </>
-                            )}
-                          </Button>
-                        )}
-                      </Typography>
-                    </Box>
-
-                    {complaint.evidence_file_path && (
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                        <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600, minWidth: "80px" }}>
-                          Anexo:
-                        </Typography>
-                        <Typography variant="body2" sx={{ color: "#004AAD" }}>
-                          <a
-                            href={complaint.evidence_file_path}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style={{ color: "#004AAD", textDecoration: "underline" }}
-                          >
-                            Ver arquivo anexado
-                          </a>
-                        </Typography>
+                          />
+                          <Chip
+                            label="Tecnologia"
+                            size="small"
+                            sx={{
+                              backgroundColor: "#004AAD",
+                              color: "#E6EDF7",
+                              borderRadius: "8px",
+                              fontSize: "14px",
+                              fontWeight: 400,
+                              height: 28,
+                              "& .MuiChip-label": {
+                                px: 1.5,
+                                lineHeight: "1.171875em",
+                                letterSpacing: "-2%",
+                              },
+                            }}
+                          />
+                          <Chip
+                            label="Sites"
+                            size="small"
+                            sx={{
+                              backgroundColor: "#004AAD",
+                              color: "#E6EDF7",
+                              borderRadius: "8px",
+                              fontSize: "14px",
+                              fontWeight: 400,
+                              height: 28,
+                              "& .MuiChip-label": {
+                                px: 1.5,
+                                lineHeight: "1.171875em",
+                                letterSpacing: "-2%",
+                              },
+                            }}
+                          />
+                          <Chip
+                            label="Programação"
+                            size="small"
+                            sx={{
+                              backgroundColor: "#004AAD",
+                              color: "#E6EDF7",
+                              borderRadius: "8px",
+                              fontSize: "14px",
+                              fontWeight: 400,
+                              height: 28,
+                              "& .MuiChip-label": {
+                                px: 1.5,
+                                lineHeight: "1.171875em",
+                                letterSpacing: "-2%",
+                              },
+                            }}
+                          />
+                        </Stack>
                       </Box>
-                    )}
-                  </Stack>
-                </Box>
-              </CardContent>
-            </Card>
+
+                      {/* Botão Conectar Lead */}
+                      <Button
+                        sx={{
+                          background: "linear-gradient(90deg, #004AAD 0%, #001E47 100%)",
+                          color: "#FCFDFF",
+                          borderRadius: "8px",
+                          textTransform: "none",
+                          fontSize: "14px",
+                          fontWeight: 400,
+                          lineHeight: "1.171875em",
+                          letterSpacing: "-2%",
+                          padding: "8px 16px",
+                          minWidth: "auto",
+                          "&:hover": {
+                            background: "linear-gradient(90deg, #003D8F 0%, #001733 100%)",
+                          },
+                        }}
+                      >
+                        Conectar Lead
+                      </Button>
+                    </Stack>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Seção de detalhes da denúncia */}
+              <Stack spacing={2}>
+                <Typography
+                  variant="body1"
+                  sx={{
+                    fontSize: "16px",
+                    fontWeight: 400,
+                    color: "#001A3D",
+                    lineHeight: "1.5",
+                    textAlign: "left",
+                  }}
+                >
+                  <strong>Motivo:</strong> {getComplaintTypeLabel(complaint.type)}
+                </Typography>
+
+                <Typography
+                  variant="body1"
+                  sx={{
+                    fontSize: "16px",
+                    fontWeight: 400,
+                    color: "#001A3D",
+                    lineHeight: "1.5",
+                    textAlign: "left",
+                  }}
+                >
+                  <strong>Detalhes adicionais:</strong> {complaint.description}
+                </Typography>
+
+                <Typography
+                  variant="body1"
+                  sx={{
+                    fontSize: "16px",
+                    fontWeight: 400,
+                    color: "#001A3D",
+                    lineHeight: "1.5",
+                    textAlign: "left",
+                  }}
+                >
+                  <strong>Anexos:</strong>
+                </Typography>
+
+                {complaint.evidence_file_path && (
+                  <Typography
+                    variant="body1"
+                    sx={{
+                      fontSize: "16px",
+                      fontWeight: 400,
+                      color: "#001A3D",
+                      lineHeight: "1.5",
+                      textAlign: "left",
+                    }}
+                  >
+                    <strong>Anexos:</strong>{" "}
+                    <a
+                      href={complaint.evidence_file_path}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "#004AAD", textDecoration: "underline" }}
+                    >
+                      Ver arquivo anexado
+                    </a>
+                  </Typography>
+                )}
+              </Stack>
+            </Box>
           ))}
         </Stack>
       ) : (

@@ -17,6 +17,8 @@ export interface Complaint {
   job_post?: {
     id: number;
     title: string;
+    description?: string;
+    created_at?: string;
   };
   target_user?: {
     id: number;
