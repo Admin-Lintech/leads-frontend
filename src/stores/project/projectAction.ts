@@ -92,18 +92,22 @@ export const getUserOpportunities = createAsyncThunk(
   "projects/getUserOpportunities",
   async (user: { skills?: Skill[]; state?: string | null }, { rejectWithValue }) => {
     try {
+      console.log('getUserOpportunities chamado com:', user);
       const params: Partial<JobsListParams> = {};
 
       // Se o usuário tem habilidades, usar elas
       if (user.skills && user.skills.length > 0) {
         params.skills = user.skills.map(skill => skill.id);
       }
+      // Se não tem skills, não filtrar por skills (mostrar qualquer skill)
 
-      // Se o usuário tem estado, incluir remoto e local do estado
+      // Se o usuário tem estado, buscar oportunidades do estado dele (tanto remoto quanto local)
+      // acredito que esses filtros deveriam estar no back ao verificar os paremetros recebidos.
       if (user.state) {
-        // Buscar tanto remoto quanto local do estado
-        // Como a API pode não suportar múltiplos filtros, vamos fazer duas chamadas ou usar uma lógica
-        // Por enquanto, vamos priorizar remoto se não tiver skills, ou misturar
+        // Como a API pode não suportar múltiplos filtros simultâneos,
+        // vamos buscar oportunidades do estado (sem filtrar por remoto/local)
+        // ou poderíamos fazer duas chamadas, mas por enquanto vamos buscar todas do estado
+        params.state = user.state;
       } else {
         // Se não tem estado, buscar apenas remoto
         params.is_digital = true;

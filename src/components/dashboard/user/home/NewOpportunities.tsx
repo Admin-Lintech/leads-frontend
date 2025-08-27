@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import {
   Box,
   Typography,
@@ -12,23 +12,29 @@ import {
   useTheme,
 } from "@mui/material";
 import { LocationOn, WorkOutline } from "@mui/icons-material";
-import { opportunitiesData } from "@/data/userDashboardData";
+import { useAppSelector, useAppDispatch } from "@/stores";
+import { getUserOpportunities } from "@/stores/project/projectAction";
 import LoadingPlaceholder from "../../../common/LoadingPlaceholder";
 
 export default function NewOpportunities() {
   const theme = useTheme();
-  const [loading, setLoading] = useState(true);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.auth.user);
+  const { jobs, jobsLoading, jobsError } = useAppSelector((state) => state.project);
 
   useEffect(() => {
-    // Simular carregamento
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 1500);
+    if (user) {
+      console.log('Buscando oportunidades para usuário:', user.name, 'skills:', user.skills, 'state:', user.state);
+      dispatch(getUserOpportunities({
+        skills: user.skills || [],
+        state: user.state
+      }));
+    } else {
+      console.log('Usuário não logado, não buscando oportunidades');
+    }
+  }, [user, dispatch]);
 
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (loading) {
+  if (jobsLoading) {
     return (
       <Box
         sx={{
@@ -38,6 +44,41 @@ export default function NewOpportunities() {
         }}
       >
         <LoadingPlaceholder message="Carregando oportunidades..." height={300} />
+      </Box>
+    );
+  }
+
+  // Se não há jobs ou erro, mostrar mensagem
+  if (jobsError || !jobs || jobs.length === 0) {
+    return (
+      <Box
+        sx={{
+          maxWidth: "var(--layout-dashboard-max-width)",
+          margin: "0 auto",
+          padding: "0 16px",
+        }}
+      >
+        <Typography
+          variant="h5"
+          component="h2"
+          sx={{
+            color: "var(--layout-base-color)",
+            fontWeight: 800,
+            mb: 1,
+          }}
+        >
+          Novas oportunidades!
+        </Typography>
+        <Typography
+          variant="body2"
+          sx={{
+            color: "var(--layout-base-color-dark)",
+            fontWeight: 300,
+            mb: 3,
+          }}
+        >
+          {jobsError ? "Erro ao carregar oportunidades" : "Nenhuma oportunidade encontrada no momento"}
+        </Typography>
       </Box>
     );
   }
@@ -71,13 +112,13 @@ export default function NewOpportunities() {
           mb: 3,
         }}
       >
-        Temos 15 novas oportunidades para você hoje!
+        Temos {jobs.length} novas oportunidades para você hoje!
       </Typography>
 
       {/* Opportunities Grid */}
       <Grid container spacing={2}>
-        {opportunitiesData.map((opportunity) => (
-          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={opportunity.id}>
+        {jobs.slice(0, 6).map((job) => (
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job.id}>
             <Card
               sx={{
                 height: "100%",
@@ -107,7 +148,7 @@ export default function NewOpportunities() {
                         height: 32,
                       }}
                     >
-                      {opportunity.icon}
+                      <WorkOutline />
                     </Avatar>
                     <Typography
                       variant="h6"
@@ -116,12 +157,12 @@ export default function NewOpportunities() {
                         fontWeight: 600,
                       }}
                     >
-                      {opportunity.category}
+                      {job.freelancer_type?.name || "Projeto"}
                     </Typography>
                   </Stack>
 
                   <Chip
-                    label={opportunity.total}
+                    label={`R$ ${job.budget}`}
                     size="small"
                     sx={{
                       bgcolor: "var(--layout-base-color-light)",
@@ -132,65 +173,57 @@ export default function NewOpportunities() {
                   />
                 </Stack>
 
-                {/* Location breakdown */}
+                {/* Job details */}
                 <Stack spacing={1.5} sx={{ mb: 2 }}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: "var(--layout-base-color)",
+                      fontWeight: 500,
+                    }}
+                  >
+                    {job.title}
+                  </Typography>
+                  
                   <Stack direction="row" alignItems="center" spacing={1}>
-                    <Chip
-                      label={opportunity.locations.local}
-                      size="small"
-                      sx={{
-                        bgcolor: "var(--layout-base-color-light)",
-                        color: "var(--layout-base-color)",
-                        minWidth: 28,
-                        borderRadius: 1,
-                      }}
-                    />
                     <Stack direction="row" alignItems="center" spacing={0.5}>
-                      <LocationOn
-                        sx={{
-                          fontSize: 16,
-                          color: "var(--layout-base-color)",
-                        }}
-                      />
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "var(--layout-base-color)",
-                          textDecoration: "underline",
-                        }}
-                      >
-                        Em Belém
-                      </Typography>
-                    </Stack>
-                  </Stack>
-
-                  <Stack direction="row" alignItems="center" spacing={1}>
-                    <Chip
-                      label={opportunity.locations.remote}
-                      size="small"
-                      sx={{
-                        bgcolor: "var(--layout-base-color-light)",
-                        color: "var(--layout-base-color)",
-                        minWidth: 28,
-                        borderRadius: 1,
-                      }}
-                    />
-                    <Stack direction="row" alignItems="center" spacing={0.5}>
-                      <WorkOutline
-                        sx={{
-                          fontSize: 16,
-                          color: "var(--layout-base-color)",
-                        }}
-                      />
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "var(--layout-base-color)",
-                          textDecoration: "underline",
-                        }}
-                      >
-                        Remoto
-                      </Typography>
+                      {job.is_digital ? (
+                        <>
+                          <WorkOutline
+                            sx={{
+                              fontSize: 16,
+                              color: "var(--layout-base-color)",
+                            }}
+                          />
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              color: "var(--layout-base-color)",
+                              textDecoration: "underline",
+                            }}
+                          >
+                            Remoto
+                          </Typography>
+                        </>
+                      ) : (
+                        <>
+                          <LocationOn
+                            sx={{
+                              fontSize: 16,
+                              color: "var(--layout-base-color)",
+                            }}
+                          />
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              color: "var(--layout-base-color)",
+                              textDecoration: "underline",
+                            }}
+                          >
+                            {job.user?.state ? `Em ${job.user.state}` : "Local"}
+                          </Typography>
+                        </>
+                      )}
                     </Stack>
                   </Stack>
                 </Stack>
@@ -212,7 +245,7 @@ export default function NewOpportunities() {
                     },
                   }}
                 >
-                  Ver todas
+                  Ver detalhes
                 </Button>
               </CardContent>
             </Card>
