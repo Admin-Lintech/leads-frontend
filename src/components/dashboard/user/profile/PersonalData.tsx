@@ -252,10 +252,8 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
     try {
       const updateData = {
         name: formData.name,
-        email: formData.email,
         phone: formData.phone,
-        document: formData.document,
-        postal_code: formData.postalCode,
+        postal_code: formData.postalCode.replaceAll(/\D/g, ""),
         address: formData.address,
         number: formData.number,
         complement: formData.complement,
@@ -326,7 +324,6 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             <ProfileInput
               name="document"
               value={formData.document}
-              onChange={handleChange}
               variant="outlined"
               InputProps={{
                 inputComponent: MaskedInput as any,
@@ -361,7 +358,6 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
               name="email"
               type="email"
               value={formData.email}
-              onChange={handleChange}
               variant="outlined"
               required
             />
