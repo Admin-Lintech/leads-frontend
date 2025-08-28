@@ -314,3 +314,45 @@ export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
     files: formData.files || [], // Files são opcionais
   };
 };
+
+/**
+ * Interface para resposta da conexão
+ */
+export interface ConnectToJobResponse {
+  message: string;
+  remaining_credits: number;
+}
+
+/**
+ * Conectar um freelancer a um projeto
+ */
+export const connectToJob = createAsyncThunk<ConnectToJobResponse, number>(
+  "projects/connectToJob",
+  async (jobPostId, { rejectWithValue, dispatch }) => {
+    try {
+      const response = await apiClient.post<ConnectToJobResponse>("/user/connections/connect", {
+        job_post_id: jobPostId,
+      });
+
+      // Mostrar notificação de sucesso
+      dispatch(showToast({
+        message: response.data.message,
+        severity: "success"
+      }));
+
+      return response.data;
+    } catch (error: any) {
+      console.error("Erro ao conectar ao projeto:", error);
+      
+      const errorMessage = error?.response?.data?.message || "Erro ao conectar ao projeto. Tente novamente.";
+      
+      // Mostrar notificação de erro
+      dispatch(showToast({
+        message: errorMessage,
+        severity: "error"
+      }));
+
+      return rejectWithValue(errorMessage);
+    }
+  }
+);
