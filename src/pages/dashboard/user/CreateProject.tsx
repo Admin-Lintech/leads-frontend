@@ -68,12 +68,14 @@ export default function CreateProject() {
   const [countryCode, setCountryCode] = useState("+55");
 
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
+  const user = useAppSelector((state) => state.auth?.user);
 
   const {
     control,
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<CreateProjectFormData>({
     resolver: zodResolver(createProjectSchema),
@@ -185,6 +187,22 @@ export default function CreateProject() {
       }
     }
   }, [freelancerTypeId, freelancerTypes, setValue]); // Removido 'skills' da dependência
+
+  // Preencher campos com dados do usuário logado
+  useEffect(() => {
+    if (user) {
+      // Preencher apenas se os campos estiverem vazios
+      if (!watch("fullName") && user.name) {
+        setValue("fullName", user.name);
+      }
+      if (!watch("email") && user.email) {
+        setValue("email", user.email);
+      }
+      if (!watch("phone") && user.phone) {
+        setValue("phone", user.phone);
+      }
+    }
+  }, [user, setValue, watch]);
 
   const handleAddSkill = useCallback(
     (skillId: number) => {
@@ -768,6 +786,7 @@ export default function CreateProject() {
                     <FieldLabel>Nome completo*</FieldLabel>
                     <StyledTextField
                       fullWidth
+                      disabled
                       {...register("fullName")}
                       error={!!errors.fullName}
                       helperText={errors.fullName?.message}
@@ -779,6 +798,7 @@ export default function CreateProject() {
                     <StyledTextField
                       fullWidth
                       type="email"
+                      disabled
                       {...register("email")}
                       error={!!errors.email}
                       helperText={errors.email?.message}
@@ -800,6 +820,7 @@ export default function CreateProject() {
                           name={name}
                           inputRef={ref}
                           fullWidth
+                          disabled
                           value={value || ""}
                           onChange={(e) => handlePhoneChange(e, onChange)}
                           onBlur={onBlur}
