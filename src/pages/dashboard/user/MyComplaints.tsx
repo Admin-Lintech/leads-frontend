@@ -30,6 +30,8 @@ export default function MyComplaints() {
 
   const userId = useMemo(() => user?.id, [user?.id]);
 
+  const TEXT_MOCK = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui'
+
   useEffect(() => {
     if (userId && !hasInitialized.current) {
       hasInitialized.current = true;
@@ -260,9 +262,9 @@ export default function MyComplaints() {
                         mb: 1,
                       }}
                     >
-                      {expandedComplaints[`project-${complaint.id}`] 
-                        ? (complaint.job_post.description || "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui")
-                        : truncateText(complaint.job_post.description || "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat", 150)
+                      {expandedComplaints[`project-${complaint.id}`]
+                        ? (complaint.job_post.description || TEXT_MOCK)
+                        : truncateText(complaint.job_post.description || TEXT_MOCK, 150)
                       }
                     </Typography>
 
