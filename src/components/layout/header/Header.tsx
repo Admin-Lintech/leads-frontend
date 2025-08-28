@@ -109,13 +109,13 @@ const Header = () => {
     if (searchValue.trim()) {
       // Navegar para a página de projetos publicados com a busca
       navigate(DashboardRoutes.PUBLISHED_PROJECTS, {
-        state: { searchKeywords: searchValue.trim() }
+        state: { searchKeywords: searchValue.trim() },
       });
     }
   };
 
   const handleSearchKeyPress = (event: React.KeyboardEvent) => {
-    if (event.key === 'Enter') {
+    if (event.key === "Enter") {
       handleSearchSubmit(event);
     }
   };
@@ -296,7 +296,7 @@ const Header = () => {
               )}
 
               <Stack direction="row" alignItems="center" spacing={1}>
-                <IconButton 
+                <IconButton
                   sx={{ color: "var(--layout-base-color)" }}
                   onClick={handleNotificationMenuOpen}
                 >
@@ -304,9 +304,9 @@ const Header = () => {
                     <Notifications />
                   </Badge>
                 </IconButton>
-                <IconButton sx={{ color: "#dc3545" }}>
+                {/* <IconButton sx={{ color: "#dc3545" }}>
                   <Warning />
-                </IconButton>
+                </IconButton> */}
                 <IconButton
                   onClick={handleProfileMenuOpen}
                   sx={{
@@ -335,19 +335,19 @@ const Header = () => {
         open={Boolean(profileMenuAnchor)}
         onClose={handleProfileMenuClose}
         anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'right',
+          vertical: "bottom",
+          horizontal: "right",
         }}
         transformOrigin={{
-          vertical: 'top',
-          horizontal: 'right',
+          vertical: "top",
+          horizontal: "right",
         }}
         sx={{
-          '& .MuiPaper-root': {
-            backgroundColor: '#FCFDFF',
-            border: '1px solid #B0C7E6',
-            borderRadius: '12px',
-            boxShadow: '0px 4px 12px rgba(0, 74, 173, 0.15)',
+          "& .MuiPaper-root": {
+            backgroundColor: "#FCFDFF",
+            border: "1px solid #B0C7E6",
+            borderRadius: "12px",
+            boxShadow: "0px 4px 12px rgba(0, 74, 173, 0.15)",
             minWidth: 200,
             mt: 1,
           },
@@ -355,31 +355,31 @@ const Header = () => {
       >
         <MenuItem onClick={handleGoToProfile}>
           <ListItemIcon>
-            <Person fontSize="small" sx={{ color: '#004AAD' }} />
+            <Person fontSize="small" sx={{ color: "#004AAD" }} />
           </ListItemIcon>
-          <ListItemText 
-            primary="Meu Perfil" 
-            sx={{ 
-              '& .MuiTypography-root': { 
-                color: '#004AAD',
-                fontWeight: 400 
-              } 
-            }} 
+          <ListItemText
+            primary="Meu Perfil"
+            sx={{
+              "& .MuiTypography-root": {
+                color: "#004AAD",
+                fontWeight: 400,
+              },
+            }}
           />
         </MenuItem>
         <Divider />
         <MenuItem onClick={handleLogout}>
           <ListItemIcon>
-            <Logout fontSize="small" sx={{ color: '#dc3545' }} />
+            <Logout fontSize="small" sx={{ color: "#dc3545" }} />
           </ListItemIcon>
-          <ListItemText 
-            primary="Logout" 
-            sx={{ 
-              '& .MuiTypography-root': { 
-                color: '#dc3545',
-                fontWeight: 400 
-              } 
-            }} 
+          <ListItemText
+            primary="Logout"
+            sx={{
+              "& .MuiTypography-root": {
+                color: "#dc3545",
+                fontWeight: 400,
+              },
+            }}
           />
         </MenuItem>
       </Menu>
@@ -468,7 +468,7 @@ const Header = () => {
               }}
               onClick={() => navigate(DashboardRoutes.MANAGE_CONNECTIONS)}
             />
-            <Tab
+            {/* <Tab
               value={HEADER_TABS.REPORTS}
               icon={<ReportProblem />}
               iconPosition="start"
@@ -479,7 +479,7 @@ const Header = () => {
                   fontSize: "20px",
                 },
               }}
-            />
+            /> */}
           </Tabs>
         </Paper>
       )}

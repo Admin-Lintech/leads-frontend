@@ -14,7 +14,7 @@ import { Experience } from "@/interfaces/user/projects/types";
  */
 export const getJobs = createAsyncThunk(
   "projects/getJobs",
-  async (props: PaginationFetchProps): Promise<JobsListResponse> => {
+  async (props: PaginationFetchProps): Promise<PaginationResponse<Job>> => {
     const params: Partial<JobsListParams> = {};
     const filters = props.filters as IProjectFilters | undefined;
 
@@ -71,7 +71,7 @@ export const getJobs = createAsyncThunk(
     const per_page = props.limit || 10;
     const page = props.page || 1;
 
-    const response = await apiClient.get<JobsListResponse>(`/jobs`, {
+    const response = await apiClient.get<PaginationResponse<Job>>(`/jobs`, {
       params: {
         ...params,
         per_page,
@@ -79,11 +79,9 @@ export const getJobs = createAsyncThunk(
       },
     });
 
-    return response.data as JobsListResponse;
+    return response.data;
   }
 );
-
-export interface JobsListResponse extends PaginationResponse<Job> {}
 
 export interface JobsListParams {
   per_page?: number;
