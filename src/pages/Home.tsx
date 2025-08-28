@@ -8,12 +8,12 @@ import Freelancer from "@/components/home/Freelancer";
 export default function Home() {
   return (
     <div>
-      <Header></Header>
-      <Banner></Banner>
-      <Services></Services>
-      <Works></Works>
-      <Freelancer></Freelancer>
-      <Footer></Footer>
+      <Header />
+      <Banner />
+      <Services />
+      <Works />
+      <Freelancer />
+      <Footer />
     </div>
   );
 }

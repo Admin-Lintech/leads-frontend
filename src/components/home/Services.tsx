@@ -1,25 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
+import { useAppSelector } from "@/stores";
 import styles from "./Services.module.css";
 
 const Services = () => {
-  const [services, setServices] = useState([]);
-
-  useEffect(() => {
-    getServices();
-  }, []);
-
-  const getServices = () => {
-    setServices([
-      { name: "Aparelhos Eletrônicos" },
-      { name: "Eletrodomésticos" },
-      { name: "Eletrodomésticos" },
-      { name: "Eletrodomésticos" },
-      { name: "Eletrodomésticos" },
-      { name: "Eletrodomésticos" },
-      { name: "Eletrodomésticos" },
-      { name: "Eletrodomésticos" },
-    ]);
-  };
+  const { freelancerTypes } = useAppSelector((state) => state.project);
 
   return (
     <div className={styles.services}>
@@ -29,7 +13,7 @@ const Services = () => {
       </p>
 
       <div className={`${styles.servicesItens} ${styles.flexCenter}`}>
-        {services.map((service, index) => (
+        {freelancerTypes.map((service, index) => (
           <div key={index} className={`${styles.itemCard} ${styles.flexCenter}`}>
             <p>{service.name}</p>
           </div>

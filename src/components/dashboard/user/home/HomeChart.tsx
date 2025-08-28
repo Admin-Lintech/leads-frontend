@@ -1,29 +1,94 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Box, Typography, Paper, Button, ButtonGroup, Container } from "@mui/material";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { useAppDispatch, useAppSelector } from "../../../../stores/index";
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
-
-const data = [
-  { cidade: "Belém", leads: 10 },
-  { cidade: "São Paulo", leads: 22 },
-  { cidade: "Manaus", leads: 20 },
-  { cidade: "Rio de Janeiro", leads: 24 },
-];
+  fetchJobTypes,
+  fetchTopCities,
+  fetchConnectionsByPeriod,
+} from "../../../../stores/dashboard/dashboardSlice";
+import LoadingPlaceholder from "../../../common/LoadingPlaceholder";
 
 const HomeChart = () => {
-  const [activeFilter, setActiveFilter] = useState<string>("cidade");
-  const barColors = ["#D9E4F3", "#001A3D"];
+  const dispatch = useAppDispatch();
+  const { jobTypes, topCities, connectionsByPeriod, loading } = useAppSelector(
+    (state: any) => state.dashboard
+  );
 
-  const handleFilterChange = (filter: string) => {
-    setActiveFilter(filter);
+  const [activeChart, setActiveChart] = useState<string>("types");
+
+  useEffect(() => {
+    dispatch(fetchJobTypes());
+    dispatch(fetchTopCities());
+    dispatch(fetchConnectionsByPeriod());
+  }, [dispatch]);
+
+  if (loading) {
+    return (
+      <Container maxWidth="lg" sx={{ mt: 10 }}>
+        <LoadingPlaceholder message="Carregando gráficos..." height={300} />
+      </Container>
+    );
+  }
+
+  const handleChartChange = (chart: string) => {
+    setActiveChart(chart);
+  };
+
+  const renderChart = () => {
+    switch (activeChart) {
+      case "types":
+        if (!jobTypes) return <Typography>Carregando dados...</Typography>;
+        const typesData = [
+          {
+            name: "Físico",
+            publicados: jobTypes.fisico.publicados,
+            conectados: jobTypes.fisico.conectados,
+          },
+          {
+            name: "Remoto",
+            publicados: jobTypes.remoto.publicados,
+            conectados: jobTypes.remoto.conectados,
+          },
+        ];
+        return (
+          <BarChart data={typesData}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="name" stroke="#0F6B9A" />
+            <YAxis stroke="#0F6B9A" />
+            <Tooltip />
+            <Bar dataKey="publicados" fill="#1588BE" radius={[5, 5, 0, 0]} />
+            <Bar dataKey="conectados" fill="#63B934" radius={[5, 5, 0, 0]} />
+          </BarChart>
+        );
+
+      case "cities":
+        if (!topCities.length) return <Typography>Carregando dados...</Typography>;
+        return (
+          <BarChart data={topCities}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="cidade" stroke="#0F6B9A" />
+            <YAxis stroke="#0F6B9A" />
+            <Tooltip />
+            <Bar dataKey="quantidade" fill="#1588BE" radius={[5, 5, 0, 0]} />
+          </BarChart>
+        );
+
+      case "connections":
+        if (!connectionsByPeriod.length) return <Typography>Carregando dados...</Typography>;
+        return (
+          <BarChart data={connectionsByPeriod}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="periodo" stroke="#0F6B9A" />
+            <YAxis stroke="#0F6B9A" />
+            <Tooltip />
+            <Bar dataKey="conexoes" fill="#63B934" radius={[5, 5, 0, 0]} />
+          </BarChart>
+        );
+
+      default:
+        return <Typography>Selecione um gráfico</Typography>;
+    }
   };
 
   return (
@@ -53,7 +118,7 @@ const HomeChart = () => {
           variant="h6"
           component="h3"
           sx={{
-            color: "#003366",
+            color: "#0F6B9A",
             mb: 2,
           }}
         >
@@ -63,63 +128,53 @@ const HomeChart = () => {
         <Box sx={{ mb: 3 }}>
           <ButtonGroup variant="outlined" size="medium">
             <Button
-              variant={activeFilter === "fisico" ? "contained" : "outlined"}
-              onClick={() => handleFilterChange("fisico")}
+              variant={activeChart === "types" ? "contained" : "outlined"}
+              onClick={() => handleChartChange("types")}
               sx={{
-                backgroundColor: activeFilter === "fisico" ? "#001f4d" : "#f0f4f8",
-                color: activeFilter === "fisico" ? "#fff" : "#001f4d",
-                borderColor: "#001f4d",
+                backgroundColor: activeChart === "types" ? "#1588BE" : "#f0f4f8",
+                color: activeChart === "types" ? "#fff" : "#1588BE",
+                borderColor: "#1588BE",
                 "&:hover": {
-                  backgroundColor: activeFilter === "fisico" ? "#001f4d" : "#e8f0fe",
+                  backgroundColor: activeChart === "types" ? "#1588BE" : "#e8f0fe",
                 },
               }}
             >
               Físico/Remoto
             </Button>
             <Button
-              variant={activeFilter === "cidade" ? "contained" : "outlined"}
-              onClick={() => handleFilterChange("cidade")}
+              variant={activeChart === "cities" ? "contained" : "outlined"}
+              onClick={() => handleChartChange("cities")}
               sx={{
-                backgroundColor: activeFilter === "cidade" ? "#001f4d" : "#f0f4f8",
-                color: activeFilter === "cidade" ? "#fff" : "#001f4d",
-                borderColor: "#001f4d",
+                backgroundColor: activeChart === "cities" ? "#1588BE" : "#f0f4f8",
+                color: activeChart === "cities" ? "#fff" : "#1588BE",
+                borderColor: "#1588BE",
                 "&:hover": {
-                  backgroundColor: activeFilter === "cidade" ? "#001f4d" : "#e8f0fe",
+                  backgroundColor: activeChart === "cities" ? "#1588BE" : "#e8f0fe",
                 },
               }}
             >
-              Cidade
+              Cidades
             </Button>
             <Button
-              variant={activeFilter === "leads" ? "contained" : "outlined"}
-              onClick={() => handleFilterChange("leads")}
+              variant={activeChart === "connections" ? "contained" : "outlined"}
+              onClick={() => handleChartChange("connections")}
               sx={{
-                backgroundColor: activeFilter === "leads" ? "#001f4d" : "#f0f4f8",
-                color: activeFilter === "leads" ? "#fff" : "#001f4d",
-                borderColor: "#001f4d",
+                backgroundColor: activeChart === "connections" ? "#1588BE" : "#f0f4f8",
+                color: activeChart === "connections" ? "#fff" : "#1588BE",
+                borderColor: "#1588BE",
                 "&:hover": {
-                  backgroundColor: activeFilter === "leads" ? "#001f4d" : "#e8f0fe",
+                  backgroundColor: activeChart === "connections" ? "#1588BE" : "#e8f0fe",
                 },
               }}
             >
-              Leads do mês
+              Conexões do mês
             </Button>
           </ButtonGroup>
         </Box>
 
         <Box sx={{ width: "100%", height: 300 }}>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="cidade" stroke="#003366" />
-              <YAxis stroke="#003366" />
-              <Tooltip />
-              <Bar dataKey="leads" radius={[5, 5, 0, 0]}>
-                {data.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={barColors[index % 2]} />
-                ))}
-              </Bar>
-            </BarChart>
+            {renderChart()}
           </ResponsiveContainer>
         </Box>
       </Paper>

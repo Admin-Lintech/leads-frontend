@@ -93,7 +93,7 @@ export default function DadosPessoais() {
         required
       />
         <div className={styles.numberSelect}>
-            +55 <span>></span>
+            +55 <span></span>
         </div>
       </div>
 
