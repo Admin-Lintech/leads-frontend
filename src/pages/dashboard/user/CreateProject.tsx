@@ -820,7 +820,6 @@ export default function CreateProject() {
                           name={name}
                           inputRef={ref}
                           fullWidth
-                          disabled
                           value={value || ""}
                           onChange={(e) => handlePhoneChange(e, onChange)}
                           onBlur={onBlur}
