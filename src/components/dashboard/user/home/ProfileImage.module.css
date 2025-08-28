@@ -62,12 +62,22 @@
   margin-bottom: 40px;
 }
 
+.searchForm {
+  margin: 10px 5px 10px 0;
+}
+
+.searchContainer {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
 .inputform{
      width: 100%;
      border: 1px solid #B0C7E6;
-     padding: 13px 10px;
+     padding: 13px 50px 13px 10px; /* Adicionado padding-right para espaço do botão */
      border-radius: 7px;
-     margin: 10px 5px 10px 0;
+     margin: 0;
 }
 
 .inputform::placeholder {
@@ -76,16 +86,35 @@
   font-style: italic;
 }
 
+.searchButton {
+  position: absolute;
+  right: 10px;
+  background: var(--layout-gradient-primary);
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 8px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease;
+}
+
+.searchButton:hover {
+  opacity: 0.9;
+}
+
+.searchButton svg {
+  font-size: 18px;
+}
+
 .containerPesquisaDesc{
   font-size: 12px;
 }
 
 .containerPesquisaDesc span{
   color: var(--layout-base-color);
-}
-
-.createProject{
-  
 }
 
 .createProject {
