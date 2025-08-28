@@ -494,7 +494,6 @@ const Header = () => {
               }}
               onClick={() => navigate(DashboardRoutes.MY_COMPLAINTS)}
             />
-            />
           </Tabs>
         </Paper>
       )}
