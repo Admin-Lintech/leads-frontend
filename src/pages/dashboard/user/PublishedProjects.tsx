@@ -15,6 +15,7 @@ import type { IProjectFilters } from "@/interfaces/user/projects/filters";
 import { useAppSelector, useAppDispatch } from "@/stores";
 import { getPublishedProjects } from "@/stores/project/projectAction";
 import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
+import { showToast } from "@/stores/toast";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
@@ -115,7 +116,6 @@ export default function PublishedProjects() {
 
       console.log("Dados mapeados para API:", complaintData);
 
-      // Enviar a denúncia para o backend usando Redux action com o ID do projeto selecionado
       await dispatch(
         createComplaint({
           jobPostId: selectedProjectId,
@@ -123,13 +123,14 @@ export default function PublishedProjects() {
         })
       ).unwrap();
 
-      // Sucesso - fechar modal e mostrar notificação
       setReportModalOpen(false);
       setSelectedProjectId(null);
-      alert("Denúncia enviada com sucesso!");
+      showToast({
+        message: "Denúncia enviada com sucesso!",
+        severity: "success",
+      });
     } catch (error: any) {
       console.error("Erro ao enviar denúncia:", error);
-      // O erro será mostrado no modal via Redux state
     }
   };
 
