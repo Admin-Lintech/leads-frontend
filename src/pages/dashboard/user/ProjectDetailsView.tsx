@@ -266,7 +266,6 @@ export default function ProjectDetailsView() {
                 {connecting ? "Conectando..." : "Conectar Lead"}
               </ConnectButton>
               <Divider sx={{ width: "100%", borderColor: "#B0C7E6" }} />
-              <QuestionText>Dúvidas? Faça uma pergunta</QuestionText>
             </Box>
           </InfoSidebar>
         </MiddleSection>
