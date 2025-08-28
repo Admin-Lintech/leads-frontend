@@ -1,27 +1,42 @@
-import {
-  Box,
-  Typography,
-  Card,
-  CardContent,
-  Chip,
-  Grid,
-  Button,
-  Stack,
-  Avatar,
-  useTheme,
-} from "@mui/material";
-import { LocationOn, WorkOutline } from "@mui/icons-material";
-import { performanceData } from "@/data/userDashboardData";
+import { useEffect } from "react";
+import { Box, Typography, Card, CardContent, Grid, Stack } from "@mui/material";
+import { People, Leaderboard, Work } from "@mui/icons-material";
+import { useAppDispatch, useAppSelector, type RootState } from "@/stores/index";
+import LoadingPlaceholder from "../../../common/LoadingPlaceholder";
+import NumberChip from "./NumberChip";
+import { Link } from "react-router-dom";
+import { DashboardRoutes } from "@/router/dashboardRoutes";
+import { fetchPerformance } from "@/stores/dashboard/dashboardSlice";
 
 export default function ProfilePerformance() {
-  const theme = useTheme();
+  const dispatch = useAppDispatch();
+  const { loading, performance } = useAppSelector((state: RootState) => state.dashboard);
+  const { user } = useAppSelector((state: RootState) => state.auth);
+
+  useEffect(() => {
+    dispatch(fetchPerformance());
+  }, []);
+
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          maxWidth: "var(--layout-dashboard-max-width)",
+          margin: "0 auto",
+          mt: 9,
+        }}
+      >
+        <LoadingPlaceholder message="Carregando dados de desempenho..." height={300} />
+      </Box>
+    );
+  }
 
   return (
     <Box
       sx={{
         maxWidth: "var(--layout-dashboard-max-width)",
         margin: "0 auto",
-        mt: 9, // equivalent to margin-top: 70px
+        mt: 9,
       }}
     >
       {/* Header */}
@@ -50,151 +65,122 @@ export default function ProfilePerformance() {
 
       {/* Performance Cards Grid */}
       <Grid container spacing={2}>
-        {performanceData.map((item) => (
-          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={item.id}>
-            <Card
-              sx={{
-                height: "100%",
-                bgcolor: "var(--layout-base-color)",
-                color: "#fff",
-                borderRadius: 3,
-                transition: "all 0.3s ease",
-                "&:hover": {
-                  transform: "translateY(-4px)",
-                  boxShadow: theme.shadows[12],
-                },
-              }}
-            >
-              <CardContent sx={{ p: 2.5 }}>
-                {/* Header with icon and total */}
-                <Stack
-                  direction="row"
-                  justifyContent="space-between"
-                  alignItems="center"
-                  sx={{ mb: 2 }}
-                >
-                  <Stack direction="row" alignItems="center" spacing={1}>
-                    <Avatar
-                      sx={{
-                        bgcolor: "transparent",
-                        color: "#fff",
-                        width: 24,
-                        height: 24,
-                      }}
-                    >
-                      {item.icon}
-                    </Avatar>
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        color: "#fff",
-                        fontWeight: 600,
-                        fontSize: "1.125rem",
-                      }}
-                    >
-                      {item.category}
-                    </Typography>
-                  </Stack>
-
-                  <Chip
-                    label={item.total}
-                    size="small"
-                    sx={{
-                      bgcolor: "#D9E4F3",
-                      color: "var(--layout-base-color)",
-                      fontWeight: 600,
-                      minWidth: 28,
-                      height: 22,
-                      fontSize: "0.75rem",
-                      borderRadius: "3px",
-                    }}
-                  />
-                </Stack>
-
-                {/* Location breakdown */}
-                <Stack spacing={1.5} sx={{ mb: 2 }}>
-                  <Stack direction="row" alignItems="center" spacing={1}>
-                    <Chip
-                      label={item.locations.local}
-                      size="small"
-                      sx={{
-                        bgcolor: "#D9E4F3",
-                        color: "var(--layout-base-color)",
-                        minWidth: 28,
-                        height: 22,
-                        fontSize: "0.75rem",
-                        borderRadius: "3px",
-                      }}
-                    />
-                    <Stack direction="row" alignItems="center" spacing={0.5}>
-                      <LocationOn sx={{ fontSize: 16, color: "#D9E4F3" }} />
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "#D9E4F3",
-                          fontSize: "0.875rem",
-                          fontWeight: 300,
-                          textDecoration: "underline",
-                        }}
-                      >
-                        Em Belém
-                      </Typography>
-                    </Stack>
-                  </Stack>
-
-                  <Stack direction="row" alignItems="center" spacing={1}>
-                    <Chip
-                      label={item.locations.remote}
-                      size="small"
-                      sx={{
-                        bgcolor: "#D9E4F3",
-                        color: "var(--layout-base-color)",
-                        minWidth: 28,
-                        height: 22,
-                        fontSize: "0.75rem",
-                        borderRadius: "3px",
-                      }}
-                    />
-                    <Stack direction="row" alignItems="center" spacing={0.5}>
-                      <WorkOutline sx={{ fontSize: 16, color: "#D9E4F3" }} />
-                      <Typography
-                        variant="body2"
-                        sx={{
-                          color: "#D9E4F3",
-                          fontSize: "0.875rem",
-                          fontWeight: 300,
-                          textDecoration: "underline",
-                        }}
-                      >
-                        Remoto
-                      </Typography>
-                    </Stack>
-                  </Stack>
-                </Stack>
-
-                {/* Action button */}
-                <Button
-                  variant="text"
-                  size="small"
-                  sx={{
-                    color: "#D9E4F3",
-                    fontSize: "0.8125rem",
-                    fontWeight: 300,
-                    p: 0,
-                    minWidth: "auto",
-                    textTransform: "none",
-                    "&:hover": {
-                      bgcolor: "transparent",
-                      textDecoration: "underline",
-                    },
-                  }}
-                >
-                  Ver todas
-                </Button>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+          <Card
+            sx={{
+              height: "100%",
+              bgcolor: (theme) => theme.palette.primary.main,
+              color: "#fff",
+              borderRadius: 3,
+            }}
+          >
+            <CardContent sx={{ p: 2.5 }}>
+              <Stack
+                justifyContent="space-between"
+                direction={"row"}
+                alignItems={"center"}
+                mb={"1rem"}
+              >
+                <Grid display={"flex"} alignItems={"center"} gap={"0.5rem"}>
+                  <People />
+                  <Typography variant="h6">Conexões</Typography>
+                </Grid>
+                <NumberChip
+                  value={performance.connections.used + performance.connections.remaining}
+                />
+              </Stack>
+              <Stack direction={"row"} alignItems={"center"} gap={"0.5rem"} mb={"0.5rem"}>
+                <NumberChip value={performance.connections.used} />
+                <Typography variant="h6">Utilizadas</Typography>
+              </Stack>
+              <Stack direction={"row"} alignItems={"center"} mb={"1rem"} gap={"0.5rem"}>
+                <NumberChip value={performance.connections.remaining} />
+                <Typography variant="h6">Restantes</Typography>
+              </Stack>
+              <Link to={DashboardRoutes.MANAGE_CONNECTIONS} style={{ textDecoration: "none" }}>
+                <Typography variant="body2" color="white">
+                  Comprar mais conexões
+                </Typography>
+              </Link>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+          <Card
+            sx={{
+              height: "100%",
+              bgcolor: (theme) => theme.palette.primary.main,
+              color: "#fff",
+              borderRadius: 3,
+            }}
+          >
+            <CardContent sx={{ p: 2.5 }}>
+              <Stack
+                justifyContent="space-between"
+                direction={"row"}
+                alignItems={"center"}
+                mb={"1rem"}
+              >
+                <Grid display={"flex"} alignItems={"center"} gap={"0.5rem"}>
+                  <Work />
+                  <Typography variant="h6">Projetos publicados</Typography>
+                </Grid>
+                <NumberChip value={performance.projects.local + performance.projects.remote} />
+              </Stack>
+              <Stack direction={"row"} alignItems={"center"} gap={"0.5rem"} mb={"0.5rem"}>
+                <NumberChip value={performance.projects.local} />
+                <Typography variant="h6">{user?.state ?? "Presencial"}</Typography>
+              </Stack>
+              <Stack direction={"row"} alignItems={"center"} mb={"1rem"} gap={"0.5rem"}>
+                <NumberChip value={performance.projects.remote} />
+                <Typography variant="h6">Remoto</Typography>
+              </Stack>
+              <Link to={DashboardRoutes.MANAGE_CONNECTIONS} style={{ textDecoration: "none" }}>
+                <Typography variant="body2" color="white">
+                  Ver todas as visualizações
+                </Typography>
+              </Link>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+          <Card
+            sx={{
+              height: "100%",
+              bgcolor: (theme) => theme.palette.primary.main,
+              color: "#fff",
+              borderRadius: 3,
+            }}
+          >
+            <CardContent sx={{ p: 2.5 }}>
+              <Stack
+                justifyContent="space-between"
+                direction={"row"}
+                alignItems={"center"}
+                mb={"1rem"}
+              >
+                <Grid display={"flex"} alignItems={"center"} gap={"0.5rem"}>
+                  <Leaderboard />
+                  <Typography variant="h6">Leads adquiridos</Typography>
+                </Grid>
+                <NumberChip value={performance.leads.local + performance.leads.remote} />
+              </Stack>
+              <Stack direction={"row"} alignItems={"center"} gap={"0.5rem"} mb={"0.5rem"}>
+                <NumberChip value={performance.leads.local} />
+                <Typography variant="h6">{user?.state ?? "Presencial"}</Typography>
+              </Stack>
+              <Stack direction={"row"} alignItems={"center"} mb={"1rem"} gap={"0.5rem"}>
+                <NumberChip value={performance.leads.remote} />
+                <Typography variant="h6">Remoto</Typography>
+              </Stack>
+              <Link to={DashboardRoutes.CONNECTIONS} style={{ textDecoration: "none" }}>
+                <Typography variant="body2" color="white">
+                  Ver todos os leads
+                </Typography>
+              </Link>
+            </CardContent>
+          </Card>
+        </Grid>
       </Grid>
     </Box>
   );

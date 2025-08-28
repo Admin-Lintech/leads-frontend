@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DashboardRoutes } from "../../../../router/dashboardRoutes";
+import { useAppSelector } from "../../../../stores";
 
 import styles from "./ProfileImage.module.css";
 
 export default function ProfileImage() {
   const navigate = useNavigate();
+  const user = useAppSelector((state) => state.auth.user);
   const [formData, setFormData] = useState({
     pesquisa: "",
   });
@@ -28,7 +30,7 @@ export default function ProfileImage() {
       <section className={styles.containerPerflImage}>
         <div className={styles.perfilImg}></div>
 
-        <p className={styles.perfilName}>Olá, Fernanda!</p>
+        <p className={styles.perfilName}>Olá, {user?.name || "Usuário"}!</p>
       </section>
       <p className={styles.descPefil}>
         Sua próxima oportunidade está aqui. Vamos encontrar novos clientes!
@@ -42,7 +44,7 @@ export default function ProfileImage() {
           className={styles.inputform}
           type="text"
         />
-        <p className={styles.containerPesquisaDesc}>
+        {/* <p className={styles.containerPesquisaDesc}>
           Pesquisas mais recentes:{" "}
           <span>
             {" "}
@@ -60,7 +62,7 @@ export default function ProfileImage() {
           <span>
             <u>Belém</u>
           </span>{" "}
-        </p>
+        </p> */}
         <button className={styles.createProject} onClick={handleCreateProject}>
           + Publicar projeto
         </button>

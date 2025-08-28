@@ -5,7 +5,7 @@ import { Grid } from "@mui/material";
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Header isLoggedIn={true}></Header>
+      <Header />
       <Grid
         container
         px={"5%"}
@@ -19,7 +19,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {children}
         </Grid>
       </Grid>
-      <Footer></Footer>
+      <Footer />
     </>
   );
 }

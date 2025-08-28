@@ -1,0 +1,34 @@
+Fazer substituição dos valores abaixo que não estão na palette.ts pelo vscode usando a função Find e Replace
+
+Find: #004AAD
+Replace: #1588BE
+
+Find: #001A3D
+Replace: #0A4F7A
+
+Find: #00214E
+Replace: #0F6B9A
+
+Find: #003A8C
+Replace: #0F6B9A
+
+Find: #003882
+Replace: #0F6B9A
+
+Find: #001E47
+Replace: #0A4F7A
+
+Find: #002C68
+Replace: #0F6B9A
+
+Find: #003D8F
+Replace: #0F6B9A
+
+Find: #001733
+Replace: #0A4F7A
+
+Find: #64B5F6
+Replace: #7FB3D5
+
+Find: #567BAD
+Replace: #4A90C7
