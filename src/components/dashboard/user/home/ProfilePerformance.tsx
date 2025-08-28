@@ -129,7 +129,7 @@ export default function ProfilePerformance() {
               </Stack>
               <Stack direction={"row"} alignItems={"center"} gap={"0.5rem"} mb={"0.5rem"}>
                 <NumberChip value={performance.projects.local} />
-                <Typography variant="h6">{user?.state ?? "Local"}</Typography>
+                <Typography variant="h6">{user?.state ?? "Presencial"}</Typography>
               </Stack>
               <Stack direction={"row"} alignItems={"center"} mb={"1rem"} gap={"0.5rem"}>
                 <NumberChip value={performance.projects.remote} />
@@ -167,7 +167,7 @@ export default function ProfilePerformance() {
               </Stack>
               <Stack direction={"row"} alignItems={"center"} gap={"0.5rem"} mb={"0.5rem"}>
                 <NumberChip value={performance.leads.local} />
-                <Typography variant="h6">{user?.state ?? "Local"}</Typography>
+                <Typography variant="h6">{user?.state ?? "Presencial"}</Typography>
               </Stack>
               <Stack direction={"row"} alignItems={"center"} mb={"1rem"} gap={"0.5rem"}>
                 <NumberChip value={performance.leads.remote} />
