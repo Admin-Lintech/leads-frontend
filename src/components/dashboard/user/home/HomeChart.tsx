@@ -1,26 +1,18 @@
 import { useState, useEffect } from "react";
 import { Box, Typography, Paper, Button, ButtonGroup, Container } from "@mui/material";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useAppDispatch, useAppSelector } from "../../../../stores/index";
 import {
   fetchJobTypes,
   fetchTopCities,
   fetchConnectionsByPeriod,
-} from "../../../../stores/performance/performanceSlice";
+} from "../../../../stores/dashboard/dashboardSlice";
 import LoadingPlaceholder from "../../../common/LoadingPlaceholder";
 
 const HomeChart = () => {
   const dispatch = useAppDispatch();
   const { jobTypes, topCities, connectionsByPeriod, loading } = useAppSelector(
-    (state: any) => state.performance
+    (state: any) => state.dashboard
   );
 
   const [activeChart, setActiveChart] = useState<string>("types");

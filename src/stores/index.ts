@@ -11,7 +11,7 @@ import statesReducer from "./state";
 import projectReducer from "../stores/project/projectSlice";
 import complaintReducer from "./complaint/complaintSlice";
 import notificationReducer from "./notification/notificationSlice";
-import performanceReducer from "./performance/performanceSlice";
+import performanceReducer from "./dashboard/dashboardSlice";
 
 export const store = configureStore({
   reducer: {
@@ -25,7 +25,7 @@ export const store = configureStore({
     states: statesReducer,
     complaint: complaintReducer,
     notifications: notificationReducer,
-    performance: performanceReducer,
+    dashboard: performanceReducer,
   },
 });
 

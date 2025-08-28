@@ -36,6 +36,20 @@ interface PerformanceState {
   topInterests: InterestData[];
   loading: boolean;
   error: string | null;
+  performance: {
+    connections: {
+      used: number;
+      remaining: number;
+    };
+    projects: {
+      remote: number;
+      local: number;
+    };
+    leads: {
+      remote: number;
+      local: number;
+    };
+  };
 }
 
 const initialState: PerformanceState = {
@@ -45,23 +59,31 @@ const initialState: PerformanceState = {
   topInterests: [],
   loading: false,
   error: null,
+  performance: {
+    connections: {
+      used: 0,
+      remaining: 0,
+    },
+    projects: {
+      remote: 0,
+      local: 0,
+    },
+    leads: {
+      remote: 0,
+      local: 0,
+    },
+  },
 };
 
-export const fetchJobTypes = createAsyncThunk(
-  "performance/fetchJobTypes",
-  async () => {
-    const response = await apiClient.get("/user/jobs/stats/types");
-    return response.data;
-  }
-);
+export const fetchJobTypes = createAsyncThunk("performance/fetchJobTypes", async () => {
+  const response = await apiClient.get("/user/jobs/stats/types");
+  return response.data;
+});
 
-export const fetchTopCities = createAsyncThunk(
-  "performance/fetchTopCities",
-  async () => {
-    const response = await apiClient.get("/user/jobs/stats/cities");
-    return response.data;
-  }
-);
+export const fetchTopCities = createAsyncThunk("performance/fetchTopCities", async () => {
+  const response = await apiClient.get("/user/jobs/stats/cities");
+  return response.data;
+});
 
 export const fetchConnectionsByPeriod = createAsyncThunk(
   "performance/fetchConnectionsByPeriod",
@@ -71,16 +93,13 @@ export const fetchConnectionsByPeriod = createAsyncThunk(
   }
 );
 
-export const fetchTopInterests = createAsyncThunk(
-  "performance/fetchTopInterests",
-  async () => {
-    const response = await apiClient.get("/user/jobs/stats/interests");
-    return response.data;
-  }
-);
+export const fetchPerformance = createAsyncThunk("performance/fetchPerformance", async () => {
+  const response = await apiClient.get("/home/performance");
+  return response.data;
+});
 
-const performanceSlice = createSlice({
-  name: "performance",
+const dashboardSlice = createSlice({
+  name: "dashboard",
   initialState,
   reducers: {
     setLoading: (state, action) => {
@@ -122,19 +141,19 @@ const performanceSlice = createSlice({
         state.loading = false;
         state.error = action.error.message || "Erro ao buscar dados de conexões";
       })
-      .addCase(fetchTopInterests.pending, (state) => {
+      .addCase(fetchPerformance.pending, (state) => {
         state.loading = true;
       })
-      .addCase(fetchTopInterests.fulfilled, (state, action) => {
+      .addCase(fetchPerformance.fulfilled, (state, action) => {
         state.loading = false;
-        state.topInterests = action.payload;
+        state.performance = action.payload;
       })
-      .addCase(fetchTopInterests.rejected, (state, action) => {
+      .addCase(fetchPerformance.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Erro ao buscar dados de interesses";
+        state.error = action.error.message || "Erro ao buscar dados de desempenho";
       });
   },
 });
 
-export const { setLoading } = performanceSlice.actions;
-export default performanceSlice.reducer;
+export const { setLoading } = dashboardSlice.actions;
+export default dashboardSlice.reducer;
