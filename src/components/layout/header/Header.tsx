@@ -306,9 +306,9 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                     <Notifications />
                   </Badge>
                 </IconButton>
-                <IconButton sx={{ color: "#dc3545" }}>
+                {/* <IconButton sx={{ color: "#dc3545" }}>
                   <Warning />
-                </IconButton>
+                </IconButton> */}
                 <IconButton
                   onClick={handleProfileMenuOpen}
                   sx={{
@@ -470,7 +470,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
               }}
               onClick={() => navigate(DashboardRoutes.MANAGE_CONNECTIONS)}
             />
-            <Tab
+            {/* <Tab
               value={HEADER_TABS.REPORTS}
               icon={<ReportProblem />}
               iconPosition="start"
@@ -481,7 +481,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                   fontSize: "20px",
                 },
               }}
-            />
+            /> */}
           </Tabs>
         </Paper>
       )}

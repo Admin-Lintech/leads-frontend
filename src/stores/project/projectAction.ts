@@ -8,8 +8,6 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import { showToast } from "../toast";
 import type { PaginationResponse } from "@/interfaces/shared/response-types";
 import { Experience } from "@/interfaces/user/projects/types";
-import type { Skill } from "@/models/skill";
-
 
 /**
  * Busca a lista paginada de jobs/projetos
@@ -82,52 +80,6 @@ export const getJobs = createAsyncThunk(
     });
 
     return response.data;
-  }
-);
-
-/**
- * Busca oportunidades baseadas nas habilidades e estado do usuário
- */
-export const getUserOpportunities = createAsyncThunk(
-  "projects/getUserOpportunities",
-  async (user: { skills?: Skill[]; state?: string | null }, { rejectWithValue }) => {
-    try {
-      console.log('getUserOpportunities chamado com:', user);
-      const params: Partial<JobsListParams> = {};
-
-      // Se o usuário tem habilidades, usar elas
-      if (user.skills && user.skills.length > 0) {
-        params.skills = user.skills.map(skill => skill.id);
-      }
-      // Se não tem skills, não filtrar por skills (mostrar qualquer skill)
-
-      // Se o usuário tem estado, buscar oportunidades do estado dele (tanto remoto quanto local)
-      // acredito que esses filtros deveriam estar no back ao verificar os paremetros recebidos.
-      if (user.state) {
-        // Como a API pode não suportar múltiplos filtros simultâneos,
-        // vamos buscar oportunidades do estado (sem filtrar por remoto/local)
-        // ou poderíamos fazer duas chamadas, mas por enquanto vamos buscar todas do estado
-        params.state = user.state;
-      } else {
-        // Se não tem estado, buscar apenas remoto
-        params.is_digital = true;
-      }
-
-      // Ordenar por mais recente
-      params.order_by = "desc";
-
-      const response = await apiClient.get<PaginationResponse<Job>>(`/jobs/oportunities`, {
-        params: {
-          ...params,
-          per_page: 10, // Limitar a 10 oportunidades
-          page: 1,
-        },
-      });
-
-      return response.data as PaginationResponse<Job>;
-    } catch (error: any) {
-      return rejectWithValue(error?.response?.data || "Erro ao buscar oportunidades");
-    }
   }
 );
 

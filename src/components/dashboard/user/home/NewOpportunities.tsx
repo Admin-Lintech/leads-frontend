@@ -1,40 +1,24 @@
 import { useEffect } from "react";
-import {
-  Box,
-  Typography,
-  Card,
-  CardContent,
-  Chip,
-  Grid,
-  Button,
-  Stack,
-  Avatar,
-  useTheme,
-} from "@mui/material";
-import { LocationOn, WorkOutline } from "@mui/icons-material";
+import { Box, Typography, Card, CardContent, Grid, Stack } from "@mui/material";
+import { People } from "@mui/icons-material";
 import { useAppSelector, useAppDispatch } from "@/stores";
-import { getUserOpportunities } from "@/stores/project/projectAction";
 import LoadingPlaceholder from "../../../common/LoadingPlaceholder";
+import { fetchOpportunities } from "@/stores/dashboard/dashboardSlice";
+import NumberChip from "./NumberChip";
+import { Link } from "react-router-dom";
+import { DashboardRoutes } from "@/router/dashboardRoutes";
 
 export default function NewOpportunities() {
-  const theme = useTheme();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
-  const { jobs, jobsLoading, jobsError } = useAppSelector((state) => state.project);
+  const { jobs, totalCount } = useAppSelector((state) => state.dashboard.opportunities);
+  const { loading, error } = useAppSelector((state) => state.dashboard);
 
   useEffect(() => {
-    if (user) {
-      console.log('Buscando oportunidades para usuário:', user.name, 'skills:', user.skills, 'state:', user.state);
-      dispatch(getUserOpportunities({
-        skills: user.skills || [],
-        state: user.state
-      }));
-    } else {
-      console.log('Usuário não logado, não buscando oportunidades');
-    }
-  }, [user, dispatch]);
+    dispatch(fetchOpportunities());
+  }, []);
 
-  if (jobsLoading) {
+  if (loading) {
     return (
       <Box
         sx={{
@@ -49,7 +33,7 @@ export default function NewOpportunities() {
   }
 
   // Se não há jobs ou erro, mostrar mensagem
-  if (jobsError || !jobs || jobs.length === 0) {
+  if (error || !jobs || jobs.length === 0) {
     return (
       <Box
         sx={{
@@ -77,7 +61,7 @@ export default function NewOpportunities() {
             mb: 3,
           }}
         >
-          {jobsError ? "Erro ao carregar oportunidades" : "Nenhuma oportunidade encontrada no momento"}
+          {error ? "Erro ao carregar oportunidades" : "Nenhuma oportunidade encontrada no momento"}
         </Typography>
       </Box>
     );
@@ -112,141 +96,49 @@ export default function NewOpportunities() {
           mb: 3,
         }}
       >
-        Temos {jobs.length} novas oportunidades para você hoje!
+        Temos {totalCount} novas oportunidades para você hoje!
       </Typography>
 
       {/* Opportunities Grid */}
       <Grid container spacing={2}>
         {jobs.slice(0, 6).map((job) => (
-          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job.id}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <Card
               sx={{
                 height: "100%",
-                border: "1px solid var(--layout-base-color)",
+                // bgcolor: (theme) => theme.palette.blue[200],
+                color: (theme) => theme.palette.primary.main,
                 borderRadius: 3,
-                transition: "all 0.3s ease",
-                "&:hover": {
-                  transform: "translateY(-4px)",
-                  boxShadow: theme.shadows[8],
-                },
+                border: (theme) => `1px solid ${theme.palette.primary.main}`,
               }}
+              elevation={0}
             >
               <CardContent sx={{ p: 2.5 }}>
-                {/* Header with icon and total */}
                 <Stack
-                  direction="row"
                   justifyContent="space-between"
-                  alignItems="center"
-                  sx={{ mb: 2 }}
+                  direction={"row"}
+                  alignItems={"center"}
+                  mb={"1rem"}
                 >
-                  <Stack direction="row" alignItems="center" spacing={1}>
-                    <Avatar
-                      sx={{
-                        bgcolor: "var(--layout-base-color-light)",
-                        color: "var(--layout-base-color)",
-                        width: 32,
-                        height: 32,
-                      }}
-                    >
-                      <WorkOutline />
-                    </Avatar>
-                    <Typography
-                      variant="h6"
-                      sx={{
-                        color: "var(--layout-base-color)",
-                        fontWeight: 600,
-                      }}
-                    >
-                      {job.freelancer_type?.name || "Projeto"}
-                    </Typography>
-                  </Stack>
-
-                  <Chip
-                    label={`R$ ${job.budget}`}
-                    size="small"
-                    sx={{
-                      bgcolor: "var(--layout-base-color-light)",
-                      color: "var(--layout-base-color)",
-                      fontWeight: 600,
-                      minWidth: 28,
-                    }}
-                  />
+                  <Grid display={"flex"} alignItems={"center"} gap={"0.5rem"}>
+                    <People />
+                    <Typography variant="h6">{job.name}</Typography>
+                  </Grid>
+                  <NumberChip value={job.localJobs + job.remoteJobs} />
                 </Stack>
-
-                {/* Job details */}
-                <Stack spacing={1.5} sx={{ mb: 2 }}>
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      color: "var(--layout-base-color)",
-                      fontWeight: 500,
-                    }}
-                  >
-                    {job.title}
+                <Stack direction={"row"} alignItems={"center"} gap={"0.5rem"} mb={"0.5rem"}>
+                  <NumberChip value={job.localJobs} />
+                  <Typography variant="h6">{user?.state ? user.state : "Presencial"}</Typography>
+                </Stack>
+                <Stack direction={"row"} alignItems={"center"} mb={"1rem"} gap={"0.5rem"}>
+                  <NumberChip value={job.remoteJobs} />
+                  <Typography variant="h6">Remoto</Typography>
+                </Stack>
+                <Link to={DashboardRoutes.PUBLISHED_PROJECTS} style={{ textDecoration: "none" }}>
+                  <Typography variant="body2" color="primary.main">
+                    Ver todos
                   </Typography>
-                  
-                  <Stack direction="row" alignItems="center" spacing={1}>
-                    <Stack direction="row" alignItems="center" spacing={0.5}>
-                      {job.is_digital ? (
-                        <>
-                          <WorkOutline
-                            sx={{
-                              fontSize: 16,
-                              color: "var(--layout-base-color)",
-                            }}
-                          />
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              color: "var(--layout-base-color)",
-                              textDecoration: "underline",
-                            }}
-                          >
-                            Remoto
-                          </Typography>
-                        </>
-                      ) : (
-                        <>
-                          <LocationOn
-                            sx={{
-                              fontSize: 16,
-                              color: "var(--layout-base-color)",
-                            }}
-                          />
-                          <Typography
-                            variant="body2"
-                            sx={{
-                              color: "var(--layout-base-color)",
-                              textDecoration: "underline",
-                            }}
-                          >
-                            {job.user?.state ? `Em ${job.user.state}` : "Local"}
-                          </Typography>
-                        </>
-                      )}
-                    </Stack>
-                  </Stack>
-                </Stack>
-
-                {/* Action button */}
-                <Button
-                  variant="text"
-                  size="small"
-                  sx={{
-                    color: "var(--layout-base-color)",
-                    fontSize: "0.8125rem",
-                    fontWeight: 400,
-                    p: 0,
-                    minWidth: "auto",
-                    textTransform: "none",
-                    "&:hover": {
-                      bgcolor: "transparent",
-                      textDecoration: "underline",
-                    },
-                  }}
-                >
-                  Ver detalhes
-                </Button>
+                </Link>
               </CardContent>
             </Card>
           </Grid>

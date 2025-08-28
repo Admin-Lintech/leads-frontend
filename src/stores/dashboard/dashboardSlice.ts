@@ -50,6 +50,10 @@ interface PerformanceState {
       local: number;
     };
   };
+  opportunities: {
+    jobs: { localJobs: number; remoteJobs: number; name: string }[];
+    totalCount: 0;
+  };
 }
 
 const initialState: PerformanceState = {
@@ -73,6 +77,10 @@ const initialState: PerformanceState = {
       local: 0,
     },
   },
+  opportunities: {
+    jobs: [{ localJobs: 0, remoteJobs: 0, name: "" }],
+    totalCount: 0,
+  },
 };
 
 export const fetchJobTypes = createAsyncThunk("performance/fetchJobTypes", async () => {
@@ -95,6 +103,11 @@ export const fetchConnectionsByPeriod = createAsyncThunk(
 
 export const fetchPerformance = createAsyncThunk("performance/fetchPerformance", async () => {
   const response = await apiClient.get("/home/performance");
+  return response.data;
+});
+
+export const fetchOpportunities = createAsyncThunk("performance/fetchOpportunities", async () => {
+  const response = await apiClient.get("/home/opportunities");
   return response.data;
 });
 
@@ -151,6 +164,24 @@ const dashboardSlice = createSlice({
       .addCase(fetchPerformance.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message || "Erro ao buscar dados de desempenho";
+      })
+      .addCase(fetchOpportunities.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(fetchOpportunities.fulfilled, (state, action) => {
+        state.loading = false;
+        state.opportunities = {
+          jobs: action.payload.jobs.map((job: any) => ({
+            localJobs: job.local_jobs,
+            remoteJobs: job.remote_jobs,
+            name: job.name,
+          })),
+          totalCount: action.payload.total_count,
+        };
+      })
+      .addCase(fetchOpportunities.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || "Erro ao buscar dados de oportunidades";
       });
   },
 });

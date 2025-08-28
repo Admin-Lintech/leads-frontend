@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Box, Typography, Card, CardContent, Grid, Stack } from "@mui/material";
 import { People, Leaderboard, Work } from "@mui/icons-material";
-import { useAppDispatch, useAppSelector, type RootState } from "../../../../stores/index";
+import { useAppDispatch, useAppSelector, type RootState } from "@/stores/index";
 import LoadingPlaceholder from "../../../common/LoadingPlaceholder";
 import NumberChip from "./NumberChip";
 import { Link } from "react-router-dom";

@@ -44,7 +44,7 @@ export default function ProfileImage() {
           className={styles.inputform}
           type="text"
         />
-        <p className={styles.containerPesquisaDesc}>
+        {/* <p className={styles.containerPesquisaDesc}>
           Pesquisas mais recentes:{" "}
           <span>
             {" "}
@@ -62,7 +62,7 @@ export default function ProfileImage() {
           <span>
             <u>Belém</u>
           </span>{" "}
-        </p>
+        </p> */}
         <button className={styles.createProject} onClick={handleCreateProject}>
           + Publicar projeto
         </button>
