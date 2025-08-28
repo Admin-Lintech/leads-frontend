@@ -331,6 +331,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
               name="document"
               value={formData.document}
               variant="outlined"
+              disabled
               InputProps={{
                 inputComponent: MaskedInput as any,
                 inputProps: {
@@ -365,6 +366,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
               type="email"
               value={formData.email}
               variant="outlined"
+              disabled
               required
             />
           </Grid>
