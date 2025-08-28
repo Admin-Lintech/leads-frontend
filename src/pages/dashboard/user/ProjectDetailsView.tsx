@@ -36,7 +36,7 @@ import {
   SectionDescription,
   ProjectContainerWithoutBox,
 } from "@/components/projects/styles";
-import { getFreelancerTypes, getJobById } from "@/stores/project/projectAction";
+import { getFreelancerTypes, getJobById, connectToJob } from "@/stores/project/projectAction";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { formatBudget } from "@/utils/budget";
 
@@ -66,6 +66,7 @@ export default function ProjectDetailsView() {
   const [job, setJob] = useState<Job | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [connecting, setConnecting] = useState(false);
   const freelancerType = useAppSelector((state) => state.project.freelancerTypes);
   const dispatch = useAppDispatch();
 
@@ -102,7 +103,25 @@ export default function ProjectDetailsView() {
   const getTypeName = (typeId: number) => {
     const type = freelancerType.find((t: FreelancerType) => t.id === typeId);
     return type ? type.name : "Categoria não encontrada";
-  }; // Renderização condicional baseada no estado
+  };
+
+  // Função para conectar ao projeto
+  const handleConnectToJob = async () => {
+    if (!job || !job.id) return;
+
+    try {
+      setConnecting(true);
+      await dispatch(connectToJob(job.id)).unwrap();
+      // Após conectar com sucesso, podemos redirecionar ou atualizar o estado
+      // Por exemplo, voltar para a lista de projetos
+      navigate(-1);
+    } catch (error) {
+      // O erro já é tratado pela action com toast
+      console.error("Erro ao conectar ao projeto:", error);
+    } finally {
+      setConnecting(false);
+    }
+  };
   const renderContent = () => {
     if (loading) {
       return (
@@ -238,8 +257,13 @@ export default function ProjectDetailsView() {
                 width: "100%",
               }}
             >
-              <ConnectButton fullWidth startIcon={<Group />}>
-                Conectar Lead
+              <ConnectButton 
+                fullWidth 
+                startIcon={connecting ? <CircularProgress size={20} color="inherit" /> : <Group />}
+                onClick={handleConnectToJob}
+                disabled={connecting}
+              >
+                {connecting ? "Conectando..." : "Conectar Lead"}
               </ConnectButton>
               <Divider sx={{ width: "100%", borderColor: "#B0C7E6" }} />
               <QuestionText>Dúvidas? Faça uma pergunta</QuestionText>
