@@ -32,12 +32,17 @@ export default function Banner() {
   };
 
   return (
-    <div 
-      className={styles.banner}
-      style={{
-        backgroundImage: `url(${bannerImages[currentImageIndex]})`
-      }}
-    >
+    <div className={styles.banner}>
+      {bannerImages.map((image, index) => (
+        <div
+          key={index}
+          className={`${styles.bannerImage} ${index === currentImageIndex ? styles.active : ''}`}
+          style={{
+            backgroundImage: `url(${image})`
+          }}
+        />
+      ))}
+      <div className={styles.bannerOverlay} />
       <div className={styles.bannerContent}>
         <div className={styles.bannerContainer}>
           <img src={logo} alt="logo" />
