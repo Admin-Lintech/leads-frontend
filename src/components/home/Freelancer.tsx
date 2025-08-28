@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthRoutes } from "@/router/authRoutes";
 import styles from "./Freelancer.module.css";
-import 'bootstrap-icons/font/bootstrap-icons.css';
+import "bootstrap-icons/font/bootstrap-icons.css";
 
 const Freelancer = () => {
   const [email, setEmail] = useState("");
@@ -29,19 +29,18 @@ const Freelancer = () => {
           <form onSubmit={handleSubmit}>
             <div className={styles.areaFormInput}>
               <label>E-mail</label>
-              <input
-                type="email"
-                placeholder="exemplo@email.com.br"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className={styles.areaFormInput}>
-              <button className="button-base" type="submit">
-                <i className="bi bi-box-arrow-in-right"></i> Cadastre-se
-              </button>
+              <div>
+                <input
+                  type="email"
+                  placeholder="exemplo@email.com.br"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+                <button className="button-base" type="submit">
+                  <i className="bi bi-box-arrow-in-right"></i> Cadastre-se
+                </button>
+              </div>
             </div>
           </form>
         </div>

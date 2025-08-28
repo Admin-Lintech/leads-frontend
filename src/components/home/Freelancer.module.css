@@ -30,35 +30,46 @@
   padding: 10px;
 }
 
-.container{
-    max-width: 600px;
-      display: flex;
-    justify-content: space-around;
-    align-items: center;
-    margin: 0px auto;
-    height: 100%;
+.container {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  justify-content: center;
+  justify-items: center;
+  margin: 0px auto;
+  height: 100%;
 }
 
 .areaFormInput {
   color: #fff;
   display: flex;
-  flex-direction: column !important;
+  flex-direction: column;
+  width: 100%;
+  gap: 10px;
 }
 
 .areaFormInput label {
   margin-left: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 0;
 }
 
-.areaFormInput button {
-  margin-top: 25px;
+.areaFormInput > div {
+  display: flex;
+  align-items: center;
+  gap: 15px;
 }
 
 .areaFormInput input {
+  flex: 1;
   padding: 10px 15px;
   background-color: #fcfdff;
-  margin-left: 10px;
   border-radius: 10px;
   border: 1px solid #b0c7e6;
   color: #004aad;
+  min-width: 0;
+}
+
+.areaFormInput button {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
