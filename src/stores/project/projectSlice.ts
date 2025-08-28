@@ -1,6 +1,6 @@
 import type { FreelancerType } from "@/models/freelancerType";
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { getFreelancerTypes, getJobs } from "./projectAction";
+import { getFreelancerTypes, getJobs, connectToJob } from "./projectAction";
 import type { Job } from "@/models/job";
 import type { PaginationResponse } from "@/interfaces/shared/response-types";
 
@@ -27,6 +27,8 @@ export interface ProjectState {
   jobs: Job[];
   jobsLoading: boolean;
   jobsError: string | null;
+  connectingToJob: boolean;
+  connectionError: string | null;
 }
 
 const initialState: ProjectState = {
@@ -50,6 +52,8 @@ const initialState: ProjectState = {
   jobs: [],
   jobsLoading: false,
   jobsError: null,
+  connectingToJob: false,
+  connectionError: null,
 };
 
 const projectSlice = createSlice({
@@ -111,6 +115,18 @@ const projectSlice = createSlice({
       .addCase(getJobs.rejected, (state, action) => {
         state.jobsLoading = false;
         state.jobsError = (action.payload as string) || "Erro ao buscar oportunidades";
+      })
+      .addCase(connectToJob.pending, (state) => {
+        state.connectingToJob = true;
+        state.connectionError = null;
+      })
+      .addCase(connectToJob.fulfilled, (state) => {
+        state.connectingToJob = false;
+        state.connectionError = null;
+      })
+      .addCase(connectToJob.rejected, (state, action) => {
+        state.connectingToJob = false;
+        state.connectionError = (action.payload as string) || "Erro ao conectar ao projeto";
       });
   },
 });
