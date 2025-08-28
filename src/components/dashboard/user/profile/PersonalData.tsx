@@ -145,10 +145,12 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
     }
 
     console.log("Running onFormStateChange");
-  }, [isFormDirty, isSaving, handleDiscard]);
+  }, [isFormDirty, isSaving, handleDiscard, formData]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    console.log(`Field changed: ${name}, New value: ${value}`);
+
     setFormData((prev) => ({
       ...prev,
       [name]: value,
@@ -252,10 +254,8 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
     try {
       const updateData = {
         name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        document: formData.document,
-        postal_code: formData.postalCode,
+        phone: formData.phone.replaceAll(/\D/g, ""),
+        postal_code: formData.postalCode.replaceAll(/\D/g, ""),
         address: formData.address,
         number: formData.number,
         complement: formData.complement,
@@ -280,6 +280,10 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
   };
 
   const theme = useTheme();
+
+  useEffect(() => {
+    console.log("Form changed:", formData);
+  }, [formData]);
 
   return (
     <Paper
@@ -316,7 +320,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
       <Divider sx={{ mb: 3 }} />
 
       {/* Form */}
-      <Box component="form" onSubmit={handleSubmit}>
+      <Box component="form" onSubmit={() => handleSubmit()}>
         <Grid container spacing={3}>
           {/* CNPJ */}
           <Grid size={{ xs: 12, md: 6 }}>
@@ -326,7 +330,6 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             <ProfileInput
               name="document"
               value={formData.document}
-              onChange={handleChange}
               variant="outlined"
               InputProps={{
                 inputComponent: MaskedInput as any,
@@ -361,7 +364,6 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
               name="email"
               type="email"
               value={formData.email}
-              onChange={handleChange}
               variant="outlined"
               required
             />

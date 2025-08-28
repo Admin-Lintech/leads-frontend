@@ -12,9 +12,7 @@ export interface RegisterCredentials {
 
 export interface UpdateProfileData {
   name: string;
-  email: string;
   phone?: string;
-  document?: string;
   postal_code?: string;
   address?: string;
   number?: string;
