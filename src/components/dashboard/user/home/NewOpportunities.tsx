@@ -102,7 +102,7 @@ export default function NewOpportunities() {
       {/* Opportunities Grid */}
       <Grid container spacing={2}>
         {jobs.slice(0, 6).map((job) => (
-          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job.name}>
             <Card
               sx={{
                 height: "100%",
