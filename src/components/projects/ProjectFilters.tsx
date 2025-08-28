@@ -225,6 +225,19 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
           }}
         />
 
+        <Typography
+          sx={{
+            fontFamily: "Roboto",
+            fontWeight: 100,
+            fontSize: "10px",
+            lineHeight: "1.171875em",
+            letterSpacing: "-2%",
+            color: "#001A3D",
+          }}
+        >
+          Pesquise projetos por palavras-chaves separadas. Pelo titulo ou descrição do projeto.
+        </Typography>
+
         {/* Tags das palavras-chaves */}
         {filters?.keywords && filters.keywords.trim() && (
           <Stack direction="row" spacing={1} flexWrap="wrap">
