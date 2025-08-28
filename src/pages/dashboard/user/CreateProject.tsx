@@ -96,17 +96,20 @@ export default function CreateProject() {
   // Usar useWatch otimizado em vez de múltiplos watch()
   const [serviceType, freelancerTypeId, skills, files] = useWatch({
     control,
-    name: ["serviceType", "freelancerTypeId", "skills", "files"]
+    name: ["serviceType", "freelancerTypeId", "skills", "files"],
   });
-
 
   // Funções memoizadas para evitar re-criação a cada render
   const formatPhoneNumber = useCallback((value: string) => {
     const cleanValue = value.replace(/\D/g, "");
     if (cleanValue.length <= 2) return cleanValue;
     if (cleanValue.length <= 3) return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2)}`;
-    if (cleanValue.length <= 7) return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(3)}`;
-    return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(3, 7)}-${cleanValue.slice(7, 11)}`;
+    if (cleanValue.length <= 7)
+      return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(3)}`;
+    return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(
+      3,
+      7
+    )}-${cleanValue.slice(7, 11)}`;
   }, []);
 
   const formatCurrency = useCallback((value: number) => {
@@ -117,28 +120,34 @@ export default function CreateProject() {
     });
   }, []);
 
-  const handlePhoneChange = useCallback((
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    onChange: (value: string) => void
-  ) => {
-    const { value } = event.target;
-    const formattedValue = formatPhoneNumber(value);
-    onChange(formattedValue);
-  }, [formatPhoneNumber]);
+  const handlePhoneChange = useCallback(
+    (
+      event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+      onChange: (value: string) => void
+    ) => {
+      const { value } = event.target;
+      const formattedValue = formatPhoneNumber(value);
+      onChange(formattedValue);
+    },
+    [formatPhoneNumber]
+  );
 
-  const handleBudgetChange = useCallback((
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    onChange: (value: number) => void
-  ) => {
-    const { value } = event.target;
-    const cleanValue = value.replace(/\D/g, "");
-    if (!cleanValue) {
-      onChange(0);
-      return;
-    }
-    const numericValue = parseInt(cleanValue) / 100;
-    onChange(numericValue);
-  }, []);
+  const handleBudgetChange = useCallback(
+    (
+      event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+      onChange: (value: number) => void
+    ) => {
+      const { value } = event.target;
+      const cleanValue = value.replace(/\D/g, "");
+      if (!cleanValue) {
+        onChange(0);
+        return;
+      }
+      const numericValue = parseInt(cleanValue) / 100;
+      onChange(numericValue);
+    },
+    []
+  );
 
   const [formData, setFormData] = useState<CreateProjectFormData | null>(null);
 
@@ -148,7 +157,7 @@ export default function CreateProject() {
       const selectedType = freelancerTypes.find((type) => type.id === freelancerTypeId);
       return selectedType ? selectedType.skills : [];
     }
-    
+
     // Se não há categoria selecionada, retorna todos os skills
     const allSkills: Skill[] = [];
     freelancerTypes.forEach((type) => {
@@ -177,33 +186,45 @@ export default function CreateProject() {
     }
   }, [freelancerTypeId, freelancerTypes, setValue]); // Removido 'skills' da dependência
 
-  const handleAddSkill = useCallback((skillId: number) => {
-    const currentSkills = skills || [];
-    if (!currentSkills.includes(skillId)) {
-      setValue("skills", [...currentSkills, skillId]);
-    }
-  }, [skills, setValue]);
+  const handleAddSkill = useCallback(
+    (skillId: number) => {
+      const currentSkills = skills || [];
+      if (!currentSkills.includes(skillId)) {
+        setValue("skills", [...currentSkills, skillId]);
+      }
+    },
+    [skills, setValue]
+  );
 
-  const handleRemoveSkill = useCallback((skillToRemove: number) => {
-    const currentSkills = skills || [];
-    const newSkills = currentSkills.filter((skillId) => skillId !== skillToRemove);
-    setValue("skills", newSkills);
-  }, [skills, setValue]);
+  const handleRemoveSkill = useCallback(
+    (skillToRemove: number) => {
+      const currentSkills = skills || [];
+      const newSkills = currentSkills.filter((skillId) => skillId !== skillToRemove);
+      setValue("skills", newSkills);
+    },
+    [skills, setValue]
+  );
 
-  const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files) {
-      const newFiles = Array.from(event.target.files);
+  const handleFileUpload = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (event.target.files) {
+        const newFiles = Array.from(event.target.files);
+        const currentFiles = files || [];
+        const updatedFiles = [...currentFiles, ...newFiles].slice(0, 5);
+        setValue("files", updatedFiles);
+      }
+    },
+    [files, setValue]
+  );
+
+  const handleRemoveFile = useCallback(
+    (index: number) => {
       const currentFiles = files || [];
-      const updatedFiles = [...currentFiles, ...newFiles].slice(0, 5);
-      setValue("files", updatedFiles);
-    }
-  }, [files, setValue]);
-
-  const handleRemoveFile = useCallback((index: number) => {
-    const currentFiles = files || [];
-    const newFiles = currentFiles.filter((_, i) => i !== index);
-    setValue("files", newFiles);
-  }, [files, setValue]);
+      const newFiles = currentFiles.filter((_, i) => i !== index);
+      setValue("files", newFiles);
+    },
+    [files, setValue]
+  );
 
   const onSubmit = async (_data: CreateProjectFormData) => {
     try {
@@ -375,57 +396,56 @@ export default function CreateProject() {
                   {/* Coluna Direita - Upload de Arquivos */}
                   <Grid size={{ xs: 12, md: 6 }}>
                     <FieldLabel>Anexe fotos ou documentos (opcional):</FieldLabel>
-                    <input
-                      type="file"
-                      multiple
-                      accept=".jpg,.png,.pdf,.docx"
-                      onChange={handleFileUpload}
-                      style={{ display: "none" }}
-                      id="file-upload"
-                    />
-                    <label htmlFor="file-upload">
-                      <Box
+                    <Box
+                      sx={{
+                        backgroundColor: "#E6EDF7",
+                        border: "1px solid #B0C7E6",
+                        borderRadius: "12px",
+                        padding: "20px 16px",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        gap: "12px",
+                        cursor: "pointer",
+                        transition: "all 0.3s ease",
+                        "&:hover": {
+                          backgroundColor: alpha("#E6EDF7", 0.8),
+                        },
+                      }}
+                      onClick={() => document.getElementById("file-upload")?.click()}
+                    >
+                      <input
+                        type="file"
+                        multiple
+                        accept=".jpg,.png,.pdf,.docx"
+                        onChange={handleFileUpload}
+                        style={{ display: "none" }}
+                        id="file-upload"
+                      />
+                      <UploadButton
+                        startIcon={<Add />}
                         sx={{
-                          backgroundColor: "#E6EDF7",
-                          border: "1px solid #B0C7E6",
-                          borderRadius: "12px",
-                          padding: "20px 16px",
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          gap: "12px",
-                          cursor: "pointer",
-                          transition: "all 0.3s ease",
-                          "&:hover": {
-                            backgroundColor: alpha("#E6EDF7", 0.8),
-                          },
+                          padding: "24px",
+                          minWidth: "auto",
+                          width: "100%",
+                          justifyContent: "center",
                         }}
                       >
-                        <UploadButton
-                          startIcon={<Add />}
-                          sx={{
-                            padding: "24px",
-                            minWidth: "auto",
-                            width: "100%",
-                            justifyContent: "center",
-                          }}
-                        >
-                          Adicionar arquivos
-                        </UploadButton>
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            color: (theme) => theme.palette.primary.main,
-                            fontSize: "14px",
-                            textAlign: "center",
-                            fontWeight: 400,
-                            lineHeight: "1.171875em",
-                          }}
-                        >
-                          Aceita .jpg, .png, .pdf, .docx, etc. - máx. 5 arquivos
-                        </Typography>
-                      </Box>
-                    </label>
+                        Adicionar arquivos
+                      </UploadButton>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: (theme) => theme.palette.primary.main,
+                          fontSize: "14px",
+                          textAlign: "center",
+                          fontWeight: 400,
+                          lineHeight: "1.171875em",
+                        }}
+                      >
+                        Aceita .jpg, .png, .pdf, .docx, etc. - máx. 5 arquivos
+                      </Typography>
+                    </Box>
 
                     {(files || []).length > 0 && (
                       <Stack direction="row" spacing={1} sx={{ mt: 2, flexWrap: "wrap" }}>
