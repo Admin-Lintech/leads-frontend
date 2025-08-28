@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Grid, Typography, Divider, Box, InputAdornment, useMediaQuery, useTheme } from "@mui/material";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,6 +32,7 @@ export default function Register() {
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
@@ -100,6 +101,13 @@ export default function Register() {
   useEffect(() => {
     console.log(isValid);
   }, [isValid]);
+
+  useEffect(() => {
+    const emailFromState = location.state?.email;
+    if (emailFromState) {
+      setValue("email", emailFromState);
+    }
+  }, [location.state, setValue]);
 
   return (
     <Grid

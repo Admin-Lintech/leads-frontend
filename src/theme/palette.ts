@@ -58,26 +58,26 @@ export interface CustomPalette extends Palette {
 
 const palette: CustomPaletteOptions = {
   primary: {
-    light: "#64B5F6",
-    main: "#004AAD",
-    dark: "#003882",
-    superDark: "#001E47",
-    darkActive: "#00214E",
+    light: "#7FB3D5",
+    main: "#1588BE",
+    dark: "#0F6B9A",
+    superDark: "#0A4F7A",
+    darkActive: "#0F6B9A",
     contrastText: "#FFFFFF",
   },
   secondary: {
-    main: "#dc004e",
+    main: "#63B934",
   },
   background: {
     default: "#f5f5f5",
     paper: "#ffffff",
   },
   blue: {
-    200: "#E6EDF7",
-    300: "#D9E4F3",
-    400: "#B0C7E6",
-    500: "#004AAD",
-    placeholder: "#567BAD", // Placeholder color
+    200: "#D1E7F0",
+    300: "#A3D4E8",
+    400: "#7FB3D5",
+    500: "#1588BE",
+    placeholder: "#4A90C7", 
   },
   gray: {
     "300": "#E6EDF7",

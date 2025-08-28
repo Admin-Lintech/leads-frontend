@@ -41,17 +41,14 @@ import { useAppDispatch, useAppSelector } from "@/stores";
 import { HEADER_TABS } from "@/stores/layout/header";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { logout } from "@/stores/auth/authSlice";
-import { fetchUnreadCount, markAllNotificationsAsRead } from "@/stores/notification/notificationAction";
+import { fetchUnreadCount } from "@/stores/notification/notificationAction";
 import NotificationDropdown from "./NotificationDropdown";
 import { useState, useEffect } from "react";
 
-interface HeaderProps {
-  isLoggedIn: boolean;
-}
-
-const Header = ({ isLoggedIn }: HeaderProps) => {
+const Header = () => {
   const { activeTab } = useAppSelector((state) => state.header);
   const { unreadCount } = useAppSelector((state) => state.notifications);
+  const { isAuthenticated } = useAppSelector((state) => state.auth);
 
   const navigate = useNavigate();
   const theme = useTheme();
@@ -66,7 +63,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
 
   // Buscar contagem de notificações não lidas quando usuário está logado
   useEffect(() => {
-    if (isLoggedIn) {
+    if (isAuthenticated) {
       dispatch(fetchUnreadCount());
       // Configurar intervalo para atualizar a contagem periodicamente
       const interval = setInterval(() => {
@@ -75,7 +72,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
 
       return () => clearInterval(interval);
     }
-  }, [isLoggedIn, dispatch]);
+  }, [isAuthenticated, dispatch]);
 
   // Handlers para o dropdown do perfil
   const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
@@ -208,7 +205,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
 
         {/* Menu */}
         <Stack direction="row" alignItems="center" spacing={1}>
-          {!isLoggedIn ? (
+          {!isAuthenticated ? (
             // Guest Menu
             <>
               {!isMobile && (
@@ -226,6 +223,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
                   </Button>
                   <Button
                     startIcon={<CreditCard />}
+                    onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}
                     sx={{
                       color: "var(--layout-base-color)",
                       fontWeight: 900,
@@ -394,7 +392,7 @@ const Header = ({ isLoggedIn }: HeaderProps) => {
       />
 
       {/* Navigation Tabs for Logged In Users */}
-      {isLoggedIn && (
+      {isAuthenticated && (
         <Paper
           elevation={0}
           sx={{
