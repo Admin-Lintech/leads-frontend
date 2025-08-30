@@ -41,7 +41,13 @@ export const fetchUser = createAsyncThunk("auth/me", async (_, { rejectWithValue
     // localStorage.setItem("token", 'dsdfdfd');
     const response = await apiClient.get("/auth/me");
 
-    return response.data;
+    const user = response.data;
+    const emailVerificationRequired = !user.email_verified_at;
+
+    return {
+      user,
+      email_verification_required: emailVerificationRequired,
+    };
   } catch (error: any) {
     return rejectWithValue(error?.response?.data || "Erro ao buscar usuário");
   }
