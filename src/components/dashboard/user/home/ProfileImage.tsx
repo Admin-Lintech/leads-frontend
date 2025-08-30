@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DashboardRoutes } from "../../../../router/dashboardRoutes";
 import { useAppSelector } from "../../../../stores";
+import { Search } from "@mui/icons-material";
 
 import styles from "./ProfileImage.module.css";
 
@@ -25,6 +26,21 @@ export default function ProfileImage() {
     navigate(DashboardRoutes.CREATE_PROJECT);
   };
 
+  const handleSearchSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (formData.pesquisa.trim()) {
+      navigate(DashboardRoutes.PUBLISHED_PROJECTS, {
+        state: { searchKeywords: formData.pesquisa.trim() },
+      });
+    }
+  };
+
+  const handleSearchKeyPress = (event: React.KeyboardEvent) => {
+    if (event.key === "Enter") {
+      handleSearchSubmit(event);
+    }
+  };
+
   return (
     <>
       <section className={styles.containerPerflImage}>
@@ -36,14 +52,22 @@ export default function ProfileImage() {
         Sua próxima oportunidade está aqui. Vamos encontrar novos clientes!
       </p>
       <section className={styles.containerPesquisa}>
-        <input
-          name="pesquisa"
-          onChange={handleChange}
-          value={formData.pesquisa}
-          placeholder="Pesquisar"
-          className={styles.inputform}
-          type="text"
-        />
+        <form onSubmit={handleSearchSubmit} className={styles.searchForm}>
+          <div className={styles.searchContainer}>
+            <input
+              name="pesquisa"
+              onChange={handleChange}
+              onKeyPress={handleSearchKeyPress}
+              value={formData.pesquisa}
+              placeholder="Pesquisar"
+              className={styles.inputform}
+              type="text"
+            />
+            <button type="submit" className={styles.searchButton}>
+              <Search />
+            </button>
+          </div>
+        </form>
         {/* <p className={styles.containerPesquisaDesc}>
           Pesquisas mais recentes:{" "}
           <span>

@@ -215,8 +215,6 @@ export default function ProjectPreview({
               <ConnectButton startIcon={<Group />}>Conectar Lead</ConnectButton>
 
               <Divider sx={{ borderColor: "#B0C7E6" }} />
-
-              <QuestionText>Dúvidas? Faça uma pergunta</QuestionText>
             </Box>
           </InfoSidebar>
         </Box>
