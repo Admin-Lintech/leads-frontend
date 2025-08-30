@@ -24,4 +24,5 @@ export interface Job {
   // campo calculado nas querys do backend
   hasReporter?: number | boolean;
   experiencie: Experience
+  has_connected?: number | boolean;
 }

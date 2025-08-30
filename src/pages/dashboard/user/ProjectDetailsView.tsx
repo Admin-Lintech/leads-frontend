@@ -100,10 +100,10 @@ export default function ProjectDetailsView() {
     loadData();
   }, [id]);
 
-  // Verificar se o usuário logado é o dono do projeto
   const isOwner = Boolean(currentUser && job && (job as any).user?.id === currentUser.id);
 
-  // Função para obter o nome do tipo de freelancer
+  const hasConnected = Boolean(job && (job as Job).has_connected);
+
   const getTypeName = (typeId: number) => {
     const type = freelancerType.find((t: FreelancerType) => t.id === typeId);
     return type ? type.name : "Categoria não encontrada";
@@ -266,9 +266,9 @@ export default function ProjectDetailsView() {
                   fullWidth 
                   startIcon={connecting ? <CircularProgress size={20} color="inherit" /> : <Group />}
                   onClick={handleConnectToJob}
-                  disabled={connecting}
+                  disabled={connecting || hasConnected}
                 >
-                  {connecting ? "Conectando..." : "Conectar Lead"}
+                  {connecting ? "Conectando..." : hasConnected ? "Já Conectado" : "Conectar Lead"}
                 </ConnectButton>
               )}
               <Divider sx={{ width: "100%", borderColor: "#B0C7E6" }} />
