@@ -1,8 +1,77 @@
 import { Box, Avatar, Button, Stack } from "@mui/material";
+import { useState, useCallback } from "react";
 import { useAppSelector } from "@/stores";
 
 export default function ProfileImage() {
   const user = useAppSelector((state) => state.auth.user);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  const handleFileSelect = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (!file.type.startsWith("image/")) {
+        alert("Por favor, selecione apenas arquivos de imagem.");
+        return;
+      }
+
+      // validar o tamanho do arquivo ao selecionar
+      // o back ja faz isso porem é bom garantir não passar de 10mb por questões de desempenho em front
+      if (file.size > 10 * 1024 * 1024) {
+        alert("A imagem deve ter no máximo 10MB.");
+        return;
+      }
+
+      setSelectedFile(file);
+
+      // preview da imagem selecionada
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setPreviewUrl(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  }, []);
+
+  const handleSaveImage = useCallback(async () => {
+    if (!selectedFile) return;
+
+    try {
+      // TODO: Implementar upload para o backend
+      // const formData = new FormData();
+      // formData.append('profileImage', selectedFile);
+      // await uploadProfileImage(formData);
+
+      alert("Funcionalidade de upload será implementada em breve!");
+
+      // Após upload bem-sucedido, limpar o estado
+      // setSelectedFile(null);
+      // setPreviewUrl(null);
+
+      // TODO: lembrar de fazer o dispatch de notificação
+      /*
+      dispatch(showNotification({
+        message: "Imagem de perfil atualizada com sucesso!",
+        severity: ToastSeverity.SUCCESS,
+      }));
+       */
+    } catch (error) {
+      console.error("Erro ao fazer upload da imagem:", error);
+      alert("Erro ao fazer upload da imagem. Tente novamente.");
+    }
+  }, [selectedFile]);
+
+  const handleRemoveImage = useCallback(() => {
+    setSelectedFile(null);
+    setPreviewUrl(null);
+
+    const fileInput = document.getElementById("fotoPerfil") as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = "";
+    }
+  }, []);
+
+  const displayImageUrl = previewUrl || user?.profileImage || "";
 
   return (
     <Box
@@ -23,8 +92,10 @@ export default function ProfileImage() {
           fontSize: "3rem",
           mr: "30px",
         }}
-        src={user?.profileImage || ""}
-      ></Avatar>
+        src={displayImageUrl}
+      >
+        {!displayImageUrl && user?.name?.charAt(0)?.toUpperCase()}
+      </Avatar>
 
       <Stack direction="row" spacing={2} alignItems="center">
         <Button
@@ -43,11 +114,19 @@ export default function ProfileImage() {
           }}
         >
           Escolher Foto
-          <input type="file" hidden accept="image/*" name="fotoPerfil" id="fotoPerfil" />
+          <input
+            type="file"
+            hidden
+            accept="image/*"
+            name="fotoPerfil"
+            id="fotoPerfil"
+            onChange={handleFileSelect}
+          />
         </Button>
 
         <Button
           variant="text"
+          onClick={handleRemoveImage}
           sx={{
             color: "primary.main",
             bgcolor: "transparent",
@@ -56,7 +135,30 @@ export default function ProfileImage() {
         >
           Remover foto
         </Button>
+
+        {selectedFile && (
+          <Button
+            variant="contained"
+            onClick={handleSaveImage}
+            sx={{
+              bgcolor: "primary.main",
+              color: "white",
+              textTransform: "none",
+              "&:hover": {
+                bgcolor: "primary.dark",
+              },
+            }}
+          >
+            Salvar Foto
+          </Button>
+        )}
       </Stack>
+
+      {selectedFile && (
+        <Box sx={{ mt: 1, fontSize: "0.875rem", color: "text.secondary", ml: 1 }}>
+          Arquivo selecionado: {selectedFile.name}
+        </Box>
+      )}
     </Box>
   );
 }
