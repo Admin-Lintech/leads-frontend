@@ -5,11 +5,12 @@ import { useAppSelector, useAppDispatch } from "@/stores";
 import LoadingPlaceholder from "../../../common/LoadingPlaceholder";
 import { fetchOpportunities } from "@/stores/dashboard/dashboardSlice";
 import NumberChip from "./NumberChip";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 
 export default function NewOpportunities() {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const user = useAppSelector((state) => state.auth.user);
   const { jobs, totalCount } = useAppSelector((state) => state.dashboard.opportunities);
   const { loading, error } = useAppSelector((state) => state.dashboard);
@@ -134,7 +135,7 @@ export default function NewOpportunities() {
                   <NumberChip value={job.remoteJobs} />
                   <Typography variant="h6">Remoto</Typography>
                 </Stack>
-                <Link to={DashboardRoutes.PUBLISHED_PROJECTS} style={{ textDecoration: "none" }}>
+                <Link to={`${DashboardRoutes.PUBLISHED_PROJECTS}?searchKeywords=${encodeURIComponent(job.name)}`} style={{ textDecoration: "none" }}>
                   <Typography variant="body2" color="primary.main">
                     Ver todos
                   </Typography>
