@@ -33,7 +33,7 @@ export default function DadosPessoais() {
     <>
         <div className={styles.titlePessoaisContainer}>
             <h2 className={styles.titlePessoais}>Dados Pessoais</h2>
-            <p >Editar meus dados    <i className="bi bi-pencil-square" ></i></p>
+            <p>Editar meus dados</p>
         </div>
         <hr className={styles.hr} />
 

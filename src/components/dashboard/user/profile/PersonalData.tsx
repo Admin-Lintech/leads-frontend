@@ -307,14 +307,6 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
         >
           Dados pessoais
         </Typography>
-        <Stack direction="row" alignItems="center" spacing={1}>
-          <Typography variant="body2" sx={{ color: "text.secondary" }}>
-            Editar meus dados
-          </Typography>
-          <IconButton size="small" sx={{ color: "primary.main" }}>
-            <Edit fontSize="small" />
-          </IconButton>
-        </Stack>
       </Stack>
 
       <Divider sx={{ mb: 3 }} />
