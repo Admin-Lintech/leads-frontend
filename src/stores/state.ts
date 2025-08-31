@@ -18,14 +18,9 @@ const statesSlice = createSlice({
   extraReducers: (builder) => {
     builder.addCase(getStates.fulfilled, (state, action: PayloadAction<string[]>) => {
       state.states = action.payload;
-      state.formattedStates = action.payload.map((state) => ({
-        id: state
-          .toLowerCase()
-          .replace(/\s+/g, "-")
-          .replace(/[^a-z0-9-]/g, "")
-          .replace(/-+/g, "-")
-          .replace(/^-|-$/g, ""),
-        label: state,
+      state.formattedStates = action.payload.map((stateAbbr) => ({
+        id: stateAbbr.toLowerCase(),
+        label: getStateFullName(stateAbbr),
       }));
     });
   },
@@ -35,6 +30,43 @@ export interface StateLocation {
   id: string;
   label: string;
 }
+
+/**
+ * Mapeia sigla do estado para nome completo
+ */
+export const getStateFullName = (abbreviation: string): string => {
+  const stateMap: Record<string, string> = {
+    'AC': 'Acre',
+    'AL': 'Alagoas',
+    'AP': 'Amapá',
+    'AM': 'Amazonas',
+    'BA': 'Bahia',
+    'CE': 'Ceará',
+    'DF': 'Distrito Federal',
+    'ES': 'Espírito Santo',
+    'GO': 'Goiás',
+    'MA': 'Maranhão',
+    'MT': 'Mato Grosso',
+    'MS': 'Mato Grosso do Sul',
+    'MG': 'Minas Gerais',
+    'PA': 'Pará',
+    'PB': 'Paraíba',
+    'PR': 'Paraná',
+    'PE': 'Pernambuco',
+    'PI': 'Piauí',
+    'RJ': 'Rio de Janeiro',
+    'RN': 'Rio Grande do Norte',
+    'RS': 'Rio Grande do Sul',
+    'RO': 'Rondônia',
+    'RR': 'Roraima',
+    'SC': 'Santa Catarina',
+    'SP': 'São Paulo',
+    'SE': 'Sergipe',
+    'TO': 'Tocantins',
+  };
+
+  return stateMap[abbreviation.toUpperCase()] || abbreviation;
+};
 
 /**
  * Buscar todos os estados disponíveis na plataforma
