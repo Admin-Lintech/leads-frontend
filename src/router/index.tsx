@@ -31,7 +31,17 @@ const router = createBrowserRouter([
 
 export default function PrivateRoute() {
   const token = localStorage.getItem("token");
-  return token ? <Outlet /> : <Navigate to={AuthRoutes.LOGIN} replace />;
+  const { emailVerificationRequired } = useAppSelector((state) => state.auth);
+
+  if (!token) {
+    return <Navigate to={AuthRoutes.LOGIN} replace />;
+  }
+
+  if (emailVerificationRequired) {
+    return <Navigate to={AuthRoutes.EMAIL_VERIFICATION} replace />;
+  }
+
+  return <Outlet />;
 }
 
 /**

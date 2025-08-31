@@ -5,7 +5,7 @@ import type { FreelancerType } from "@/models/freelancerType";
 import type { Job } from "@/models/job";
 import { getStateAbbreviation } from "@/utils/states";
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { showToast } from "../toast";
+import { showToast, ToastSeverity } from "../toast";
 import type { PaginationResponse } from "@/interfaces/shared/response-types";
 import { Experience } from "@/interfaces/user/projects/types";
 
@@ -133,7 +133,7 @@ export const createJob = createAsyncThunk<CreateJobResponse, CreateJobRequest>(
       dispatch(
         showToast({
           message: "Projeto publicado com sucesso!",
-          severity: "success",
+          severity: ToastSeverity.Success,
         })
       );
       return response.data;
@@ -141,7 +141,7 @@ export const createJob = createAsyncThunk<CreateJobResponse, CreateJobRequest>(
       dispatch(
         showToast({
           message: error.message || "Erro ao publicar projeto. Tente novamente.",
-          severity: "error",
+          severity: ToastSeverity.Error,
         })
       );
       console.error("Erro na API createJob:", error);
@@ -337,7 +337,7 @@ export const connectToJob = createAsyncThunk<ConnectToJobResponse, number>(
       // Mostrar notificação de sucesso
       dispatch(showToast({
         message: response.data.message,
-        severity: "success"
+        severity: ToastSeverity.Success
       }));
 
       return response.data;
@@ -349,7 +349,7 @@ export const connectToJob = createAsyncThunk<ConnectToJobResponse, number>(
       // Mostrar notificação de erro
       dispatch(showToast({
         message: errorMessage,
-        severity: "error"
+        severity: ToastSeverity.Error
       }));
 
       return rejectWithValue(errorMessage);

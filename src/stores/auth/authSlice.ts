@@ -77,7 +77,8 @@ const authSlice = createSlice({
       })
       .addCase(fetchUser.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.user = action.payload;
+        state.user = action.payload.user;
+        state.emailVerificationRequired = action.payload.email_verification_required;
         state.error = null;
       })
       .addCase(fetchUser.pending, (state) => {

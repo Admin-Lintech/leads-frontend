@@ -19,9 +19,9 @@ import logo from "../../assets/imgs/logo.svg";
 import GoogleButton from "../../components/auth/buttons/GoogleButton";
 import { CgArrowRightR } from "react-icons/cg";
 import { useEffect, useState } from "react";
-import { useAppDispatch } from "../../stores";
+import { useAppDispatch, useAppSelector } from "../../stores";
 import { loginUser } from "../../stores/auth/authActions";
-import { showToast } from "../../stores/toast";
+import { showToast, ToastSeverity } from "../../stores/toast";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 import { DashboardRoutes } from "../../router/dashboardRoutes";
 
@@ -38,13 +38,17 @@ export default function Login() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  //TODO forma incorreta de verificar se o usuario já está logado
+  const { isAuthenticated, emailVerificationRequired } = useAppSelector((state) => state.auth);
+
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      navigate(DashboardRoutes.DASHBOARD_HOME);
+    if (isAuthenticated) {
+      if (emailVerificationRequired) {
+        navigate(AuthRoutes.EMAIL_VERIFICATION);
+      } else {
+        navigate(DashboardRoutes.DASHBOARD_HOME);
+      }
     }
-  }, [navigate]);
+  }, [isAuthenticated, emailVerificationRequired, navigate]);
 
   const {
     register,
@@ -93,7 +97,7 @@ export default function Login() {
       dispatch(
         showToast({
           message: errorMessage,
-          severity: "error",
+          severity: ToastSeverity.Error,
         })
       );
     }

@@ -1,5 +1,5 @@
 import apiClient from "@/api/api";
-import { showToast } from "@/stores/toast";
+import { showToast, ToastSeverity } from "@/stores/toast";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { setIsProcessingPayment } from "./buyConnections";
 import type { CardFormData } from "@/schemas/freelancer/connections/cardPayment";
@@ -20,7 +20,7 @@ export const pixPayment = createAsyncThunk(
       dispatch(
         showToast({
           message: "Erro ao gerar o código PIX. Tente novamente.",
-          severity: "error",
+          severity: ToastSeverity.Error,
         })
       );
 
@@ -52,7 +52,7 @@ export const cardPayment = createAsyncThunk(
       dispatch(
         showToast({
           message: "Erro ao processar o pagamento. Verifique os dados do cartão e tente novamente.",
-          severity: "error",
+          severity: ToastSeverity.Error,
         })
       );
 
