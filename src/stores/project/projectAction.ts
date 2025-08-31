@@ -69,6 +69,7 @@ export const getJobs = createAsyncThunk(
           params.state = stateAbbreviations.join(',');
         }
       }
+    }
 
     // Nível de experiência
     if (filters && filters.experienceLevels && filters.experienceLevels.length > 0) {
@@ -92,7 +93,7 @@ export const getJobs = createAsyncThunk(
 
     return response.data;
   }
-});
+);
 
 export interface JobsListParams {
   per_page?: number;
