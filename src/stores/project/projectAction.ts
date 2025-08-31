@@ -44,7 +44,6 @@ export const getJobs = createAsyncThunk(
       } else if (!hasRemote && otherLocations.length > 0) {
         // Apenas presencial
         params.is_digital = false;
-        // Os IDs agora são siglas em minúsculas, basta converter para maiúsculas
         const stateAbbreviations: string[] = [];
         for (const locationId of otherLocations) {
           const stateAbbr = locationId.toUpperCase();
