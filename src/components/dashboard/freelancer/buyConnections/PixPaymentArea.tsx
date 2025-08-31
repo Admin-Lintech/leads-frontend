@@ -1,38 +1,83 @@
 import type { CustomPalette } from "@/theme/palette";
 import { Box, Button, Divider, Grid, Icon, OutlinedInput, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
-import { FaCopy, FaCreditCard } from "react-icons/fa";
+import { FaCopy, FaCreditCard, FaCheck } from "react-icons/fa";
 import QRCode from "qrcode";
 import { IoIosInformationCircleOutline } from "react-icons/io";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { pixPayment } from "@/stores/freelancer/connections/buyConnections/buyConnectionsActions";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 export default function PixPaymentArea() {
   const [min, setMin] = useState("");
   const [sec, setSec] = useState("");
   const [qrCodeImage, setQrCodeImage] = useState("");
+  const [copied, setCopied] = useState(false);
 
   const pixQrCode = useAppSelector((state) => state.buyConnections.pixQrCode);
   const pixLoading = useAppSelector((state) => state.buyConnections.isProcessingPayment);
   const dispatch = useAppDispatch();
   const connections = useAppSelector((state) => state.buyConnections.connections);
 
-  const generatePixPayment = async () => {
-    dispatch(pixPayment(connections));
+  const currentPixQrCode = pixQrCode;
+  const currentLoading = pixLoading;
+
+  const generatePixPayment = async () => {    
+     dispatch(pixPayment(connections));
+  };
+
+  const copyToClipboard = async () => {
+    if (currentPixQrCode) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(currentPixQrCode);
+        } else {
+          // Fallback para navegadores que não suportam Clipboard API
+          const textArea = document.createElement("textarea");
+          textArea.value = currentPixQrCode;
+          textArea.style.position = "fixed";
+          textArea.style.left = "-999999px";
+          textArea.style.top = "-999999px";
+          document.body.appendChild(textArea);
+          textArea.focus();
+          textArea.select();
+          document.execCommand('copy'); // lembrar que esta depreciado
+          document.body.removeChild(textArea);
+        }
+        
+        setCopied(true);
+        dispatch(showToast({
+          message: "Código PIX copiado para a área de transferência!",
+          severity: ToastSeverity.Success,
+        }));
+        setTimeout(() => setCopied(false), 2000);
+      } catch (error) {
+        console.error("Erro ao copiar:", error);
+        dispatch(showToast({
+          message: "Erro ao copiar código PIX. Tente novamente.",
+          severity: ToastSeverity.Error,
+        }));
+      }
+    } else {
+      console.log("Nenhum código PIX para copiar");
+    }
   };
 
   useEffect(() => {
-    if (pixQrCode) {
-      let totalSeconds = 10 * 60;
+    if (currentPixQrCode) {
+      let totalSeconds = 10 * 60; // 10 minutos
       setMin(String(Math.floor(totalSeconds / 60)).padStart(2, "0"));
       setSec(String(totalSeconds % 60).padStart(2, "0"));
 
       const timer = setInterval(() => {
         totalSeconds -= 1;
-        setMin(String(Math.floor(totalSeconds / 60)).padStart(2, "0"));
-        setSec(String(totalSeconds % 60).padStart(2, "0"));
+        if (totalSeconds >= 0) {
+          setMin(String(Math.floor(totalSeconds / 60)).padStart(2, "0"));
+          setSec(String(totalSeconds % 60).padStart(2, "0"));
+        }
         if (totalSeconds <= 0) {
           clearInterval(timer);
+          setQrCodeImage("");
         }
       }, 1000);
 
@@ -47,12 +92,12 @@ export default function PixPaymentArea() {
       setMin("");
       setSec("");
     };
-  }, [pixQrCode]);
+  }, [currentPixQrCode]);
 
   useEffect(() => {
     const generateQRCode = async () => {
       try {
-        const url = await QRCode.toDataURL(pixQrCode!, {
+        const url = await QRCode.toDataURL(currentPixQrCode!, {
           width: 300,
           margin: 2,
           color: {
@@ -66,12 +111,12 @@ export default function PixPaymentArea() {
       }
     };
 
-    if (pixQrCode) {
+    if (currentPixQrCode) {
       generateQRCode();
     }
-  }, [pixQrCode]);
+  }, [currentPixQrCode]);
 
-  if (pixQrCode) {
+  if (currentPixQrCode) {
     return (
       <Grid size={12}>
         <Typography variant="h6" sx={{ fontWeight: "bold", mb: 1, fontSize: "1rem" }}>
@@ -157,6 +202,7 @@ export default function PixPaymentArea() {
           <OutlinedInput
             placeholder="Chave PIX"
             fullWidth
+            readOnly
             sx={{
               borderRadius: "8px",
               backgroundColor: (theme) => (theme.palette as CustomPalette).blue[200],
@@ -176,16 +222,28 @@ export default function PixPaymentArea() {
                 width: "65%",
               },
             }}
-            value={pixQrCode}
+            value={currentPixQrCode || ""}
             endAdornment={
               <Button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  copyToClipboard();
+                }}
+                disabled={!currentPixQrCode}
                 sx={{
-                  backgroundColor: "primary.main",
+                  backgroundColor: copied ? "success.main" : "primary.main",
                   color: "#fff",
                   borderRadius: "8px",
                   padding: "0.3rem",
                   fontSize: "0.5rem",
                   width: "30%",
+                  "&:hover": {
+                    backgroundColor: copied ? "success.dark" : "primary.dark",
+                  },
+                  "&:disabled": {
+                    backgroundColor: "grey.400",
+                    color: "#fff",
+                  },
                 }}
               >
                 <Icon
@@ -196,9 +254,9 @@ export default function PixPaymentArea() {
                     mr: "0.2rem",
                   }}
                 >
-                  <FaCopy />
+                  {copied ? <FaCheck /> : <FaCopy />}
                 </Icon>
-                Copiar código PIX
+                {copied ? "Copiado!" : "Copiar código PIX"}
               </Button>
             }
           />
@@ -238,9 +296,9 @@ export default function PixPaymentArea() {
           textTransform: "none",
         }}
         onClick={generatePixPayment}
-        disabled={pixLoading}
+        disabled={currentLoading}
       >
-        {pixLoading ? (
+        {currentLoading ? (
           <Typography>Gerando...</Typography>
         ) : (
           <>
