@@ -14,7 +14,7 @@ export const loginUser = createAsyncThunk(
 
       return data;
     } catch (error: any) {
-      return rejectWithValue(error?.response?.data);
+      return rejectWithValue(error?.response);
     }
   }
 );
