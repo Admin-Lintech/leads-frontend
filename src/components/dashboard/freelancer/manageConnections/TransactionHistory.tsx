@@ -56,7 +56,7 @@ export default function TransactionHistory() {
   } = usePagination({
     fetchData: fetchTransactionHistory,
     key: "transactionHistory",
-    limit: 20,
+    limit: 5,
   });
 
   const timestamps = (transactions as Transaction[]).reduce(
@@ -95,6 +95,7 @@ export default function TransactionHistory() {
   );
 
   useEffect(() => {
+    console.log("totalPages:", totalPages, "page:", page);
     if (period == "todos") {
       updateFilters({});
       return;
@@ -108,8 +109,6 @@ export default function TransactionHistory() {
     }
 
     const month = dayjs(period.toLowerCase()).month() + 1;
-
-    console.log(month);
 
     updateFilters({
       month,
@@ -219,7 +218,7 @@ export default function TransactionHistory() {
           </Fragment>
         ))}
 
-        {totalPages > 1 && (
+        {totalPages >= 1 && transactions.length > 0 && (
           <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
             <CustomPagination
               currentPage={page}
