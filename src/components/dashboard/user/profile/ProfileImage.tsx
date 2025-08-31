@@ -1,11 +1,14 @@
 import { Box, Avatar, Button, Stack } from "@mui/material";
 import { useState, useCallback } from "react";
-import { useAppSelector } from "@/stores";
+import { useAppDispatch, useAppSelector } from "@/stores";
+import { updateUser } from "@/api/api";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 export default function ProfileImage() {
   const user = useAppSelector((state) => state.auth.user);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const dispatch = useAppDispatch();
 
   const handleFileSelect = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -25,11 +28,7 @@ export default function ProfileImage() {
       setSelectedFile(file);
 
       // preview da imagem selecionada
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setPreviewUrl(e.target?.result as string);
-      };
-      reader.readAsDataURL(file);
+      setPreviewUrl(URL.createObjectURL(file));
     }
   }, []);
 
@@ -37,31 +36,40 @@ export default function ProfileImage() {
     if (!selectedFile) return;
 
     try {
-      // TODO: Implementar upload para o backend
-      // const formData = new FormData();
-      // formData.append('profileImage', selectedFile);
-      // await uploadProfileImage(formData);
+      const formData = new FormData();
+      formData.append('profile_image', selectedFile);
+      await updateUser(formData);
 
-      alert("Funcionalidade de upload será implementada em breve!");
+      alert("Imagem de perfil atualizada com sucesso!");
 
-      // Após upload bem-sucedido, limpar o estado
-      // setSelectedFile(null);
-      // setPreviewUrl(null);
+      if (previewUrl) {
+        // isso aqui garante desempenho
+        URL.revokeObjectURL(previewUrl);
+      }
+      setSelectedFile(null);
+      setPreviewUrl(null);
 
       // TODO: lembrar de fazer o dispatch de notificação
-      /*
-      dispatch(showNotification({
+      
+      dispatch(showToast({
         message: "Imagem de perfil atualizada com sucesso!",
-        severity: ToastSeverity.SUCCESS,
+        severity: ToastSeverity.Success,
       }));
-       */
+      
     } catch (error) {
       console.error("Erro ao fazer upload da imagem:", error);
-      alert("Erro ao fazer upload da imagem. Tente novamente.");
+      dispatch(showToast({
+        message: "Erro ao fazer upload da imagem. Tente novamente.",
+        severity: ToastSeverity.Error,
+      }));
     }
   }, [selectedFile]);
 
   const handleRemoveImage = useCallback(() => {
+    if (previewUrl) {
+      // aqui tambem
+      URL.revokeObjectURL(previewUrl);
+    }
     setSelectedFile(null);
     setPreviewUrl(null);
 
@@ -69,7 +77,7 @@ export default function ProfileImage() {
     if (fileInput) {
       fileInput.value = "";
     }
-  }, []);
+  }, [previewUrl]);
 
   const displayImageUrl = previewUrl || user?.profileImage || "";
 
