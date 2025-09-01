@@ -1,5 +1,5 @@
 import { Box, Typography, Stack, CircularProgress, Alert, Button } from "@mui/material";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { useEffect, useState, useRef } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
@@ -15,11 +15,12 @@ import type { IProjectFilters } from "@/interfaces/user/projects/filters";
 import { useAppSelector, useAppDispatch } from "@/stores";
 import { getPublishedProjects } from "@/stores/project/projectAction";
 import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
-import { showToast } from "@/stores/toast";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const dispatch = useAppDispatch();
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const { isSubmitting, error: complaintError } = useAppSelector((state) => state.complaint);
@@ -53,8 +54,8 @@ export default function PublishedProjects() {
     if (hasInitialized.current) return;
     hasInitialized.current = true;
 
-    // Verificar se há keywords vindas da busca do header
-    const searchKeywords = location.state?.searchKeywords;
+    // Verificar se há keywords vindas da busca do header ou do query parameter
+    const searchKeywords = location.state?.searchKeywords || searchParams.get('searchKeywords');
     if (searchKeywords) {
       // Aplicar os filtros com as keywords da busca
       updateFilters({ keywords: searchKeywords });
@@ -64,7 +65,7 @@ export default function PublishedProjects() {
       // Inicializar filtros vazios apenas se não há busca
       updateFilters({});
     }
-  }, [location.state]);
+  }, [location.state, searchParams]);
 
   const handleSortChange = (
     newSortBy: IProjectFilters["sortBy"],
@@ -125,10 +126,10 @@ export default function PublishedProjects() {
 
       setReportModalOpen(false);
       setSelectedProjectId(null);
-      showToast({
+      dispatch(showToast({
         message: "Denúncia enviada com sucesso!",
-        severity: "success",
-      });
+        severity: ToastSeverity.Success,
+      }));
     } catch (error: any) {
       console.error("Erro ao enviar denúncia:", error);
     }
