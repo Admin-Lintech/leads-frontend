@@ -245,6 +245,11 @@ export default function CreateProject() {
   );
 
   const onSubmit = async (_data: CreateProjectFormData) => {
+    // Verificar se o usuário tem o estado preenchido
+    if (!user?.state || user.state.trim() === "") {
+      return; // Não prossegue se o estado não estiver preenchido
+    }
+
     try {
       setIsSubmitting(true);
       setFormData(_data);
@@ -953,7 +958,7 @@ export default function CreateProject() {
                   type="submit"
                   variant="contained"
                   startIcon={<Send />}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || !user?.state || user.state.trim() === ""}
                   sx={{
                     background: (theme) =>
                       `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
@@ -974,8 +979,22 @@ export default function CreateProject() {
                     },
                   }}
                 >
-                  {isSubmitting ? "Processando..." : "Revisar publicação"}
+                  {isSubmitting ? "Processando..." : (!user?.state || user.state.trim() === "") ? "Atualize seu estado no perfil" : "Revisar publicação"}
                 </Button>
+                {(!user?.state || user.state.trim() === "") && !isSubmitting && (
+                  <Typography 
+                    variant="body2" 
+                    sx={{ 
+                      mt: 1, 
+                      color: "#666", 
+                      fontSize: "14px",
+                      textAlign: "center",
+                      maxWidth: "300px"
+                    }}
+                  >
+                    Para criar um projeto, você precisa atualizar seu estado na página de perfil.
+                  </Typography>
+                )}
               </Stack>
             </form>
           </>
