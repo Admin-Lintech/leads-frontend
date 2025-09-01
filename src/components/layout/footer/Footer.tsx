@@ -1,5 +1,6 @@
 import styles from "./Footer.module.css";
-import logo from "../../../assets/imgs/logo.svg";
+/* import logo from "../../../assets/imgs/logo.svg"; */
+import logo from "@/assets/imgs/logos/logo-biozora-full.png";
 import { useAppSelector } from "@/stores";
 
 export default function Footer() {
@@ -21,7 +22,7 @@ export default function Footer() {
               className={styles.logo}
             />
             <p>
-              Conectando você aos <strong>melhores profissionais</strong> da sua região
+              Conectando você aos <strong style={{ color: "#63B934" }}>melhores profissionais</strong> da sua região
             </p>
             <div className={styles.socials}>
               <a href="#">
