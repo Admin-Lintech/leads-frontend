@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { DashboardRoutes } from "../../router/dashboardRoutes";
 import styles from "./Banner.module.css";
 /* import logo from "@/assets/imgs/logo.svg"; */
-import logo from "@/assets/imgs/logos/logo-biozora-nobg.png";
+/* import logo from "@/assets/imgs/logos/logo-biozora-nobg.png"; */
+import logo from "@/assets/imgs/logos/new-logo-nobg.png";
 import banner1 from "@/assets/imgs/pages/home/banner/banner.png";
 import banner2 from "@/assets/imgs/pages/home/banner/banner2.jpg";
 import banner3 from "@/assets/imgs/pages/home/banner/banner3.png";

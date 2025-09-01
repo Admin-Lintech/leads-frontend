@@ -1,6 +1,7 @@
 import styles from "./Footer.module.css";
 /* import logo from "../../../assets/imgs/logo.svg"; */
-import logo from "@/assets/imgs/logos/logo-biozora-nobg.png";
+/* import logo from "@/assets/imgs/logos/logo-biozora-nobg.png"; */
+import logo from "@/assets/imgs/logos/new-logo-nobg.png";
 import { useAppSelector } from "@/stores";
 
 export default function Footer() {
