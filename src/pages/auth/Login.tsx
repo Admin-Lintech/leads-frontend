@@ -15,7 +15,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthLabel, AuthTextField } from "../../components/auth/styles";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthRoutes } from "../../router/authRoutes";
-import logo from "../../assets/imgs/logo.svg";
+/* import logo from "../../assets/imgs/logo.svg"; */
+import logo from "@/assets/imgs/logos/logo-biozora-full.png";
 import GoogleButton from "../../components/auth/buttons/GoogleButton";
 import { CgArrowRightR } from "react-icons/cg";
 import { useEffect, useState } from "react";
