@@ -254,7 +254,8 @@ export default function PublishedProjects() {
             variant="contained"
             onClick={handleCreateProject}
             sx={{
-              backgroundColor: "#004AAD",
+              //backgroundColor: "#004AAD",
+              backgroundColor: "secondary.main",
               color: "#FFFFFF",
               fontWeight: 600,
               fontSize: "16px",
