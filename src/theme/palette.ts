@@ -60,7 +60,8 @@ const palette: CustomPaletteOptions = {
   primary: {
     light: "#7FB3D5",
     //main: "#1588BE",
-    main: "#63B934",
+    /* main: "#63B934", */
+    main: "#fe8008",
     dark: "#0F6B9A",
     superDark: "#0A4F7A",
     darkActive: "#0F6B9A",
