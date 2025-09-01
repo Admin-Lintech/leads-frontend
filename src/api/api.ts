@@ -1,7 +1,5 @@
 import axios, {
   type AxiosInstance,
-  type AxiosRequestConfig,
-  type Axios,
   type AxiosResponse,
 } from "axios";
 
@@ -18,7 +16,6 @@ const apiClient: AxiosInstance = axios.create({
   baseURL: BASE_URL,
   timeout: 10000, // 10 segundos
   headers: {
-    "Content-Type": "application/json",
     Accept: "application/json",
   },
   withCredentials: true,
@@ -163,3 +160,9 @@ export const initializeCSRF = async (): Promise<void> => {
 };
 
 export default apiClient;
+
+// Função para atualizar usuário (incluindo upload de imagem)
+export const updateUser = async (data: FormData) => {
+  const response = await apiClient.put('/users', data);
+  return response.data;
+};

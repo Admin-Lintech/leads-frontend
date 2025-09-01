@@ -9,13 +9,13 @@ export enum ToastSeverity {
 
 export interface ToastState {
   message: string | null;
-  severity: ToastSeverity[keyof ToastSeverity];
+  severity: ToastSeverity;
   isOpen: boolean;
 }
 
 const initialState: ToastState = {
   message: null,
-  severity: "success",
+  severity: ToastSeverity.Success,
   isOpen: false,
 };
 
@@ -28,7 +28,7 @@ const toastSlice = createSlice({
       action: PayloadAction<{ message: string; severity?: ToastState["severity"] }>
     ) => {
       state.message = action.payload.message;
-      state.severity = action.payload.severity || "success";
+      state.severity = action.payload.severity || ToastSeverity.Success;
       state.isOpen = true;
     },
     hideToast: (state: ToastState) => {

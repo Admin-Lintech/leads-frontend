@@ -113,22 +113,23 @@ export default function ActionButtons({
           </Stack>
 
           {/* Delete Account Button */}
-          <Button
+            <Button
             variant="outlined"
             onClick={() => setDeleteDialogOpen(true)}
             sx={{
-              color: "secondary.main",
+              color: "#dc3545",
+              borderColor: "#dc3545",
               "&:hover": {
-                bgcolor: "secondary.main",
-                color: "#fff",
+              bgcolor: "#dc3545",
+              color: "#fff",
               },
               textTransform: "none",
               fontWeight: "bold",
               borderRadius: "8px",
             }}
-          >
+            >
             Encerrar minha conta
-          </Button>
+            </Button>
         </Stack>
       </Box>
 

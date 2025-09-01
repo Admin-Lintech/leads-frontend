@@ -59,6 +59,14 @@ const authSlice = createSlice({
         state.error = null;
         state.emailVerificationRequired = action.payload.email_verification_required || false;
       })
+      .addCase(loginUser.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(loginUser.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
       .addCase(registerUser.fulfilled, (state, action) => {
         state.isLoading = false;
         state.user = action.payload.user;
@@ -69,7 +77,8 @@ const authSlice = createSlice({
       })
       .addCase(fetchUser.fulfilled, (state, action) => {
         state.isLoading = false;
-        state.user = action.payload;
+        state.user = action.payload.user;
+        state.emailVerificationRequired = action.payload.email_verification_required;
         state.error = null;
       })
       .addCase(fetchUser.pending, (state) => {

@@ -78,7 +78,7 @@ function CustomPagination({
   const handlePageClick = (page: number) => setPage(page);
 
   // Se há apenas uma página, não mostra a paginação
-  if (totalPages <= 1) {
+  if (totalPages < 1) {
     return null;
   }
 
