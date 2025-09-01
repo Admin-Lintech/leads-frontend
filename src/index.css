@@ -4,7 +4,9 @@
 
 /* color palette from <https://github.com/vuejs/theme> */
 :root {
-  --layout-base-color: #1588be;
+  /* --layout-base-color: #1588be; cor azul que estava antes */
+  --layout-base-color: #63B934; /* cor azul agora */
+  
   --layout-base-color-dark: #0a4f7a;
   --layout-base-color-light: #7fb3d5;
   --layout-gradient-primary: linear-gradient(90deg, #1588be, #0a4f7a);
