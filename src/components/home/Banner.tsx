@@ -2,7 +2,8 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { DashboardRoutes } from "../../router/dashboardRoutes";
 import styles from "./Banner.module.css";
-import logo from "@/assets/imgs/logo.svg";
+/* import logo from "@/assets/imgs/logo.svg"; */
+import logo from "@/assets/imgs/logos/logo-biozora-nobg.png";
 import banner1 from "@/assets/imgs/pages/home/banner/banner.png";
 import banner2 from "@/assets/imgs/pages/home/banner/banner2.jpg";
 import banner3 from "@/assets/imgs/pages/home/banner/banner3.png";
@@ -45,7 +46,7 @@ export default function Banner() {
       <div className={styles.bannerOverlay} />
       <div className={styles.bannerContent}>
         <div className={styles.bannerContainer}>
-          <img src={logo} alt="logo" />
+          <img src={logo} alt="logo" style={{ width: '150px', height: 'auto', marginBottom: '-3rem' }} />
           <h1 className={styles.title}>
             Conectando você aos <span>melhores profissionais</span> da sua região
           </h1>

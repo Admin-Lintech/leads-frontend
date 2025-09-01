@@ -16,7 +16,7 @@ import { AuthLabel, AuthTextField } from "../../components/auth/styles";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthRoutes } from "../../router/authRoutes";
 /* import logo from "../../assets/imgs/logo.svg"; */
-import logo from "@/assets/imgs/logos/logo-biozora-full.png";
+import logo from "@/assets/imgs/logos/logo-biozora-nobg.png";
 import GoogleButton from "../../components/auth/buttons/GoogleButton";
 import { CgArrowRightR } from "react-icons/cg";
 import { useEffect, useState } from "react";
@@ -146,26 +146,24 @@ export default function Login() {
             sx={{
               alignItems: "center",
               width: "100%",
+              flexDirection: "column",
+              textAlign: "center",
             }}
           >
-            <Grid size={6} justifyContent={"flex-start"}>
+            <Grid size={12}>
               <Box
                 sx={{
                   width: "150px",
                   height: "auto",
+                  margin: "0 auto",
+                  marginBottom: 2,
                 }}
               >
                 <img src={logo} alt="Login Icon" style={{ width: "100%", height: "100%" }} />
               </Box>
             </Grid>
 
-            <Grid
-              size={6}
-              sx={{
-                display: "flex",
-                justifyContent: "flex-end",
-              }}
-            >
+            <Grid size={12}>
               <Typography
                 sx={{
                   fontWeight: "bold",
