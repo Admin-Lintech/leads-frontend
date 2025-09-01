@@ -35,14 +35,14 @@ export const getJobs = createAsyncThunk(
 
     // Localização -> is_digital e state
     if (filters && filters.locations && filters.locations.length > 0) {
-      const hasRemote = filters!.locations.includes("remote");
-      const otherLocations = filters!.locations.filter((loc) => loc !== "remote");
+      const hasRemote = filters.locations.includes("remote");
+      const otherLocations = filters.locations.filter((loc) => loc !== "remote");
 
       if (hasRemote && otherLocations.length === 0) {
         // Apenas remoto
         params.is_digital = true;
       } else if (!hasRemote && otherLocations.length > 0) {
-        // Apenas presencial
+        // Apenas presencial (estados específicos)
         params.is_digital = false;
         const stateAbbreviations: string[] = [];
         for (const locationId of otherLocations) {
@@ -55,7 +55,7 @@ export const getJobs = createAsyncThunk(
           params.state = stateAbbreviations.join(',');
         }
       } else if (hasRemote && otherLocations.length > 0) {
-        // Remoto + estados específicos
+        // Remoto + estados específicos - buscar TODOS (backend vai filtrar adequadamente)
         params.is_digital = true;
         const stateAbbreviations: string[] = [];
         for (const locationId of otherLocations) {
@@ -64,6 +64,7 @@ export const getJobs = createAsyncThunk(
             stateAbbreviations.push(stateAbbr);
           }
         }
+        
         if (stateAbbreviations.length > 0) {
           params.state = stateAbbreviations.join(',');
         }
