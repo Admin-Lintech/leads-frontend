@@ -3,7 +3,6 @@ import type { PaginationFetchProps, PaginationFetchResponse } from "@/hooks/useP
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
 import type { FreelancerType } from "@/models/freelancerType";
 import type { Job } from "@/models/job";
-import { getStateAbbreviation } from "@/utils/states";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { showToast, ToastSeverity } from "../toast";
 import type { PaginationResponse } from "@/interfaces/shared/response-types";
@@ -45,18 +44,30 @@ export const getJobs = createAsyncThunk(
       } else if (!hasRemote && otherLocations.length > 0) {
         // Apenas presencial
         params.is_digital = false;
-        // Usar a nova função de mapeamento de estados
+        const stateAbbreviations: string[] = [];
         for (const locationId of otherLocations) {
-          // Converter ID para nome de estado e então para sigla
-          const stateName = locationId.charAt(0).toUpperCase() + locationId.slice(1);
-          const stateAbbr = getStateAbbreviation(stateName);
-          if (stateAbbr) {
-            params.state = stateAbbr;
-            break; // Usar apenas o primeiro estado encontrado
+          const stateAbbr = locationId.toUpperCase();
+          if (stateAbbr.length === 2) {
+            stateAbbreviations.push(stateAbbr);
           }
         }
+        if (stateAbbreviations.length > 0) {
+          params.state = stateAbbreviations.join(',');
+        }
+      } else if (hasRemote && otherLocations.length > 0) {
+        // Remoto + estados específicos
+        params.is_digital = true;
+        const stateAbbreviations: string[] = [];
+        for (const locationId of otherLocations) {
+          const stateAbbr = locationId.toUpperCase();
+          if (stateAbbr.length === 2) {
+            stateAbbreviations.push(stateAbbr);
+          }
+        }
+        if (stateAbbreviations.length > 0) {
+          params.state = stateAbbreviations.join(',');
+        }
       }
-      // Se tem ambos remoto e presencial, não filtrar por is_digital
     }
 
     // Nível de experiência
