@@ -28,7 +28,6 @@ import {
   People,
   VideoCall,
   Notifications,
-  Warning,
   AccountCircle,
   PersonRemove,
   ReportProblem,
@@ -36,7 +35,7 @@ import {
   Logout,
   Report,
 } from "@mui/icons-material";
-import logo from "@/assets/imgs/logo.svg";
+import logo from "@/assets/imgs/logos/logo-biozora-full.png";
 import { AuthRoutes } from "@/router/authRoutes";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { HEADER_TABS } from "@/stores/layout/header";
