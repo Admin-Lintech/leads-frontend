@@ -16,7 +16,7 @@ import { useMask } from "../../hooks/useMask";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 import { useAppDispatch } from "../../stores";
 import { registerUser } from "../../stores/auth/authActions";
-import { showToast } from "../../stores/toast";
+import { showToast, ToastSeverity } from "../../stores/toast";
 import { AiFillCloseSquare } from "react-icons/ai";
 import { FaCheckSquare } from "react-icons/fa";
 import {
@@ -80,7 +80,7 @@ export default function Register() {
       dispatch(
         showToast({
           message: "Erro ao criar conta. Tente novamente.",
-          severity: "error",
+          severity: ToastSeverity.Error,
         })
       );
     }
@@ -180,7 +180,7 @@ export default function Register() {
 
           <Grid size={6} onClick={() => setValue("personType", "juridica")}>
             <AuthTabPanel active={personType === "juridica"}>
-              <Typography fontSize={isMobile ? "0.9rem" : "1rem"}>Pessoa jurídica</Typography>
+              <Typography fontSize={isMobile ? "0.9rem" : "1rem"}>Empresa</Typography>
             </AuthTabPanel>
           </Grid>
         </Grid>
