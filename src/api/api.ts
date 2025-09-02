@@ -1,7 +1,4 @@
-import axios, {
-  type AxiosInstance,
-  type AxiosResponse,
-} from "axios";
+import axios, { type AxiosInstance, type AxiosResponse } from "axios";
 
 // Base URL da API - ajuste conforme seu backend
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001/api";
@@ -80,9 +77,6 @@ apiClient.interceptors.response.use(
     // Se token expirou ou é inválido (401)
     if (error.response?.status === 401) {
       localStorage.removeItem("token");
-      // Redirecionar para login se necessário
-      // todo TOTALMENTE DESNCESSARIO, reavaliar novamente essa logica
-      // window.location.href = "/login";
     }
 
     // Se erro de CSRF (419 no Laravel)
@@ -163,6 +157,6 @@ export default apiClient;
 
 // Função para atualizar usuário (incluindo upload de imagem)
 export const updateUser = async (data: FormData) => {
-  const response = await apiClient.put('/users', data);
+  const response = await apiClient.put("/users", data);
   return response.data;
 };

@@ -5,7 +5,7 @@ export default interface User {
   id: string;
   email: string;
   name: string;
-  profileImage?: string;
+  profile_image_path?: string;
   address: string | null;
   city: string | null;
   complement: string | null;

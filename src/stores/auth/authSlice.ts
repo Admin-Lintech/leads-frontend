@@ -7,6 +7,7 @@ import {
   registerUser,
   sendVerificationCode,
   updateProfile,
+  updateProfileImage,
   verifyEmailCode,
 } from "./authActions";
 
@@ -54,10 +55,11 @@ const authSlice = createSlice({
       .addCase(loginUser.fulfilled, (state, action) => {
         state.isLoading = false;
         state.user = action.payload.user;
-        state.token = action.payload.token;
+        state.token = action.payload.access_token;
         state.isAuthenticated = true;
         state.error = null;
         state.emailVerificationRequired = action.payload.email_verification_required || false;
+        localStorage.setItem("token", action.payload.access_token);
       })
       .addCase(loginUser.pending, (state) => {
         state.isLoading = true;
@@ -70,10 +72,11 @@ const authSlice = createSlice({
       .addCase(registerUser.fulfilled, (state, action) => {
         state.isLoading = false;
         state.user = action.payload.user;
-        state.token = action.payload.token;
+        state.token = action.payload.access_token;
         state.isAuthenticated = true;
         state.error = null;
         state.emailVerificationRequired = action.payload.email_verification_required || false;
+        localStorage.setItem("token", action.payload.access_token);
       })
       .addCase(fetchUser.fulfilled, (state, action) => {
         state.isLoading = false;
@@ -114,6 +117,22 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(updateProfile.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      .addCase(updateProfileImage.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(updateProfileImage.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.user = {
+          ...state.user,
+          profile_image_path: action.payload.profile_image_path,
+        } as User;
+        state.error = null;
+      })
+      .addCase(updateProfileImage.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       })

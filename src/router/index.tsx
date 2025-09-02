@@ -59,8 +59,10 @@ export function AppRouter() {
   }, []);
 
   useEffect(() => {
-    dispatch(fetchUser());
-    dispatch(fetchSettings());
+    if (token) {
+      dispatch(fetchUser());
+      dispatch(fetchSettings());
+    }
   }, [token]);
 
   const handleClose = (event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {

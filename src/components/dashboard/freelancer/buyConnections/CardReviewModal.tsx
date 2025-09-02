@@ -67,13 +67,8 @@ export default function CardReviewModal({ snapshot }: { snapshot: CardFormData |
         },
       }}
     >
-      <DialogTitle>
-        <Typography
-          variant="h5"
-          sx={{ textAlign: "center", color: "primary.main", fontWeight: "bold" }}
-        >
-          Resumo da compra
-        </Typography>
+      <DialogTitle sx={{ textAlign: "center", color: "primary.main", fontWeight: "bold" }}>
+        Resumo da compra
       </DialogTitle>
 
       <DialogContent>

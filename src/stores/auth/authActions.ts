@@ -1,6 +1,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import type { LoginCredentials, RegisterCredentials, UpdateProfileData } from "./authInterfaces";
 import apiClient from "../../api/api";
+import { logout } from "./authSlice";
 
 export const loginUser = createAsyncThunk(
   "auth/login",
@@ -36,7 +37,7 @@ export const registerUser = createAsyncThunk(
   }
 );
 
-export const fetchUser = createAsyncThunk("auth/me", async (_, { rejectWithValue }) => {
+export const fetchUser = createAsyncThunk("auth/me", async (_, { rejectWithValue, dispatch }) => {
   try {
     // localStorage.setItem("token", 'dsdfdfd');
     const response = await apiClient.get("/auth/me");
@@ -49,6 +50,7 @@ export const fetchUser = createAsyncThunk("auth/me", async (_, { rejectWithValue
       email_verification_required: emailVerificationRequired,
     };
   } catch (error: any) {
+    dispatch(logout());
     return rejectWithValue(error?.response?.data || "Erro ao buscar usuário");
   }
 });
@@ -74,7 +76,25 @@ export const updateProfile = createAsyncThunk(
     try {
       const response = await apiClient.put("/users", profileData);
 
-      return response.data.data; // Assumindo que o backend retorna { data: user }
+      return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao atualizar perfil");
+    }
+  }
+);
+
+export const updateProfileImage = createAsyncThunk(
+  "auth/updateProfileImage",
+  async (profileData: { image: File | null }, { rejectWithValue }) => {
+    try {
+      const formData = new FormData();
+      if (profileData.image) {
+        formData.append("image", profileData.image);
+      }
+
+      const response = await apiClient.post("/users/profile-image", formData);
+
+      return response.data;
     } catch (error: any) {
       return rejectWithValue(error?.response?.data || "Erro ao atualizar perfil");
     }
@@ -85,7 +105,7 @@ export const sendVerificationCode = createAsyncThunk(
   "auth/sendVerificationCode",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await apiClient.post("/send-confirmation-code");
+      const response = await apiClient.post("auth/send-confirmation-code");
       return response.data;
     } catch (error: any) {
       return rejectWithValue(error?.response?.data || "Erro ao enviar código");
@@ -97,7 +117,7 @@ export const verifyEmailCode = createAsyncThunk(
   "auth/verifyEmailCode",
   async (code: string, { rejectWithValue }) => {
     try {
-      const response = await apiClient.post("/validate-confirmation-code", { code });
+      const response = await apiClient.post("auth/validate-confirmation-code", { code });
       return response.data;
     } catch (error: any) {
       return rejectWithValue(error?.response?.data || "Erro ao verificar código");
