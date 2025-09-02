@@ -26,8 +26,6 @@ import { StyledAutocomplete } from "@/components/projects/styles";
 import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
 import { BRAZILIAN_STATES } from "@/data/brazilianStates";
-import { useDebounceValue } from "@/hooks/useDebounce";
-import { useThrottle } from "@/hooks/usePerformance";
 
 interface PersonalDataProps {
   onFormStateChange?: (
@@ -79,18 +77,6 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
   const [state, setState] = useState("");
   const [freelancerTypeIds, setFreelancerTypeIds] = useState<number[]>([]);
   const [skillIds, setSkillIds] = useState<number[]>([]);
-
-  // Estados debounced para campos de texto (300ms delay)
-  const debouncedName = useDebounceValue(name, 300);
-  const debouncedPhone = useDebounceValue(phone, 300);
-  const debouncedPostalCode = useDebounceValue(postalCode, 300);
-  const debouncedAddress = useDebounceValue(address, 300);
-  const debouncedNumber = useDebounceValue(number, 300);
-  const debouncedComplement = useDebounceValue(complement, 300);
-  const debouncedCity = useDebounceValue(city, 300);
-
-  // Throttled para operações mais pesadas (500ms delay)
-  const throttledFreelancerTypeIds = useThrottle(freelancerTypeIds, 500);
 
   // Dados originais para comparação
   const [originalDocument, setOriginalDocument] = useState("");
@@ -196,19 +182,19 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
     }
   }, [user]);
 
-  // Detectar mudanças no formulário - otimizado com valores debounced
+  // Detectar mudanças no formulário - otimizado com estados individuais
   useEffect(() => {
     if (!isUpdatingRef.current) {
       const hasChanges =
         document !== originalDocument ||
-        debouncedName !== originalName ||
+        name !== originalName ||
         email !== originalEmail ||
-        debouncedPhone !== originalPhone ||
-        debouncedPostalCode !== originalPostalCode ||
-        debouncedAddress !== originalAddress ||
-        debouncedNumber !== originalNumber ||
-        debouncedComplement !== originalComplement ||
-        debouncedCity !== originalCity ||
+        phone !== originalPhone ||
+        postalCode !== originalPostalCode ||
+        address !== originalAddress ||
+        number !== originalNumber ||
+        complement !== originalComplement ||
+        city !== originalCity ||
         state !== originalState ||
         JSON.stringify(freelancerTypeIds) !== JSON.stringify(originalFreelancerTypeIds) ||
         JSON.stringify(skillIds) !== JSON.stringify(originalSkillIds);
@@ -218,8 +204,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
       }
     }
   }, [
-    document, debouncedName, email, debouncedPhone, debouncedPostalCode, debouncedAddress,
-    debouncedNumber, debouncedComplement, debouncedCity, state,
+    document, name, email, phone, postalCode, address, number, complement, city, state,
     freelancerTypeIds, skillIds,
     originalDocument, originalName, originalEmail, originalPhone, originalPostalCode,
     originalAddress, originalNumber, originalComplement, originalCity, originalState,
@@ -257,10 +242,10 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
   ]);
 
   const availableSkills = useMemo(() => {
-    if (throttledFreelancerTypeIds.length === 0) return [];
+    if (freelancerTypeIds.length === 0) return [];
 
     const skillMap = new Map<number, Skill>();
-    throttledFreelancerTypeIds.forEach((typeId: number) => {
+    freelancerTypeIds.forEach((typeId: number) => {
       const selectedType = freelancerTypes.find((type) => type.id === typeId);
       if (selectedType) {
         selectedType.skills.forEach((skill) => {
@@ -270,7 +255,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
     });
 
     return Array.from(skillMap.values());
-  }, [freelancerTypes, throttledFreelancerTypeIds]);
+  }, [freelancerTypes, freelancerTypeIds]);
 
   const handleAddFreelancerType = useCallback(
     (freelancerType: FreelancerType) => {
@@ -392,13 +377,13 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
     try {
       const updateData = {
-        name: debouncedName,
-        phone: debouncedPhone.replaceAll(/\D/g, ""),
-        postal_code: debouncedPostalCode.replaceAll(/\D/g, ""),
-        address: debouncedAddress,
-        number: debouncedNumber,
-        complement: debouncedComplement,
-        city: debouncedCity,
+        name,
+        phone: phone.replaceAll(/\D/g, ""),
+        postal_code: postalCode.replaceAll(/\D/g, ""),
+        address,
+        number,
+        complement,
+        city,
         state,
         skill_ids: skillIds,
         freelancer_type_ids: freelancerTypeIds,
@@ -408,14 +393,14 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
       // Atualizar dados originais após salvar com sucesso
       setOriginalDocument(document);
-      setOriginalName(debouncedName);
+      setOriginalName(name);
       setOriginalEmail(email);
-      setOriginalPhone(debouncedPhone);
-      setOriginalPostalCode(debouncedPostalCode);
-      setOriginalAddress(debouncedAddress);
-      setOriginalNumber(debouncedNumber);
-      setOriginalComplement(debouncedComplement);
-      setOriginalCity(debouncedCity);
+      setOriginalPhone(phone);
+      setOriginalPostalCode(postalCode);
+      setOriginalAddress(address);
+      setOriginalNumber(number);
+      setOriginalComplement(complement);
+      setOriginalCity(city);
       setOriginalState(state);
       setOriginalFreelancerTypeIds([...freelancerTypeIds]);
       setOriginalSkillIds([...skillIds]);
@@ -428,11 +413,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
     } finally {
       setIsSaving(false);
     }
-  }, [
-    dispatch, debouncedName, debouncedPhone, debouncedPostalCode, debouncedAddress,
-    debouncedNumber, debouncedComplement, debouncedCity, state, skillIds, freelancerTypeIds,
-    document, email
-  ]);
+  }, [dispatch]);
 
   useEffect(() => {
     if (onFormStateChange) {
