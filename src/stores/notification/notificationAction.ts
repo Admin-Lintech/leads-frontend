@@ -58,6 +58,7 @@ export const fetchNotificationsPaginated = createAsyncThunk(
     return {
       data: data.data,
       total: data.total,
+      unread_count: data.unread_count,
     } as PaginationFetchResponse;
   }
 );

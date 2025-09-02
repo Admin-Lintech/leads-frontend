@@ -379,4 +379,8 @@ export type PaginationFetchResponse = {
    * Total de registros da busca
    */
   total: number;
+  /**
+   * Contagem adicional opcional
+   */
+  unread_count?: number;
 };
