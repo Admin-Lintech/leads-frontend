@@ -3,6 +3,7 @@ import { useState, useCallback } from "react";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { updateUser } from "@/api/api";
 import { showToast, ToastSeverity } from "@/stores/toast";
+import { updateProfileImage } from "@/stores/auth/authActions";
 
 export default function ProfileImage() {
   const user = useAppSelector((state) => state.auth.user);
@@ -36,32 +37,35 @@ export default function ProfileImage() {
     if (!selectedFile) return;
 
     try {
-      const formData = new FormData();
-      formData.append('profile_image', selectedFile);
-      await updateUser(formData);
-
-      alert("Imagem de perfil atualizada com sucesso!");
+      await dispatch(updateProfileImage({ image: selectedFile })).unwrap();
 
       if (previewUrl) {
         // isso aqui garante desempenho
         URL.revokeObjectURL(previewUrl);
       }
+
       setSelectedFile(null);
       setPreviewUrl(null);
 
-      // TODO: lembrar de fazer o dispatch de notificação
-      
-      dispatch(showToast({
-        message: "Imagem de perfil atualizada com sucesso!",
-        severity: ToastSeverity.Success,
-      }));
-      
+      const fileInput = document.getElementById("fotoPerfil") as HTMLInputElement;
+      if (fileInput) {
+        fileInput.value = "";
+      }
+
+      dispatch(
+        showToast({
+          message: "Imagem de perfil atualizada com sucesso!",
+          severity: ToastSeverity.Success,
+        })
+      );
     } catch (error) {
       console.error("Erro ao fazer upload da imagem:", error);
-      dispatch(showToast({
-        message: "Erro ao fazer upload da imagem. Tente novamente.",
-        severity: ToastSeverity.Error,
-      }));
+      dispatch(
+        showToast({
+          message: "Erro ao fazer upload da imagem. Tente novamente.",
+          severity: ToastSeverity.Error,
+        })
+      );
     }
   }, [selectedFile]);
 
@@ -79,7 +83,7 @@ export default function ProfileImage() {
     }
   }, [previewUrl]);
 
-  const displayImageUrl = previewUrl || user?.profileImage || "";
+  const displayImageUrl = previewUrl || user?.profile_image_path || "";
 
   return (
     <Box

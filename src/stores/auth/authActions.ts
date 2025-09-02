@@ -76,7 +76,25 @@ export const updateProfile = createAsyncThunk(
     try {
       const response = await apiClient.put("/users", profileData);
 
-      return response.data.data; // Assumindo que o backend retorna { data: user }
+      return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao atualizar perfil");
+    }
+  }
+);
+
+export const updateProfileImage = createAsyncThunk(
+  "auth/updateProfileImage",
+  async (profileData: { image: File | null }, { rejectWithValue }) => {
+    try {
+      const formData = new FormData();
+      if (profileData.image) {
+        formData.append("image", profileData.image);
+      }
+
+      const response = await apiClient.post("/users/profile-image", formData);
+
+      return response.data;
     } catch (error: any) {
       return rejectWithValue(error?.response?.data || "Erro ao atualizar perfil");
     }

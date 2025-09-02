@@ -7,6 +7,7 @@ import {
   registerUser,
   sendVerificationCode,
   updateProfile,
+  updateProfileImage,
   verifyEmailCode,
 } from "./authActions";
 
@@ -116,6 +117,22 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(updateProfile.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload as string;
+      })
+      .addCase(updateProfileImage.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(updateProfileImage.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.user = {
+          ...state.user,
+          profile_image_path: action.payload.profile_image_path,
+        } as User;
+        state.error = null;
+      })
+      .addCase(updateProfileImage.rejected, (state, action) => {
         state.isLoading = false;
         state.error = action.payload as string;
       })
