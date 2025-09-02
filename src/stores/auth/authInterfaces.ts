@@ -11,7 +11,7 @@ export interface RegisterCredentials {
 }
 
 export interface UpdateProfileData {
-  name: string;
+  name?: string;
   phone?: string;
   postal_code?: string;
   address?: string;

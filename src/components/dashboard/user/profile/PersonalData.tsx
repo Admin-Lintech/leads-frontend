@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo, useCallback } from "react";
+import React, { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import {
   Box,
@@ -58,7 +58,7 @@ interface MaskedInputProps {
   value: string;
 }
 
-const MaskedInput = ({ onChange, name, mask, value, ...other }: MaskedInputProps) => {
+const MaskedInput = React.memo(({ onChange, name, mask, value, ...other }: MaskedInputProps) => {
   return (
     <IMaskInput
       {...other}
@@ -67,7 +67,7 @@ const MaskedInput = ({ onChange, name, mask, value, ...other }: MaskedInputProps
       onAccept={(value: string) => onChange({ target: { name, value } })}
     />
   );
-};
+});
 
 export default function PersonalData({ onFormStateChange }: PersonalDataProps = {}) {
   const user = useAppSelector((state) => state.auth!.user);
@@ -96,6 +96,14 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
   const [freelancerTypeInputValue, setFreelancerTypeInputValue] = useState("");
   const [skillInputValue, setSkillInputValue] = useState("");
 
+  const isUpdatingRef = useRef(false);
+
+  const formDataRef = useRef<FormData>(formData);
+
+  useEffect(() => {
+    formDataRef.current = formData;
+  }, [formData]);
+
   useEffect(() => {
     if (user) {
       const initialData = {
@@ -117,78 +125,77 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
       setOriginalData(initialData);
       setIsFormDirty(false);
     }
-
-    console.log("Running user");
   }, [user]);
 
-  // Detectar mudanças no formulário
   useEffect(() => {
-    if (originalData) {
-      const hasChanges = JSON.stringify(formData) !== JSON.stringify(originalData);
-      setIsFormDirty(hasChanges);
-    }
+    if (originalData && !isUpdatingRef.current) {
+      // Comparar formData com originalData para detectar mudanças
+      // comparação deep antes de atualizar o objeto por inteiro
+      const hasChanges = Object.keys(formData).some(key => {
+        const currentValue = formData[key as keyof FormData];
+        const originalValue = originalData[key as keyof FormData];
+        return JSON.stringify(currentValue) !== JSON.stringify(originalValue);
+      });
 
-    console.log("Running formData and originalData");
-  }, [formData, originalData]);
+      if (hasChanges !== isFormDirty) {
+        setIsFormDirty(hasChanges);
+      }
+    }
+  }, [formData, originalData, isFormDirty]);
 
   const handleDiscard = useCallback(() => {
     if (originalData) {
+      isUpdatingRef.current = true;
+      
       setFormData(originalData);
+      
       setIsFormDirty(false);
+      
+      setTimeout(() => {
+        isUpdatingRef.current = false;
+      }, 0);
     }
   }, [originalData]);
 
-  // Notificar mudanças de estado para o componente pai
-  useEffect(() => {
-    if (onFormStateChange) {
-      onFormStateChange(isFormDirty, isSaving, () => handleSubmit(), handleDiscard);
-    }
-
-    console.log("Running onFormStateChange");
-  }, [isFormDirty, isSaving, handleDiscard, formData]);
-
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    console.log(`Field changed: ${name}, New value: ${value}`);
 
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
-  };
+  }, []);
 
-  // Memoização dos skills disponíveis baseado nas categorias selecionadas
   const availableSkills = useMemo(() => {
-    if (formData.freelancerTypeIds.length > 0) {
-      const allSkills: Skill[] = [];
-      formData.freelancerTypeIds.forEach((typeId) => {
-        const selectedType = freelancerTypes.find((type) => type.id === typeId);
-        if (selectedType) {
-          allSkills.push(...selectedType.skills);
-        }
-      });
+    if (formData.freelancerTypeIds.length === 0) return [];
 
-      // Remover duplicatas por ID
-      const uniqueSkills = allSkills.filter(
-        (skill, index, self) => index === self.findIndex((s) => s.id === skill.id)
-      );
-      return uniqueSkills;
-    }
-    return [];
+    const skillMap = new Map<number, Skill>();
+    formData.freelancerTypeIds.forEach((typeId) => {
+      const selectedType = freelancerTypes.find((type) => type.id === typeId);
+      if (selectedType) {
+        selectedType.skills.forEach((skill) => {
+          skillMap.set(skill.id, skill);
+        });
+      }
+    });
+
+    return Array.from(skillMap.values());
   }, [freelancerTypes, formData.freelancerTypeIds]);
 
   const handleAddFreelancerType = useCallback(
     (freelancerType: FreelancerType) => {
-      if (!formData.freelancerTypeIds.includes(freelancerType.id)) {
-        setFormData((prev) => ({
-          ...prev,
-          freelancerTypeIds: [...prev.freelancerTypeIds, freelancerType.id],
-        }));
-
-        setFreelancerTypeInputValue("");
-      }
+      setFormData((prev) => {
+        if (!prev.freelancerTypeIds.includes(freelancerType.id)) {
+          return {
+            ...prev,
+            freelancerTypeIds: [...prev.freelancerTypeIds, freelancerType.id],
+          };
+        }
+        return prev;
+      });
+      setFreelancerTypeInputValue("");
     },
-    [formData.freelancerTypeIds]
+    []
   );
 
   const handleRemoveFreelancerType = useCallback(
@@ -212,16 +219,18 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
 
   const handleAddSkill = useCallback(
     (skill: Skill) => {
-      if (!formData.skillIds.includes(skill.id)) {
-        setFormData((prev) => ({
-          ...prev,
-          skillIds: [...prev.skillIds, skill.id],
-        }));
-
-        setSkillInputValue("");
-      }
+      setFormData((prev) => {
+        if (!prev.skillIds.includes(skill.id)) {
+          return {
+            ...prev,
+            skillIds: [...prev.skillIds, skill.id],
+          };
+        }
+        return prev;
+      });
+      setSkillInputValue("");
     },
-    [formData.skillIds]
+    []
   );
 
   const handleRemoveSkill = useCallback((skillId: number) => {
@@ -246,29 +255,29 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
     }));
   }, []);
 
-  const handleSubmit = async (e?: FormEvent) => {
+  const handleSubmit = useCallback(async (e?: FormEvent) => {
     if (e) e.preventDefault();
 
     setIsSaving(true);
 
     try {
+      const currentFormData = formDataRef.current;
       const updateData = {
-        name: formData.name,
-        phone: formData.phone.replaceAll(/\D/g, ""),
-        postal_code: formData.postalCode.replaceAll(/\D/g, ""),
-        address: formData.address,
-        number: formData.number,
-        complement: formData.complement,
-        city: formData.city,
-        state: formData.state,
-        skill_ids: formData.skillIds,
-        freelancer_type_ids: formData.freelancerTypeIds,
+        name: currentFormData.name,
+        phone: currentFormData.phone.replaceAll(/\D/g, ""),
+        postal_code: currentFormData.postalCode.replaceAll(/\D/g, ""),
+        address: currentFormData.address,
+        number: currentFormData.number,
+        complement: currentFormData.complement,
+        city: currentFormData.city,
+        state: currentFormData.state,
+        skill_ids: currentFormData.skillIds,
+        freelancer_type_ids: currentFormData.freelancerTypeIds,
       };
 
       await dispatch(updateProfile(updateData)).unwrap();
 
-      // Atualizar dados originais após salvar com sucesso
-      setOriginalData(formData);
+      setOriginalData(currentFormData);
       setIsFormDirty(false);
 
       console.log("Perfil atualizado com sucesso!");
@@ -277,13 +286,15 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
     } finally {
       setIsSaving(false);
     }
-  };
-
-  const theme = useTheme();
+  }, [dispatch]);
 
   useEffect(() => {
-    console.log("Form changed:", formData);
-  }, [formData]);
+    if (onFormStateChange) {
+      onFormStateChange(isFormDirty, isSaving, handleSubmit, handleDiscard);
+    }
+  }, [isFormDirty, isSaving, handleSubmit, handleDiscard, onFormStateChange]);
+
+  const theme = useTheme();
 
   return (
     <Paper
