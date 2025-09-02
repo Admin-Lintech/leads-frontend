@@ -54,10 +54,11 @@ const authSlice = createSlice({
       .addCase(loginUser.fulfilled, (state, action) => {
         state.isLoading = false;
         state.user = action.payload.user;
-        state.token = action.payload.token;
+        state.token = action.payload.access_token;
         state.isAuthenticated = true;
         state.error = null;
         state.emailVerificationRequired = action.payload.email_verification_required || false;
+        localStorage.setItem("token", action.payload.access_token);
       })
       .addCase(loginUser.pending, (state) => {
         state.isLoading = true;
@@ -70,10 +71,11 @@ const authSlice = createSlice({
       .addCase(registerUser.fulfilled, (state, action) => {
         state.isLoading = false;
         state.user = action.payload.user;
-        state.token = action.payload.token;
+        state.token = action.payload.access_token;
         state.isAuthenticated = true;
         state.error = null;
         state.emailVerificationRequired = action.payload.email_verification_required || false;
+        localStorage.setItem("token", action.payload.access_token);
       })
       .addCase(fetchUser.fulfilled, (state, action) => {
         state.isLoading = false;
