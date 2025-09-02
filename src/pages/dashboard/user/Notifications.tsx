@@ -139,8 +139,6 @@ const Notifications: React.FC = () => {
     }
   };
 
-  const unreadNotifications = notifications.filter((n) => !n.read_at);
-
   return (
     <DashboardLayout>
       <Box sx={{ maxWidth: "1000px", margin: "0 auto", p: 2 }}>
@@ -219,7 +217,7 @@ const Notifications: React.FC = () => {
                 key={filter.value}
                 icon={
                   <Badge
-                    badgeContent={filter.value === "unread" ? unreadNotifications.length : null}
+                    badgeContent={filter.value === "unread" ? unreadCount : null}
                     color="primary"
                     showZero={false}
                     max={99}
