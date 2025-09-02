@@ -56,9 +56,13 @@ export default function PublishedProjects() {
 
     // Verificar se há keywords vindas da busca do header ou do query parameter
     const searchKeywords = location.state?.searchKeywords || searchParams.get('searchKeywords');
-    if (searchKeywords) {
-      // Aplicar os filtros com as keywords da busca
-      updateFilters({ keywords: searchKeywords });
+    const categories = location.state?.categories;
+    if (searchKeywords || categories) {
+      // Aplicar os filtros com as keywords e categorias da busca
+      updateFilters({ 
+        keywords: searchKeywords || '',
+        categories: categories || []
+      });
       // Limpar o state da navegação para evitar aplicar novamente
       window.history.replaceState({}, document.title);
     } else {
