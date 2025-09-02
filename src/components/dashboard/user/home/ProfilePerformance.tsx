@@ -135,7 +135,7 @@ export default function ProfilePerformance() {
                 <NumberChip value={performance.projects.remote} />
                 <Typography variant="h6">Remoto</Typography>
               </Stack>
-              <Link to={DashboardRoutes.PUBLISHED_PROJECTS} style={{ textDecoration: "none" }}>
+              <Link to={DashboardRoutes.MY_PROJECTS} style={{ textDecoration: "none" }}>
                 <Typography variant="body2" color="white">
                   Ver todas as visualizações
                 </Typography>
