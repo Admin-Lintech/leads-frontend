@@ -42,7 +42,8 @@ import {
 import ProjectPreview from "@/components/projects/ProjectPreview/ProjectPreview";
 import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
-import { useAppSelector } from "@/stores";
+import { useAppSelector, useAppDispatch } from "@/stores";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
@@ -59,6 +60,7 @@ const countryOptions = [
 
 export default function CreateProject() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
   // Estado local para gerenciar o fluxo do formulário
   const [currentStep, setCurrentStep] = useState<"form" | "preview">("form");
@@ -76,6 +78,7 @@ export default function CreateProject() {
     handleSubmit,
     setValue,
     watch,
+    trigger,
     formState: { errors },
   } = useForm<CreateProjectFormData>({
     resolver: zodResolver(createProjectSchema),
@@ -244,9 +247,31 @@ export default function CreateProject() {
     [files, setValue]
   );
 
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validar o formulário
+    const isValid = await trigger();
+    
+    if (!isValid) {
+      dispatch(showToast({
+        message: "Por favor, corrija os erros no formulário antes de continuar.",
+        severity: ToastSeverity.Error
+      }));
+      return;
+    }
+    
+    // Se válido, chamar handleSubmit
+    handleSubmit(onSubmit)(e);
+  };
+
   const onSubmit = async (_data: CreateProjectFormData) => {
     // Verificar se o usuário tem o estado preenchido
     if (!user?.state || user.state.trim() === "") {
+      dispatch(showToast({
+        message: "Você precisa preencher seu estado no perfil antes de criar um projeto.",
+        severity: ToastSeverity.Error
+      }));
       return; // Não prossegue se o estado não estiver preenchido
     }
 
@@ -257,6 +282,10 @@ export default function CreateProject() {
       setCurrentStep("preview");
     } catch (error) {
       console.error("Erro ao processar projeto:", error);
+      dispatch(showToast({
+        message: "Ocorreu um erro ao processar o projeto. Tente novamente.",
+        severity: ToastSeverity.Error
+      }));
     } finally {
       setIsSubmitting(false);
     }
@@ -322,7 +351,7 @@ export default function CreateProject() {
               </Typography>
             </Box>
 
-            <form onSubmit={handleSubmit(onSubmit)}>
+            <form onSubmit={handleFormSubmit}>
               <Box sx={{ mb: 3 }}>
                 <SectionTitle>Qual serviço você precisa?</SectionTitle>
 
