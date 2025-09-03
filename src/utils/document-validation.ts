@@ -98,3 +98,32 @@ export function validateDocument(document: string, type: 'fisica' | 'juridica'):
     return isValidCNPJ(document);
   }
 }
+
+// um tanto desnecessario se usar react-mask
+/**
+ * Formata um CPF com pontos e traço
+ */
+export function formatCPF(value: string): string {
+  const cleanValue = removeNonNumeric(value);
+  const match = cleanValue.match(/^(\d{0,3})(\d{0,3})(\d{0,3})(\d{0,2})$/);
+  if (!match) return value;
+  
+  return [match[1], match[2], match[3], match[4]]
+    .filter(Boolean)
+    .join('.')
+    .replace(/\.(?=\d{2}$)/, '-');
+}
+
+/**
+ * Formata um CNPJ com pontos, barra e traço
+ */
+export function formatCNPJ(value: string): string {
+  const cleanValue = removeNonNumeric(value);
+  const match = cleanValue.match(/^(\d{0,2})(\d{0,3})(\d{0,3})(\d{0,4})(\d{0,2})$/);
+  if (!match) return value;
+  
+  return [match[1], match[2], match[3], match[4], match[5]]
+    .filter(Boolean)
+    .join('.')
+    .replace(/\.(\d{4})\./, '/$1-');
+}
