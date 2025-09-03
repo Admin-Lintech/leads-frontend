@@ -16,6 +16,7 @@ import {
   Chip,
   TextField,
   Button,
+  CircularProgress,
 } from "@mui/material";
 import { Edit, Phone, Close } from "@mui/icons-material";
 import { IMaskInput } from "react-imask";
@@ -23,6 +24,7 @@ import { useAppSelector, useAppDispatch } from "@/stores";
 import { updateProfile } from "@/stores/auth/authActions";
 import { ProfileInput } from "./styles";
 import { StyledAutocomplete } from "@/components/projects/styles";
+import { fetchAddressByCep } from "@/services/viaCepService";
 import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
 import { BRAZILIAN_STATES } from "@/data/brazilianStates";
@@ -93,6 +95,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
   const [originalSkillIds, setOriginalSkillIds] = useState<number[]>([]);
   const [isFormDirty, setIsFormDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [loadingCep, setLoadingCep] = useState(false);
 
   const [freelancerTypeInputValue, setFreelancerTypeInputValue] = useState("");
   const [skillInputValue, setSkillInputValue] = useState("");
@@ -240,6 +243,27 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
     originalAddress, originalNumber, originalComplement, originalCity, originalState,
     originalFreelancerTypeIds, originalSkillIds
   ]);
+
+  // Auto-preencher endereço via ViaCEP
+  useEffect(() => {
+    const fetchAddress = async () => {
+      if (postalCode.length === 9 && postalCode !== originalPostalCode) {
+        setLoadingCep(true);
+        try {
+          const data = await fetchAddressByCep(postalCode);
+          setAddress(data.logradouro);
+          setCity(data.localidade);
+          setState(data.uf);
+        } catch (error) {
+          console.error('Erro ao buscar endereço:', error);
+        } finally {
+          setLoadingCep(false);
+        }
+      }
+    };
+
+    fetchAddress();
+  }, [postalCode, originalPostalCode]);
 
   const availableSkills = useMemo(() => {
     if (freelancerTypeIds.length === 0) return [];
@@ -565,11 +589,17 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value)}
                   variant="outlined"
+                  disabled={loadingCep}
                   InputProps={{
                     inputComponent: MaskedInput as any,
                     inputProps: {
                       mask: "00000-000",
                     },
+                    endAdornment: loadingCep ? (
+                      <InputAdornment position="end">
+                        <CircularProgress size={20} />
+                      </InputAdornment>
+                    ) : null,
                   }}
                   placeholder="Ex. 12345-000"
                   required
