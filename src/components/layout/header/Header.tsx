@@ -444,19 +444,6 @@ const Header = () => {
               }}
             />
             <Tab
-              value={HEADER_TABS.PROFILE}
-              icon={<PersonRemove />}
-              iconPosition="start"
-              label="Meu perfil"
-              sx={{
-                "& .MuiTab-iconWrapper": {
-                  marginRight: 1,
-                  fontSize: "20px",
-                },
-              }}
-              onClick={() => navigate(DashboardRoutes.PROFILE)}
-            />
-            <Tab
               value={HEADER_TABS.PROJECTS}
               icon={<VideoCall />}
               iconPosition="start"
