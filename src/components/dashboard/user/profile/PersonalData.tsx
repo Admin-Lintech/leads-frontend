@@ -381,7 +381,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
         phone: phone.replaceAll(/\D/g, ""),
         postal_code: postalCode.replaceAll(/\D/g, ""),
         address,
-        number,
+        number: number ? number : undefined,
         complement,
         city,
         state,
@@ -413,7 +413,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
     } finally {
       setIsSaving(false);
     }
-  }, [dispatch]);
+  }, [dispatch, name, phone, postalCode, address, number, complement, city, state, skillIds, freelancerTypeIds, document]);
 
   useEffect(() => {
     if (onFormStateChange) {
