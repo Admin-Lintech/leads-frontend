@@ -7,7 +7,7 @@ import {
   CircularProgress,
   IconButton,
 } from "@mui/material";
-import { Group, ArrowBack } from "@mui/icons-material";
+import { Group, ArrowBack, ReportProblem } from "@mui/icons-material";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
@@ -39,6 +39,9 @@ import {
 import { getFreelancerTypes, getJobById, connectToJob } from "@/stores/project/projectAction";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { formatBudget } from "@/utils/budget";
+import ReportModal from "@/components/common/ReportModal";
+import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 // Mapear valores para exibição
 const deadlineMap = {
@@ -70,6 +73,8 @@ export default function ProjectDetailsView() {
   const freelancerType = useAppSelector((state) => state.project.freelancerTypes);
   const dispatch = useAppDispatch();
   const currentUser = useAppSelector((state) => state.auth.user);
+  const { isSubmitting, error: complaintError } = useAppSelector((state) => state.complaint);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
 
   // Carregar dados do projeto
   useEffect(() => {
@@ -124,6 +129,48 @@ export default function ProjectDetailsView() {
       console.error("Erro ao conectar ao projeto:", error);
     } finally {
       setConnecting(false);
+    }
+  };
+
+  const handleOpenReportModal = () => {
+    setReportModalOpen(true);
+    // Limpar erros anteriores quando abrir o modal
+    dispatch(clearError());
+  };
+
+  const handleCloseReportModal = () => {
+    setReportModalOpen(false);
+    // Limpar erros quando fechar o modal
+    dispatch(clearError());
+  };
+
+  const handleReportSubmit = async (reportData: any) => {
+    console.log("Report submitted:", reportData);
+
+    try {
+      if (!job || !job.id) {
+        throw new Error("Nenhum projeto selecionado para denúncia");
+      }
+
+      // Mapear os dados do modal para o formato da API
+      const complaintData = mapReportModalDataToComplaintData(reportData);
+
+      console.log("Dados mapeados para API:", complaintData);
+
+      await dispatch(
+        createComplaint({
+          jobPostId: job.id,
+          complaintData,
+        })
+      ).unwrap();
+
+      setReportModalOpen(false);
+      dispatch(showToast({
+        message: "Denúncia enviada com sucesso!",
+        severity: ToastSeverity.Success,
+      }));
+    } catch (error: any) {
+      console.error("Erro ao enviar denúncia:", error);
     }
   };
   const renderContent = () => {
@@ -272,6 +319,21 @@ export default function ProjectDetailsView() {
                 </ConnectButton>
               )}
               <Divider sx={{ width: "100%", borderColor: "#B0C7E6" }} />
+              {!isOwner && (
+                <IconButton
+                  size="small"
+                  onClick={handleOpenReportModal}
+                  title="Denunciar projeto"
+                  sx={{
+                    color: "#B3261E",
+                    "&:hover": {
+                      backgroundColor: "rgba(179, 38, 30, 0.1)",
+                    },
+                  }}
+                >
+                  <ReportProblem fontSize="small" /> Denunciar
+                </IconButton>
+              )}
             </Box>
           </InfoSidebar>
         </MiddleSection>
@@ -319,6 +381,15 @@ export default function ProjectDetailsView() {
         </Box>
         {renderContent()}
       </Box>
+
+      {/* Modal de Denúncia */}
+      <ReportModal
+        open={reportModalOpen}
+        onClose={handleCloseReportModal}
+        onSubmit={handleReportSubmit}
+        isSubmitting={isSubmitting}
+        error={complaintError}
+      />
     </DashboardLayout>
   );
 }

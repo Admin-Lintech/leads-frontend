@@ -1,6 +1,6 @@
 import { Box, Typography, Stack, CircularProgress, Alert, Button } from "@mui/material";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useRef } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
@@ -8,25 +8,18 @@ import ProjectCard from "@/components/projects/ProjectCard";
 import SortDropdown from "@/components/projects/SortDropdown";
 import ProjectFilters from "@/components/projects/ProjectFilters";
 import CustomPagination from "@/components/common/CustomPagination";
-import ReportModal from "@/components/common/ReportModal";
 import LocationBanner from "@/components/location/LocationBanner";
 import { usePagination } from "@/hooks/usePagination";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
-import { useAppSelector, useAppDispatch } from "@/stores";
+import { useAppSelector } from "@/stores";
 import { getPublishedProjects } from "@/stores/project/projectAction";
-import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
-import { showToast, ToastSeverity } from "@/stores/toast";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const dispatch = useAppDispatch();
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
-  const { isSubmitting, error: complaintError } = useAppSelector((state) => state.complaint);
   const user = useAppSelector((state) => state.auth.user);
-  const [reportModalOpen, setReportModalOpen] = useState(false);
-  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
   const hasInitialized = useRef(false);
 
   const shouldShowLocationBanner = !user?.latitude || !user?.longitude;
@@ -92,51 +85,6 @@ export default function PublishedProjects() {
 
   const handleCreateProject = () => {
     navigate(DashboardRoutes.CREATE_PROJECT);
-  };
-
-  const handleOpenReportModal = (projectId: number) => {
-    setSelectedProjectId(projectId);
-    setReportModalOpen(true);
-    // Limpar erros anteriores quando abrir o modal
-    dispatch(clearError());
-  };
-
-  const handleCloseReportModal = () => {
-    setReportModalOpen(false);
-    setSelectedProjectId(null);
-    // Limpar erros quando fechar o modal
-    dispatch(clearError());
-  };
-
-  const handleReportSubmit = async (reportData: any) => {
-    console.log("Report submitted:", reportData);
-
-    try {
-      if (!selectedProjectId) {
-        throw new Error("Nenhum projeto selecionado para denúncia");
-      }
-
-      // Mapear os dados do modal para o formato da API
-      const complaintData = mapReportModalDataToComplaintData(reportData);
-
-      console.log("Dados mapeados para API:", complaintData);
-
-      await dispatch(
-        createComplaint({
-          jobPostId: selectedProjectId,
-          complaintData,
-        })
-      ).unwrap();
-
-      setReportModalOpen(false);
-      setSelectedProjectId(null);
-      dispatch(showToast({
-        message: "Denúncia enviada com sucesso!",
-        severity: ToastSeverity.Success,
-      }));
-    } catch (error: any) {
-      console.error("Erro ao enviar denúncia:", error);
-    }
   };
 
   const scrollToTop = () => {
@@ -211,7 +159,6 @@ export default function PublishedProjects() {
             key={project.id}
             project={project}
             onViewDetails={() => handleViewDetails(project.id)}
-            onReport={() => handleOpenReportModal(project.id)}
           />
         ))}
       </Stack>
@@ -324,15 +271,6 @@ export default function PublishedProjects() {
             )}
           </Box>
         </Stack>
-
-        {/* Modal de Denúncia */}
-        <ReportModal
-          open={reportModalOpen}
-          onClose={handleCloseReportModal}
-          onSubmit={handleReportSubmit}
-          isSubmitting={isSubmitting}
-          error={complaintError}
-        />
       </Box>
     </DashboardLayout>
   );
