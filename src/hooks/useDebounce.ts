@@ -4,7 +4,7 @@
  * @param delay - Tempo em millisegundos para aguardar antes de executar a função
  * @returns Função com debounce aplicado
  */
-import { useCallback, useRef } from 'react'
+import { useCallback, useRef, useState, useEffect } from 'react'
 
 export const useDebounce = <T extends (...args: any[]) => void>(
   callback: T,
@@ -26,6 +26,28 @@ export const useDebounce = <T extends (...args: any[]) => void>(
   )
 
   return debouncedCallback
+}
+
+/**
+ * Hook para debouncing de valores (ideal para inputs)
+ * @param value - Valor a ser debounced
+ * @param delay - Tempo em millisegundos para aguardar
+ * @returns Valor debounced
+ */
+export function useDebounceValue<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+
+  return debouncedValue;
 }
 
 //? Exemplo de uso:
