@@ -367,20 +367,6 @@ const Header = () => {
           },
         }}
       >
-        <MenuItem onClick={handleGoToProfile}>
-          <ListItemIcon>
-            <Person fontSize="small" sx={{ color: "#004AAD" }} />
-          </ListItemIcon>
-          <ListItemText
-            primary="Meu Perfil"
-            sx={{
-              "& .MuiTypography-root": {
-                color: "#004AAD",
-                fontWeight: 400,
-              },
-            }}
-          />
-        </MenuItem>
         <Divider />
         <MenuItem onClick={handleLogout}>
           <ListItemIcon>
@@ -442,19 +428,6 @@ const Header = () => {
               sx={{
                 display: "none",
               }}
-            />
-            <Tab
-              value={HEADER_TABS.PROFILE}
-              icon={<PersonRemove />}
-              iconPosition="start"
-              label="Meu perfil"
-              sx={{
-                "& .MuiTab-iconWrapper": {
-                  marginRight: 1,
-                  fontSize: "20px",
-                },
-              }}
-              onClick={() => navigate(DashboardRoutes.PROFILE)}
             />
             <Tab
               value={HEADER_TABS.PROJECTS}
