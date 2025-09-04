@@ -369,9 +369,12 @@ const Header = () => {
       >
         <MenuItem onClick={handleGoToProfile}>
           <ListItemIcon>
-            <Person fontSize="small" />
+            <Person fontSize="small" sx={{ color: (theme) => theme.palette.primary.main }} />
           </ListItemIcon>
-          <ListItemText primary="Meu Perfil" />
+          <ListItemText
+            primary="Meu Perfil"
+            sx={{ color: (theme) => theme.palette.primary.main }}
+          />
         </MenuItem>
         <Divider />
         <MenuItem onClick={handleLogout}>
