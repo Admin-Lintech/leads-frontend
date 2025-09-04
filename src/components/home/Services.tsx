@@ -1,6 +1,8 @@
 import React from "react";
 import { useAppSelector } from "@/stores";
 import styles from "./Services.module.css";
+import { Link } from "react-router-dom";
+import { DashboardRoutes } from "@/router/dashboardRoutes";
 
 const Services = () => {
   const { freelancerTypes } = useAppSelector((state) => state.project);
@@ -20,7 +22,10 @@ const Services = () => {
         ))}
       </div>
 
-      <button className='button-base'>Ver todas as Serviços</button>
+      <Link to={DashboardRoutes.PUBLISHED_PROJECTS} style={{
+        marginTop: "1rem",
+        display: "block",
+      }}>Ver todos os Serviços</Link>
     </div>
   );
 };

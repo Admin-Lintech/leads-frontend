@@ -5,7 +5,7 @@ import { useAppSelector, useAppDispatch } from "@/stores";
 import LoadingPlaceholder from "../../../common/LoadingPlaceholder";
 import { fetchOpportunities } from "@/stores/dashboard/dashboardSlice";
 import NumberChip from "./NumberChip";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 
 export default function NewOpportunities() {
@@ -14,6 +14,7 @@ export default function NewOpportunities() {
   const user = useAppSelector((state) => state.auth.user);
   const { jobs, totalCount } = useAppSelector((state) => state.dashboard.opportunities);
   const { loading, error } = useAppSelector((state) => state.dashboard);
+  const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
 
   useEffect(() => {
     dispatch(fetchOpportunities());
@@ -102,48 +103,60 @@ export default function NewOpportunities() {
 
       {/* Opportunities Grid */}
       <Grid container spacing={2}>
-        {jobs.slice(0, 6).map((job) => (
-          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job.name}>
-            <Card
-              sx={{
-                height: "100%",
-                // bgcolor: (theme) => theme.palette.blue[200],
-                color: (theme) => theme.palette.primary.main,
-                borderRadius: 3,
-                border: (theme) => `1px solid ${theme.palette.primary.main}`,
-              }}
-              elevation={0}
-            >
-              <CardContent sx={{ p: 2.5 }}>
-                <Stack
-                  justifyContent="space-between"
-                  direction={"row"}
-                  alignItems={"center"}
-                  mb={"1rem"}
-                >
-                  <Grid display={"flex"} alignItems={"center"} gap={"0.5rem"}>
-                    <People />
-                    <Typography variant="h6">{job.name}</Typography>
-                  </Grid>
-                  <NumberChip value={job.localJobs + job.remoteJobs} />
-                </Stack>
-                <Stack direction={"row"} alignItems={"center"} gap={"0.5rem"} mb={"0.5rem"}>
-                  <NumberChip value={job.localJobs} />
-                  <Typography variant="h6">{user?.state ? user.state : "Presencial"}</Typography>
-                </Stack>
-                <Stack direction={"row"} alignItems={"center"} mb={"1rem"} gap={"0.5rem"}>
-                  <NumberChip value={job.remoteJobs} />
-                  <Typography variant="h6">Remoto</Typography>
-                </Stack>
-                <Link to={`${DashboardRoutes.PUBLISHED_PROJECTS}?searchKeywords=${encodeURIComponent(job.name)}`} style={{ textDecoration: "none" }}>
-                  <Typography variant="body2" color="primary.main">
+        {jobs.slice(0, 6).map((job) => {
+          const category = freelancerTypes.find(type => type.name === job.name);
+          const categoryId = category?.id;
+          return (
+            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job.name}>
+              <Card
+                sx={{
+                  height: "100%",
+                  // bgcolor: (theme) => theme.palette.blue[200],
+                  color: (theme) => theme.palette.primary.main,
+                  borderRadius: 3,
+                  border: (theme) => `1px solid ${theme.palette.primary.main}`,
+                }}
+                elevation={0}
+              >
+                <CardContent sx={{ p: 2.5 }}>
+                  <Stack
+                    justifyContent="space-between"
+                    direction={"row"}
+                    alignItems={"center"}
+                    mb={"1rem"}
+                  >
+                    <Grid display={"flex"} alignItems={"center"} gap={"0.5rem"}>
+                      <People />
+                      <Typography variant="h6">{job.name}</Typography>
+                    </Grid>
+                    <NumberChip value={job.localJobs + job.remoteJobs} />
+                  </Stack>
+                  <Stack direction={"row"} alignItems={"center"} gap={"0.5rem"} mb={"0.5rem"}>
+                    <NumberChip value={job.localJobs} />
+                    <Typography variant="h6">{user?.state ? user.state : "Presencial"}</Typography>
+                  </Stack>
+                  <Stack direction={"row"} alignItems={"center"} mb={"1rem"} gap={"0.5rem"}>
+                    <NumberChip value={job.remoteJobs} />
+                    <Typography variant="h6">Remoto</Typography>
+                  </Stack>
+                  <Typography 
+                    variant="body2" 
+                    color="primary.main" 
+                    sx={{ cursor: "pointer" }}
+                    onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS, {
+                      state: { 
+                        searchKeywords: job.name,
+                        categories: categoryId ? [categoryId] : []
+                      }
+                    })}
+                  >
                     Ver todos
                   </Typography>
-                </Link>
-              </CardContent>
-            </Card>
-          </Grid>
-        ))}
+                </CardContent>
+              </Card>
+            </Grid>
+          );
+        })}
       </Grid>
     </Box>
   );

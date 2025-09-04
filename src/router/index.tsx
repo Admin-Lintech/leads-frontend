@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from "react-router-dom";
 import Home from "../pages/Home";
+import NotFound from "../pages/NotFound";
 import authRoutes, { AuthRoutes } from "./authRoutes";
 import dashboardRoutes from "./dashboardRoutes";
 import { useEffect } from "react";
@@ -25,6 +26,7 @@ const router = createBrowserRouter([
         element: <PrivateRoute />,
         children: [...dashboardRoutes],
       },
+      { path: "*", element: <NotFound /> },
     ],
   },
 ]);

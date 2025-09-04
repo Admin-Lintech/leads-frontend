@@ -1,5 +1,5 @@
-import { useEffect, useState, useMemo, useCallback } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import React, { useEffect, useState, useMemo, useCallback, useRef } from "react";
+import type { FormEvent } from "react";
 import {
   Box,
   Typography,
@@ -16,6 +16,7 @@ import {
   Chip,
   TextField,
   Button,
+  CircularProgress,
 } from "@mui/material";
 import { Edit, Phone, Close } from "@mui/icons-material";
 import { IMaskInput } from "react-imask";
@@ -23,8 +24,10 @@ import { useAppSelector, useAppDispatch } from "@/stores";
 import { updateProfile } from "@/stores/auth/authActions";
 import { ProfileInput } from "./styles";
 import { StyledAutocomplete } from "@/components/projects/styles";
+import { fetchAddressByCep } from "@/services/viaCepService";
 import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
+import { BRAZILIAN_STATES } from "@/data/brazilianStates";
 
 interface PersonalDataProps {
   onFormStateChange?: (
@@ -35,22 +38,7 @@ interface PersonalDataProps {
   ) => void;
 }
 
-interface FormData {
-  document: string;
-  name: string;
-  email: string;
-  phone: string;
-  postalCode: string;
-  address: string;
-  number: string;
-  complement: string;
-  city: string;
-  state: string;
-  freelancerTypeIds: number[];
-  skillIds: number[];
-}
-
-// Componente de input com máscara
+// Componente de input com máscara - otimizado
 interface MaskedInputProps {
   onChange: (event: { target: { name: string; value: string } }) => void;
   name: string;
@@ -58,43 +46,95 @@ interface MaskedInputProps {
   value: string;
 }
 
-const MaskedInput = ({ onChange, name, mask, value, ...other }: MaskedInputProps) => {
+const MaskedInput = React.memo(({ onChange, name, mask, value, ...other }: MaskedInputProps) => {
+  const memoizedOnAccept = useCallback((value: string) => {
+    onChange({ target: { name, value } });
+  }, [onChange, name]);
+
   return (
     <IMaskInput
       {...other}
       mask={mask}
       value={value}
-      onAccept={(value: string) => onChange({ target: { name, value } })}
+      onAccept={memoizedOnAccept}
     />
   );
-};
+});
 
-export default function PersonalData({ onFormStateChange }: PersonalDataProps = {}) {
+export default React.memo(function PersonalData({ onFormStateChange }: PersonalDataProps = {}) {
   const user = useAppSelector((state) => state.auth!.user);
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const dispatch = useAppDispatch();
 
-  const [formData, setFormData] = useState<FormData>({
-    document: "",
-    name: "",
-    email: "",
-    phone: "",
-    postalCode: "",
-    address: "",
-    number: "",
-    complement: "",
-    city: "",
-    state: "",
-    freelancerTypeIds: [],
-    skillIds: [],
-  });
+  // Estados individuais para melhor performance
+  const [document, setDocument] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [address, setAddress] = useState("");
+  const [number, setNumber] = useState("");
+  const [complement, setComplement] = useState("");
+  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
+  const [freelancerTypeIds, setFreelancerTypeIds] = useState<number[]>([]);
+  const [skillIds, setSkillIds] = useState<number[]>([]);
 
-  const [originalData, setOriginalData] = useState<FormData | null>(null);
+  // Dados originais para comparação
+  const [originalDocument, setOriginalDocument] = useState("");
+  const [originalName, setOriginalName] = useState("");
+  const [originalEmail, setOriginalEmail] = useState("");
+  const [originalPhone, setOriginalPhone] = useState("");
+  const [originalPostalCode, setOriginalPostalCode] = useState("");
+  const [originalAddress, setOriginalAddress] = useState("");
+  const [originalNumber, setOriginalNumber] = useState("");
+  const [originalComplement, setOriginalComplement] = useState("");
+  const [originalCity, setOriginalCity] = useState("");
+  const [originalState, setOriginalState] = useState("");
+  const [originalFreelancerTypeIds, setOriginalFreelancerTypeIds] = useState<number[]>([]);
+  const [originalSkillIds, setOriginalSkillIds] = useState<number[]>([]);
   const [isFormDirty, setIsFormDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [loadingCep, setLoadingCep] = useState(false);
 
   const [freelancerTypeInputValue, setFreelancerTypeInputValue] = useState("");
   const [skillInputValue, setSkillInputValue] = useState("");
+
+  const isUpdatingRef = useRef(false);
+
+  // Ref para armazenar o valor atual dos dados do formulário
+  const formDataRef = useRef({
+    document,
+    name,
+    email,
+    phone,
+    postalCode,
+    address,
+    number,
+    complement,
+    city,
+    state,
+    freelancerTypeIds,
+    skillIds,
+  });
+
+  // Atualizar o ref sempre que qualquer campo mudar
+  useEffect(() => {
+    formDataRef.current = {
+      document,
+      name,
+      email,
+      phone,
+      postalCode,
+      address,
+      number,
+      complement,
+      city,
+      state,
+      freelancerTypeIds,
+      skillIds,
+    };
+  }, [document, name, email, phone, postalCode, address, number, complement, city, state, freelancerTypeIds, skillIds]);
 
   useEffect(() => {
     if (user) {
@@ -113,162 +153,282 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
         skillIds: user.skills?.map((skill) => skill.id) || [],
       };
 
-      setFormData(initialData);
-      setOriginalData(initialData);
+      // Atualizar estados individuais
+      setDocument(initialData.document);
+      setName(initialData.name);
+      setEmail(initialData.email);
+      setPhone(initialData.phone);
+      setPostalCode(initialData.postalCode);
+      setAddress(initialData.address);
+      setNumber(initialData.number);
+      setComplement(initialData.complement);
+      setCity(initialData.city);
+      setState(initialData.state);
+      setFreelancerTypeIds(initialData.freelancerTypeIds);
+      setSkillIds(initialData.skillIds);
+
+      // Atualizar dados originais
+      setOriginalDocument(initialData.document);
+      setOriginalName(initialData.name);
+      setOriginalEmail(initialData.email);
+      setOriginalPhone(initialData.phone);
+      setOriginalPostalCode(initialData.postalCode);
+      setOriginalAddress(initialData.address);
+      setOriginalNumber(initialData.number);
+      setOriginalComplement(initialData.complement);
+      setOriginalCity(initialData.city);
+      setOriginalState(initialData.state);
+      setOriginalFreelancerTypeIds(initialData.freelancerTypeIds);
+      setOriginalSkillIds(initialData.skillIds);
+
       setIsFormDirty(false);
     }
-
-    console.log("Running user");
   }, [user]);
 
-  // Detectar mudanças no formulário
+  // Detectar mudanças no formulário - otimizado com estados individuais
   useEffect(() => {
-    if (originalData) {
-      const hasChanges = JSON.stringify(formData) !== JSON.stringify(originalData);
-      setIsFormDirty(hasChanges);
-    }
+    if (!isUpdatingRef.current) {
+      const hasChanges =
+        document !== originalDocument ||
+        name !== originalName ||
+        email !== originalEmail ||
+        phone !== originalPhone ||
+        postalCode !== originalPostalCode ||
+        address !== originalAddress ||
+        number !== originalNumber ||
+        complement !== originalComplement ||
+        city !== originalCity ||
+        state !== originalState ||
+        JSON.stringify(freelancerTypeIds) !== JSON.stringify(originalFreelancerTypeIds) ||
+        JSON.stringify(skillIds) !== JSON.stringify(originalSkillIds);
 
-    console.log("Running formData and originalData");
-  }, [formData, originalData]);
+      if (hasChanges !== isFormDirty) {
+        setIsFormDirty(hasChanges);
+      }
+    }
+  }, [
+    document, name, email, phone, postalCode, address, number, complement, city, state,
+    freelancerTypeIds, skillIds,
+    originalDocument, originalName, originalEmail, originalPhone, originalPostalCode,
+    originalAddress, originalNumber, originalComplement, originalCity, originalState,
+    originalFreelancerTypeIds, originalSkillIds,
+    isFormDirty
+  ]);
 
   const handleDiscard = useCallback(() => {
-    if (originalData) {
-      setFormData(originalData);
-      setIsFormDirty(false);
-    }
-  }, [originalData]);
+    isUpdatingRef.current = true;
 
-  // Notificar mudanças de estado para o componente pai
+    // Restaurar valores originais
+    setDocument(originalDocument);
+    setName(originalName);
+    setEmail(originalEmail);
+    setPhone(originalPhone);
+    setPostalCode(originalPostalCode);
+    setAddress(originalAddress);
+    setNumber(originalNumber);
+    setComplement(originalComplement);
+    setCity(originalCity);
+    setState(originalState);
+    setFreelancerTypeIds(originalFreelancerTypeIds);
+    setSkillIds(originalSkillIds);
+
+    setIsFormDirty(false);
+
+    // Reset do ref após um pequeno delay
+    setTimeout(() => {
+      isUpdatingRef.current = false;
+    }, 0);
+  }, [
+    originalDocument, originalName, originalEmail, originalPhone, originalPostalCode,
+    originalAddress, originalNumber, originalComplement, originalCity, originalState,
+    originalFreelancerTypeIds, originalSkillIds
+  ]);
+
+  // Auto-preencher endereço via ViaCEP
   useEffect(() => {
-    if (onFormStateChange) {
-      onFormStateChange(isFormDirty, isSaving, () => handleSubmit(), handleDiscard);
-    }
-
-    console.log("Running onFormStateChange");
-  }, [isFormDirty, isSaving, handleDiscard, formData]);
-
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    console.log(`Field changed: ${name}, New value: ${value}`);
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  // Memoização dos skills disponíveis baseado nas categorias selecionadas
-  const availableSkills = useMemo(() => {
-    if (formData.freelancerTypeIds.length > 0) {
-      const allSkills: Skill[] = [];
-      formData.freelancerTypeIds.forEach((typeId) => {
-        const selectedType = freelancerTypes.find((type) => type.id === typeId);
-        if (selectedType) {
-          allSkills.push(...selectedType.skills);
+    const fetchAddress = async () => {
+      if (postalCode.length === 9 && postalCode !== originalPostalCode) {
+        setLoadingCep(true);
+        try {
+          const data = await fetchAddressByCep(postalCode);
+          setAddress(data.logradouro);
+          setCity(data.localidade);
+          setState(data.uf);
+        } catch (error) {
+          console.error('Erro ao buscar endereço:', error);
+        } finally {
+          setLoadingCep(false);
         }
-      });
+      }
+    };
 
-      // Remover duplicatas por ID
-      const uniqueSkills = allSkills.filter(
-        (skill, index, self) => index === self.findIndex((s) => s.id === skill.id)
-      );
-      return uniqueSkills;
-    }
-    return [];
-  }, [freelancerTypes, formData.freelancerTypeIds]);
+    fetchAddress();
+  }, [postalCode, originalPostalCode]);
+
+  const availableSkills = useMemo(() => {
+    if (freelancerTypeIds.length === 0) return [];
+
+    const skillMap = new Map<number, Skill>();
+    freelancerTypeIds.forEach((typeId: number) => {
+      const selectedType = freelancerTypes.find((type) => type.id === typeId);
+      if (selectedType) {
+        selectedType.skills.forEach((skill) => {
+          skillMap.set(skill.id, skill);
+        });
+      }
+    });
+
+    return Array.from(skillMap.values());
+  }, [freelancerTypes, freelancerTypeIds]);
 
   const handleAddFreelancerType = useCallback(
     (freelancerType: FreelancerType) => {
-      if (!formData.freelancerTypeIds.includes(freelancerType.id)) {
-        setFormData((prev) => ({
-          ...prev,
-          freelancerTypeIds: [...prev.freelancerTypeIds, freelancerType.id],
-        }));
-
-        setFreelancerTypeInputValue("");
-      }
+      setFreelancerTypeIds((prev) => {
+        if (!prev.includes(freelancerType.id)) {
+          return [...prev, freelancerType.id];
+        }
+        return prev;
+      });
+      setFreelancerTypeInputValue("");
     },
-    [formData.freelancerTypeIds]
+    []
   );
 
   const handleRemoveFreelancerType = useCallback(
     (freelancerTypeId: number) => {
-      setFormData((prev) => ({
-        ...prev,
-        freelancerTypeIds: prev.freelancerTypeIds.filter((id) => id !== freelancerTypeId),
+      setFreelancerTypeIds((prev) => prev.filter((id) => id !== freelancerTypeId));
 
-        // Remover skills que não são mais válidas
-        skillIds: prev.skillIds.filter((skillId) => {
-          const remainingTypeIds = prev.freelancerTypeIds.filter((id) => id !== freelancerTypeId);
+      // Remover skills que não são mais válidas
+      setSkillIds((prev) => {
+        const remainingTypeIds = freelancerTypeIds.filter((id) => id !== freelancerTypeId);
+        return prev.filter((skillId) => {
           return remainingTypeIds.some((typeId) => {
             const type = freelancerTypes.find((t) => t.id === typeId);
             return type?.skills.some((skill) => skill.id === skillId);
           });
-        }),
-      }));
+        });
+      });
     },
-    [formData.freelancerTypeIds, freelancerTypes]
+    [freelancerTypeIds, freelancerTypes]
   );
 
   const handleAddSkill = useCallback(
     (skill: Skill) => {
-      if (!formData.skillIds.includes(skill.id)) {
-        setFormData((prev) => ({
-          ...prev,
-          skillIds: [...prev.skillIds, skill.id],
-        }));
-
-        setSkillInputValue("");
-      }
+      setSkillIds((prev) => {
+        if (!prev.includes(skill.id)) {
+          return [...prev, skill.id];
+        }
+        return prev;
+      });
+      setSkillInputValue("");
     },
-    [formData.skillIds]
+    []
   );
 
   const handleRemoveSkill = useCallback((skillId: number) => {
-    setFormData((prev) => ({
-      ...prev,
-      skillIds: prev.skillIds.filter((id) => id !== skillId),
-    }));
+    setSkillIds((prev) => prev.filter((id) => id !== skillId));
   }, []);
 
   const handleAddAllSkills = useCallback(() => {
     const allSkillIds = availableSkills.map((skill) => skill.id);
-    setFormData((prev) => ({
-      ...prev,
-      skillIds: allSkillIds,
-    }));
+    setSkillIds(allSkillIds);
   }, [availableSkills]);
 
   const handleRemoveAllSkills = useCallback(() => {
-    setFormData((prev) => ({
-      ...prev,
-      skillIds: [],
-    }));
+    setSkillIds([]);
   }, []);
 
-  const handleSubmit = async (e?: FormEvent) => {
+    // Componente memoizado para chips de freelancer types
+  const FreelancerTypeChips = React.memo(() => (
+    <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mb: 2 }}>
+      {freelancerTypeIds.map((typeId: number) => {
+        const freelancerType = freelancerTypes.find((type) => type.id === typeId);
+        return freelancerType ? (
+          <Chip
+            key={typeId}
+            label={freelancerType.name}
+            onDelete={() => handleRemoveFreelancerType(typeId)}
+            deleteIcon={<Close sx={{ fontSize: "1.1rem !important" }} />}
+            sx={{
+              backgroundColor: "background.paper",
+              border: "1px solid",
+              borderColor: "divider",
+              "& .MuiChip-label": {
+                color: "text.primary",
+              },
+              "& .MuiChip-deleteIcon": {
+                color: "error.main",
+              },
+            }}
+          />
+        ) : null;
+      })}
+    </Box>
+  ));
+
+  // Componente memoizado para chips de skills
+  const SkillChips = React.memo(() => (
+    <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+      {skillIds.map((skillId: number) => {
+        const skill = availableSkills.find((s) => s.id === skillId);
+        return skill ? (
+          <Chip
+            key={skillId}
+            label={skill.name}
+            onDelete={() => handleRemoveSkill(skillId)}
+            deleteIcon={<Close sx={{ fontSize: 16 }} />}
+            sx={{
+              backgroundColor: "#D9E4F3",
+              border: "1px solid",
+              borderColor: "divider",
+              "& .MuiChip-label": {
+                color: "primary.main",
+              },
+              "& .MuiChip-deleteIcon": {
+                color: "error.main",
+              },
+            }}
+          />
+        ) : null;
+      })}
+    </Box>
+  ));
+
+  const handleSubmit = useCallback(async (e?: FormEvent) => {
     if (e) e.preventDefault();
 
     setIsSaving(true);
 
     try {
       const updateData = {
-        name: formData.name,
-        phone: formData.phone.replaceAll(/\D/g, ""),
-        postal_code: formData.postalCode.replaceAll(/\D/g, ""),
-        address: formData.address,
-        number: formData.number,
-        complement: formData.complement,
-        city: formData.city,
-        state: formData.state,
-        skill_ids: formData.skillIds,
-        freelancer_type_ids: formData.freelancerTypeIds,
+        name,
+        phone: phone.replaceAll(/\D/g, ""),
+        postal_code: postalCode.replaceAll(/\D/g, ""),
+        address,
+        number: number ? number : undefined,
+        complement,
+        city,
+        state,
+        skill_ids: skillIds,
+        freelancer_type_ids: freelancerTypeIds,
       };
 
       await dispatch(updateProfile(updateData)).unwrap();
 
       // Atualizar dados originais após salvar com sucesso
-      setOriginalData(formData);
+      setOriginalDocument(document);
+      setOriginalName(name);
+      setOriginalEmail(email);
+      setOriginalPhone(phone);
+      setOriginalPostalCode(postalCode);
+      setOriginalAddress(address);
+      setOriginalNumber(number);
+      setOriginalComplement(complement);
+      setOriginalCity(city);
+      setOriginalState(state);
+      setOriginalFreelancerTypeIds([...freelancerTypeIds]);
+      setOriginalSkillIds([...skillIds]);
+
       setIsFormDirty(false);
 
       console.log("Perfil atualizado com sucesso!");
@@ -277,13 +437,15 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
     } finally {
       setIsSaving(false);
     }
-  };
-
-  const theme = useTheme();
+  }, [dispatch, name, phone, postalCode, address, number, complement, city, state, skillIds, freelancerTypeIds, document]);
 
   useEffect(() => {
-    console.log("Form changed:", formData);
-  }, [formData]);
+    if (onFormStateChange) {
+      onFormStateChange(isFormDirty, isSaving, handleSubmit, handleDiscard);
+    }
+  }, [isFormDirty, isSaving, handleSubmit, handleDiscard, onFormStateChange]);
+
+  const theme = useTheme();
 
   return (
     <Paper
@@ -321,7 +483,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             </Typography>
             <ProfileInput
               name="document"
-              value={formData.document}
+              value={document}
               variant="outlined"
               disabled
               InputProps={{
@@ -341,8 +503,8 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             </Typography>
             <ProfileInput
               name="name"
-              value={formData.name}
-              onChange={handleChange}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               variant="outlined"
               required
             />
@@ -356,7 +518,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             <ProfileInput
               name="email"
               type="email"
-              value={formData.email}
+              value={email}
               variant="outlined"
               disabled
               required
@@ -370,8 +532,8 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             </Typography>
             <ProfileInput
               name="phone"
-              value={formData.phone}
-              onChange={handleChange}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
               variant="outlined"
               InputProps={{
                 startAdornment: (
@@ -424,14 +586,20 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
                 <ProfileInput
                   fullWidth
                   name="postalCode"
-                  value={formData.postalCode}
-                  onChange={handleChange}
+                  value={postalCode}
+                  onChange={(e) => setPostalCode(e.target.value)}
                   variant="outlined"
+                  disabled={loadingCep}
                   InputProps={{
                     inputComponent: MaskedInput as any,
                     inputProps: {
                       mask: "00000-000",
                     },
+                    endAdornment: loadingCep ? (
+                      <InputAdornment position="end">
+                        <CircularProgress size={20} />
+                      </InputAdornment>
+                    ) : null,
                   }}
                   placeholder="Ex. 12345-000"
                   required
@@ -448,8 +616,8 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             </Typography>
             <ProfileInput
               name="address"
-              value={formData.address}
-              onChange={handleChange}
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
               variant="outlined"
               placeholder="Ex. Avenida Leads Negocios"
               required
@@ -463,8 +631,8 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             </Typography>
             <ProfileInput
               name="number"
-              value={formData.number}
-              onChange={handleChange}
+              value={number}
+              onChange={(e) => setNumber(e.target.value)}
               variant="outlined"
               placeholder="Número"
               required
@@ -478,8 +646,8 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             </Typography>
             <ProfileInput
               name="complement"
-              value={formData.complement}
-              onChange={handleChange}
+              value={complement}
+              onChange={(e) => setComplement(e.target.value)}
               variant="outlined"
               placeholder="Apartamento, sala, conjunto, etc"
             />
@@ -492,8 +660,8 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             </Typography>
             <ProfileInput
               name="city"
-              value={formData.city}
-              onChange={handleChange}
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
               variant="outlined"
               placeholder="Cidade"
               required
@@ -522,37 +690,15 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
             >
               <Select
                 name="state"
-                value={formData.state}
-                onChange={(e) => handleChange(e as ChangeEvent<HTMLInputElement>)}
+                value={state}
+                onChange={(e) => setState(e.target.value)}
                 displayEmpty
               >
-                <MenuItem value="AC">Acre</MenuItem>
-                <MenuItem value="AL">Alagoas</MenuItem>
-                <MenuItem value="AP">Amapá</MenuItem>
-                <MenuItem value="AM">Amazonas</MenuItem>
-                <MenuItem value="BA">Bahia</MenuItem>
-                <MenuItem value="CE">Ceará</MenuItem>
-                <MenuItem value="DF">Distrito Federal</MenuItem>
-                <MenuItem value="ES">Espírito Santo</MenuItem>
-                <MenuItem value="GO">Goiás</MenuItem>
-                <MenuItem value="MA">Maranhão</MenuItem>
-                <MenuItem value="MT">Mato Grosso</MenuItem>
-                <MenuItem value="MS">Mato Grosso do Sul</MenuItem>
-                <MenuItem value="MG">Minas Gerais</MenuItem>
-                <MenuItem value="PA">Pará</MenuItem>
-                <MenuItem value="PB">Paraíba</MenuItem>
-                <MenuItem value="PR">Paraná</MenuItem>
-                <MenuItem value="PE">Pernambuco</MenuItem>
-                <MenuItem value="PI">Piauí</MenuItem>
-                <MenuItem value="RJ">Rio de Janeiro</MenuItem>
-                <MenuItem value="RN">Rio Grande do Norte</MenuItem>
-                <MenuItem value="RS">Rio Grande do Sul</MenuItem>
-                <MenuItem value="RO">Rondônia</MenuItem>
-                <MenuItem value="RR">Roraima</MenuItem>
-                <MenuItem value="SC">Santa Catarina</MenuItem>
-                <MenuItem value="SP">São Paulo</MenuItem>
-                <MenuItem value="SE">Sergipe</MenuItem>
-                <MenuItem value="TO">Tocantins</MenuItem>
+                {BRAZILIAN_STATES.map((stateOption) => (
+                  <MenuItem key={stateOption.value} value={stateOption.value}>
+                    {stateOption.label}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
           </Grid>
@@ -591,30 +737,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
               Tipo de serviço que você oferece:
             </Typography>
 
-            <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mb: 2 }}>
-              {formData.freelancerTypeIds.map((typeId) => {
-                const freelancerType = freelancerTypes.find((type) => type.id === typeId);
-                return freelancerType ? (
-                  <Chip
-                    key={typeId}
-                    label={freelancerType.name}
-                    onDelete={() => handleRemoveFreelancerType(typeId)}
-                    deleteIcon={<Close sx={{ fontSize: "1.1rem !important" }} />}
-                    sx={{
-                      backgroundColor: "background.paper",
-                      border: "1px solid",
-                      borderColor: "divider",
-                      "& .MuiChip-label": {
-                        color: "text.primary",
-                      },
-                      "& .MuiChip-deleteIcon": {
-                        color: "error.main",
-                      },
-                    }}
-                  />
-                ) : null;
-              })}
-            </Box>
+            <FreelancerTypeChips />
 
             <Box
               sx={{
@@ -637,7 +760,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
                   }
                 }}
                 options={freelancerTypes.filter(
-                  (type) => !formData.freelancerTypeIds.includes(type.id)
+                  (type) => !freelancerTypeIds.includes(type.id)
                 )}
                 getOptionLabel={(option) => (option as FreelancerType).name}
                 filterOptions={(options, { inputValue }) =>
@@ -691,7 +814,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
                   onClick={handleAddAllSkills}
                   disabled={
                     availableSkills.length === 0 ||
-                    formData.skillIds.length === availableSkills.length
+                    skillIds.length === availableSkills.length
                   }
                   sx={{
                     borderColor: "primary.main",
@@ -716,7 +839,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
                   variant="outlined"
                   size="small"
                   onClick={handleRemoveAllSkills}
-                  disabled={formData.skillIds.length === 0}
+                  disabled={skillIds.length === 0}
                   sx={{
                     borderColor: "error.main",
                     color: "error.main",
@@ -751,30 +874,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
                 borderRadius: 1.5,
               }}
             >
-              <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-                {formData.skillIds.map((skillId) => {
-                  const skill = availableSkills.find((s) => s.id === skillId);
-                  return skill ? (
-                    <Chip
-                      key={skillId}
-                      label={skill.name}
-                      onDelete={() => handleRemoveSkill(skillId)}
-                      deleteIcon={<Close sx={{ fontSize: 16 }} />}
-                      sx={{
-                        backgroundColor: "#D9E4F3",
-                        border: "1px solid",
-                        borderColor: "divider",
-                        "& .MuiChip-label": {
-                          color: "primary.main",
-                        },
-                        "& .MuiChip-deleteIcon": {
-                          color: "error.main",
-                        },
-                      }}
-                    />
-                  ) : null;
-                })}
-              </Box>
+              <SkillChips />
 
               <StyledAutocomplete
                 value={null}
@@ -787,7 +887,7 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
                     handleAddSkill(newValue as Skill);
                   }
                 }}
-                options={availableSkills.filter((skill) => !formData.skillIds.includes(skill.id))}
+                options={availableSkills.filter((skill) => !skillIds.includes(skill.id))}
                 getOptionLabel={(option) => (option as Skill).name}
                 filterOptions={(options, { inputValue }) =>
                   options.filter((option) =>
@@ -798,11 +898,11 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
                   <TextField
                     {...params}
                     placeholder={
-                      formData.freelancerTypeIds.length > 0
+                      freelancerTypeIds.length > 0
                         ? "Buscar habilidade..."
                         : "Selecione uma categoria primeiro"
                     }
-                    disabled={formData.freelancerTypeIds.length === 0}
+                    disabled={freelancerTypeIds.length === 0}
                     sx={{
                       backgroundColor: "#FCFDFF",
                       borderRadius: "12px",
@@ -828,4 +928,4 @@ export default function PersonalData({ onFormStateChange }: PersonalDataProps = 
       </Box>
     </Paper>
   );
-}
+});

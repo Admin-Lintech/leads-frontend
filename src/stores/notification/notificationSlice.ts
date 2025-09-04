@@ -1,6 +1,7 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import {
   fetchNotifications,
+  fetchNotificationsPaginated,
   fetchUnreadCount,
   markNotificationAsRead,
   markAllNotificationsAsRead,
@@ -74,6 +75,14 @@ const notificationSlice = createSlice({
         state.loading = false;
         state.error = action.error.message || "Erro ao buscar notificações";
       });
+
+    builder.addCase(fetchNotificationsPaginated.fulfilled, (state, action) => {
+      const payload = action.payload as any;
+      if (payload.unread_count !== undefined) {
+        state.unreadCount = payload.unread_count;
+      }
+      state.notifications = payload.data;
+    });
 
     // Fetch Unread Count
     builder.addCase(

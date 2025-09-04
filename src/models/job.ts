@@ -20,9 +20,10 @@ export interface Job {
   freelancer_type: FreelancerType;
   selected_skills: Skill[];
   connected_at?: string;
-  user?: Pick<User, 'id' | 'name' | 'state'>;
+  user?: Pick<User, 'id' | 'name' | 'state' | 'city' | 'district'>;
   // campo calculado nas querys do backend
   hasReporter?: number | boolean;
   experiencie: Experience
   has_connected?: number | boolean;
+  connections_count?: number;
 }

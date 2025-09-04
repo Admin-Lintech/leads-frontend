@@ -78,13 +78,13 @@ const Notifications: React.FC = () => {
     updateFilters,
     setPage,
     page: currentPage,
+    updateItem,
   } = usePagination({
     key: "notifications",
     fetchData: fetchNotificationsPaginated,
     limit: 15,
   });
 
-  // Carregar notificações quando o filtro mudar
   useEffect(() => {
     updateFilters({ read_status: currentFilter });
   }, [currentFilter]);
@@ -95,12 +95,11 @@ const Notifications: React.FC = () => {
   };
 
   const handleNotificationClick = async (notification: Notification) => {
-    // Marcar como lida se não estiver lida
     if (!notification.read_at) {
       await dispatch(markNotificationAsRead(notification.id));
+      updateItem({ ...notification, read_at: new Date().toISOString() }, (n) => n.id === notification.id);
     }
 
-    // Navegar se houver link
     if (notification.link || notification.data.link) {
       const link = notification.link || notification.data.link;
       navigate(link as string);
@@ -138,8 +137,6 @@ const Notifications: React.FC = () => {
       return "há pouco tempo";
     }
   };
-
-  const unreadNotifications = notifications.filter((n) => !n.read_at);
 
   return (
     <DashboardLayout>
@@ -219,7 +216,7 @@ const Notifications: React.FC = () => {
                 key={filter.value}
                 icon={
                   <Badge
-                    badgeContent={filter.value === "unread" ? unreadNotifications.length : null}
+                    badgeContent={filter.value === "unread" ? unreadCount : null}
                     color="primary"
                     showZero={false}
                     max={99}

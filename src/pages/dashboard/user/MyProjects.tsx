@@ -30,7 +30,7 @@ import ReportModal from "@/components/common/ReportModal";
 import dayjs from "dayjs";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
-import { showToast } from "@/stores/toast";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 export default function MyProjects() {
   const navigate = useNavigate();
@@ -161,9 +161,9 @@ export default function MyProjects() {
       await dispatch(createComplaint({ jobPostId: selectedProjectId, complaintData })).unwrap();
       setReportModalOpen(false);
       setSelectedProjectId(null);
-      dispatch(showToast({ message: "Denúncia enviada com sucesso!", severity: "success" }));
+      dispatch(showToast({ message: "Denúncia enviada com sucesso!", severity: ToastSeverity.Success }));
     } catch (err) {
-      dispatch(showToast({ message: "Erro ao enviar denúncia", severity: "error" }));
+      dispatch(showToast({ message: "Erro ao enviar denúncia", severity: ToastSeverity.Error }));
     }
   };
 
