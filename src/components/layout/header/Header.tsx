@@ -367,6 +367,12 @@ const Header = () => {
           },
         }}
       >
+        <MenuItem onClick={handleGoToProfile}>
+          <ListItemIcon>
+            <Person fontSize="small" />
+          </ListItemIcon>
+          <ListItemText primary="Meu Perfil" />
+        </MenuItem>
         <Divider />
         <MenuItem onClick={handleLogout}>
           <ListItemIcon>
