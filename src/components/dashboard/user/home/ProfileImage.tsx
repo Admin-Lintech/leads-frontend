@@ -44,7 +44,9 @@ export default function ProfileImage() {
   return (
     <>
       <section className={styles.containerPerflImage}>
-        <div className={styles.perfilImg}></div>
+        <div className={styles.perfilImg}>
+          <img src={user?.profile_image_path || `https://placehold.co/150x150/004AAD/FFFFFF?text=${encodeURIComponent(user?.name?.slice(0, 1) || 'U')}`} alt={`Foto de perfil de ${user?.name || 'Usuário'}`} />
+        </div>
 
         <p className={styles.perfilName}>Olá, {user?.name || "Usuário"}!</p>
       </section>
