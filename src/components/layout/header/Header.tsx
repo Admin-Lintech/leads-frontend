@@ -367,20 +367,6 @@ const Header = () => {
           },
         }}
       >
-        <MenuItem onClick={handleGoToProfile}>
-          <ListItemIcon>
-            <Person fontSize="small" sx={{ color: "#004AAD" }} />
-          </ListItemIcon>
-          <ListItemText
-            primary="Meu Perfil"
-            sx={{
-              "& .MuiTypography-root": {
-                color: "#004AAD",
-                fontWeight: 400,
-              },
-            }}
-          />
-        </MenuItem>
         <Divider />
         <MenuItem onClick={handleLogout}>
           <ListItemIcon>
