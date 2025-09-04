@@ -3,7 +3,6 @@ import { Group, Edit, Delete, Login } from "@mui/icons-material";
 import { formatCurrentDate } from "@/utils/dateFormat";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "@/stores";
-import { showToast } from "@/stores/toast";
 import type { FreelancerType } from "@/models/freelancerType";
 import {
   ProjectContainer,
@@ -19,7 +18,6 @@ import {
   InfoValue,
   AttachmentsLink,
   ConnectButton,
-  QuestionText,
   BottomDescription,
   ActionButton,
 } from "./styles";
