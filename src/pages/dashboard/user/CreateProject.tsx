@@ -68,6 +68,7 @@ export default function CreateProject() {
 
   const [availableSkills, setAvailableSkills] = useState<Skill[]>([]);
   const [countryCode, setCountryCode] = useState("+55");
+  const [skillInputValue, setSkillInputValue] = useState("");
 
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const user = useAppSelector((state) => state.auth?.user);
@@ -518,9 +519,12 @@ export default function CreateProject() {
                   <FieldLabel>Habilidades desejadas (mínimo 2)*</FieldLabel>
                   <StyledAutocomplete
                     value={null}
+                    inputValue={skillInputValue}
+                    onInputChange={(_, newInputValue) => setSkillInputValue(newInputValue)}
                     onChange={(_, newValue) => {
                       if (newValue && !(skills || []).includes((newValue as Skill).id)) {
                         handleAddSkill((newValue as Skill).id);
+                        setSkillInputValue("");
                       }
                     }}
                     options={availableSkills.filter((skill) => !(skills || []).includes(skill.id))}
