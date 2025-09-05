@@ -67,11 +67,6 @@ export default function ProjectCard({ project, onViewDetails, onReport }: Projec
 
         {/* Ícones de award e report */}
         <Stack direction="row" spacing={1}>
-          {/* Award icon - poderia ser baseado em alguma lógica do projeto */}
-          <IconButton size="small" sx={{ color: "#004AAD" }}>
-            <EmojiEvents fontSize="small" />
-          </IconButton>
-          
           {/* Report icon - funcional para denúncias */}
           {onReport && (
             <IconButton 
