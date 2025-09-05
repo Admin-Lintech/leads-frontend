@@ -1,11 +1,4 @@
-import {
-  Box,
-  Typography,
-  Container,
-  Paper,
-  Divider,
-  Button,
-} from "@mui/material";
+import { Box, Typography, Container, Paper, Divider, Button } from "@mui/material";
 import { ArrowBack, Security } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
@@ -62,7 +55,7 @@ export default function PrivacyPolicy() {
                 mb: 1,
               }}
             >
-              Política de Privacidade
+              Política de Privacidade da Bizora
             </Typography>
             <Typography
               variant="h6"
@@ -118,11 +111,6 @@ export default function PrivacyPolicy() {
                 />
                 1. Introdução
               </Typography>
-              {/* 
-                COMENTÁRIO: ADICIONAR AQUI O TEXTO DE INTRODUÇÃO DA POLÍTICA DE PRIVACIDADE
-                Este espaço deve conter a introdução explicando o compromisso 
-                da empresa com a privacidade dos dados dos usuários.
-              */}
               <Box
                 sx={{
                   backgroundColor: "#E6EDF7",
@@ -139,7 +127,15 @@ export default function PrivacyPolicy() {
                     fontStyle: "italic",
                   }}
                 >
-                  [TEXTO DE INTRODUÇÃO DA POLÍTICA DE PRIVACIDADE SERÁ INSERIDO AQUI]
+                  A presente Política de Privacidade descreve como a Suprema Realce LTDA ("Bizora"),
+                  inscrita no CNPJ sob nº 59.786.359/0001-89, coleta, utiliza, armazena, compartilha
+                  e protege as informações pessoais dos seus usuários ("Usuários"), incluindo
+                  Contratantes e Anunciantes, ao utilizar a plataforma Bizora. A plataforma Bizora
+                  está comprometida em proteger a privacidade e os dados pessoais de seus Usuários,
+                  em conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018
+                  - LGPD) e demais legislações aplicáveis. Ao utilizar a Plataforma Bizora, o
+                  Usuário concorda com a coleta e o uso de suas informações conforme descrito nesta
+                  Política de Privacidade.
                 </Typography>
               </Box>
             </Box>
@@ -168,11 +164,6 @@ export default function PrivacyPolicy() {
                 />
                 2. Dados Coletados
               </Typography>
-              {/* 
-                COMENTÁRIO: ADICIONAR AQUI A LISTA DE DADOS COLETADOS
-                Este espaço deve especificar quais tipos de dados pessoais
-                são coletados pela plataforma e como são obtidos.
-              */}
               <Box
                 sx={{
                   backgroundColor: "#FCFDFF",
@@ -189,12 +180,40 @@ export default function PrivacyPolicy() {
                     fontStyle: "italic",
                   }}
                 >
-                  [LISTA DETALHADA DOS DADOS COLETADOS SERÁ INSERIDA AQUI]
+                  A plataforma Bizora coleta diferentes tipos de informações para fornecer e
+                  melhorar seus serviços. Os dados coletados podem incluir: <br />
+                  <br />
+                  2.1. Dados Cadastrais <br />
+                  São as informações fornecidas pelo Usuário no momento do cadastro na plataforma,
+                  tais como: <br />
+                  • Nome completo ou Razão Social; <br />
+                  • CPF ou CNPJ; <br />
+                  • Endereço de e-mail; <br />
+                  • Número de telefone; <br />
+                  • Endereço completo; <br />
+                  • Dados de pagamento (quando aplicável). <br />
+                  <br />
+                  2.2. Dados de Uso <br />
+                  Informações sobre como o Usuário acessa e utiliza a Plataforma Bizora, incluindo:{" "}
+                  <br />
+                  • Endereço IP; <br />
+                  • Tipo de navegador; <br />
+                  • Páginas visitadas; <br />
+                  • Tempo de permanência na plataforma; <br />
+                  • Interações com anúncios e outros Usuários. <br />
+                  <br />
+                  2.3. Dados de Localização <br />
+                  Informações sobre a localização do Usuário, caso o acesso seja feito por
+                  dispositivo móvel e a permissão de localização seja concedida. <br />
+                  <br />
+                  2.4. Dados de Comunicação <br />
+                  Registros de interações com o suporte da plataforma Bizora, incluindo chamadas
+                  telefônicas (gravadas e armazenadas conforme item 7.b do texto original) e
+                  mensagens.
                 </Typography>
               </Box>
             </Box>
 
-            {/* SEÇÃO 3: COMO USAMOS OS DADOS */}
             <Box sx={{ mb: 6 }}>
               <Typography
                 variant="h5"
@@ -216,13 +235,8 @@ export default function PrivacyPolicy() {
                     backgroundColor: "#1588BE",
                   }}
                 />
-                3. Como Usamos os Dados
+                3. Tratamento de Dados Sensíveis
               </Typography>
-              {/* 
-                COMENTÁRIO: ADICIONAR AQUI COMO OS DADOS SÃO UTILIZADOS
-                Este espaço deve explicar todas as finalidades para as quais
-                os dados coletados são utilizados pela empresa.
-              */}
               <Box
                 sx={{
                   backgroundColor: "#E6EDF7",
@@ -239,7 +253,16 @@ export default function PrivacyPolicy() {
                     fontStyle: "italic",
                   }}
                 >
-                  [EXPLICAÇÃO SOBRE COMO OS DADOS SÃO UTILIZADOS SERÁ INSERIDA AQUI]
+                  A plataforma Bizora reconhece a importância da proteção de dados sensíveis,
+                  conforme definido pela LGPD. Dados sensíveis incluem, mas não se limitam a, origem
+                  racial ou étnica, convicção religiosa, opinião política, filiação a sindicato ou a
+                  organização de caráter religioso, filosófico ou político, dados referentes à saúde
+                  ou à vida sexual, dados genéticos ou biométricos. A Bizora se compromete a tratar
+                  todos os dados sensíveis com a máxima confidencialidade e segurança, utilizando-os
+                  estritamente para as finalidades para as quais foram coletados e com o
+                  consentimento do titular, em conformidade com a LGPD. A Bizora não utilizará dados
+                  sensíveis para fins discriminatórios ou que possam gerar qualquer tipo de
+                  preconceito contra seus Usuários.
                 </Typography>
               </Box>
             </Box>
@@ -266,13 +289,8 @@ export default function PrivacyPolicy() {
                     backgroundColor: "#1588BE",
                   }}
                 />
-                4. Compartilhamento de Dados
+                4. Finalidade do Uso dos Dados
               </Typography>
-              {/* 
-                COMENTÁRIO: ADICIONAR AQUI AS REGRAS DE COMPARTILHAMENTO
-                Este espaço deve explicar em que situações os dados podem
-                ser compartilhados com terceiros e sob quais condições.
-              */}
               <Box
                 sx={{
                   backgroundColor: "#FCFDFF",
@@ -289,7 +307,18 @@ export default function PrivacyPolicy() {
                     fontStyle: "italic",
                   }}
                 >
-                  [REGRAS E SITUAÇÕES DE COMPARTILHAMENTO DE DADOS SERÃO INSERIDAS AQUI]
+                  Os dados coletados pela plataforma Bizora são utilizados para as seguintes
+                  finalidades: •Fornecimento e Melhoria dos Serviços: Operar, manter, aprimorar e
+                  personalizar a Plataforma Bizora, bem como desenvolver novos serviços.
+                  •Gerenciamento de Contas: Criar e gerenciar as contas dos Usuários, verificar a
+                  identidade e garantir a veracidade dos dados cadastrais. •Comunicação: Enviar
+                  notificações, atualizações, informações sobre a conta e comunicações de marketing
+                  (com consentimento, quando necessário). •Segurança e Prevenção de Fraudes:
+                  Proteger a plataforma e os Usuários contra atividades fraudulentas, abusivas ou
+                  ilegais. •Cumprimento Legal e Regulatório: Atender a obrigações legais e
+                  regulatórias, incluindo a aplicação de sanções em caso de violação dos Termos de
+                  Uso. •Análise e Pesquisa: Realizar análises estatísticas e pesquisas para entender
+                  o comportamento dos Usuários e otimizar a plataforma.
                 </Typography>
               </Box>
             </Box>
@@ -316,13 +345,8 @@ export default function PrivacyPolicy() {
                     backgroundColor: "#1588BE",
                   }}
                 />
-                5. Segurança dos Dados
+                5. Compartilhamento de Dados
               </Typography>
-              {/* 
-                COMENTÁRIO: ADICIONAR AQUI AS MEDIDAS DE SEGURANÇA
-                Este espaço deve detalhar as medidas técnicas e organizacionais
-                adotadas para proteger os dados dos usuários.
-              */}
               <Box
                 sx={{
                   backgroundColor: "#F0F9FF",
@@ -339,12 +363,26 @@ export default function PrivacyPolicy() {
                     fontStyle: "italic",
                   }}
                 >
-                  [MEDIDAS DE SEGURANÇA E PROTEÇÃO DOS DADOS SERÃO INSERIDAS AQUI]
+                  A empresa suprema Realce dona da plataforma Bizora não vende ou aluga as
+                  informações pessoais dos Usuários a terceiros. O compartilhamento de dados ocorre
+                  apenas nas seguintes situações: •Com Anunciantes/Contratantes: Para viabilizar a
+                  conexão entre Contratantes e Anunciantes, dados de contato são compartilhados após
+                  a aquisição de leads, conforme item 5.b do texto original. •Com Prestadores de
+                  Serviços: Empresas terceirizadas que auxiliam na operação da plataforma, como
+                  processadores de pagamento, serviços de hospedagem, análise de dados, entre
+                  outros. Esses prestadores de serviços são contratualmente obrigados a proteger a
+                  confidencialidade e a segurança dos dados. •Com Autoridades Legais: Em resposta a
+                  solicitações legais, ordens judiciais ou processos legais, ou para estabelecer ou
+                  exercer nossos direitos legais ou defender-nos contra reivindicações legais. •Em
+                  Caso de Fusão ou Aquisição: Em caso de fusão, aquisição, venda de ativos ou
+                  transição de serviço para outro provedor, as informações dos Usuários podem ser
+                  transferidas como parte do ativo da empresa, mediante aviso prévio. •Com
+                  Consentimento do Usuário: Em outras situações, com o consentimento explícito do
+                  Usuário.
                 </Typography>
               </Box>
             </Box>
 
-            {/* SEÇÃO 6: DIREITOS DOS USUÁRIOS */}
             <Box sx={{ mb: 6 }}>
               <Typography
                 variant="h5"
@@ -368,11 +406,6 @@ export default function PrivacyPolicy() {
                 />
                 6. Direitos dos Usuários
               </Typography>
-              {/* 
-                COMENTÁRIO: ADICIONAR AQUI OS DIREITOS DOS USUÁRIOS
-                Este espaço deve listar todos os direitos dos usuários em relação
-                aos seus dados pessoais (acesso, correção, exclusão, etc.).
-              */}
               <Box
                 sx={{
                   backgroundColor: "#E6EDF7",
@@ -389,12 +422,28 @@ export default function PrivacyPolicy() {
                     fontStyle: "italic",
                   }}
                 >
-                  [LISTA DOS DIREITOS DOS USUÁRIOS SERÁ INSERIDA AQUI]
+                  De acordo com a LGPD, os Usuários da plataforma Bizora possuem os seguintes
+                  direitos em relação aos seus dados pessoais: •Confirmação e Acesso: Direito de
+                  confirmar a existência de tratamento e acessar os dados pessoais que a Bizora
+                  possui sobre o Usuário. •Correção: Direito de solicitar a correção de dados
+                  incompletos, inexatos ou desatualizados. •Anonimização, Bloqueio ou Eliminação:
+                  Direito de solicitar a anonimização, bloqueio ou eliminação de dados
+                  desnecessários, excessivos ou tratados em desconformidade com a LGPD.
+                  •Portabilidade: Direito de solicitar a portabilidade dos dados a outro fornecedor
+                  de serviço ou produto, mediante requisição expressa. •Eliminação: Direito de
+                  solicitar a eliminação dos dados pessoais tratados com o consentimento do titular,
+                  exceto nas hipóteses previstas em lei. •Informação sobre Compartilhamento: Direito
+                  de obter informações sobre as entidades públicas e privadas com as quais a
+                  plataforma Bizora realizou uso compartilhado de dados. •Revogação do
+                  Consentimento: Direito de revogar o consentimento a qualquer momento, sem que isso
+                  afete a legalidade do tratamento realizado antes da revogação. •Oposição: Direito
+                  de se opor ao tratamento de dados pessoais em caso de descumprimento da LGPD. Para
+                  exercer esses direitos, o Usuário pode entrar em contato com a plataforma Bizora
+                  através dos canais de atendimento disponíveis na plataforma.
                 </Typography>
               </Box>
             </Box>
 
-            {/* SEÇÃO 7: COOKIES E TECNOLOGIAS */}
             <Box sx={{ mb: 6 }}>
               <Typography
                 variant="h5"
@@ -418,11 +467,7 @@ export default function PrivacyPolicy() {
                 />
                 7. Cookies e Tecnologias
               </Typography>
-              {/* 
-                COMENTÁRIO: ADICIONAR AQUI INFORMAÇÕES SOBRE COOKIES
-                Este espaço deve explicar o uso de cookies e outras tecnologias
-                de rastreamento utilizadas na plataforma.
-              */}
+
               <Box
                 sx={{
                   backgroundColor: "#FCFDFF",
@@ -439,7 +484,14 @@ export default function PrivacyPolicy() {
                     fontStyle: "italic",
                   }}
                 >
-                  [INFORMAÇÕES SOBRE COOKIES E TECNOLOGIAS SERÃO INSERIDAS AQUI]
+                  A plataforma Bizora emprega medidas de segurança técnicas e administrativas para
+                  proteger os dados pessoais dos Usuários contra acesso não autorizado, perda,
+                  destruição ou alteração. Essas medidas incluem, mas não se limitam a:
+                  •Criptografia de dados; •Controles de acesso rigorosos; •Monitoramento contínuo de
+                  sistemas; •Treinamento de funcionários sobre privacidade e proteção de dados. É
+                  importante ressaltar que nenhuma transmissão de dados pela internet é 100% segura.
+                  Embora a plataforma Bizora se esforce para proteger as informações pessoais, não
+                  pode garantir a segurança absoluta dos dados transmitidos para a plataforma.
                 </Typography>
               </Box>
             </Box>
@@ -468,11 +520,6 @@ export default function PrivacyPolicy() {
                 />
                 8. Retenção de Dados
               </Typography>
-              {/* 
-                COMENTÁRIO: ADICIONAR AQUI AS POLÍTICAS DE RETENÇÃO
-                Este espaço deve explicar por quanto tempo os dados são mantidos
-                e os critérios para exclusão dos mesmos.
-              */}
               <Box
                 sx={{
                   backgroundColor: "#FFF9E6",
@@ -489,12 +536,15 @@ export default function PrivacyPolicy() {
                     fontStyle: "italic",
                   }}
                 >
-                  [POLÍTICAS DE RETENÇÃO E EXCLUSÃO DE DADOS SERÃO INSERIDAS AQUI]
+                  A plataforma Bizora retém os dados pessoais dos Usuários pelo tempo necessário
+                  para cumprir as finalidades para as quais foram coletados, incluindo o cumprimento
+                  de obrigações legais, regulatórias, fiscais e contábeis. Após o término do período
+                  de retenção, os dados serão eliminados ou anonimizados, salvo se houver
+                  necessidade de manutenção para cumprimento de obrigação legal ou regulatória.
                 </Typography>
               </Box>
             </Box>
 
-            {/* SEÇÃO 9: ALTERAÇÕES DA POLÍTICA */}
             <Box sx={{ mb: 6 }}>
               <Typography
                 variant="h5"
@@ -516,13 +566,8 @@ export default function PrivacyPolicy() {
                     backgroundColor: "#1588BE",
                   }}
                 />
-                9. Alterações da Política
+                9. Alterações na Política de Privacidade
               </Typography>
-              {/* 
-                COMENTÁRIO: ADICIONAR AQUI AS REGRAS SOBRE ALTERAÇÕES
-                Este espaço deve explicar como e quando a política pode ser
-                alterada e como os usuários serão notificados.
-              */}
               <Box
                 sx={{
                   backgroundColor: "#E6EDF7",
@@ -539,12 +584,17 @@ export default function PrivacyPolicy() {
                     fontStyle: "italic",
                   }}
                 >
-                  [REGRAS SOBRE ALTERAÇÕES DA POLÍTICA SERÃO INSERIDAS AQUI]
+                  A plataforma Bizora poderá alterar esta Política de Privacidade a qualquer
+                  momento, a seu exclusivo critério. As novas disposições entrarão em vigor 10 (dez)
+                  dias após a publicação na Plataforma Bizora. Caso o Usuário não concorde com as
+                  alterações, deverá informar a plataforma Bizora no prazo de 5 (cinco) dias a
+                  partir da publicação das modificações. A ausência de manifestação no prazo
+                  estipulado será interpretada como aceitação tácita das novas condições, e o
+                  contrato continuará vinculando as partes, conforme item 4.a do texto original.
                 </Typography>
               </Box>
             </Box>
 
-            {/* SEÇÃO 10: CONTATO DO DPO */}
             <Box sx={{ mb: 4 }}>
               <Typography
                 variant="h5"
@@ -568,11 +618,6 @@ export default function PrivacyPolicy() {
                 />
                 10. Contato
               </Typography>
-              {/* 
-                COMENTÁRIO: ADICIONAR AQUI AS INFORMAÇÕES DE CONTATO DO DPO
-                Este espaço deve conter as informações de contato do encarregado
-                de dados (DPO) e canais para exercer direitos sobre dados pessoais.
-              */}
               <Box
                 sx={{
                   backgroundColor: "#FCFDFF",
@@ -589,7 +634,9 @@ export default function PrivacyPolicy() {
                     fontStyle: "italic",
                   }}
                 >
-                  [INFORMAÇÕES DE CONTATO DO DPO E CANAIS PARA EXERCER DIREITOS SERÃO INSERIDAS AQUI]
+                  Para quaisquer dúvidas ou solicitações relacionadas a esta Política de Privacidade
+                  ou ao tratamento de dados pessoais, o Usuário pode entrar em contato com a
+                  plataforma Bizora através dos canais de atendimento disponíveis na plataforma.
                 </Typography>
               </Box>
             </Box>
