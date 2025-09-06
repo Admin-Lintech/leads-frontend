@@ -5,6 +5,7 @@ import {
   Stack,
   Button,
   CircularProgress,
+  IconButton,
 } from "@mui/material";
 import { Group, ArrowBack, ReportProblem } from "@mui/icons-material";
 import { useNavigate, useParams } from "react-router-dom";

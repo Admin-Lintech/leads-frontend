@@ -1,6 +1,6 @@
 import { Box, Typography, Stack, CircularProgress, Alert, Button } from "@mui/material";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
@@ -11,9 +11,13 @@ import CustomPagination from "@/components/common/CustomPagination";
 import LocationBanner from "@/components/location/LocationBanner";
 import { usePagination } from "@/hooks/usePagination";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
-import { useAppSelector } from "@/stores";
+import { useAppDispatch, useAppSelector } from "@/stores";
 import { getPublishedProjects } from "@/stores/project/projectAction";
 import ReportModal from "@/components/common/ReportModal";
+import { clearError } from "@/stores/complaint/complaintSlice";
+import { mapReportModalDataToComplaintData } from "@/stores/complaint/complaintUtils";
+import { createComplaint } from "@/stores/complaint";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
@@ -22,10 +26,13 @@ export default function PublishedProjects() {
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const user = useAppSelector((state) => state.auth.user);
   const hasInitialized = useRef(false);
+  const dispatch = useAppDispatch();
   const [reportModal, setReportModal] = useState<{ open: boolean; projectId: number | null }>({
     open: false,
     projectId: null,
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const complaintError = useAppSelector((state) => state.complaint.error);
 
   const shouldShowLocationBanner = !user?.latitude || !user?.longitude;
 
@@ -90,12 +97,6 @@ export default function PublishedProjects() {
 
   const handleCreateProject = () => {
     navigate(DashboardRoutes.CREATE_PROJECT);
-  };
-
-  const handleOpenReportModal = (projectId: number) => {
-    setReportModal({ open: true, projectId });
-    // Limpar erros anteriores quando abrir o modal
-    dispatch(clearError());
   };
 
   const handleCloseReportModal = () => {
