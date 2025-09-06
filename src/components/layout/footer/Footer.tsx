@@ -3,6 +3,8 @@ import styles from "./Footer.module.css";
 /* import logo from "@/assets/imgs/logos/logo-biozora-nobg.png"; */
 import logo from "@/assets/imgs/logos/new-logo-nobg.png";
 import { useAppSelector } from "@/stores";
+import { Link } from "react-router-dom";
+import { DashboardRoutes } from "@/router/dashboardRoutes";
 
 export default function Footer() {
   const { freelancerTypes } = useAppSelector((state) => state.project);
@@ -94,9 +96,17 @@ export default function Footer() {
       </div>
 
       <div className={`${styles.rodape} flex-center`}>
-        <p>Termos de Uso</p>
+        <Link to={DashboardRoutes.TERMS_OF_SERVICE} style={{ textDecoration: 'none' }}>
+          <p style={{ cursor: 'pointer', transition: 'color 0.3s', margin: '0 5px', fontSize: '13px', color: '#001A3D' }}>
+            Termos de Uso
+          </p>
+        </Link>
         <p>|</p>
-        <p>Política de Privacidade</p>
+        <Link to={DashboardRoutes.PRIVACY_POLICY} style={{ textDecoration: 'none' }}>
+          <p style={{ cursor: 'pointer', transition: 'color 0.3s', margin: '0 5px', fontSize: '13px', color: '#001A3D' }}>
+            Política de Privacidade
+          </p>
+        </Link>
         <p>|</p>
         <p>Cookies</p>
       </div>
