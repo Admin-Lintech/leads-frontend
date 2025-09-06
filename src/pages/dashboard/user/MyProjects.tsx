@@ -184,11 +184,18 @@ export default function MyProjects() {
       tags.push("Presencial");
     }
 
+    // Para quem é o serviço
+    if (project.is_enterprise) {
+      tags.push("🏢 Empresa");
+    } else {
+      tags.push("👤 Pessoa física");
+    }
+
     if (project.freelancer_type?.name) {
       tags.push(project.freelancer_type.name);
     }
 
-    // skills principais (limitando a 3)
+    // skills principais (limitando a 2)
     if (project.selected_skills && project.selected_skills.length > 0) {
       const skillNames = project.selected_skills.slice(0, 2).map((skill: any) => skill.name);
       tags.push(...skillNames);
@@ -385,6 +392,17 @@ export default function MyProjects() {
                                 }}
                               >
                                 {project.is_digital ? "Remoto" : "Presencial"}
+                              </Typography>
+                              <Typography
+                                variant="body2"
+                                sx={{
+                                  fontSize: "14px",
+                                  fontWeight: 500,
+                                  color: "#004AAD",
+                                  ml: 1,
+                                }}
+                              >
+                                • {project.is_enterprise ? "🏢 Empresa" : "👤 Pessoa física"}
                               </Typography>
                             </Stack>
                           </Box>

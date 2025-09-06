@@ -69,6 +69,7 @@ export default function CreateProject() {
   const [availableSkills, setAvailableSkills] = useState<Skill[]>([]);
   const [countryCode, setCountryCode] = useState("+55");
   const [skillInputValue, setSkillInputValue] = useState("");
+  const [descriptionLength, setDescriptionLength] = useState(0);
 
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const user = useAppSelector((state) => state.auth?.user);
@@ -94,15 +95,16 @@ export default function CreateProject() {
       email: "", // Pré-preenchido como no design
       phone: "", // Pré-preenchido como no design
       serviceType: undefined,
+      targetType: "person", // Definir "Pessoa física" como padrão
       files: [],
       experiencie: "all", // Definir "Todos" como padrão
     },
   });
 
   // Usar useWatch otimizado em vez de múltiplos watch()
-  const [serviceType, freelancerTypeId, skills, files] = useWatch({
+  const [serviceType, freelancerTypeId, skills, files, targetType] = useWatch({
     control,
-    name: ["serviceType", "freelancerTypeId", "skills", "files"],
+    name: ["serviceType", "freelancerTypeId", "skills", "files", "targetType"],
   });
 
   // Funções memoizadas para evitar re-criação a cada render
@@ -418,9 +420,64 @@ export default function CreateProject() {
                   </Grid>
                 </Grid>
               </Box>
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} />
+              
+              {/* Seção 2: Para quem é o serviço */}
+              <Box sx={{ mb: 3 }}>
+                <SectionTitle>Para quem é o serviço?</SectionTitle>
+                <Controller
+                  name="targetType"
+                  control={control}
+                  render={({ field }) => (
+                    <RadioGroup 
+                      {...field} 
+                      row 
+                      sx={{ gap: 3, justifyContent: "flex-start", mt: 2 }}
+                    >
+                      <FormControlLabel
+                        value="person"
+                        control={<Radio />}
+                        label="Pessoa física (prestador de serviço individual)"
+                        sx={{ 
+                          color: "#002C68",
+                          border: "1px solid #E1E5E9",
+                          borderRadius: "8px",
+                          margin: "4px 8px 4px 0",
+                          padding: "12px 16px",
+                          minWidth: "280px",
+                          "&:hover": {
+                            backgroundColor: "#F8FAFC",
+                          },
+                        }}
+                      />
+                      <FormControlLabel
+                        value="enterprise"
+                        control={<Radio />}
+                        label="Empresa (pessoa jurídica)"
+                        sx={{ 
+                          color: "#002C68",
+                          border: "1px solid #E1E5E9",
+                          borderRadius: "8px",
+                          margin: "4px 0",
+                          padding: "12px 16px",
+                          minWidth: "280px",
+                          "&:hover": {
+                            backgroundColor: "#F8FAFC",
+                          },
+                        }}
+                      />
+                    </RadioGroup>
+                  )}
+                />
+                {errors.targetType && (
+                  <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
+                    {errors.targetType.message}
+                  </Typography>
+                )}
+              </Box>
               <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} />{" "}
               {/* Reduzido de my: 5 para my: 3 */}
-              {/* Seção 2: Conte-nos mais sobre o seu projeto */}
+              {/* Seção 3: Conte-nos mais sobre o seu projeto */}
               <Box sx={{ mb: 3 }}>
                 {" "}
                 {/* Reduzido de mb: 5 para mb: 3 */}
@@ -431,19 +488,62 @@ export default function CreateProject() {
                   {/* Coluna Esquerda - Descrição */}
                   <Grid size={{ xs: 12, md: 6 }}>
                     <FieldLabel>Descreva o que você precisa:</FieldLabel>
-                    <StyledTextField
-                      fullWidth
-                      multiline
-                      rows={4}
-                      placeholder='Ex.: "Preciso de um eletricista para instalar 3 ventiladores de teto e trocar a fiação de um cômodo. O material (fiação e ventiladores) já foi comprado." ou "Preciso de um logotipo moderno para minha cafeteria'
-                      {...register("description")}
-                      error={!!errors.description}
-                      helperText={errors.description?.message}
+                    <Typography
+                      variant="body2"
                       sx={{
-                        "& .MuiOutlinedInput-root": {
-                          alignItems: "flex-start",
-                        },
+                        color: "#6B7280",
+                        fontSize: "14px",
+                        mb: 1,
+                        lineHeight: 1.5,
                       }}
+                    >
+                      Uma boa descrição deve incluir: detalhes específicos do serviço, materiais necessários, localização aproximada, e expectativas do resultado final.
+                    </Typography>
+                    <Controller
+                      name="description"
+                      control={control}
+                      render={({ field: { onChange, value, ...field } }) => (
+                        <StyledTextField
+                          {...field}
+                          value={value || ""}
+                          onChange={(e) => {
+                            onChange(e);
+                            setDescriptionLength(e.target.value.length);
+                          }}
+                          fullWidth
+                          multiline
+                          rows={4}
+                          placeholder="Escreva aqui sua descrição..."
+                          error={!!errors.description}
+                          helperText={
+                            errors.description?.message || (
+                              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                <span></span>
+                                <Typography
+                                  variant="caption"
+                                  sx={{
+                                    color: descriptionLength >= 100 ? "#16A34A" : "#6B7280",
+                                    fontSize: "12px",
+                                  }}
+                                >
+                                  {descriptionLength}/100 caracteres mínimo
+                                </Typography>
+                              </Box>
+                            )
+                          }
+                          sx={{
+                            "& .MuiOutlinedInput-root": {
+                              alignItems: "flex-start",
+                            },
+                            "& .MuiFormHelperText-root": {
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              margin: "3px 14px 0",
+                            },
+                          }}
+                        />
+                      )}
                     />
                   </Grid>
                   {/* Coluna Direita - Upload de Arquivos */}
