@@ -119,8 +119,6 @@ export default function TermsOfService() {
                 sx={{
                   backgroundColor: "#E6EDF7",
                   p: 3,
-                  borderRadius: 2,
-                  borderLeft: "4px solid #fe8008",
                 }}
               >
                 <Typography
