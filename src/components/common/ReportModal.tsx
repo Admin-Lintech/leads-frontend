@@ -40,6 +40,8 @@ import {
   UploadContainer,
   UploadHelper,
 } from "../projects/reports/reports.style";
+import { clearError } from "@/stores/complaint";
+import { useAppDispatch } from "@/stores";
 
 interface ReportModalProps {
   open: boolean;
@@ -79,6 +81,7 @@ export default function ReportModal({
   const [showConfirmation, setShowConfirmation] = useState<boolean>(false);
   const [showSuccess, setShowSuccess] = useState<boolean>(false);
   const [showError, setShowError] = useState<boolean>(false);
+  const dispatch = useAppDispatch();
 
   const handleReasonChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedReason(event.target.value);
@@ -133,6 +136,7 @@ export default function ReportModal({
     setShowConfirmation(false);
     setShowSuccess(false);
     setShowError(false);
+    dispatch(clearError());
     onClose();
   };
 

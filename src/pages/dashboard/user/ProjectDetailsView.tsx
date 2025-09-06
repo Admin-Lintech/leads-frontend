@@ -134,14 +134,11 @@ export default function ProjectDetailsView() {
 
   const handleOpenReportModal = () => {
     setReportModalOpen(true);
-    // Limpar erros anteriores quando abrir o modal
     dispatch(clearError());
   };
 
   const handleCloseReportModal = () => {
     setReportModalOpen(false);
-    // Limpar erros quando fechar o modal
-    dispatch(clearError());
   };
 
   const handleReportSubmit = async (reportData: any) => {
