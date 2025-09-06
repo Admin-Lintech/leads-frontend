@@ -17,6 +17,9 @@ export const ProjectTitle = styled(Typography)(({ theme }) => ({
   marginBottom: "8px",
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
+  wordBreak: "break-word",
+  overflowWrap: "break-word",
+  hyphens: "auto",
 }));
 
 export const ProjectDate = styled(Typography)(() => ({
@@ -44,6 +47,9 @@ export const SectionContent = styled(Typography)(() => ({
   marginBottom: "32px",
   lineHeight: "1.5",
   letterSpacing: "-2%",
+  wordBreak: "break-word",
+  overflowWrap: "break-word",
+  hyphens: "auto",
 }));
 
 export const SkillChip = styled(Chip)(({ theme }) => ({
@@ -90,9 +96,10 @@ export const InfoTitle = styled(Typography)(() => ({
 export const InfoRow = styled(Box)(() => ({
   display: "flex",
   justifyContent: "space-between",
-  alignItems: "center",
+  alignItems: "flex-start",
   gap: "8px",
   alignSelf: "stretch",
+  minHeight: "20px",
 }));
 
 export const InfoLabel = styled(Typography)(() => ({
@@ -102,6 +109,9 @@ export const InfoLabel = styled(Typography)(() => ({
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
   textAlign: "left",
+  wordBreak: "break-word",
+  overflowWrap: "break-word",
+  flex: "1 1 auto",
 }));
 
 export const InfoValue = styled(Typography)(() => ({
@@ -111,6 +121,11 @@ export const InfoValue = styled(Typography)(() => ({
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
   textAlign: "right",
+  wordBreak: "break-word",
+  overflowWrap: "break-word",
+  hyphens: "auto",
+  maxWidth: "60%",
+  flex: "0 1 auto",
 }));
 
 export const AttachmentsLink = styled(Typography)(({ theme }) => ({

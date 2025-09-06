@@ -3,7 +3,6 @@ import { Group, Edit, Delete, Login } from "@mui/icons-material";
 import { formatCurrentDate } from "@/utils/dateFormat";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "@/stores";
-import { showToast } from "@/stores/toast";
 import type { FreelancerType } from "@/models/freelancerType";
 import {
   ProjectContainer,
@@ -19,7 +18,6 @@ import {
   InfoValue,
   AttachmentsLink,
   ConnectButton,
-  QuestionText,
   BottomDescription,
   ActionButton,
 } from "./styles";
@@ -43,6 +41,16 @@ const experienceMap = {
   mid: "Pleno",
   senior: "Sênior",
   all: "Todos",
+};
+
+const targetTypeMap = {
+  person: "Pessoa física",
+  enterprise: "Empresa",
+};
+
+const serviceTypeMap = {
+  local: "Presencial",
+  remote: "Remoto",
 };
 
 interface ProjectPreviewProps {
@@ -197,6 +205,24 @@ export default function ProjectPreview({
                   <InfoValue>
                     {formData.experiencie
                       ? experienceMap[formData.experiencie as keyof typeof experienceMap]
+                      : "Não informado"}
+                  </InfoValue>
+                </InfoRow>
+
+                <InfoRow>
+                  <InfoLabel>Para quem é o serviço:</InfoLabel>
+                  <InfoValue>
+                    {formData.targetType
+                      ? targetTypeMap[formData.targetType as keyof typeof targetTypeMap]
+                      : "Não informado"}
+                  </InfoValue>
+                </InfoRow>
+
+                <InfoRow>
+                  <InfoLabel>Tipo de serviço:</InfoLabel>
+                  <InfoValue>
+                    {formData.serviceType
+                      ? serviceTypeMap[formData.serviceType as keyof typeof serviceTypeMap]
                       : "Não informado"}
                   </InfoValue>
                 </InfoRow>

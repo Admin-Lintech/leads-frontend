@@ -30,7 +30,7 @@ import ReportModal from "@/components/common/ReportModal";
 import dayjs from "dayjs";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
-import { showToast } from "@/stores/toast";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 export default function MyProjects() {
   const navigate = useNavigate();
@@ -161,9 +161,9 @@ export default function MyProjects() {
       await dispatch(createComplaint({ jobPostId: selectedProjectId, complaintData })).unwrap();
       setReportModalOpen(false);
       setSelectedProjectId(null);
-      dispatch(showToast({ message: "Denúncia enviada com sucesso!", severity: "success" }));
+      dispatch(showToast({ message: "Denúncia enviada com sucesso!", severity: ToastSeverity.Success }));
     } catch (err) {
-      dispatch(showToast({ message: "Erro ao enviar denúncia", severity: "error" }));
+      dispatch(showToast({ message: "Erro ao enviar denúncia", severity: ToastSeverity.Error }));
     }
   };
 
@@ -184,11 +184,18 @@ export default function MyProjects() {
       tags.push("Presencial");
     }
 
+    // Para quem é o serviço
+    if (project.is_enterprise) {
+      tags.push("🏢 Empresa");
+    } else {
+      tags.push("👤 Pessoa física");
+    }
+
     if (project.freelancer_type?.name) {
       tags.push(project.freelancer_type.name);
     }
 
-    // skills principais (limitando a 3)
+    // skills principais (limitando a 2)
     if (project.selected_skills && project.selected_skills.length > 0) {
       const skillNames = project.selected_skills.slice(0, 2).map((skill: any) => skill.name);
       tags.push(...skillNames);
@@ -385,6 +392,17 @@ export default function MyProjects() {
                                 }}
                               >
                                 {project.is_digital ? "Remoto" : "Presencial"}
+                              </Typography>
+                              <Typography
+                                variant="body2"
+                                sx={{
+                                  fontSize: "14px",
+                                  fontWeight: 500,
+                                  color: "#004AAD",
+                                  ml: 1,
+                                }}
+                              >
+                                • {project.is_enterprise ? "🏢 Empresa" : "👤 Pessoa física"}
                               </Typography>
                             </Stack>
                           </Box>

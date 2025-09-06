@@ -42,7 +42,8 @@ import {
 import ProjectPreview from "@/components/projects/ProjectPreview/ProjectPreview";
 import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
-import { useAppSelector } from "@/stores";
+import { useAppSelector, useAppDispatch } from "@/stores";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
@@ -59,6 +60,7 @@ const countryOptions = [
 
 export default function CreateProject() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
   // Estado local para gerenciar o fluxo do formulário
   const [currentStep, setCurrentStep] = useState<"form" | "preview">("form");
@@ -66,6 +68,8 @@ export default function CreateProject() {
 
   const [availableSkills, setAvailableSkills] = useState<Skill[]>([]);
   const [countryCode, setCountryCode] = useState("+55");
+  const [skillInputValue, setSkillInputValue] = useState("");
+  const [descriptionLength, setDescriptionLength] = useState(0);
 
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const user = useAppSelector((state) => state.auth?.user);
@@ -76,6 +80,7 @@ export default function CreateProject() {
     handleSubmit,
     setValue,
     watch,
+    trigger,
     formState: { errors },
   } = useForm<CreateProjectFormData>({
     resolver: zodResolver(createProjectSchema),
@@ -90,15 +95,16 @@ export default function CreateProject() {
       email: "", // Pré-preenchido como no design
       phone: "", // Pré-preenchido como no design
       serviceType: undefined,
+      targetType: "person", // Definir "Pessoa física" como padrão
       files: [],
       experiencie: "all", // Definir "Todos" como padrão
     },
   });
 
   // Usar useWatch otimizado em vez de múltiplos watch()
-  const [serviceType, freelancerTypeId, skills, files] = useWatch({
+  const [serviceType, freelancerTypeId, skills, files, targetType] = useWatch({
     control,
-    name: ["serviceType", "freelancerTypeId", "skills", "files"],
+    name: ["serviceType", "freelancerTypeId", "skills", "files", "targetType"],
   });
 
   // Funções memoizadas para evitar re-criação a cada render
@@ -244,9 +250,31 @@ export default function CreateProject() {
     [files, setValue]
   );
 
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validar o formulário
+    const isValid = await trigger();
+    
+    if (!isValid) {
+      dispatch(showToast({
+        message: "Por favor, corrija os erros no formulário antes de continuar.",
+        severity: ToastSeverity.Error
+      }));
+      return;
+    }
+    
+    // Se válido, chamar handleSubmit
+    handleSubmit(onSubmit)(e);
+  };
+
   const onSubmit = async (_data: CreateProjectFormData) => {
     // Verificar se o usuário tem o estado preenchido
     if (!user?.state || user.state.trim() === "") {
+      dispatch(showToast({
+        message: "Você precisa preencher seu estado no perfil antes de criar um projeto.",
+        severity: ToastSeverity.Error
+      }));
       return; // Não prossegue se o estado não estiver preenchido
     }
 
@@ -257,6 +285,10 @@ export default function CreateProject() {
       setCurrentStep("preview");
     } catch (error) {
       console.error("Erro ao processar projeto:", error);
+      dispatch(showToast({
+        message: "Ocorreu um erro ao processar o projeto. Tente novamente.",
+        severity: ToastSeverity.Error
+      }));
     } finally {
       setIsSubmitting(false);
     }
@@ -322,7 +354,7 @@ export default function CreateProject() {
               </Typography>
             </Box>
 
-            <form onSubmit={handleSubmit(onSubmit)}>
+            <form onSubmit={handleFormSubmit}>
               <Box sx={{ mb: 3 }}>
                 <SectionTitle>Qual serviço você precisa?</SectionTitle>
 
@@ -388,9 +420,64 @@ export default function CreateProject() {
                   </Grid>
                 </Grid>
               </Box>
+              <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} />
+              
+              {/* Seção 2: Para quem é o serviço */}
+              <Box sx={{ mb: 3 }}>
+                <SectionTitle>Para quem é o serviço?</SectionTitle>
+                <Controller
+                  name="targetType"
+                  control={control}
+                  render={({ field }) => (
+                    <RadioGroup 
+                      {...field} 
+                      row 
+                      sx={{ gap: 3, justifyContent: "flex-start", mt: 2 }}
+                    >
+                      <FormControlLabel
+                        value="person"
+                        control={<Radio />}
+                        label="Pessoa física (prestador de serviço individual)"
+                        sx={{ 
+                          color: "#002C68",
+                          border: "1px solid #E1E5E9",
+                          borderRadius: "8px",
+                          margin: "4px 8px 4px 0",
+                          padding: "12px 16px",
+                          minWidth: "280px",
+                          "&:hover": {
+                            backgroundColor: "#F8FAFC",
+                          },
+                        }}
+                      />
+                      <FormControlLabel
+                        value="enterprise"
+                        control={<Radio />}
+                        label="Empresa (pessoa jurídica)"
+                        sx={{ 
+                          color: "#002C68",
+                          border: "1px solid #E1E5E9",
+                          borderRadius: "8px",
+                          margin: "4px 0",
+                          padding: "12px 16px",
+                          minWidth: "280px",
+                          "&:hover": {
+                            backgroundColor: "#F8FAFC",
+                          },
+                        }}
+                      />
+                    </RadioGroup>
+                  )}
+                />
+                {errors.targetType && (
+                  <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
+                    {errors.targetType.message}
+                  </Typography>
+                )}
+              </Box>
               <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} />{" "}
               {/* Reduzido de my: 5 para my: 3 */}
-              {/* Seção 2: Conte-nos mais sobre o seu projeto */}
+              {/* Seção 3: Conte-nos mais sobre o seu projeto */}
               <Box sx={{ mb: 3 }}>
                 {" "}
                 {/* Reduzido de mb: 5 para mb: 3 */}
@@ -401,19 +488,62 @@ export default function CreateProject() {
                   {/* Coluna Esquerda - Descrição */}
                   <Grid size={{ xs: 12, md: 6 }}>
                     <FieldLabel>Descreva o que você precisa:</FieldLabel>
-                    <StyledTextField
-                      fullWidth
-                      multiline
-                      rows={4}
-                      placeholder='Ex.: "Preciso de um eletricista para instalar 3 ventiladores de teto e trocar a fiação de um cômodo. O material (fiação e ventiladores) já foi comprado." ou "Preciso de um logotipo moderno para minha cafeteria'
-                      {...register("description")}
-                      error={!!errors.description}
-                      helperText={errors.description?.message}
+                    <Typography
+                      variant="body2"
                       sx={{
-                        "& .MuiOutlinedInput-root": {
-                          alignItems: "flex-start",
-                        },
+                        color: "#6B7280",
+                        fontSize: "14px",
+                        mb: 1,
+                        lineHeight: 1.5,
                       }}
+                    >
+                      Uma boa descrição deve incluir: detalhes específicos do serviço, materiais necessários, localização aproximada, e expectativas do resultado final.
+                    </Typography>
+                    <Controller
+                      name="description"
+                      control={control}
+                      render={({ field: { onChange, value, ...field } }) => (
+                        <StyledTextField
+                          {...field}
+                          value={value || ""}
+                          onChange={(e) => {
+                            onChange(e);
+                            setDescriptionLength(e.target.value.length);
+                          }}
+                          fullWidth
+                          multiline
+                          rows={4}
+                          placeholder="Escreva aqui sua descrição..."
+                          error={!!errors.description}
+                          helperText={
+                            errors.description?.message || (
+                              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                <span></span>
+                                <Typography
+                                  variant="caption"
+                                  sx={{
+                                    color: descriptionLength >= 100 ? "#16A34A" : "#6B7280",
+                                    fontSize: "12px",
+                                  }}
+                                >
+                                  {descriptionLength}/100 caracteres mínimo
+                                </Typography>
+                              </Box>
+                            )
+                          }
+                          sx={{
+                            "& .MuiOutlinedInput-root": {
+                              alignItems: "flex-start",
+                            },
+                            "& .MuiFormHelperText-root": {
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              margin: "3px 14px 0",
+                            },
+                          }}
+                        />
+                      )}
                     />
                   </Grid>
                   {/* Coluna Direita - Upload de Arquivos */}
@@ -489,9 +619,12 @@ export default function CreateProject() {
                   <FieldLabel>Habilidades desejadas (mínimo 2)*</FieldLabel>
                   <StyledAutocomplete
                     value={null}
+                    inputValue={skillInputValue}
+                    onInputChange={(_, newInputValue) => setSkillInputValue(newInputValue)}
                     onChange={(_, newValue) => {
                       if (newValue && !(skills || []).includes((newValue as Skill).id)) {
                         handleAddSkill((newValue as Skill).id);
+                        setSkillInputValue("");
                       }
                     }}
                     options={availableSkills.filter((skill) => !(skills || []).includes(skill.id))}

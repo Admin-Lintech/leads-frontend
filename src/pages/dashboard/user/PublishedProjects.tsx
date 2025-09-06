@@ -1,6 +1,6 @@
 import { Box, Typography, Stack, CircularProgress, Alert, Button } from "@mui/material";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
@@ -13,6 +13,7 @@ import { usePagination } from "@/hooks/usePagination";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
 import { useAppSelector } from "@/stores";
 import { getPublishedProjects } from "@/stores/project/projectAction";
+import ReportModal from "@/components/common/ReportModal";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
@@ -21,6 +22,10 @@ export default function PublishedProjects() {
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const user = useAppSelector((state) => state.auth.user);
   const hasInitialized = useRef(false);
+  const [reportModal, setReportModal] = useState<{ open: boolean; projectId: number | null }>({
+    open: false,
+    projectId: null,
+  });
 
   const shouldShowLocationBanner = !user?.latitude || !user?.longitude;
 
@@ -29,7 +34,6 @@ export default function PublishedProjects() {
     totalPages,
     total: totalProjects,
     isLoading: loading,
-    isError,
     error,
     updateFilters,
     filters,
@@ -43,13 +47,10 @@ export default function PublishedProjects() {
   });
 
   useEffect(() => {
-    // prevenir execução múltipla
-    if (hasInitialized.current) return;
-    hasInitialized.current = true;
-
     // Verificar se há keywords vindas da busca do header ou do query parameter
     const searchKeywords = location.state?.searchKeywords || searchParams.get('searchKeywords');
     const categories = location.state?.categories;
+    
     if (searchKeywords || categories) {
       // Aplicar os filtros com as keywords e categorias da busca
       updateFilters({ 
@@ -58,11 +59,8 @@ export default function PublishedProjects() {
       });
       // Limpar o state da navegação para evitar aplicar novamente
       window.history.replaceState({}, document.title);
-    } else {
-      // Inicializar filtros vazios apenas se não há busca
-      updateFilters({});
     }
-  }, [location.state, searchParams]);
+  }, []);
 
   const handleSortChange = (
     newSortBy: IProjectFilters["sortBy"],
@@ -72,6 +70,13 @@ export default function PublishedProjects() {
       ...(filters as IProjectFilters),
       sortBy: newSortBy,
       orderBy: newOrderBy,
+    });
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
     });
   };
 
@@ -87,11 +92,46 @@ export default function PublishedProjects() {
     navigate(DashboardRoutes.CREATE_PROJECT);
   };
 
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+  const handleOpenReportModal = (projectId: number) => {
+    setReportModal({ open: true, projectId });
+    // Limpar erros anteriores quando abrir o modal
+    dispatch(clearError());
+  };
+
+  const handleCloseReportModal = () => {
+    setReportModal({ open: false, projectId: null });
+    // Limpar erros quando fechar o modal
+    dispatch(clearError());
+  };
+
+  const handleReportSubmit = async (reportData: any) => {
+    console.log("Report submitted:", reportData);
+
+    try {
+      if (!reportModal.projectId) {
+        throw new Error("Nenhum projeto selecionado para denúncia");
+      }
+
+      // Mapear os dados do modal para o formato da API
+      const complaintData = mapReportModalDataToComplaintData(reportData);
+
+      console.log("Dados mapeados para API:", complaintData);
+
+      await dispatch(
+        createComplaint({
+          jobPostId: reportModal.projectId,
+          complaintData,
+        })
+      ).unwrap();
+
+      setReportModal({ open: false, projectId: null });
+      dispatch(showToast({
+        message: "Denúncia enviada com sucesso!",
+        severity: ToastSeverity.Success,
+      }));
+    } catch (error: any) {
+      console.error("Erro ao enviar denúncia:", error);
+    }
   };
 
   const renderContent = () => {
@@ -107,17 +147,13 @@ export default function PublishedProjects() {
       return (
         <Alert
           severity="error"
-          sx={{
-            borderRadius: "12px",
-            marginBottom: 3,
-          }}
+          sx={{ borderRadius: "12px", marginBottom: 3 }}
         >
           {error instanceof Error ? error.message : "Erro ao carregar projetos. Tente novamente."}
         </Alert>
       );
     }
 
-    // Verificar se há projetos após filtragem (agora feita pela API)
     if (projects.length === 0) {
       return (
         <Box
@@ -129,23 +165,10 @@ export default function PublishedProjects() {
             border: "1px solid #B0C7E6",
           }}
         >
-          <Typography
-            variant="h6"
-            sx={{
-              color: "#001A3D",
-              mb: 2,
-              fontWeight: 600,
-            }}
-          >
+          <Typography variant="h6" sx={{ color: "#001A3D", mb: 2, fontWeight: 600 }}>
             Nenhum projeto encontrado
           </Typography>
-          <Typography
-            variant="body2"
-            sx={{
-              color: "#00214E",
-              mb: 3,
-            }}
-          >
+          <Typography variant="body2" sx={{ color: "#00214E", mb: 3 }}>
             Tente ajustar os filtros para encontrar projetos relevantes.
           </Typography>
         </Box>
@@ -255,7 +278,7 @@ export default function PublishedProjects() {
               </Box>
             )}
 
-            {!loading && !isError && totalProjects > 0 && (
+            {projects.length > 0 && (
               <Typography
                 variant="caption"
                 sx={{
@@ -266,11 +289,20 @@ export default function PublishedProjects() {
                   fontSize: "14px",
                 }}
               >
-                Mostrando {projects.length} de {totalProjects} projetos
+                Mostrando {Math.min((currentPage - 1) * 10 + projects.length, totalProjects)} de {totalProjects} projetos
               </Typography>
             )}
           </Box>
         </Stack>
+
+        {/* Modal de Denúncia */}
+        <ReportModal
+          open={reportModal.open}
+          onClose={handleCloseReportModal}
+          onSubmit={handleReportSubmit}
+          isSubmitting={isSubmitting}
+          error={complaintError}
+        />
       </Box>
     </DashboardLayout>
   );

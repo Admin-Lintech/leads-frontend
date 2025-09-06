@@ -63,41 +63,46 @@ const HomeChart = () => {
         );
 
       case "cities":
-        const citiesData = topCities.length > 0 ? topCities : [
-          { cidade: "Nenhum dado", quantidade: 0 }
-        ];
-        return (
-          <Box sx={{ position: 'relative', width: '100%', height: '100%' }}>
-            <BarChart data={citiesData}> 
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="cidade" stroke="#0F6B9A" />
-              <YAxis stroke="#0F6B9A" />
-              <Tooltip />
-              <Bar dataKey="quantidade" fill="#1588BE" radius={[5, 5, 0, 0]} />
-            </BarChart>
-            {topCities.length === 0 && (
+        if (!topCities || !Array.isArray(topCities) || topCities.length === 0) {
+          return (
+            <Box sx={{ position: "relative", width: "100%", height: "100%" }}>
               <Box
                 sx={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  textAlign: 'center',
-                  color: '#666',
-                  backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  height: "100%",
+                  textAlign: "center",
+                  color: "#666",
+                  backgroundColor: "rgba(255, 255, 255, 0.9)",
                   padding: 2,
                   borderRadius: 1,
                 }}
               >
-                <Typography variant="body1">
-                  Nenhum dado de cidades disponível
-                </Typography>
-                <Typography variant="body2" sx={{ mt: 1, color: '#999' }}>
-                  Os dados aparecerão aqui quando houver atividade
-                </Typography>
+                <Box>
+                  <Typography variant="body1">Nenhum dado de cidades disponível</Typography>
+                  <Typography variant="body2" sx={{ mt: 1, color: "#999" }}>
+                    Os dados aparecerão aqui quando houver atividade
+                  </Typography>
+                </Box>
               </Box>
-            )}
-          </Box>
+            </Box>
+          );
+        }
+
+        const citiesData = topCities.map((city) => ({
+          cidade: city.cidade || city.name || "Desconhecido",
+          quantidade: city.quantidade || city.count || 0,
+        }));
+
+        return (
+          <BarChart data={citiesData}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="cidade" stroke="#0F6B9A" />
+            <YAxis stroke="#0F6B9A" />
+            <Tooltip />
+            <Bar dataKey="quantidade" fill="#1588BE" radius={[5, 5, 0, 0]} />
+          </BarChart>
         );
 
       case "connections":

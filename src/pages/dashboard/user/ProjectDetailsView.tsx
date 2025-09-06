@@ -5,7 +5,6 @@ import {
   Stack,
   Button,
   CircularProgress,
-  IconButton,
 } from "@mui/material";
 import { Group, ArrowBack, ReportProblem } from "@mui/icons-material";
 import { useNavigate, useParams } from "react-router-dom";
@@ -21,7 +20,6 @@ import {
   SectionContent,
   ProjectTitle,
   ProjectDate,
-  ProjectContainer,
   InfoLabel,
   InfoValue,
   InfoRow,
@@ -31,12 +29,9 @@ import {
   MiddleSection,
   DescriptionSection,
   ConnectButton,
-  QuestionText,
-  PageTitle,
-  SectionDescription,
   ProjectContainerWithoutBox,
 } from "@/components/projects/styles";
-import { getFreelancerTypes, getJobById, connectToJob } from "@/stores/project/projectAction";
+import { getJobById, connectToJob } from "@/stores/project/projectAction";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { formatBudget } from "@/utils/budget";
 import ReportModal from "@/components/common/ReportModal";
@@ -108,6 +103,10 @@ export default function ProjectDetailsView() {
   const isOwner = Boolean(currentUser && job && (job as any).user?.id === currentUser.id);
 
   const hasConnected = Boolean(job && (job as Job).has_connected);
+
+  const maxConnections = 3; // Pode vir do backend futuramente
+  const currentConnections = job?.connections_count || 0;
+  const hasReachedLimit = currentConnections >= maxConnections;
 
   const getTypeName = (typeId: number) => {
     const type = freelancerType.find((t: FreelancerType) => t.id === typeId);
@@ -219,7 +218,10 @@ export default function ProjectDetailsView() {
             <SectionLabel>Descrição do projeto:</SectionLabel>
             <SectionContent style={{ whiteSpace: "pre-line" }}>{job.description}</SectionContent>
             <SectionLabel>Localização:</SectionLabel>
-            <SectionContent>{(job as any).user.state}</SectionContent>
+            <SectionContent>
+              {(job as any).user?.state} - {(job as any).user?.city}
+              {(job as any).user?.district && ` - ${(job as any).user?.district}`}
+            </SectionContent>
             <Box mt={3}>
               {" "}
               {/* Reduzido de mt={4} */}
@@ -265,10 +267,10 @@ export default function ProjectDetailsView() {
                       color: "#000",
                     }}
                   >
-                    Prazo:
+                    Nível de experiência:
                   </InfoLabel>
                   <InfoValue>
-                    {deadlineMap[job.deadline as keyof typeof deadlineMap] || "A combinar"}
+                    {experienceMap[job.experiencie as keyof typeof experienceMap] || "Não informado"}
                   </InfoValue>
                 </InfoRow>
                 <InfoRow>
@@ -277,10 +279,30 @@ export default function ProjectDetailsView() {
                       color: "#000",
                     }}
                   >
-                    Nível de experiência:
+                    Tipo de serviço:
+                  </InfoLabel>
+                  <InfoValue>{job.is_digital ? "Digital" : "Físico"}</InfoValue>
+                </InfoRow>
+
+                <InfoRow>
+                  <InfoLabel
+                    style={{
+                      color: "#000",
+                    }}
+                  >
+                    Conexões:
                   </InfoLabel>
                   <InfoValue>
-                    {experienceMap[job.experiencie as keyof typeof experienceMap] || "Não informado"}
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Typography variant="body2">
+                        {job.connections_count || 0} de {maxConnections} vagas preenchidas
+                      </Typography>
+                      {hasReachedLimit && (
+                        <Typography variant="caption" color="error">
+                          (Limite atingido)
+                        </Typography>
+                      )}
+                    </Box>
                   </InfoValue>
                 </InfoRow>
                 <InfoRow>
@@ -313,9 +335,9 @@ export default function ProjectDetailsView() {
                   fullWidth 
                   startIcon={connecting ? <CircularProgress size={20} color="inherit" /> : <Group />}
                   onClick={handleConnectToJob}
-                  disabled={connecting || hasConnected}
+                  disabled={connecting || hasConnected || hasReachedLimit}
                 >
-                  {connecting ? "Conectando..." : hasConnected ? "Já Conectado" : "Conectar Lead"}
+                  {connecting ? "Negociando..." : hasConnected ? "Já Negociado" : hasReachedLimit ? "Limite Atingido" : "Negociar"}
                 </ConnectButton>
               )}
               <Divider sx={{ width: "100%", borderColor: "#B0C7E6" }} />

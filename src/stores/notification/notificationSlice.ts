@@ -76,12 +76,12 @@ const notificationSlice = createSlice({
         state.error = action.error.message || "Erro ao buscar notificações";
       });
 
-    // Fetch Notifications Paginated
     builder.addCase(fetchNotificationsPaginated.fulfilled, (state, action) => {
-      // Update unread count if present
-      if (action.payload.unread_count !== undefined) {
-        state.unreadCount = action.payload.unread_count;
+      const payload = action.payload as any;
+      if (payload.unread_count !== undefined) {
+        state.unreadCount = payload.unread_count;
       }
+      state.notifications = payload.data;
     });
 
     // Fetch Unread Count
