@@ -118,6 +118,7 @@ export interface CreateJobRequest {
   files: File[];
   experiencie: Experience;
   is_digital: boolean;
+  is_enterprise: boolean;
   contact_email: string;
   contact_phone: string;
   contact_name: string;
@@ -315,6 +316,7 @@ export const mapFormDataToJobData = (formData: any): CreateJobRequest => {
     description: formData.description || "",
     deadline: deadlineMap[formData.deadline] || "have_flexibility",
     is_digital: Boolean(formData.serviceType === "remote"),
+    is_enterprise: Boolean(formData.targetType === "enterprise"),
     contact_email: formData.email || "",
     contact_phone: formData.phone || "",
     contact_name: formData.fullName || "",
