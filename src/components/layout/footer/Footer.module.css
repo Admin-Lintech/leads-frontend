@@ -116,5 +116,5 @@
 }
 
 .transparentHeader {
-  color: transparent;
+  color: transparent !important;
 }
