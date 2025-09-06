@@ -30,7 +30,7 @@ export default function Footer() {
               className={styles.logo}
             />
             <p>
-              Conectando você aos <strong style={{ color: "#fe8008" }}>melhores profissionais</strong> da sua região
+              Conectando você aos <strong className={styles.highlight}>melhores profissionais</strong> da sua região
             </p>
             <div className={styles.socials}>
               <a href="#">
@@ -57,12 +57,19 @@ export default function Footer() {
                 <li>Como funciona?</li>
                 <li onClick={() => navigate(DashboardRoutes.CONNECTIONS)} style={{ cursor: "pointer" }}>Conexões</li>
                 <li onClick={() => navigate(DashboardRoutes.CREATE_PROJECT)} style={{ cursor: "pointer" }}>Publique seu projeto</li>
-                <li onClick={scrollToTop} style={{ cursor: "pointer" }}>Quem somos?</li>
+                <li className={styles.clickableLi} onClick={(e) => {
+                  e.preventDefault();
+                  const element = document.getElementById('about');
+                  if (element) {
+                  element.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}>
+                  <a href="#about" className={styles.linkStyle}>
+                  Quem somos?
+                  </a>
+                </li>
                 {/* <a href="https://wa.me/5543991471175" target="_blank" rel="noopener noreferrer">WhatsApp</a> */}
-                <li style={{ cursor: 'pointer' }}><a href="https://wa.me/5543991471175" target="_blank" rel="noopener noreferrer" style={{
-                  textDecoration: 'none',
-                  color: 'inherit'
-                }}>Suporte</a></li>
+                <li className={styles.clickableLi}><a href="mailto:suporte@bizora.com.br" target="_blank" rel="noopener noreferrer" className={styles.linkStyle}>suporte@bizora.com.br</a></li>
               </ul>
             </div>
           </div>
@@ -80,7 +87,7 @@ export default function Footer() {
           </div>
           <div className={`${styles.linksSection} ${styles.bloco}`}>
             <div>
-              <h4 style={{ color: "transparent" }}>*</h4>
+              <h4 className={styles.transparentHeader}>*</h4>
               <ul>
                 {secondColumn.map((service, index) => (
                   <li key={index}>{service.name}</li>
@@ -91,7 +98,7 @@ export default function Footer() {
 
           <div className={`${styles.linksSection} ${styles.bloco}`}>
             <div>
-              <h4 style={{ color: "transparent" }}>a</h4>
+              <h4 className={styles.transparentHeader}>a</h4>
               <ul>
                 <li>Manutenção</li>
                 <li>Negócios e Administrativo</li>
