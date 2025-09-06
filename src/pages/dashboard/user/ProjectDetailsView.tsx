@@ -36,7 +36,7 @@ import { getJobById, connectToJob } from "@/stores/project/projectAction";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { formatBudget } from "@/utils/budget";
 import ReportModal from "@/components/common/ReportModal";
-import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
+import { createComplaint, mapReportModalDataToComplaintData } from "@/stores/complaint";
 import { showToast, ToastSeverity } from "@/stores/toast";
 
 // Mapear valores para exibição
@@ -134,7 +134,6 @@ export default function ProjectDetailsView() {
 
   const handleOpenReportModal = () => {
     setReportModalOpen(true);
-    dispatch(clearError());
   };
 
   const handleCloseReportModal = () => {

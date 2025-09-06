@@ -125,6 +125,13 @@ export default function ReportModal({
     }
   }, [error, isSubmitting]);
 
+  // Efeito para limpar erros quando o modal abre
+  React.useEffect(() => {
+    if (open) {
+      dispatch(clearError());
+    }
+  }, [open, dispatch]);
+
   const handleBackToEdit = () => {
     setShowConfirmation(false);
   };
