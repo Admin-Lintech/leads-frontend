@@ -28,16 +28,16 @@ export default function Footer() {
               Conectando você aos <strong style={{ color: "#fe8008" }}>melhores profissionais</strong> da sua região
             </p>
             <div className={styles.socials}>
-              <a href="#">
+              <a href="https://www.instagram.com/bizoranegocios?igsh=MjEzejJhaTg1a2tt" target="_blank">
                 <i className="bi bi-instagram"></i>
               </a>
-              <a href="#">
+              <a href="https://www.facebook.com/Bizoranegocios/?locale=pt_BR" target="_blank" rel="noopener noreferrer">
                 <i className="bi bi-facebook"></i>
               </a>
-              <a href="#">
-                <i className="bi bi-linkedin"></i>
+              <a href="https://www.youtube.com/@BizoraNeg%C3%B3ciosEmpresariais" target="_blank">
+                <i className="bi bi-youtube"></i>
               </a>
-              <a href="#">
+              <a href="https://wa.me/5543991471175" target="_blank">
                 <i className="bi bi-whatsapp"></i>
               </a>
             </div>
@@ -53,7 +53,7 @@ export default function Footer() {
                 <li>Conexões</li>
                 <li>Publique seu projeto</li>
                 <li>Quem somos?</li>
-                <li>Suporte</li>
+                <li>suporte@bizora.com.br</li>
               </ul>
             </div>
           </div>

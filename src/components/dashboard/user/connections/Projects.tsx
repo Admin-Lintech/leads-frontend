@@ -28,7 +28,7 @@ import { useAppDispatch, useAppSelector } from "@/stores";
 import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
-import { showToast } from "@/stores/toast";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 export default function Projects() {
   const navigate = useNavigate();
@@ -148,9 +148,9 @@ export default function Projects() {
       await dispatch(createComplaint({ jobPostId: Number(selectedProjectId), complaintData })).unwrap();
       setReportModalOpen(false);
       setSelectedProjectId(null);
-      dispatch(showToast({ message: "Denúncia enviada com sucesso!", severity: "success" }));
+      dispatch(showToast({ message: "Denúncia enviada com sucesso!", severity: ToastSeverity.Success }));
     } catch (err) {
-      dispatch(showToast({ message: "Erro ao enviar denúncia", severity: "error" }));
+      dispatch(showToast({ message: "Erro ao enviar denúncia", severity: ToastSeverity.Error }));
     }
   };
 
@@ -161,11 +161,16 @@ export default function Projects() {
   const getProjectTags = (project: Job) => {
     const tags = [];
 
-    // Adicionar tag de localização
     if (project.is_digital) {
       tags.push("Remoto");
     } else {
       tags.push("Presencial");
+    }
+
+    if (project.is_enterprise) {
+      tags.push("🏢 Empresa");
+    } else {
+      tags.push("👤 Pessoa física");
     }
 
     // Adicionar tag da categoria
@@ -173,7 +178,6 @@ export default function Projects() {
       tags.push(project.freelancer_type.name);
     }
 
-    // Adicionar algumas skills principais (limitando a 3)
     if (project.selected_skills && project.selected_skills.length > 0) {
       const skillNames = project.selected_skills.slice(0, 2).map((skill: any) => skill.name);
       tags.push(...skillNames);

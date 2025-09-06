@@ -43,6 +43,16 @@ const experienceMap = {
   all: "Todos",
 };
 
+const targetTypeMap = {
+  person: "Pessoa física",
+  enterprise: "Empresa",
+};
+
+const serviceTypeMap = {
+  local: "Presencial",
+  remote: "Remoto",
+};
+
 interface ProjectPreviewProps {
   onEdit: () => void;
   formData: any;
@@ -195,6 +205,24 @@ export default function ProjectPreview({
                   <InfoValue>
                     {formData.experiencie
                       ? experienceMap[formData.experiencie as keyof typeof experienceMap]
+                      : "Não informado"}
+                  </InfoValue>
+                </InfoRow>
+
+                <InfoRow>
+                  <InfoLabel>Para quem é o serviço:</InfoLabel>
+                  <InfoValue>
+                    {formData.targetType
+                      ? targetTypeMap[formData.targetType as keyof typeof targetTypeMap]
+                      : "Não informado"}
+                  </InfoValue>
+                </InfoRow>
+
+                <InfoRow>
+                  <InfoLabel>Tipo de serviço:</InfoLabel>
+                  <InfoValue>
+                    {formData.serviceType
+                      ? serviceTypeMap[formData.serviceType as keyof typeof serviceTypeMap]
                       : "Não informado"}
                   </InfoValue>
                 </InfoRow>
