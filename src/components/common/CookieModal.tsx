@@ -100,7 +100,7 @@ const CookieModal: React.FC = () => {
                   fontSize: { xs: '1.1rem', md: '1.3rem' },
                 }}
               >
-                🍪 Você aceita nosso uso de cookies?
+                🍪 Esse site usa cookies
               </Typography>
               <Typography
                 variant="body2"

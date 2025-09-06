@@ -2,7 +2,7 @@ import { createBrowserRouter, Navigate, Outlet, RouterProvider } from "react-rou
 import Home from "../pages/Home";
 import NotFound from "../pages/NotFound";
 import authRoutes, { AuthRoutes } from "./authRoutes";
-import dashboardRoutes from "./dashboardRoutes";
+import dashboardRoutes, { DashboardRoutes } from "./dashboardRoutes";
 import { useEffect } from "react";
 import { initializeCSRF } from "../api/api";
 import { Alert, Snackbar, type SnackbarCloseReason } from "@mui/material";
@@ -13,6 +13,8 @@ import { fetchSettings } from "@/stores/settings";
 import { getStates } from "@/stores/state";
 import { getFreelancerTypes } from "@/stores/project/projectAction";
 import CookieModal from "@/components/common/CookieModal";
+import TermsOfService from "@/pages/legal/TermsOfService";
+import PrivacyPolicy from "@/pages/legal/PrivacyPolicy";
 
 const router = createBrowserRouter([
   {
@@ -26,6 +28,14 @@ const router = createBrowserRouter([
       {
         element: <PrivateRoute />,
         children: [...dashboardRoutes],
+      },
+      {
+        element: <TermsOfService />,
+        path: DashboardRoutes.TERMS_OF_SERVICE,
+      },
+      {
+        element: <PrivacyPolicy />,
+        path: DashboardRoutes.PRIVACY_POLICY,
       },
       { path: "*", element: <NotFound /> },
     ],

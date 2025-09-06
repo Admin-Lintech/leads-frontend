@@ -25,6 +25,8 @@ import {
   type RegisterFormData,
 } from "@/schemas/auth/register";
 import { validateDocument } from "@/utils/document-validation";
+import Dashboard from "../dashboard/user/Dashboard";
+import { DashboardRoutes } from "@/router/dashboardRoutes";
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
@@ -89,7 +91,7 @@ export default function Register() {
   const documentMask = useMask({
     pattern: personType === "fisica" ? "999.999.999-99" : "99.999.999/9999-99",
     placeholder: personType === "fisica" ? "xxx.xxx.xxx-xx" : "xx.xxx.xxx/xxxx-xx",
-    keepMask: true,
+    // keepMask: true,
   });
 
   useEffect(() => {
@@ -367,11 +369,11 @@ export default function Register() {
           <Box mt={2} textAlign="center">
             <Typography variant="caption" sx={{ color: "primary.main", fontSize: "0.75rem" }}>
               Ao se registrar, você confirma que aceita os{" "}
-              <Link to="#" style={{ color: "#1976d2" }}>
+              <Link to={DashboardRoutes.TERMS_OF_SERVICE} style={{ color: "#1976d2" }}>
                 Termos de Uso
               </Link>{" "}
               e as{" "}
-              <Link to="#" style={{ color: "#1976d2" }}>
+              <Link to={DashboardRoutes.PRIVACY_POLICY} style={{ color: "#1976d2" }}>
                 Políticas de Privacidade
               </Link>{" "}
               do Leads Negócios.

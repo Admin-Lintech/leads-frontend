@@ -75,14 +75,6 @@ const dashboardRoutes: RouteObject[] = [
     element: <Notifications />,
     path: DashboardRoutes.NOTIFICATIONS,
   },
-  {
-    element: <TermsOfService />,
-    path: DashboardRoutes.TERMS_OF_SERVICE,
-  },
-  {
-    element: <PrivacyPolicy />,
-    path: DashboardRoutes.PRIVACY_POLICY,
-  },
 ];
 
 export default dashboardRoutes;
