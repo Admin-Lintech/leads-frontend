@@ -2,15 +2,22 @@ import styles from "./Footer.module.css";
 /* import logo from "../../../assets/imgs/logo.svg"; */
 /* import logo from "@/assets/imgs/logos/logo-biozora-nobg.png"; */
 import logo from "@/assets/imgs/logos/new-logo-nobg.png";
+import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { useAppSelector } from "@/stores";
+import { useNavigate } from "react-router-dom";
 
 export default function Footer() {
   const { freelancerTypes } = useAppSelector((state) => state.project);
+  const navigate = useNavigate();
 
   // Dividir os serviços em duas colunas
   const midIndex = Math.ceil(freelancerTypes.length / 2);
   const firstColumn = freelancerTypes.slice(0, midIndex);
   const secondColumn = freelancerTypes.slice(midIndex);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   return (
     <div className={styles.footer}>
@@ -48,10 +55,14 @@ export default function Footer() {
               </h4>
               <ul>
                 <li>Como funciona?</li>
-                <li>Conexões</li>
-                <li>Publique seu projeto</li>
-                <li>Quem somos?</li>
-                <li>Suporte</li>
+                <li onClick={() => navigate(DashboardRoutes.CONNECTIONS)} style={{ cursor: "pointer" }}>Conexões</li>
+                <li onClick={() => navigate(DashboardRoutes.CREATE_PROJECT)} style={{ cursor: "pointer" }}>Publique seu projeto</li>
+                <li onClick={scrollToTop} style={{ cursor: "pointer" }}>Quem somos?</li>
+                {/* <a href="https://wa.me/5543991471175" target="_blank" rel="noopener noreferrer">WhatsApp</a> */}
+                <li style={{ cursor: 'pointer' }}><a href="https://wa.me/5543991471175" target="_blank" rel="noopener noreferrer" style={{
+                  textDecoration: 'none',
+                  color: 'inherit'
+                }}>Suporte</a></li>
               </ul>
             </div>
           </div>
