@@ -1,6 +1,14 @@
+import dashboardRoutes, { DashboardRoutes } from "@/router/dashboardRoutes";
 import styles from "./CallToAction.module.css";
+import { AuthRoutes } from "@/router/authRoutes";
+import { use } from "react";
+import { useAppSelector } from "@/stores";
+
 
 const CallToAction = () => {
+  const auth = useAppSelector((state) => state.auth);
+  
+  const linkToRedirect = auth.isAuthenticated ? DashboardRoutes.PUBLISHED_PROJECTS : AuthRoutes.LOGIN;
   const ctas = [
     {
       icon: "bi-person-raised-hand",
@@ -26,6 +34,11 @@ const CallToAction = () => {
       icon: "bi-shield-lock",
       text: "Crie sua conta e tenha acesso a oportunidades exclusivas",
       emoji: "🔒"
+    },
+    {
+      icon: "bi-graph-up",
+      text: "Aumente sua visibilidade e alcance mais clientes",
+      emoji: "📈"
     }
   ];
 
@@ -45,12 +58,12 @@ const CallToAction = () => {
                 <i className={`${cta.icon} ${styles.icon}`}></i>
               </div>
               <p className={styles.ctaText}>{cta.text}</p>
-              <button className={styles.ctaButton}>
-                Começar
-                <i className="bi bi-arrow-right"></i>
-              </button>
             </div>
           ))}
+          <a className={styles.ctaButton} href={linkToRedirect}>
+            Começar
+            <i className="bi bi-arrow-right"></i>
+          </a>
         </div>
       </div>
     </div>

@@ -57,7 +57,7 @@
 
 .ctaGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, minmax(280px, 1fr));
   gap: 30px;
   margin-top: 40px;
 }
@@ -132,6 +132,9 @@
 .ctaButton {
   background: linear-gradient(135deg, #fe8008 0%, #1588BE 100%);
   color: white;
+  text-align: center;
+  text-decoration: none;
+  grid-column: span 3;
   border: none;
   border-radius: 12px;
   padding: 15px 30px;
@@ -139,7 +142,6 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
