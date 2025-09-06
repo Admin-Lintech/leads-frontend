@@ -69,8 +69,7 @@ const FAQ = () => {
             <i className="bi bi-question-circle-fill"></i>
             <h3>Ainda tem dúvidas?</h3>
             <p>Entre em contato conosco e nossa equipe terá prazer em ajudar você</p>
-            <button className={styles.contactButton}>
-              <i className="bi bi-chat-dots"></i>
+            <button className={styles.contactButton} onClick={() => window.location.href = 'https://wa.me/5511999999999'}>
               Falar com Suporte
             </button>
           </div>
