@@ -10,6 +10,8 @@ import MyComplaints from "@/pages/dashboard/user/MyComplaints";
 import BuyConnections from "@/pages/dashboard/freelancer/BuyConnections";
 import ManageConnections from "@/pages/dashboard/freelancer/ManageConnections";
 import Notifications from "@/pages/dashboard/user/Notifications";
+import TermsOfService from "../pages/legal/TermsOfService";
+import PrivacyPolicy from "../pages/legal/PrivacyPolicy";
 
 export enum DashboardRoutes {
   PROFILE = "/dashboard/perfil",
@@ -24,6 +26,8 @@ export enum DashboardRoutes {
   BUY_CONNECTIONS = "/dashboard/conexoes/comprar",
   MANAGE_CONNECTIONS = "/dashboard/conexoes/gerenciar",
   NOTIFICATIONS = "/dashboard/notificacoes",
+  TERMS_OF_SERVICE = "/termos-de-uso",
+  PRIVACY_POLICY = "/politica-de-privacidade",
 }
 
 const dashboardRoutes: RouteObject[] = [
