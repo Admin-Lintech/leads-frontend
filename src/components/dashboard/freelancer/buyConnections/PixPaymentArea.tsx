@@ -47,18 +47,10 @@ export default function PixPaymentArea() {
   const currentLoading = pixLoading;
 
   const generatePixPayment = async () => {    
-     // Primeiro, captura o saldo inicial
-     const balanceResult = await dispatch(checkUserBalance());
-     if (checkUserBalance.fulfilled.match(balanceResult)) {
-       const initial = balanceResult.payload.credits || balanceResult.payload.balance || 0;
-       dispatch(setInitialBalance(initial));
-     }
-
-     // Depois gera o PIX
      const result = await dispatch(pixPayment(connections));
      if (pixPayment.fulfilled.match(result)) {
        // Inicia o polling após sucesso na geração do PIX
-       setTimeout(() => startPolling(), 2000); // 2 segundos para dar tempo do webhook processar
+       setTimeout(() => startPolling(), 15000); // 15 segundos para dar tempo do webhook processar
      }
   };
 
