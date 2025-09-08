@@ -22,7 +22,7 @@ export default function PublishedProjects() {
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const user = useAppSelector((state) => state.auth.user);
 
-  const shouldShowLocationBanner = !user?.latitude || !user?.longitude;
+  const shouldShowLocationBanner = !user?.postal_code;
 
   const {
     pageData: projects,
