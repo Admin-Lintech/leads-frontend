@@ -29,33 +29,60 @@ export const pixPayment = createAsyncThunk(
   }
 );
 
+export const checkUserBalance = createAsyncThunk(
+  "buyConnections/checkUserBalance",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.get("/auth/balance");
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(null);
+    }
+  }
+);
+
 export const cardPayment = createAsyncThunk(
   "buyConnections/cardPayment",
-  async (cardData: CardFormData & { connections: number }, { dispatch, rejectWithValue }) => {
+  async (cardData: CardFormData, { dispatch, rejectWithValue }) => {
     dispatch(setIsProcessingPayment(true));
 
     try {
       const response = await apiClient.post("/payment/checkout", {
-        credits: cardData.connections,
+        ...cardData,
         method: "credit_card",
-        card_number: cardData.cardNumber,
-        card_holder_name: cardData.holderName,
-        card_holder_document: cardData.holderDocument,
-        card_cvc: cardData.cvv,
-        card_expiry_year: cardData.expiryDate.split("/")[1],
-        card_expiry_month: cardData.expiryDate.split("/")[0],
-        installments: parseInt(cardData.installments, 10),
       });
 
       return response.data;
     } catch (error) {
       dispatch(
         showToast({
-          message: "Erro ao processar o pagamento. Verifique os dados do cartão e tente novamente.",
+          message: "Erro ao processar pagamento. Tente novamente.",
           severity: ToastSeverity.Error,
         })
       );
 
+      return rejectWithValue(null);
+    }
+  }
+);
+
+export const checkPaymentStatus = createAsyncThunk(
+  "buyConnections/checkPaymentStatus",
+  async ({ expectedCredits, initialBalance }: { expectedCredits: number, initialBalance: number }, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.get("/auth/balance");
+      const currentBalance = response.data.credits || response.data.balance || 0;
+      
+      // Verifica se os créditos foram adicionados
+      const creditsAdded = currentBalance >= (initialBalance + expectedCredits);
+      
+      return {
+        status: creditsAdded ? 'paid' : 'pending',
+        final: creditsAdded,
+        current_balance: currentBalance,
+        credits_added: creditsAdded
+      };
+    } catch (error) {
       return rejectWithValue(null);
     }
   }
