@@ -84,19 +84,6 @@ export default function Footer() {
               </ul>
             </div>
           </div>
-
-          <div className={`${styles.linksSection} ${styles.bloco}`}>
-            <div>
-              <h4 className={styles.transparentHeader}>a</h4>
-              <ul>
-                <li>Manutenção</li>
-                <li>Negócios e Administrativo</li>
-                <li>Reformas e Reparos</li>
-                <li>Serviços Gerais</li>
-                <li>Todos os serviços</li>
-              </ul>
-            </div>
-          </div>
         </div>
       </div>
 
