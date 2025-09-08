@@ -1,12 +1,15 @@
 import type { CustomPalette } from "@/theme/palette";
-import { Box, Button, Divider, Grid, Icon, OutlinedInput, Typography } from "@mui/material";
+import { Box, Button, Divider, Grid, Icon, OutlinedInput, Typography, Alert } from "@mui/material";
 import { useEffect, useState } from "react";
-import { FaCopy, FaCreditCard, FaCheck } from "react-icons/fa";
+import { FaCopy, FaCreditCard, FaCheck, FaSpinner } from "react-icons/fa";
 import QRCode from "qrcode";
 import { IoIosInformationCircleOutline } from "react-icons/io";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { pixPayment } from "@/stores/freelancer/connections/buyConnections/buyConnectionsActions";
 import { showToast, ToastSeverity } from "@/stores/toast";
+import { usePaymentPolling } from "@/hooks/usePaymentPolling";
+import { resetPaymentState, setInitialBalance } from "@/stores/freelancer/connections/buyConnections/buyConnections";
+import { PAYMENT_POLLING_CONFIG } from "@/config/payment";
 
 export default function PixPaymentArea() {
   const [min, setMin] = useState("");
@@ -16,14 +19,38 @@ export default function PixPaymentArea() {
 
   const pixQrCode = useAppSelector((state) => state.buyConnections.pixQrCode);
   const pixLoading = useAppSelector((state) => state.buyConnections.isProcessingPayment);
+  const paymentStatus = useAppSelector((state) => state.buyConnections.paymentStatus);
+  const isPolling = useAppSelector((state) => state.buyConnections.isPolling);
+  const initialBalance = useAppSelector((state) => state.buyConnections.initialBalance);
+  const currentBalance = useAppSelector((state) => state.buyConnections.currentBalance);
+  
   const dispatch = useAppDispatch();
   const connections = useAppSelector((state) => state.buyConnections.connections);
+
+  const { startPolling } = usePaymentPolling({
+    expectedCredits: connections,
+    onStatusChange: (status) => {
+      console.log('Status do pagamento alterado:', status);
+    },
+    onComplete: (status) => {
+      if (status === 'paid') {
+        dispatch(showToast({
+          message: `Pagamento aprovado! ${connections} créditos adicionados à sua conta.`,
+          severity: ToastSeverity.Success,
+        }));
+      }
+    },
+  });
 
   const currentPixQrCode = pixQrCode;
   const currentLoading = pixLoading;
 
   const generatePixPayment = async () => {    
-     dispatch(pixPayment(connections));
+     const result = await dispatch(pixPayment(connections));
+     if (pixPayment.fulfilled.match(result)) {
+       // Inicia o polling após sucesso na geração do PIX
+       setTimeout(() => startPolling(), 15000); // 15 segundos para dar tempo do webhook processar
+     }
   };
 
   const copyToClipboard = async () => {
@@ -65,7 +92,7 @@ export default function PixPaymentArea() {
 
   useEffect(() => {
     if (currentPixQrCode) {
-      let totalSeconds = 10 * 60; // 10 minutos
+      let totalSeconds = PAYMENT_POLLING_CONFIG.qrCodeExpirationSeconds;
       setMin(String(Math.floor(totalSeconds / 60)).padStart(2, "0"));
       setSec(String(totalSeconds % 60).padStart(2, "0"));
 
@@ -115,6 +142,13 @@ export default function PixPaymentArea() {
       generateQRCode();
     }
   }, [currentPixQrCode]);
+
+  // Limpeza do estado quando componente desmonta
+  useEffect(() => {
+    return () => {
+      dispatch(resetPaymentState());
+    };
+  }, [dispatch]);
 
   if (currentPixQrCode) {
     return (
@@ -197,6 +231,32 @@ export default function PixPaymentArea() {
               O código expira em {min}:{sec} minutos
             </Typography>
           </Grid>
+
+          {/* Status do Pagamento */}
+          {paymentStatus && (
+            <Grid size={12} sx={{ mt: 2 }}>
+              <Alert 
+                severity={
+                  paymentStatus === 'paid' ? 'success' :
+                  paymentStatus === 'canceled' ? 'error' : 
+                  'info'
+                }
+                icon={isPolling ? <FaSpinner className="animate-spin" /> : undefined}
+              >
+                {paymentStatus === 'pending' && isPolling && 'Aguardando confirmação do pagamento...'}
+                {paymentStatus === 'pending' && !isPolling && 'Pagamento pendente'}
+                {paymentStatus === 'paid' && 'Pagamento aprovado! Créditos adicionados à sua conta.'}
+                {paymentStatus === 'canceled' && 'Pagamento cancelado.'}
+              </Alert>
+              
+              {/* Debug: mostrar saldos */}
+              {(initialBalance !== undefined && currentBalance !== undefined) && (
+                <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'text.secondary' }}>
+                  Saldo: {currentBalance} | Esperado: {(initialBalance || 0) + connections}
+                </Typography>
+              )}
+            </Grid>
+          )}
         </Grid>
         <Grid size={12}>
           <OutlinedInput

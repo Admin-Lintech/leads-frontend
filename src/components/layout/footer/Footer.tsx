@@ -2,17 +2,21 @@ import styles from "./Footer.module.css";
 /* import logo from "../../../assets/imgs/logo.svg"; */
 /* import logo from "@/assets/imgs/logos/logo-biozora-nobg.png"; */
 import logo from "@/assets/imgs/logos/new-logo-nobg.png";
-import { useAppSelector } from "@/stores";
-import { Link } from "react-router-dom";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
+import { useAppSelector } from "@/stores";
+import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export default function Footer() {
   const { freelancerTypes } = useAppSelector((state) => state.project);
+  const navigate = useNavigate();
 
   // Dividir os serviços em duas colunas
-  const midIndex = Math.ceil(freelancerTypes.length / 2);
-  const firstColumn = freelancerTypes.slice(0, midIndex);
-  const secondColumn = freelancerTypes.slice(midIndex);
+  const firstColumn = freelancerTypes.slice(0, 4);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   return (
     <div className={styles.footer}>
@@ -25,7 +29,7 @@ export default function Footer() {
               className={styles.logo}
             />
             <p>
-              Conectando você aos <strong style={{ color: "#fe8008" }}>melhores profissionais</strong> da sua região
+              Conectando você aos <strong className={styles.highlight}>melhores profissionais</strong> da sua região
             </p>
             <div className={styles.socials}>
               <a href="https://www.instagram.com/bizoranegocios?igsh=MjEzejJhaTg1a2tt" target="_blank">
@@ -50,10 +54,21 @@ export default function Footer() {
               </h4>
               <ul>
                 <li>Como funciona?</li>
-                <li>Conexões</li>
-                <li>Publique seu projeto</li>
-                <li>Quem somos?</li>
-                <li>suporte@bizora.com.br</li>
+                <li onClick={() => navigate(DashboardRoutes.CONNECTIONS)} style={{ cursor: "pointer" }}>Conexões</li>
+                <li onClick={() => navigate(DashboardRoutes.CREATE_PROJECT)} style={{ cursor: "pointer" }}>Publique seu projeto</li>
+                <li className={styles.clickableLi} onClick={(e) => {
+                  e.preventDefault();
+                  const element = document.getElementById('about');
+                  if (element) {
+                  element.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}>
+                  <a href="#about" className={styles.linkStyle}>
+                  Quem somos?
+                  </a>
+                </li>
+                {/* <a href="https://wa.me/5543991471175" target="_blank" rel="noopener noreferrer">WhatsApp</a> */}
+                <li className={styles.clickableLi}><a href="mailto:suporte@bizora.com.br" target="_blank" rel="noopener noreferrer" className={styles.linkStyle}>suporte@bizora.com.br</a></li>
               </ul>
             </div>
           </div>
@@ -69,20 +84,10 @@ export default function Footer() {
               </ul>
             </div>
           </div>
-          <div className={`${styles.linksSection} ${styles.bloco}`}>
-            <div>
-              <h4 style={{ color: "transparent" }}>*</h4>
-              <ul>
-                {secondColumn.map((service, index) => (
-                  <li key={index}>{service.name}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
 
           <div className={`${styles.linksSection} ${styles.bloco}`}>
             <div>
-              <h4 style={{ color: "transparent" }}>a</h4>
+              <h4 className={styles.transparentHeader}>a</h4>
               <ul>
                 <li>Manutenção</li>
                 <li>Negócios e Administrativo</li>

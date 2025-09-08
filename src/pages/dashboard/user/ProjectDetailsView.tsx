@@ -5,8 +5,9 @@ import {
   Stack,
   Button,
   CircularProgress,
+  IconButton,
 } from "@mui/material";
-import { Group, ArrowBack } from "@mui/icons-material";
+import { Group, ArrowBack, ReportProblem } from "@mui/icons-material";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
@@ -34,6 +35,8 @@ import {
 import { getJobById, connectToJob } from "@/stores/project/projectAction";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { formatBudget } from "@/utils/budget";
+import ReportModal from "@/components/common/ReportModal";
+import { openReportModal } from "@/stores/modal/reportModalSlice";
 
 // Mapear valores para exibição
 const deadlineMap = {
@@ -123,6 +126,12 @@ export default function ProjectDetailsView() {
       console.error("Erro ao conectar ao projeto:", error);
     } finally {
       setConnecting(false);
+    }
+  };
+
+  const handleOpenReportModal = () => {
+    if (job?.id) {
+      dispatch(openReportModal({ jobId: job.id }));
     }
   };
   const renderContent = () => {
@@ -294,6 +303,21 @@ export default function ProjectDetailsView() {
                 </ConnectButton>
               )}
               <Divider sx={{ width: "100%", borderColor: "#B0C7E6" }} />
+              {!isOwner && (
+                <IconButton
+                  size="small"
+                  onClick={handleOpenReportModal}
+                  title="Denunciar projeto"
+                  sx={{
+                    color: "#B3261E",
+                    "&:hover": {
+                      backgroundColor: "rgba(179, 38, 30, 0.1)",
+                    },
+                  }}
+                >
+                  <ReportProblem fontSize="small" /> Denunciar
+                </IconButton>
+              )}
             </Box>
           </InfoSidebar>
         </MiddleSection>
@@ -341,6 +365,9 @@ export default function ProjectDetailsView() {
         </Box>
         {renderContent()}
       </Box>
+
+      {/* Modal de Denúncia */}
+      <ReportModal />
     </DashboardLayout>
   );
 }

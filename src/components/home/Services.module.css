@@ -32,7 +32,8 @@
   border-radius: 10px;
   color: #fff;
   margin: 10px;
-  background-image: url(https://i.pinimg.com/736x/48/c5/38/48c5381c7ba5c0eac8cd0d3aa312b153.jpg);
+  background-color: var(--layout-gradient-primary);
+  /* background-image: url(https://i.pinimg.com/736x/48/c5/38/48c5381c7ba5c0eac8cd0d3aa312b153.jpg); */
   background-size: cover;
   position: relative;
   display: flex;
