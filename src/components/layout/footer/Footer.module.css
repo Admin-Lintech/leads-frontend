@@ -100,3 +100,21 @@
   font-size: 13px;
   color: #001A3D;
 }
+
+/* Novos estilos organizados */
+.highlight {
+  color: #fe8008;
+}
+
+.clickableLi {
+  cursor: pointer;
+}
+
+.linkStyle {
+  text-decoration: none;
+  color: inherit;
+}
+
+.transparentHeader {
+  color: transparent !important;
+}

@@ -1,0 +1,119 @@
+.mainCall {
+  width: 100%;
+  background: linear-gradient(135deg, #001A3D 0%, #0F6B9A 50%, #1588BE 100%);
+  padding: 80px 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.mainCall::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    radial-gradient(circle at 20% 50%, rgba(254, 128, 8, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(21, 136, 190, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 40% 80%, rgba(254, 128, 8, 0.05) 0%, transparent 50%);
+}
+
+.container {
+  max-width: clamp(10px, 95%, 1000px);
+  margin: 0 auto;
+  padding: 0 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.content {
+  text-align: center;
+}
+
+.quoteIcon {
+  margin-bottom: 30px;
+}
+
+.quoteIcon i {
+  font-size: 60px;
+  color: #fe8008;
+  opacity: 0.8;
+}
+
+.title {
+  color: #FCFDFF;
+  font-weight: 700;
+  font-size: clamp(24px, 4vw, 36px);
+  line-height: 1.4;
+  margin-bottom: 40px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  font-style: italic;
+}
+
+.highlight {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  color: #fe8008;
+  font-weight: 600;
+  font-size: clamp(16px, 2.5vw, 20px);
+  margin-top: 30px;
+}
+
+.highlight i {
+  font-size: clamp(18px, 2.5vw, 22px);
+  animation: twinkle 2s ease-in-out infinite alternate;
+}
+
+.highlight span {
+  color: #D1E7F0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+@keyframes twinkle {
+  0% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .mainCall {
+    padding: 60px 0;
+  }
+  
+  .container {
+    padding: 0 15px;
+  }
+  
+  .quoteIcon {
+    margin-bottom: 20px;
+  }
+  
+  .quoteIcon i {
+    font-size: 40px;
+  }
+  
+  .highlight {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mainCall {
+    padding: 40px 0;
+  }
+  
+  .title {
+    margin-bottom: 30px;
+  }
+}
