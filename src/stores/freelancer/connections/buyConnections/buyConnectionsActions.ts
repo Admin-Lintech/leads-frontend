@@ -29,18 +29,6 @@ export const pixPayment = createAsyncThunk(
   }
 );
 
-export const checkUserBalance = createAsyncThunk(
-  "buyConnections/checkUserBalance",
-  async (_, { rejectWithValue }) => {
-    try {
-      const response = await apiClient.get("/auth/balance");
-      return response.data;
-    } catch (error) {
-      return rejectWithValue(null);
-    }
-  }
-);
-
 export const cardPayment = createAsyncThunk(
   "buyConnections/cardPayment",
   async (cardData: CardFormData, { dispatch, rejectWithValue }) => {

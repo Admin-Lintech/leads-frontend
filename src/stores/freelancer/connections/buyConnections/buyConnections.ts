@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { cardPayment, checkPaymentStatus, checkUserBalance, pixPayment } from "./buyConnectionsActions";
+import { cardPayment, checkPaymentStatus, pixPayment } from "./buyConnectionsActions";
 
 export interface BuyConnectionsState {
   connections: number;
@@ -99,9 +99,6 @@ const buyConnectionsSlice = createSlice({
           }
         }
       })
-      .addCase(checkUserBalance.fulfilled, (state, action) => {
-        state.currentBalance = action.payload.credits || action.payload.balance || 0;
-      });
   },
 });
 

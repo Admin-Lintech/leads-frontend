@@ -10,7 +10,6 @@ import { showToast, ToastSeverity } from "@/stores/toast";
 import { usePaymentPolling } from "@/hooks/usePaymentPolling";
 import { resetPaymentState, setInitialBalance } from "@/stores/freelancer/connections/buyConnections/buyConnections";
 import { PAYMENT_POLLING_CONFIG } from "@/config/payment";
-import { checkUserBalance } from "@/stores/freelancer/connections/buyConnections/buyConnectionsActions";
 
 export default function PixPaymentArea() {
   const [min, setMin] = useState("");
