@@ -5,7 +5,7 @@ import {
   RadioGroup,
   Radio,
 } from "@mui/material";
-import { Report, CloudUpload, Close, CheckCircle, Error } from "@mui/icons-material";
+import { Report, CloudUpload, Close, CheckCircle, Error as ErrorIcon } from "@mui/icons-material";
 import {
   ActionsContainer,
   BackButton,
@@ -41,21 +41,14 @@ import {
   UploadHelper,
 } from "../projects/reports/reports.style";
 import { clearError } from "@/stores/complaint";
-import { useAppDispatch } from "@/stores";
+import { useAppDispatch, useAppSelector } from "@/stores";
+import { closeReportModal } from "@/stores/modal/reportModalSlice";
+import { createComplaint, mapReportModalDataToComplaintData } from "@/stores/complaint";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 interface ReportModalProps {
-  open: boolean;
-  onClose: () => void;
-  onSubmit: (reportData: ReportData) => void;
-  isSubmitting?: boolean;
-  error?: string | null; // Prop para mostrar erros
-}
-
-interface ReportData {
-  reportType: string; // Tipo da denúncia
-  description: string; // Descrição/detalhes da denúncia
-  evidenceFile?: File | null; // Arquivo de evidência
-  targetUserId?: number; // ID do usuário denunciado (opcional)
+  jobId?: number; // ID do job para reportar (opcional, pode vir do estado global)
+  userId?: number; // ID do usuário para reportar (opcional)
 }
 
 const reportReasons = [
@@ -69,19 +62,23 @@ const reportReasons = [
 ];
 
 export default function ReportModal({
-  open,
-  onClose,
-  onSubmit,
-  isSubmitting = false,
-  error = null,
+  jobId,
+  userId,
 }: ReportModalProps) {
+  const dispatch = useAppDispatch();
+  const { isOpen, targetJobId, targetUserId } = useAppSelector((state) => state.reportModal);
+  const { isSubmitting, error } = useAppSelector((state) => state.complaint);
+  
+  // Usar o ID do job/usuário do estado global ou das props
+  const finalJobId = targetJobId || jobId;
+  const finalUserId = targetUserId || userId;
+
   const [selectedReason, setSelectedReason] = useState<string>("");
   const [details, setDetails] = useState<string>("");
   const [evidence, setEvidence] = useState<File[]>([]);
   const [showConfirmation, setShowConfirmation] = useState<boolean>(false);
   const [showSuccess, setShowSuccess] = useState<boolean>(false);
   const [showError, setShowError] = useState<boolean>(false);
-  const dispatch = useAppDispatch();
 
   const handleReasonChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedReason(event.target.value);
@@ -97,7 +94,7 @@ export default function ReportModal({
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!selectedReason) return;
 
     if (!showConfirmation) {
@@ -105,14 +102,46 @@ export default function ReportModal({
       setShowConfirmation(true);
     } else {
       // Segunda etapa: enviar dados
-      const reportData: ReportData = {
-        reportType: selectedReason,
-        description: details || "",
-        evidenceFile: evidence.length > 0 ? evidence[0] : null, // Pegar apenas o primeiro arquivo
-        targetUserId: undefined, // Para implementar futuramente se necessário
-      };
+      try {
+        if (!finalJobId) {
+          throw new Error("Nenhum projeto selecionado para denúncia");
+        }
 
-      onSubmit(reportData);
+        const reportData = {
+          reportType: selectedReason,
+          description: details || "",
+          evidenceFile: evidence.length > 0 ? evidence[0] : null,
+          targetUserId: finalUserId,
+        };
+
+        // Mapear os dados do modal para o formato da API
+        const complaintData = mapReportModalDataToComplaintData(reportData);
+
+        await dispatch(
+          createComplaint({
+            jobPostId: finalJobId,
+            complaintData,
+          })
+        ).unwrap();
+
+        setShowSuccess(true);
+        setShowConfirmation(false);
+        
+        dispatch(showToast({
+          message: "Denúncia enviada com sucesso!",
+          severity: ToastSeverity.Success,
+        }));
+
+        // Fechar modal após sucesso
+        setTimeout(() => {
+          dispatch(closeReportModal());
+        }, 2000);
+
+      } catch (error: any) {
+        console.error("Erro ao enviar denúncia:", error);
+        setShowError(true);
+        setShowConfirmation(false);
+      }
     }
   };
 
@@ -127,10 +156,10 @@ export default function ReportModal({
 
   // Efeito para limpar erros quando o modal abre
   React.useEffect(() => {
-    if (open) {
+    if (isOpen) {
       dispatch(clearError());
     }
-  }, [open, dispatch]);
+  }, [isOpen, dispatch]);
 
   const handleBackToEdit = () => {
     setShowConfirmation(false);
@@ -144,7 +173,7 @@ export default function ReportModal({
     setShowSuccess(false);
     setShowError(false);
     dispatch(clearError());
-    onClose();
+    dispatch(closeReportModal());
   };
 
   const handleTryAgain = () => {
@@ -155,7 +184,7 @@ export default function ReportModal({
 
   return (
     <StyledDialog
-      open={open}
+      open={isOpen}
       onClose={handleClose}
       maxWidth={false}
       aria-labelledby="report-modal-title"
@@ -169,7 +198,7 @@ export default function ReportModal({
             </CloseIconButton>
             <SuccessContainer>
               <SuccessIcon sx={{ color: "#d32f2f" }}>
-                <Error />
+                <ErrorIcon />
               </SuccessIcon>
               <SuccessTitle sx={{ color: "#d32f2f" }}>Falha ao Enviar Denúncia</SuccessTitle>
               <Box>

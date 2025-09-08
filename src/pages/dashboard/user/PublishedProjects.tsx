@@ -1,6 +1,6 @@
 import { Box, Typography, Stack, CircularProgress, Alert, Button } from "@mui/material";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import { PageTitle } from "@/components/projects/styles";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
@@ -11,13 +11,9 @@ import CustomPagination from "@/components/common/CustomPagination";
 import LocationBanner from "@/components/location/LocationBanner";
 import { usePagination } from "@/hooks/usePagination";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
-import { useAppDispatch, useAppSelector } from "@/stores";
+import { useAppSelector } from "@/stores";
 import { getPublishedProjects } from "@/stores/project/projectAction";
 import ReportModal from "@/components/common/ReportModal";
-import { clearError } from "@/stores/complaint/complaintSlice";
-import { mapReportModalDataToComplaintData } from "@/stores/complaint/complaintUtils";
-import { createComplaint } from "@/stores/complaint";
-import { showToast, ToastSeverity } from "@/stores/toast";
 
 export default function PublishedProjects() {
   const navigate = useNavigate();
@@ -25,14 +21,6 @@ export default function PublishedProjects() {
   const [searchParams] = useSearchParams();
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const user = useAppSelector((state) => state.auth.user);
-  const hasInitialized = useRef(false);
-  const dispatch = useAppDispatch();
-  const [reportModal, setReportModal] = useState<{ open: boolean; projectId: number | null }>({
-    open: false,
-    projectId: null,
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const complaintError = useAppSelector((state) => state.complaint.error);
 
   const shouldShowLocationBanner = !user?.latitude || !user?.longitude;
 
@@ -97,42 +85,6 @@ export default function PublishedProjects() {
 
   const handleCreateProject = () => {
     navigate(DashboardRoutes.CREATE_PROJECT);
-  };
-
-  const handleCloseReportModal = () => {
-    setReportModal({ open: false, projectId: null });
-    // Limpar erros quando fechar o modal
-    dispatch(clearError());
-  };
-
-  const handleReportSubmit = async (reportData: any) => {
-    console.log("Report submitted:", reportData);
-
-    try {
-      if (!reportModal.projectId) {
-        throw new Error("Nenhum projeto selecionado para denúncia");
-      }
-
-      // Mapear os dados do modal para o formato da API
-      const complaintData = mapReportModalDataToComplaintData(reportData);
-
-      console.log("Dados mapeados para API:", complaintData);
-
-      await dispatch(
-        createComplaint({
-          jobPostId: reportModal.projectId,
-          complaintData,
-        })
-      ).unwrap();
-
-      setReportModal({ open: false, projectId: null });
-      dispatch(showToast({
-        message: "Denúncia enviada com sucesso!",
-        severity: ToastSeverity.Success,
-      }));
-    } catch (error: any) {
-      console.error("Erro ao enviar denúncia:", error);
-    }
   };
 
   const renderContent = () => {
@@ -297,13 +249,7 @@ export default function PublishedProjects() {
         </Stack>
 
         {/* Modal de Denúncia */}
-        <ReportModal
-          open={reportModal.open}
-          onClose={handleCloseReportModal}
-          onSubmit={handleReportSubmit}
-          isSubmitting={isSubmitting}
-          error={complaintError}
-        />
+        <ReportModal />
       </Box>
     </DashboardLayout>
   );

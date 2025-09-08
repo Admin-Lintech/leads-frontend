@@ -36,9 +36,7 @@ import { getJobById, connectToJob } from "@/stores/project/projectAction";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { formatBudget } from "@/utils/budget";
 import ReportModal from "@/components/common/ReportModal";
-import { createComplaint, mapReportModalDataToComplaintData } from "@/stores/complaint";
-import { showToast, ToastSeverity } from "@/stores/toast";
-import { openReportModal, closeReportModal, setReportModalSubmitting } from "@/stores/modal/reportModalSlice";
+import { openReportModal } from "@/stores/modal/reportModalSlice";
 
 // Mapear valores para exibição
 const deadlineMap = {
@@ -70,8 +68,6 @@ export default function ProjectDetailsView() {
   const freelancerType = useAppSelector((state) => state.project.freelancerTypes);
   const dispatch = useAppDispatch();
   const currentUser = useAppSelector((state) => state.auth.user);
-  const { isSubmitting, error: complaintError } = useAppSelector((state) => state.complaint);
-  const { isOpen: reportModalOpen } = useAppSelector((state) => state.reportModal);
 
   // Carregar dados do projeto
   useEffect(() => {
@@ -136,44 +132,6 @@ export default function ProjectDetailsView() {
   const handleOpenReportModal = () => {
     if (job?.id) {
       dispatch(openReportModal({ jobId: job.id }));
-    }
-  };
-
-  const handleCloseReportModal = () => {
-    dispatch(closeReportModal());
-  };
-
-  const handleReportSubmit = async (reportData: any) => {
-    console.log("Report submitted:", reportData);
-
-    try {
-      if (!job || !job.id) {
-        throw new Error("Nenhum projeto selecionado para denúncia");
-      }
-
-      dispatch(setReportModalSubmitting(true));
-
-      // Mapear os dados do modal para o formato da API
-      const complaintData = mapReportModalDataToComplaintData(reportData);
-
-      console.log("Dados mapeados para API:", complaintData);
-
-      await dispatch(
-        createComplaint({
-          jobPostId: job.id,
-          complaintData,
-        })
-      ).unwrap();
-
-      dispatch(closeReportModal());
-      dispatch(showToast({
-        message: "Denúncia enviada com sucesso!",
-        severity: ToastSeverity.Success,
-      }));
-    } catch (error: any) {
-      console.error("Erro ao enviar denúncia:", error);
-    } finally {
-      dispatch(setReportModalSubmitting(false));
     }
   };
   const renderContent = () => {
@@ -409,13 +367,7 @@ export default function ProjectDetailsView() {
       </Box>
 
       {/* Modal de Denúncia */}
-      <ReportModal
-        open={reportModalOpen}
-        onClose={handleCloseReportModal}
-        onSubmit={handleReportSubmit}
-        isSubmitting={isSubmitting}
-        error={complaintError}
-      />
+      <ReportModal />
     </DashboardLayout>
   );
 }
