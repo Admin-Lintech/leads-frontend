@@ -79,7 +79,7 @@ export default function Footer() {
               </h4>
               <ul>
                 {firstColumn.map((service, index) => (
-                  <a href={`${DashboardRoutes.PUBLISHED_PROJECTS}?categories=${service.id}`} key={index}><li>{service.name}</li></a>
+                  <a href={`${DashboardRoutes.PUBLISHED_PROJECTS}?categories=${service.id}`} className={styles.linkStyle} key={index}><li>{service.name}</li></a>
                 ))}
               </ul>
             </div>
