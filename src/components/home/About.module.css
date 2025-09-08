@@ -1,7 +1,7 @@
 .about {
   width: 100%;
   background-color: #FCFDFF;
-  padding: 100px 0;
+  padding: 40px 0;
   position: relative;
 }
 
@@ -11,8 +11,11 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
+  height: 2px;
   background: linear-gradient(90deg, #fe8008 0%, #1588BE 100%);
+  /* linha divisoria mais fina e não ocupando 100% do espaço */
+  /* width: 80%;
+  margin: 0 auto; */
 }
 
 .container {

@@ -11,26 +11,26 @@ const Works = () => {
 
       <div className={styles.passos}>
         <div className={styles.item}>
-          <i className="bi bi-bar-chart-line-fill"></i>
-          <p className={styles.itemTitle}>Passo 1</p>
+          <i className="bi bi-person-plus-fill"></i>
+          <p className={styles.itemTitle}>Registrar</p>
           <p className={styles.itemDesc}>
-            Descrição do passo 1, Descrição do passo 1, Descrição do passo 1
+            Crie seu perfil como pessoa fisica ou empresa de forma simples e rápida.
           </p>
         </div>
 
         <div className={styles.item}>
-          <i className="bi bi-bar-chart-line-fill"></i>
-          <p className={styles.itemTitle}>Passo 2</p>
+          <i className="bi bi-upload"></i>
+          <p className={styles.itemTitle}>Publicar</p>
           <p className={styles.itemDesc}>
-            Descrição do passo 1, Descrição do passo 1, Descrição do passo 1
+            Poste seus projetos para encontrar os profissionais ideais.
           </p>
         </div>
 
         <div className={styles.item}>
-          <i className="bi bi-bar-chart-line-fill"></i>
-          <p className={styles.itemTitle}>Passo 3</p>
+          <i className="bi bi-person-check-fill"></i>
+          <p className={styles.itemTitle}>Conectar</p>
           <p className={styles.itemDesc}>
-            Descrição do passo 1, Descrição do passo 1, Descrição do passo 1
+            Conecte-se com clientes próximos e inicie colaborações.
           </p>
         </div>
       </div>

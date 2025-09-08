@@ -111,8 +111,9 @@
 
 .icon {
   font-size: 60px;
-  color: #1588BE;
-  opacity: 0.2;
+  color: #fe8008;
+  /* color: linear-gradient(135deg, #fe8008 0%, #1588BE 100%); não funciona*/
+  /* opacity: 0.2; */
   position: absolute;
   z-index: 1;
 }

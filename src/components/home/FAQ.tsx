@@ -27,7 +27,7 @@ const FAQ = () => {
     },
     {
       question: "Como começar?",
-      answer: "👉 Clientes: publiquem seu pedido de graça. 👉 Profissionais e empresas: cadastrem-se, escolham um plano e comecem a receber novas oportunidades."
+      answer: "Clientes: publiquem seu pedido de graça. Profissionais e empresas: cadastrem-se, escolham um plano e comecem a receber novas oportunidades."
     }
   ];
 

@@ -1,7 +1,7 @@
 .whoWeAre {
   width: 100%;
   background: linear-gradient(135deg, #E6EDF7 0%, #D1E7F0 50%, #E6EDF7 100%);
-  padding: 100px 0;
+  padding: 50px 0;
   position: relative;
 }
 
@@ -11,7 +11,7 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
+  height: 2px;
   background: linear-gradient(90deg, #1588BE 0%, #fe8008 100%);
 }
 

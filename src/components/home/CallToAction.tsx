@@ -54,7 +54,6 @@ const CallToAction = () => {
           {ctas.map((cta, index) => (
             <div key={index} className={styles.ctaCard}>
               <div className={styles.iconContainer}>
-                <span className={styles.emoji}>{cta.emoji}</span>
                 <i className={`${cta.icon} ${styles.icon}`}></i>
               </div>
               <p className={styles.ctaText}>{cta.text}</p>

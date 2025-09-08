@@ -11,9 +11,7 @@ export default function Footer() {
   const navigate = useNavigate();
 
   // Dividir os serviços em duas colunas
-  const midIndex = Math.ceil(freelancerTypes.length / 2);
-  const firstColumn = freelancerTypes.slice(0, midIndex);
-  const secondColumn = freelancerTypes.slice(midIndex);
+  const firstColumn = freelancerTypes.slice(0, 4);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -80,16 +78,6 @@ export default function Footer() {
               </h4>
               <ul>
                 {firstColumn.map((service, index) => (
-                  <li key={index}>{service.name}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div className={`${styles.linksSection} ${styles.bloco}`}>
-            <div>
-              <h4 className={styles.transparentHeader}>*</h4>
-              <ul>
-                {secondColumn.map((service, index) => (
                   <li key={index}>{service.name}</li>
                 ))}
               </ul>
