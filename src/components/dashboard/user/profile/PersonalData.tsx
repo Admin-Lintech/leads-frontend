@@ -251,9 +251,15 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
         setLoadingCep(true);
         try {
           const data = await fetchAddressByCep(postalCode);
-          setAddress(data.logradouro);
-          setCity(data.localidade);
-          setState(data.uf);
+          if (data.logradouro && data.logradouro.trim() !== "") {
+            setAddress(data.logradouro);
+          }
+          if (data.localidade && data.localidade.trim() !== "") {
+            setCity(data.localidade);
+          }
+          if (data.uf && data.uf.trim() !== "") {
+            setState(data.uf);
+          }
         } catch (error) {
           console.error('Erro ao buscar endereço:', error);
         } finally {
