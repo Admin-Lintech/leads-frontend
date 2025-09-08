@@ -79,21 +79,8 @@ export default function Footer() {
               </h4>
               <ul>
                 {firstColumn.map((service, index) => (
-                  <li key={index}>{service.name}</li>
+                  <a href={`${DashboardRoutes.PUBLISHED_PROJECTS}?categories=${service.id}`} className={styles.linkStyle} key={index}><li>{service.name}</li></a>
                 ))}
-              </ul>
-            </div>
-          </div>
-
-          <div className={`${styles.linksSection} ${styles.bloco}`}>
-            <div>
-              <h4 className={styles.transparentHeader}>a</h4>
-              <ul>
-                <li>Manutenção</li>
-                <li>Negócios e Administrativo</li>
-                <li>Reformas e Reparos</li>
-                <li>Serviços Gerais</li>
-                <li>Todos os serviços</li>
               </ul>
             </div>
           </div>

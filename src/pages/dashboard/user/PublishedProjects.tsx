@@ -44,18 +44,27 @@ export default function PublishedProjects() {
   useEffect(() => {
     // Verificar se há keywords vindas da busca do header ou do query parameter
     const searchKeywords = location.state?.searchKeywords || searchParams.get('searchKeywords');
-    const categories = location.state?.categories;
+    const categoriesFromState = location.state?.categories;
+    const categoriesFromParams = searchParams.get('categories');
     
-    if (searchKeywords || categories) {
-      // Aplicar os filtros com as keywords e categorias da busca
+    let categories: number[] = [];
+    if (categoriesFromState) {
+      categories = categoriesFromState;
+    } else if (categoriesFromParams) {
+      const categoryId = parseInt(categoriesFromParams, 10);
+      if (!isNaN(categoryId)) {
+        categories = [categoryId];
+      }
+    }
+    
+    if (searchKeywords || categories.length > 0) {
       updateFilters({ 
         keywords: searchKeywords || '',
-        categories: categories || []
+        categories: categories
       });
-      // Limpar o state da navegação para evitar aplicar novamente
       window.history.replaceState({}, document.title);
     }
-  }, []);
+  }, [freelancerTypes, searchParams]);
 
   const handleSortChange = (
     newSortBy: IProjectFilters["sortBy"],
