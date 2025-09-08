@@ -12,6 +12,7 @@ import projectReducer from "../stores/project/projectSlice";
 import complaintReducer from "./complaint/complaintSlice";
 import notificationReducer from "./notification/notificationSlice";
 import performanceReducer from "./dashboard/dashboardSlice";
+import reportModalReducer from "./modal/reportModalSlice";
 
 export const store = configureStore({
   reducer: {
@@ -26,6 +27,7 @@ export const store = configureStore({
     complaint: complaintReducer,
     notifications: notificationReducer,
     dashboard: performanceReducer,
+    reportModal: reportModalReducer,
   },
 });
 

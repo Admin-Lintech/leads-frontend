@@ -38,6 +38,7 @@ import { formatBudget } from "@/utils/budget";
 import ReportModal from "@/components/common/ReportModal";
 import { createComplaint, mapReportModalDataToComplaintData } from "@/stores/complaint";
 import { showToast, ToastSeverity } from "@/stores/toast";
+import { openReportModal, closeReportModal, setReportModalSubmitting } from "@/stores/modal/reportModalSlice";
 
 // Mapear valores para exibição
 const deadlineMap = {
@@ -70,7 +71,7 @@ export default function ProjectDetailsView() {
   const dispatch = useAppDispatch();
   const currentUser = useAppSelector((state) => state.auth.user);
   const { isSubmitting, error: complaintError } = useAppSelector((state) => state.complaint);
-  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const { isOpen: reportModalOpen } = useAppSelector((state) => state.reportModal);
 
   // Carregar dados do projeto
   useEffect(() => {
@@ -133,11 +134,13 @@ export default function ProjectDetailsView() {
   };
 
   const handleOpenReportModal = () => {
-    setReportModalOpen(true);
+    if (job?.id) {
+      dispatch(openReportModal({ jobId: job.id }));
+    }
   };
 
   const handleCloseReportModal = () => {
-    setReportModalOpen(false);
+    dispatch(closeReportModal());
   };
 
   const handleReportSubmit = async (reportData: any) => {
@@ -147,6 +150,8 @@ export default function ProjectDetailsView() {
       if (!job || !job.id) {
         throw new Error("Nenhum projeto selecionado para denúncia");
       }
+
+      dispatch(setReportModalSubmitting(true));
 
       // Mapear os dados do modal para o formato da API
       const complaintData = mapReportModalDataToComplaintData(reportData);
@@ -160,13 +165,15 @@ export default function ProjectDetailsView() {
         })
       ).unwrap();
 
-      setReportModalOpen(false);
+      dispatch(closeReportModal());
       dispatch(showToast({
         message: "Denúncia enviada com sucesso!",
         severity: ToastSeverity.Success,
       }));
     } catch (error: any) {
       console.error("Erro ao enviar denúncia:", error);
+    } finally {
+      dispatch(setReportModalSubmitting(false));
     }
   };
   const renderContent = () => {
