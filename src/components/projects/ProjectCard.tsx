@@ -24,14 +24,14 @@ interface ProjectCardProps {
 export default function ProjectCard({ project, onViewDetails, onReport }: ProjectCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  // Função para truncar texto
-  const truncateText = (text: string, maxLength: number = 200) => {
+  const maxLengthDefault = 20;
+
+  const truncateText = (text: string, maxLength: number = maxLengthDefault) => {
     if (text.length <= maxLength) return text;
     return text.slice(0, maxLength);
   };
 
-  // Função para determinar se deve mostrar botão expandir
-  const shouldShowExpandButton = (text: string, maxLength: number = 200) => {
+  const shouldShowExpandButton = (text: string, maxLength: number = maxLengthDefault) => {
     return text.length > maxLength;
   };
 
@@ -67,11 +67,6 @@ export default function ProjectCard({ project, onViewDetails, onReport }: Projec
 
         {/* Ícones de award e report */}
         <Stack direction="row" spacing={1}>
-          {/* Award icon - poderia ser baseado em alguma lógica do projeto */}
-          <IconButton size="small" sx={{ color: "#004AAD" }}>
-            <EmojiEvents fontSize="small" />
-          </IconButton>
-          
           {/* Report icon - funcional para denúncias */}
           {onReport && (
             <IconButton 

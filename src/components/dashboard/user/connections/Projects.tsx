@@ -24,11 +24,10 @@ import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { formatBudget } from "@/utils/budget";
 import { formatConnectionDate } from "@/utils/dateFormat";
 import ReportModal from "@/components/common/ReportModal";
-import { useAppDispatch, useAppSelector } from "@/stores";
-import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
+import { useAppDispatch } from "@/stores";
+import { openReportModal } from "@/stores/modal/reportModalSlice";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
-import { showToast } from "@/stores/toast";
 
 export default function Projects() {
   const navigate = useNavigate();
@@ -53,9 +52,6 @@ export default function Projects() {
   });
 
   const dispatch = useAppDispatch();
-  const { isSubmitting, error: complaintError } = useAppSelector((s) => s.complaint);
-  const [reportModalOpen, setReportModalOpen] = useState(false);
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
   // Inicializar filtros e carregar conexões
   useEffect(() => {
@@ -130,28 +126,7 @@ export default function Projects() {
   };
 
   const handleReportProject = (projectId: string) => {
-    setSelectedProjectId(projectId);
-    setReportModalOpen(true);
-    dispatch(clearError());
-  };
-
-  const handleCloseReportModal = () => {
-    setReportModalOpen(false);
-    setSelectedProjectId(null);
-    dispatch(clearError());
-  };
-
-  const handleReportSubmit = async (reportData: any) => {
-    if (!selectedProjectId) return;
-    const complaintData = mapReportModalDataToComplaintData(reportData);
-    try {
-      await dispatch(createComplaint({ jobPostId: Number(selectedProjectId), complaintData })).unwrap();
-      setReportModalOpen(false);
-      setSelectedProjectId(null);
-      dispatch(showToast({ message: "Denúncia enviada com sucesso!", severity: "success" }));
-    } catch (err) {
-      dispatch(showToast({ message: "Erro ao enviar denúncia", severity: "error" }));
-    }
+    dispatch(openReportModal({ jobId: Number(projectId) }));
   };
 
   const handleViewProject = (projectId: string) => {
@@ -161,11 +136,16 @@ export default function Projects() {
   const getProjectTags = (project: Job) => {
     const tags = [];
 
-    // Adicionar tag de localização
     if (project.is_digital) {
       tags.push("Remoto");
     } else {
       tags.push("Presencial");
+    }
+
+    if (project.is_enterprise) {
+      tags.push("🏢 Empresa");
+    } else {
+      tags.push("👤 Pessoa física");
     }
 
     // Adicionar tag da categoria
@@ -173,7 +153,6 @@ export default function Projects() {
       tags.push(project.freelancer_type.name);
     }
 
-    // Adicionar algumas skills principais (limitando a 3)
     if (project.selected_skills && project.selected_skills.length > 0) {
       const skillNames = project.selected_skills.slice(0, 2).map((skill: any) => skill.name);
       tags.push(...skillNames);
@@ -602,13 +581,7 @@ export default function Projects() {
           />
         </Box>
       )}
-      <ReportModal
-        open={reportModalOpen}
-        onClose={handleCloseReportModal}
-        onSubmit={handleReportSubmit}
-        isSubmitting={isSubmitting}
-        error={complaintError}
-      />
+      <ReportModal />
     </Box>
   );
 }

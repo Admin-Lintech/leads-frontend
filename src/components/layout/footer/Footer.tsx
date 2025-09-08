@@ -5,6 +5,7 @@ import logo from "@/assets/imgs/logos/new-logo-nobg.png";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { useAppSelector } from "@/stores";
 import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export default function Footer() {
   const { freelancerTypes } = useAppSelector((state) => state.project);
@@ -31,16 +32,16 @@ export default function Footer() {
               Conectando você aos <strong className={styles.highlight}>melhores profissionais</strong> da sua região
             </p>
             <div className={styles.socials}>
-              <a href="#">
+              <a href="https://www.instagram.com/bizoranegocios?igsh=MjEzejJhaTg1a2tt" target="_blank">
                 <i className="bi bi-instagram"></i>
               </a>
-              <a href="#">
+              <a href="https://www.facebook.com/Bizoranegocios/?locale=pt_BR" target="_blank" rel="noopener noreferrer">
                 <i className="bi bi-facebook"></i>
               </a>
-              <a href="#">
-                <i className="bi bi-linkedin"></i>
+              <a href="https://www.youtube.com/@BizoraNeg%C3%B3ciosEmpresariais" target="_blank">
+                <i className="bi bi-youtube"></i>
               </a>
-              <a href="#">
+              <a href="https://wa.me/5543991471175" target="_blank">
                 <i className="bi bi-whatsapp"></i>
               </a>
             </div>
@@ -100,9 +101,17 @@ export default function Footer() {
       </div>
 
       <div className={`${styles.rodape} flex-center`}>
-        <p>Termos de Uso</p>
+        <Link to={DashboardRoutes.TERMS_OF_SERVICE} style={{ textDecoration: 'none' }}>
+          <p style={{ cursor: 'pointer', transition: 'color 0.3s', margin: '0 5px', fontSize: '13px', color: '#001A3D' }}>
+            Termos de Uso
+          </p>
+        </Link>
         <p>|</p>
-        <p>Política de Privacidade</p>
+        <Link to={DashboardRoutes.PRIVACY_POLICY} style={{ textDecoration: 'none' }}>
+          <p style={{ cursor: 'pointer', transition: 'color 0.3s', margin: '0 5px', fontSize: '13px', color: '#001A3D' }}>
+            Política de Privacidade
+          </p>
+        </Link>
         <p>|</p>
         <p>Cookies</p>
       </div>

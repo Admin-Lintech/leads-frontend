@@ -11,6 +11,7 @@ export interface Job {
   description: string;
   deadline: string;
   is_digital: boolean;
+  is_enterprise: boolean;
   contact_email: string;
   contact_phone: string;
   user_id: number;
