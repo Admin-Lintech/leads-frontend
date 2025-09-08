@@ -11,7 +11,7 @@ export default function Footer() {
   const { freelancerTypes } = useAppSelector((state) => state.project);
   const navigate = useNavigate();
 
-  // Dividir os serviços em duas colunas teste
+  // Dividir os serviços em duas colunas
   const firstColumn = freelancerTypes.slice(0, 4);
 
   const scrollToTop = () => {
