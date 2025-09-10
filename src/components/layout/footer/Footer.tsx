@@ -44,6 +44,9 @@ export default function Footer() {
               <a href="https://wa.me/5543991471175" target="_blank">
                 <i className="bi bi-whatsapp"></i>
               </a>
+              <a href="https://www.tiktok.com/@user394283106981?lang=pt-BR" target="_blank">
+                <i className="bi bi-tiktok"></i>
+              </a>
             </div>
           </div>
 
