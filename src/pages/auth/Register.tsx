@@ -25,7 +25,6 @@ import {
   type RegisterFormData,
 } from "@/schemas/auth/register";
 import { validateDocument } from "@/utils/document-validation";
-import Dashboard from "../dashboard/user/Dashboard";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 
 export default function Register() {

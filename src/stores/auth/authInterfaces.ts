@@ -10,6 +10,10 @@ export interface RegisterCredentials {
   document: string;
 }
 
+export interface ForgotPasswordCredentials {
+  email: string;
+}
+
 export interface UpdateProfileData {
   name?: string;
   phone?: string;
