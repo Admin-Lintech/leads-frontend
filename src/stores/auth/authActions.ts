@@ -31,8 +31,8 @@ export const registerUser = createAsyncThunk(
       localStorage.setItem("token", data.access_token);
 
       return data;
-    } catch (error) {
-      return rejectWithValue("Erro de conexão");
+    } catch (error: any) {
+      return rejectWithValue(error?.response);
     }
   }
 );
