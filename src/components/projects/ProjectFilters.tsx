@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   Box,
   Typography,
@@ -11,7 +11,6 @@ import {
 } from "@mui/material";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useAppSelector } from "@/stores";
-import { type StateLocation } from "@/stores/state";
 import type { IProjectFilters } from "@/interfaces/user/projects/filters";
 import type { FreelancerType } from "@/models/freelancerType";
 
@@ -20,13 +19,6 @@ interface ProjectFiltersProps {
   onFiltersChange: (filters: IProjectFilters) => void;
   freelancerTypes: FreelancerType[];
 }
-
-const PROJECT_TYPES = [
-  { id: "featured", label: "Em destaque" },
-  { id: "urgent", label: "Urgentes" },
-  { id: "recent", label: "Mais recentes" },
-  { id: "all", label: "Todos" },
-];
 
 const EXPERIENCE_LEVELS = [
   { id: "assistant", label: "Assistente" },
@@ -41,36 +33,57 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
   onFiltersChange,
   freelancerTypes,
 }) => {
-  const [locations, setLocations] = useState<StateLocation[]>([]);
-  const [keywordValue, setKeywordValue] = useState(filters?.keywords);
   const [showAllLocations, setShowAllLocations] = useState(false);
   const [showAllCategories, setShowAllCategories] = useState(false);
-  const { states, formattedStates } = useAppSelector((state) => state.states);
+  const { formattedStates } = useAppSelector((state) => state.states);
   const user = useAppSelector((state) => state.auth.user);
 
-  // Carregar estados da API
-  useEffect(() => {
+  const memoizedLocations = useMemo(() => {
     try {
-      const locationsWithRemote = [{ id: "remote", label: "Remoto" }, ...formattedStates];
-      setLocations(locationsWithRemote);
+      return [{ id: "remote", label: "Remoto" }, ...formattedStates];
     } catch (error) {
-      setLocations([
+      return [
         { id: "remote", label: "Remoto" },
         { id: "belem", label: "Belém" },
         { id: "manaus", label: "Manaus" },
         { id: "rio", label: "Rio de Janeiro" },
         { id: "sao-paulo", label: "São Paulo" },
-      ]);
+      ];
     }
-  }, [states]);
+  }, [formattedStates]);
 
-  // Definir localizações padrão (remoto + estado do usuário)
+  const visibleLocations = useMemo(() => {
+    if (showAllLocations) {
+      return memoizedLocations;
+    }
+    
+    const remoteOption = memoizedLocations.find((loc) => loc.id === "remote");
+    const otherLocations = memoizedLocations.filter((loc) => loc.id !== "remote").slice(0, 4);
+    
+    return remoteOption ? [remoteOption, ...otherLocations] : otherLocations.slice(0, 5);
+  }, [showAllLocations, memoizedLocations]);
+
+  const visibleCategories = useMemo(() => {
+    if (showAllCategories) {
+      return freelancerTypes;
+    }
+    return freelancerTypes.slice(0, 5);
+  }, [showAllCategories, freelancerTypes]);
+
+  const { hasMoreLocations, hasMoreCategories } = useMemo(() => ({
+    hasMoreLocations: memoizedLocations.length > 5,
+    hasMoreCategories: freelancerTypes.length > 5,
+  }), [memoizedLocations.length, freelancerTypes.length]);
+
+  const stableFilterLocations = useMemo(() => 
+    filters?.locations || [], 
+    [filters?.locations?.join(',')]
+  );
+
   useEffect(() => {
-    // Só aplicar padrões se não houver filtros de localização definidos
-    if (!filters?.locations?.length && locations.length > 0 && user?.state) {
+    if (!stableFilterLocations.length && memoizedLocations.length > 0 && user?.state) {
       const defaultLocations = ["remote"];
       
-      // Buscar o estado do usuário na lista de formattedStates
       const userStateFormatted = formattedStates.find(state => 
         state.label.toLowerCase().includes(user.state!.toLowerCase()) ||
         user.state!.toLowerCase().includes(state.label.toLowerCase())
@@ -80,81 +93,45 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
         defaultLocations.push(userStateFormatted.id);
       }
       
-      // Aplicar as localizações padrão
       updateFilters({
         ...(filters || {}),
         locations: defaultLocations,
       } as IProjectFilters);
     }
-  }, [locations, user?.state, formattedStates, filters?.locations]);
+  }, [memoizedLocations.length, user?.state, formattedStates.length, stableFilterLocations.length]);
 
-  // Calcular quantos estados mostrar (4 primeiros + remoto se estiver na lista)
-  const getVisibleLocations = () => {
-    if (showAllLocations) {
-      return locations;
-    }
-
-    // Pegar primeiro o "Remoto" e depois os próximos 4 estados
-    const remoteOption = locations.find((loc) => loc.id === "remote");
-    const otherLocations = locations.filter((loc) => loc.id !== "remote").slice(0, 4);
-
-    return remoteOption ? [remoteOption, ...otherLocations] : otherLocations.slice(0, 5);
-  };
-
-  const visibleLocations = getVisibleLocations();
-  const hasMoreLocations = locations.length > 5;
-
-  // Calcular quantas categorias mostrar (máximo 5 inicialmente)
-  const getVisibleCategories = () => {
-    if (showAllCategories) {
-      return freelancerTypes;
-    }
-    return freelancerTypes.slice(0, 5);
-  };
-
-  const visibleCategories = getVisibleCategories();
-  const hasMoreCategories = freelancerTypes.length > 5;
-
-  // Atualizar filtros
-  const updateFilters = (newFilters: IProjectFilters) => {
+  const updateFilters = useCallback((newFilters: IProjectFilters) => {
     if (filters) onFiltersChange({ ...filters, ...newFilters });
     else onFiltersChange({ ...newFilters });
-  };
+  }, [filters, onFiltersChange]);
 
-  // Gerenciar seleção múltipla para strings
-  const toggleStringArrayFilter = (array: string[], value: string, key: keyof IProjectFilters) => {
+  const toggleStringArrayFilter = useCallback((array: string[], value: string, key: keyof IProjectFilters) => {
     const safeArray = array || [];
     const newArray = safeArray.includes(value)
       ? safeArray.filter((item) => item !== value)
       : [...safeArray, value];
 
     updateFilters({ [key]: newArray } as any);
-  };
+  }, [updateFilters]);
 
-  // Gerenciar seleção múltipla para números
-  const toggleNumberArrayFilter = (array: number[], value: number, key: keyof IProjectFilters) => {
+  const toggleNumberArrayFilter = useCallback((array: number[], value: number, key: keyof IProjectFilters) => {
     const safeArray = array || [];
     const newArray = safeArray.includes(value)
       ? safeArray.filter((item) => item !== value)
       : [...safeArray, value];
 
     updateFilters({ [key]: newArray } as any);
-  };
+  }, [updateFilters]);
 
-  // Debounce para atualizar keywords (300ms delay)
   const debouncedUpdateKeywords = useDebounce((keywords: string) => {
-    updateFilters({ ...filters, keywords } as any);
+    updateFilters({ ...filters, keywords } as IProjectFilters);
   }, 300);
 
-  // Submeter keywords quando o usuário parar de digitar
-  useEffect(() => {
-    if (keywordValue && keywordValue !== filters?.keywords) {
-      debouncedUpdateKeywords(keywordValue);
-    }
-  }, [keywordValue, filters?.keywords, debouncedUpdateKeywords]);
+  const handleKeywordsChange = useCallback((value: string) => {
+    debouncedUpdateKeywords(value);
+  }, [debouncedUpdateKeywords]);
 
-  // Remover keyword específica
-  const removeKeyword = (keyword: string) => {
+  const removeKeyword = useCallback((keyword: string) => {
     const currentKeywords = filters?.keywords || "";
     const keywords = currentKeywords
       .split(" ")
@@ -162,9 +139,8 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
       .join(" ")
       .trim();
 
-    setKeywordValue(keywords);
     updateFilters({ ...filters, keywords } as IProjectFilters);
-  };
+  }, [filters, updateFilters]);
 
   return (
     <Box
@@ -198,8 +174,8 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
         <TextField
           fullWidth
           placeholder="Informática"
-          value={keywordValue}
-          onChange={(e) => setKeywordValue(e.target.value)}
+          value={filters?.keywords || ""}
+          onChange={(e) => handleKeywordsChange(e.target.value)}
           sx={{
             "& .MuiOutlinedInput-root": {
               backgroundColor: "#E6EDF7",
