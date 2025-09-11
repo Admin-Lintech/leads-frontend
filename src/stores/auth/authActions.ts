@@ -1,7 +1,24 @@
-import { createAsyncThunk } from "@reduxjs/toolkit";
-import type { LoginCredentials, RegisterCredentials, UpdateProfileData } from "./authInterfaces";
+import type {
+  LoginCredentials,
+  RegisterCredentials,
+  ForgotPasswordCredentials,
+  UpdateProfileData,
+} from "./authInterfaces";
 import apiClient from "../../api/api";
 import { logout } from "./authSlice";
+import { createAsyncThunk } from "@reduxjs/toolkit";
+
+export const forgotPassword = createAsyncThunk(
+  "auth/forgotPassword",
+  async (credentials: ForgotPasswordCredentials, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.post("/auth/forgot-password", credentials);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao enviar email de recuperação");
+    }
+  }
+);
 
 export const loginUser = createAsyncThunk(
   "auth/login",
@@ -31,8 +48,8 @@ export const registerUser = createAsyncThunk(
       localStorage.setItem("token", data.access_token);
 
       return data;
-    } catch (error) {
-      return rejectWithValue("Erro de conexão");
+    } catch (error: any) {
+      return rejectWithValue(error?.response);
     }
   }
 );
@@ -121,6 +138,18 @@ export const verifyEmailCode = createAsyncThunk(
       return response.data;
     } catch (error: any) {
       return rejectWithValue(error?.response?.data || "Erro ao verificar código");
+    }
+  }
+);
+
+export const resetPassword = createAsyncThunk(
+  "auth/resetPassword",
+  async (credentials: { email: string; token: string; password: string; password_confirmation: string }, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.post("/auth/reset-password", credentials);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error?.response?.data || "Erro ao redefinir senha");
     }
   }
 );

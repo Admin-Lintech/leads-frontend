@@ -56,10 +56,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
     } catch (error) {
       setLocations([
         { id: "remote", label: "Remoto" },
-        { id: "belem", label: "Belém" },
-        { id: "manaus", label: "Manaus" },
-        { id: "rio", label: "Rio de Janeiro" },
-        { id: "sao-paulo", label: "São Paulo" },
+        { id: "error", label: "error-not-found" },
       ]);
     }
   }, [states]);
@@ -88,28 +85,31 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
     }
   }, [locations, user?.state, formattedStates, filters?.locations]);
 
-  // Calcular quantos estados mostrar (4 primeiros + remoto se estiver na lista)
   const getVisibleLocations = () => {
+    const selected = locations.filter(loc => filters?.locations?.includes(loc.id));
+    const unselected = locations.filter(loc => !filters?.locations?.includes(loc.id));
+    const reordered = [...selected, ...unselected];
+
     if (showAllLocations) {
-      return locations;
+      return reordered;
     }
 
-    // Pegar primeiro o "Remoto" e depois os próximos 4 estados
-    const remoteOption = locations.find((loc) => loc.id === "remote");
-    const otherLocations = locations.filter((loc) => loc.id !== "remote").slice(0, 4);
-
-    return remoteOption ? [remoteOption, ...otherLocations] : otherLocations.slice(0, 5);
+    return reordered.slice(0, 5);
   };
 
   const visibleLocations = getVisibleLocations();
   const hasMoreLocations = locations.length > 5;
 
-  // Calcular quantas categorias mostrar (máximo 5 inicialmente)
   const getVisibleCategories = () => {
+    const selected = freelancerTypes.filter(type => filters?.categories?.includes(type.id));
+    const unselected = freelancerTypes.filter(type => !filters?.categories?.includes(type.id));
+    const reordered = [...selected, ...unselected];
+
     if (showAllCategories) {
-      return freelancerTypes;
+      return reordered;
     }
-    return freelancerTypes.slice(0, 5);
+
+    return reordered.slice(0, 5);
   };
 
   const visibleCategories = getVisibleCategories();

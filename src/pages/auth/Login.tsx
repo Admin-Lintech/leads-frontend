@@ -86,8 +86,15 @@ export default function Login() {
     } catch (error: any) {
       let errorMessage = "Credenciais inválidas";
 
-      if (error?.status === 401) {
-        errorMessage = "Email ou senha incorretos";
+      if (error?.status === 400) {
+        // Credenciais inválidas ou outros erros específicos
+        if (error?.data?.credentials && Array.isArray(error.data.credentials)) {
+          errorMessage = error.data.credentials[0] || "Email ou senha incorretos";
+        } else if (error?.data?.message) {
+          errorMessage = error.data.message;
+        } else {
+          errorMessage = "Email ou senha incorretos";
+        }
       } else if (error?.status === 422) {
         errorMessage = "Dados inválidos";
       } else if (error?.status >= 500) {
