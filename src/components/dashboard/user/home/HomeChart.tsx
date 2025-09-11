@@ -25,8 +25,14 @@ const HomeChart = () => {
 
   if (loading) {
     return (
-      <Container maxWidth="lg" sx={{ mt: 10 }}>
-        <LoadingPlaceholder message="Carregando gráficos..." height={300} />
+      <Container
+        maxWidth="lg"
+        sx={{
+          mt: { xs: 5, md: 10 },
+          px: { xs: 2, sm: 3, md: 4 },
+        }}
+      >
+        <LoadingPlaceholder message="Carregando gráficos..." height={250} />
       </Container>
     );
   }
@@ -52,10 +58,10 @@ const HomeChart = () => {
           },
         ];
         return (
-          <BarChart data={typesData}>
+          <BarChart data={typesData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="name" stroke="#0F6B9A" />
-            <YAxis stroke="#0F6B9A" />
+            <XAxis dataKey="name" stroke="#0F6B9A" fontSize={12} />
+            <YAxis stroke="#0F6B9A" fontSize={12} />
             <Tooltip />
             <Bar dataKey="publicados" fill="#1588BE" radius={[5, 5, 0, 0]} />
             <Bar dataKey="conectados" fill="#63B934" radius={[5, 5, 0, 0]} />
@@ -96,10 +102,10 @@ const HomeChart = () => {
         }));
 
         return (
-          <BarChart data={citiesData}>
+          <BarChart data={citiesData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="cidade" stroke="#0F6B9A" />
-            <YAxis stroke="#0F6B9A" />
+            <XAxis dataKey="cidade" stroke="#0F6B9A" fontSize={12} />
+            <YAxis stroke="#0F6B9A" fontSize={12} />
             <Tooltip />
             <Bar dataKey="quantidade" fill="#1588BE" radius={[5, 5, 0, 0]} />
           </BarChart>
@@ -108,10 +114,10 @@ const HomeChart = () => {
       case "connections":
         if (!connectionsByPeriod.length) return <Typography>Carregando dados...</Typography>;
         return (
-          <BarChart data={connectionsByPeriod}>
+          <BarChart data={connectionsByPeriod} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="periodo" stroke="#0F6B9A" />
-            <YAxis stroke="#0F6B9A" />
+            <XAxis dataKey="periodo" stroke="#0F6B9A" fontSize={12} />
+            <YAxis stroke="#0F6B9A" fontSize={12} />
             <Tooltip />
             <Bar dataKey="conexoes" fill="#63B934" radius={[5, 5, 0, 0]} />
           </BarChart>
@@ -123,7 +129,13 @@ const HomeChart = () => {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ mt: 10 }}>
+    <Container
+      maxWidth="lg"
+      sx={{
+        mt: { xs: 5, md: 10 },
+        px: { xs: 2, sm: 3, md: 4 },
+      }}
+    >
       <Typography
         variant="h5"
         component="h2"
@@ -132,6 +144,7 @@ const HomeChart = () => {
           fontWeight: 200,
           mb: 3,
           textAlign: "center",
+          fontSize: { xs: "1.5rem", md: "2rem" },
         }}
       >
         Resumo rápido das suas atividades!
@@ -140,7 +153,7 @@ const HomeChart = () => {
       <Paper
         elevation={1}
         sx={{
-          p: 3,
+          p: { xs: 2, md: 3 },
           border: "1px solid #dfe3e8",
           borderRadius: 2,
         }}
@@ -151,13 +164,26 @@ const HomeChart = () => {
           sx={{
             color: "#0F6B9A",
             mb: 2,
+            fontSize: { xs: "1.1rem", md: "1.25rem" },
           }}
         >
           Resumo
         </Typography>
 
         <Box sx={{ mb: 3 }}>
-          <ButtonGroup variant="outlined" size="medium">
+          <ButtonGroup
+            variant="outlined"
+            size="medium"
+            sx={{
+              flexDirection: { xs: "column", sm: "row" },
+              width: { xs: "100%", sm: "auto" },
+              "& .MuiButton-root": {
+                fontSize: { xs: "0.8rem", md: "0.875rem" },
+                px: { xs: 1, md: 2 },
+                py: { xs: 1, md: 1.5 },
+              },
+            }}
+          >
             <Button
               variant={activeChart === "types" ? "contained" : "outlined"}
               onClick={() => handleChartChange("types")}
@@ -168,6 +194,7 @@ const HomeChart = () => {
                 "&:hover": {
                   backgroundColor: activeChart === "types" ? "#1588BE" : "#e8f0fe",
                 },
+                flex: { xs: 1, sm: "none" },
               }}
             >
               Físico/Remoto
@@ -182,6 +209,7 @@ const HomeChart = () => {
                 "&:hover": {
                   backgroundColor: activeChart === "cities" ? "#1588BE" : "#e8f0fe",
                 },
+                flex: { xs: 1, sm: "none" },
               }}
             >
               Cidades
@@ -196,6 +224,7 @@ const HomeChart = () => {
                 "&:hover": {
                   backgroundColor: activeChart === "connections" ? "#1588BE" : "#e8f0fe",
                 },
+                flex: { xs: 1, sm: "none" },
               }}
             >
               Conexões do mês
@@ -203,7 +232,7 @@ const HomeChart = () => {
           </ButtonGroup>
         </Box>
 
-        <Box sx={{ width: "100%", height: 300 }}>
+        <Box sx={{ width: "100%", height: { xs: 250, md: 300 } }}>
           <ResponsiveContainer width="100%" height="100%">
             {renderChart()}
           </ResponsiveContainer>

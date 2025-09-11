@@ -34,6 +34,7 @@ import {
   Person,
   Logout,
   Report,
+  Assignment,
 } from "@mui/icons-material";
 /* import logo from "@/assets/imgs/logos/logo-biozora-full.png"; */
 /* import logo from "@/assets/imgs/logos/logo-biozora-nobg.png"; */
@@ -137,8 +138,8 @@ const Header = () => {
         sx={{
           justifyContent: "center",
           py: 1,
-          px: { xs: 2, sm: 3 },
-          gap: 3,
+          px: { xs: 1, sm: 2, md: 3 },
+          gap: { xs: 1, md: 3 },
           boxShadow: "0 2px 5px rgba(0, 74, 173, 0.2)",
         }}
       >
@@ -148,7 +149,7 @@ const Header = () => {
           src={logo}
           alt="Logo"
           sx={{
-            width: "8rem",
+            width: { xs: "6rem", md: "8rem" },
             height: "auto",
             cursor: "pointer",
           }}
@@ -217,7 +218,7 @@ const Header = () => {
                     sx={{
                       color: "var(--layout-base-color)",
                       fontWeight: 900,
-                      fontSize: "1rem",
+                      fontSize: { xs: "0.8rem", md: "1rem" },
                       textTransform: "none",
                     }}
                   >
@@ -229,7 +230,7 @@ const Header = () => {
                     sx={{
                       color: "var(--layout-base-color)",
                       fontWeight: 900,
-                      fontSize: "1rem",
+                      fontSize: { xs: "0.8rem", md: "1rem" },
                       textTransform: "none",
                     }}
                   >
@@ -240,7 +241,7 @@ const Header = () => {
                     sx={{
                       color: "var(--layout-base-color)",
                       fontWeight: 900,
-                      fontSize: "1rem",
+                      fontSize: { xs: "0.8rem", md: "1rem" },
                       textTransform: "none",
                     }}
                   >
@@ -257,8 +258,9 @@ const Header = () => {
                   color: "#fff",
                   fontWeight: 600,
                   textTransform: "none",
-                  px: 3,
+                  px: { xs: 2, md: 3 },
                   py: 1,
+                  fontSize: { xs: "0.8rem", md: "1rem" },
                   ml: 1,
                 }}
               >
@@ -275,7 +277,7 @@ const Header = () => {
                     sx={{
                       color: "var(--layout-base-color)",
                       fontWeight: 900,
-                      fontSize: "1rem",
+                      fontSize: { xs: "0.8rem", md: "1rem" },
                       textTransform: "none",
                     }}
                     onClick={() => navigate(DashboardRoutes.CONNECTIONS)}
@@ -287,7 +289,7 @@ const Header = () => {
                     sx={{
                       color: "var(--layout-base-color)",
                       fontWeight: 900,
-                      fontSize: "1rem",
+                      fontSize: { xs: "0.8rem", md: "1rem" },
                       textTransform: "none",
                     }}
                     onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}
@@ -299,7 +301,7 @@ const Header = () => {
                     sx={{
                       color: "var(--layout-base-color)",
                       fontWeight: 900,
-                      fontSize: "1rem",
+                      fontSize: { xs: "0.8rem", md: "1rem" },
                       textTransform: "none",
                     }}
                     onClick={() => navigate(DashboardRoutes.MY_COMPLAINTS)}
@@ -349,11 +351,11 @@ const Header = () => {
         open={Boolean(profileMenuAnchor)}
         onClose={handleProfileMenuClose}
         anchorOrigin={{
-          vertical: "bottom",
+          vertical: isSmallMobile ? "top" : "bottom",
           horizontal: "right",
         }}
         transformOrigin={{
-          vertical: "top",
+          vertical: isSmallMobile ? "bottom" : "top",
           horizontal: "right",
         }}
         sx={{
@@ -362,8 +364,9 @@ const Header = () => {
             border: "1px solid #B0C7E6",
             borderRadius: "12px",
             boxShadow: "0px 4px 12px rgba(0, 74, 173, 0.15)",
-            minWidth: 200,
-            mt: 1,
+            minWidth: { xs: 120, md: 200 },
+            mt: isSmallMobile ? 0 : 1,
+            mb: isSmallMobile ? 1 : 0,
           },
         }}
       >
@@ -411,13 +414,14 @@ const Header = () => {
         >
           <Tabs
             value={activeTab}
-            variant="standard"
+            variant={isMobile ? "scrollable" : "standard"}
             sx={{
               "& .MuiTab-root": {
                 color: "#567bad",
                 fontWeight: 100,
                 textTransform: "none",
                 minHeight: 50,
+                fontSize: { xs: "0.7rem", md: "0.9rem" },
                 "&.Mui-selected": {
                   fontWeight: 900,
                   color: "#567bad",
@@ -428,7 +432,7 @@ const Header = () => {
               },
               "& .MuiTabs-list": {
                 justifyContent: "center",
-                gap: 10,
+                gap: { xs: 2, md: 10 },
               },
             }}
           >
@@ -440,13 +444,13 @@ const Header = () => {
             />
             <Tab
               value={HEADER_TABS.PROJECTS}
-              icon={<VideoCall />}
+              icon={<Assignment />}
               iconPosition="start"
               label="Meus projetos"
               sx={{
                 "& .MuiTab-iconWrapper": {
                   marginRight: 1,
-                  fontSize: "20px",
+                  fontSize: { xs: "16px", md: "20px" },
                 },
               }}
               onClick={() => navigate(DashboardRoutes.MY_PROJECTS)}
@@ -459,7 +463,7 @@ const Header = () => {
               sx={{
                 "& .MuiTab-iconWrapper": {
                   marginRight: 1,
-                  fontSize: "20px",
+                  fontSize: { xs: "16px", md: "20px" },
                 },
               }}
               onClick={() => navigate(DashboardRoutes.MANAGE_CONNECTIONS)}
@@ -472,7 +476,7 @@ const Header = () => {
               sx={{
                 "& .MuiTab-iconWrapper": {
                   marginRight: 1,
-                  fontSize: "20px",
+                  fontSize: { xs: "16px", md: "20px" },
                 },
               }}
               onClick={() => navigate(DashboardRoutes.MY_COMPLAINTS)}

@@ -165,6 +165,38 @@
 }
 
 /* Responsividade */
+@media (max-width: 1024px) {
+  .ctaGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .ctaCard {
+    padding: 30px 20px;
+  }
+  
+  .iconContainer {
+    height: 60px;
+  }
+  
+  .emoji {
+    font-size: 40px;
+  }
+  
+  .icon {
+    font-size: 45px;
+  }
+  
+  .ctaText {
+    font-size: 16px;
+    min-height: 40px;
+  }
+  
+  .ctaButton {
+    grid-column: span 1;
+  }
+}
+
 @media (max-width: 768px) {
   .callToAction {
     padding: 60px 0;
@@ -202,6 +234,10 @@
   .ctaText {
     font-size: 16px;
     min-height: 40px;
+  }
+  
+  .ctaButton {
+    grid-column: span 1;
   }
 }
 
