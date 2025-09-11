@@ -1,6 +1,6 @@
 import { ConnectionsBox } from "@/components/dashboard/freelancer/manageConnections/styles";
 import ConnectionsChart from "@/components/dashboard/freelancer/manageConnections/chart/ConnectionsChart";
-import TransactionHistory from "@/components/dashboard/freelancer/manageConnections/TransactionHistory";
+// import TransactionHistory from "@/components/dashboard/freelancer/manageConnections/TransactionHistory";
 import { useHeaderTabs } from "@/hooks/useHeaderTabs";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import type { CustomPalette } from "@/theme/palette";
@@ -118,7 +118,7 @@ export default function ManageConnections() {
 
       <ConnectionsChart />
 
-      <TransactionHistory />
+      {/* <TransactionHistory /> */}
     </DashboardLayout>
   );
 }
