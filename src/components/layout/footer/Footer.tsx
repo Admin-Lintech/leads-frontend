@@ -6,12 +6,14 @@ import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { useAppSelector } from "@/stores";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import CookieModal from "../../common/CookieModal";
 
 export default function Footer() {
   const { freelancerTypes } = useAppSelector((state) => state.project);
   const navigate = useNavigate();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Dividir os serviços em duas colunas
   const firstColumn = freelancerTypes.slice(0, 4);
 
   const scrollToTop = () => {
@@ -24,7 +26,7 @@ export default function Footer() {
         <div className={styles.topContent}>
           <div className={`${styles.logoSection} ${styles.bloco}`}>
             <img
-              src={logo} // Substitua pelo caminho do seu logo
+              src={logo}
               alt="Logo"
               className={styles.logo}
             />
@@ -103,8 +105,15 @@ export default function Footer() {
           </p>
         </Link>
         <p>|</p>
-        <p>Cookies</p>
+        <span 
+          onClick={() => setIsModalOpen(true)} 
+          style={{ cursor: 'pointer', transition: 'color 0.3s', margin: '0 5px', fontSize: '13px', color: '#001A3D' }}
+        >
+          Cookies
+        </span>
       </div>
+
+      <CookieModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
 }
