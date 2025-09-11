@@ -3,6 +3,7 @@ import Home from "../pages/Home";
 import NotFound from "../pages/NotFound";
 import authRoutes, { AuthRoutes } from "./authRoutes";
 import dashboardRoutes, { DashboardRoutes } from "./dashboardRoutes";
+import adminRoutes, { AdminRoutes } from "./adminRoutes";
 import { useEffect } from "react";
 import { initializeCSRF } from "../api/api";
 import { Alert, Snackbar, type SnackbarCloseReason } from "@mui/material";
@@ -23,6 +24,14 @@ const router = createBrowserRouter([
       { index: true, element: <Home /> },
       ...authRoutes,
       /**
+       * Rotas de admin
+       */
+      ...adminRoutes.filter(route => route.path === AdminRoutes.LOGIN),
+      {
+        element: <PrivateAdminRoute />,
+        children: adminRoutes.filter(route => route.path !== AdminRoutes.LOGIN),
+      },
+      /**
        * Rotas privadas
        */
       {
@@ -41,6 +50,17 @@ const router = createBrowserRouter([
     ],
   },
 ]);
+
+export function PrivateAdminRoute() {
+  const token = localStorage.getItem("admin_token");
+  const { isAuthenticated } = useAppSelector((state) => state.admin);
+
+  if (!token || !isAuthenticated) {
+    return <Navigate to={AdminRoutes.LOGIN} replace />;
+  }
+
+  return <Outlet />;
+}
 
 export default function PrivateRoute() {
   const token = localStorage.getItem("token");

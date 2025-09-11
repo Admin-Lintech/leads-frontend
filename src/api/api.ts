@@ -34,7 +34,13 @@ const getCSRFToken = (): string | null => {
 // Interceptor de requisição - adiciona token e CSRF token automaticamente
 apiClient.interceptors.request.use(
   async (config: any) => {
-    const token = localStorage.getItem("token");
+    // Verificar se é uma rota de admin (rotas que precisam de token admin)
+    const adminRoutes = ['/complaints', '/users', '/transactions', '/skills', '/freelancer-types'];
+    const isAdminRoute = adminRoutes.some(route => config.url?.startsWith(route));
+    
+    const token = isAdminRoute 
+      ? localStorage.getItem("admin_token")
+      : localStorage.getItem("token");
     const csrfToken = getCSRFToken();
 
     if (token) {
@@ -76,7 +82,19 @@ apiClient.interceptors.response.use(
   (error) => {
     // Se token expirou ou é inválido (401)
     if (error.response?.status === 401) {
-      localStorage.removeItem("token");
+      // Verificar se é uma rota de admin para remover o token correto
+      const adminRoutes = ['/complaints', '/users', '/transactions', '/skills', '/freelancer-types'];
+      const isAdminRoute = adminRoutes.some(route => error.config?.url?.startsWith(route));
+      
+      if (isAdminRoute) {
+        localStorage.removeItem("admin_token");
+        // Redirecionar para login admin se necessário
+        if (window.location.pathname.startsWith('/admin')) {
+          window.location.href = '/admin/login';
+        }
+      } else {
+        localStorage.removeItem("token");
+      }
     }
 
     // Se erro de CSRF (419 no Laravel)
