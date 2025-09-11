@@ -1059,28 +1059,42 @@ export default function CreateProject() {
                 <SectionTitle>Tipo de serviço</SectionTitle>
                 <Box>
                   <FieldLabel>Onde o serviço será realizado?</FieldLabel>
-                  <Stack direction="row" spacing={3} sx={{ mt: 2 }}>
-                    <ServiceTypeButton
-                      selected={serviceType === "local"}
-                      onClick={() => setValue("serviceType", "local")}
-                      startIcon={<LocationOn />}
-                      fullWidth
-                    >
-                      Endereço físico
-                    </ServiceTypeButton>
-                    <ServiceTypeButton
-                      selected={serviceType === "remote"}
-                      onClick={() => setValue("serviceType", "remote")}
-                      startIcon={<DesktopWindows />}
-                      fullWidth
-                    >
-                      Remoto
-                    </ServiceTypeButton>
+                  <Stack
+                  direction={{ xs: "column", sm: "row" }}
+                  spacing={3}
+                  sx={{ mt: 2 }}
+                  >
+                  <ServiceTypeButton
+                    selected={serviceType === "local"}
+                    onClick={() => setValue("serviceType", "local")}
+                    startIcon={<LocationOn />}
+                    fullWidth
+                  >
+                    Endereço físico
+                  </ServiceTypeButton>
+                  <ServiceTypeButton
+                    selected={serviceType === "remote"}
+                    onClick={() => setValue("serviceType", "remote")}
+                    startIcon={<DesktopWindows />}
+                    fullWidth
+                  >
+                    Remoto
+                  </ServiceTypeButton>
                   </Stack>
+                  <Typography
+                  variant="body2"
+                  sx={{
+                    mt: { xs: 2, sm: 0 },
+                    textAlign: { xs: "center", sm: "left" },
+                    color: "#6B7280",
+                  }}
+                  >
+                  Escolha o tipo de serviço que melhor se adequa às suas necessidades.
+                  </Typography>
                   {errors.serviceType && (
-                    <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
-                      {errors.serviceType.message}
-                    </Typography>
+                  <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
+                    {errors.serviceType.message}
+                  </Typography>
                   )}
                 </Box>
               </Box>
