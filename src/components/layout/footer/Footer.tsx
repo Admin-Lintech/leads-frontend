@@ -53,8 +53,8 @@ export default function Footer() {
                 <i className="bi bi-person-check-fill"></i>Para você
               </h4>
               <ul>
-                <li>Como funciona?</li>
-                <li onClick={() => navigate(DashboardRoutes.CONNECTIONS)} style={{ cursor: "pointer" }}>Conexões</li>
+                <li><a href={DashboardRoutes.HOW_IT_WORKS}>Como funciona?</a></li>
+                <li className={styles.clickableLi} onClick={() => navigate(DashboardRoutes.CONNECTIONS)} style={{ cursor: "pointer" }}>Conexões</li>
                 <li onClick={() => navigate(DashboardRoutes.CREATE_PROJECT)} style={{ cursor: "pointer" }}>Publique seu projeto</li>
                 <li className={styles.clickableLi} onClick={(e) => {
                   e.preventDefault();
