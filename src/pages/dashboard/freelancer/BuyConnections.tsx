@@ -5,7 +5,7 @@ import PixPaymentArea from "@/components/dashboard/freelancer/buyConnections/Pix
 import { PaymentMethodBox } from "@/components/dashboard/freelancer/buyConnections/styles";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import { useAppSelector } from "@/stores";
-import { Divider, Grid, Icon, Typography } from "@mui/material";
+import { Divider, Grid, Icon, Typography, Box, useTheme, useMediaQuery } from "@mui/material";
 import { useState } from "react";
 import { FaArrowLeft, FaCreditCard } from "react-icons/fa";
 import { MdPix } from "react-icons/md";
@@ -20,9 +20,12 @@ export default function BuyConnections() {
     PaymentMethod.CREDIT_CARD
   );
   const pixQrCode = useAppSelector((state) => state.buyConnections.pixQrCode);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   return (
     <DashboardLayout>
+      {/* Header com botão voltar */}
       <Grid display={"flex"} alignItems="center" mb={2}>
         <Icon sx={{ mr: 1, color: "primary.main", fontSize: "1.1rem" }}>
           <FaArrowLeft />
@@ -32,31 +35,84 @@ export default function BuyConnections() {
             cursor: "pointer",
             color: "primary.main",
             textDecoration: "underline",
-            fontSize: "0.9rem",
+            fontSize: { xs: "0.8rem", sm: "0.9rem" },
           }}
           onClick={() => window.history.back()}
         >
           Voltar para Gerenciar conexões
         </Typography>
       </Grid>
-      <Grid size={12} sx={{ mb: 4 }}>
-        <Typography variant="h5" sx={{ fontWeight: "bold", mb: 2, color: "primary.main" }}>
+
+      {/* Título e descrição */}
+      <Grid size={12} sx={{ mb: { xs: 3, md: 4 } }}>
+        <Typography 
+          variant="h5" 
+          sx={{ 
+            fontWeight: "bold", 
+            mb: 2, 
+            color: "primary.main",
+            fontSize: { xs: "1.5rem", md: "2rem" }
+          }}
+        >
           Comprar Conexões
         </Typography>
-        <Typography variant="body1">
+        <Typography 
+          variant="body1"
+          sx={{
+            fontSize: { xs: "0.9rem", md: "1rem" },
+            lineHeight: 1.6
+          }}
+        >
           Expanda sua rede de contatos em poucos cliques! Escolha seu pacote de conexões e finalize
           a compra com Pix ou Cartão de Crédito, de maneira simples e eficiente.
         </Typography>
       </Grid>
-      <Grid size={12} display={"flex"} gap={6}>
-        <Grid size={7}>
+
+      {/* Card de detalhes no topo para mobile */}
+      {isMobile && (
+        <Box sx={{ 
+          mb: 3,
+          display: "flex",
+          justifyContent: "center",
+          width: "100%"
+        }}>
+          <Box sx={{ width: "100%", maxWidth: "400px" }}>
+            <BuyDetailsCard />
+          </Box>
+        </Box>
+      )}
+
+      {/* Layout principal */}
+      <Grid 
+        size={12} 
+        display={"flex"} 
+        gap={{ xs: 3, md: 6 }}
+        sx={{
+          flexDirection: { xs: "column", md: "row" }
+        }}
+      >
+        {/* Área de pagamento */}
+        <Grid 
+          size={{ xs: 12, md: 7 }}
+          sx={{ 
+            order: { xs: 2, md: 1 },
+            width: "100%"
+          }}
+        >
           {!pixQrCode && (
             <>
-              <Typography sx={{ fontWeight: "bold", mb: 1 }}>
+              <Typography sx={{ fontWeight: "bold", mb: 1, fontSize: { xs: "1rem", md: "1.1rem" } }}>
                 Selecione a forma de pagamento
               </Typography>
-              <Grid size={12} display={"flex"} gap={2}>
-                <Grid size={6}>
+              <Grid 
+                size={12} 
+                display={"flex"} 
+                gap={2}
+                sx={{
+                  flexDirection: { xs: "column", sm: "row" }
+                }}
+              >
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <PaymentMethodBox
                     active={paymentMethod === PaymentMethod.CREDIT_CARD}
                     onClick={() => setPaymentMethod(PaymentMethod.CREDIT_CARD)}
@@ -67,7 +123,7 @@ export default function BuyConnections() {
                     <Typography>Cartão</Typography>
                   </PaymentMethodBox>
                 </Grid>
-                <Grid size={6}>
+                <Grid size={{ xs: 12, sm: 6 }}>
                   <PaymentMethodBox
                     sx={{
                       textTransform: "uppercase",
@@ -82,16 +138,26 @@ export default function BuyConnections() {
                   </PaymentMethodBox>
                 </Grid>
               </Grid>
-              <Divider sx={{ my: 4 }} />
+              <Divider sx={{ my: { xs: 3, md: 4 } }} />
             </>
           )}
 
           {paymentMethod === PaymentMethod.PIX && <PixPaymentArea />}
           {paymentMethod === PaymentMethod.CREDIT_CARD && <CardPaymentArea />}
         </Grid>
-        <Grid size={5}>
-          <BuyDetailsCard />
-        </Grid>
+
+        {/* Card de detalhes na lateral para desktop */}
+        {!isMobile && (
+          <Grid 
+            size={{ md: 5 }}
+            sx={{ 
+              order: { md: 2 }
+            }}
+          >
+            <BuyDetailsCard />
+          </Grid>
+        )}
+
         <ConfirmedPaymentModal />
       </Grid>
     </DashboardLayout>
