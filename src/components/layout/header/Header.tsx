@@ -351,24 +351,32 @@ const Header = () => {
         open={Boolean(profileMenuAnchor)}
         onClose={handleProfileMenuClose}
         anchorOrigin={{
-          vertical: isSmallMobile ? "top" : "bottom",
-          horizontal: "right",
+          vertical: "bottom",
+          horizontal: isMobile ? "left" : "right",
         }}
         transformOrigin={{
-          vertical: isSmallMobile ? "bottom" : "top",
-          horizontal: "right",
+          vertical: "top",
+          horizontal: isMobile ? "left" : "right",
         }}
-        sx={{
-          "& .MuiPaper-root": {
-            backgroundColor: "#FCFDFF",
-            border: "1px solid #B0C7E6",
-            borderRadius: "12px",
-            boxShadow: "0px 4px 12px rgba(0, 74, 173, 0.15)",
-            minWidth: { xs: 120, md: 200 },
-            mt: isSmallMobile ? 0 : 1,
-            mb: isSmallMobile ? 1 : 0,
+        slotProps={{
+          paper: {
+            sx: {
+              backgroundColor: "#FCFDFF",
+              border: "1px solid #B0C7E6",
+              borderRadius: "12px",
+              boxShadow: "0px 4px 12px rgba(0, 74, 173, 0.15)",
+              minWidth: { xs: 140, md: 200 },
+              maxWidth: "90vw",
+              mt: 1,
+              // Garante que o menu não saia da tela
+              position: "relative",
+              overflow: "visible",
+            },
           },
         }}
+        // Garante que o menu se ajuste automaticamente para não sair da viewport
+        disablePortal={false}
+        keepMounted={false}
       >
         <MenuItem onClick={handleGoToProfile}>
           <ListItemIcon>

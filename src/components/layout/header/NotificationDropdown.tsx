@@ -112,56 +112,66 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ anchorEl, o
       open={open}
       onClose={onClose}
       anchorOrigin={{
-        vertical: isSmallMobile ? "top" : "bottom",
-        horizontal: "right",
+        vertical: "bottom",
+        horizontal: isMobile ? "left" : "right",
       }}
       transformOrigin={{
-        vertical: isSmallMobile ? "bottom" : "top",
-        horizontal: "right",
+        vertical: "top",
+        horizontal: isMobile ? "left" : "right",
       }}
-      sx={{
-        "& .MuiPaper-root": {
-          backgroundColor: "#FCFDFF",
-          border: "1px solid #B0C7E6",
-          borderRadius: "12px",
-          boxShadow: "0px 4px 12px rgba(0, 74, 173, 0.15)",
-          width: { xs: 280, sm: 380, md: 420 },
-          maxWidth: "90vw",
-          maxHeight: { xs: 350, md: 400 },
-          mt: isSmallMobile ? 0 : 1,
-          mb: isSmallMobile ? 1 : 0,
-          overflowY: "auto",
+      slotProps={{
+        paper: {
+          sx: {
+            backgroundColor: "#FCFDFF",
+            border: "1px solid #B0C7E6",
+            borderRadius: "12px",
+            boxShadow: "0px 4px 12px rgba(0, 74, 173, 0.15)",
+            width: { xs: 280, sm: 350, md: 400 },
+            maxWidth: "90vw",
+            maxHeight: { xs: 350, md: 400 },
+            mt: 1,
+            overflowY: "auto",
+            // Garante que o menu não saia da tela
+            position: "relative",
 
-          "&::-webkit-scrollbar": {
-            width: "4px",
-          },
-          "&::-webkit-scrollbar-track": {
-            backgroundColor: "transparent",
-            marginTop: "10px",
-            marginBottom: "10px",
-          },
-          "&::-webkit-scrollbar-thumb": {
-            backgroundColor: "rgba(176, 199, 230, 0.6)",
-            borderRadius: "6px",
-            "&:hover": {
-              backgroundColor: "rgba(0, 74, 173, 0.8)",
+            "&::-webkit-scrollbar": {
+              width: "4px",
+            },
+            "&::-webkit-scrollbar-track": {
+              backgroundColor: "transparent",
+              marginTop: "10px",
+              marginBottom: "10px",
+            },
+            "&::-webkit-scrollbar-thumb": {
+              backgroundColor: "rgba(176, 199, 230, 0.6)",
+              borderRadius: "6px",
+              "&:hover": {
+                backgroundColor: "rgba(0, 74, 173, 0.8)",
+              },
+            },
+            "&::-webkit-scrollbar-thumb:active": {
+              backgroundColor: "#003285",
+            },
+            "&::-webkit-scrollbar-button": {
+              display: "none",
+            },
+            "&::-webkit-scrollbar-corner": {
+              display: "none",
             },
           },
-          "&::-webkit-scrollbar-thumb:active": {
-            backgroundColor: "#003285",
-          },
-          "&::-webkit-scrollbar-button": {
-            display: "none",
-          },
-          "&::-webkit-scrollbar-corner": {
-            display: "none",
-          },
         },
-        "& .MuiList-root": {
-          width: "100%",
-          padding: 0,
+        root: {
+          sx: {
+            "& .MuiList-root": {
+              width: "100%",
+              padding: 0,
+            },
+          },
         },
       }}
+      // Garante que o menu se ajuste automaticamente para não sair da viewport
+      disablePortal={false}
+      keepMounted={false}
     >
       {/* Header */}
       <Box sx={{ p: { xs: 1.5, md: 2 }, borderBottom: "1px solid #E0E0E0" }}>
