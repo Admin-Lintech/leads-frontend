@@ -63,3 +63,12 @@
   align-items: center;
   justify-content: center;
 }
+
+
+@media (max-width: 600px) {
+  .itemCard {
+    width: 150px;
+    height: 80px;
+    margin: 5px;
+  }
+}
