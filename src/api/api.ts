@@ -35,7 +35,7 @@ const getCSRFToken = (): string | null => {
 apiClient.interceptors.request.use(
   async (config: any) => {
     // Verificar se é uma rota de admin (rotas que precisam de token admin)
-    const adminRoutes = ['/complaints', '/users', '/transactions', '/skills', '/freelancer-types'];
+    const adminRoutes = ['/complaints', '/users', '/transactions', '/skills', '/freelancer-types', '/admin'];
     const isAdminRoute = adminRoutes.some(route => config.url?.startsWith(route));
     
     const token = isAdminRoute 

@@ -1,22 +1,28 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { AdminRoutes } from "../../router/adminRoutes";
 import { useAppDispatch, useAppSelector } from "../../stores";
 import { logout } from "../../stores/admin/adminSlice";
 import {
   AppBar,
   Box,
-  Button,
   Drawer,
   List,
   ListItem,
   ListItemButton,
   ListItemText,
+  ListItemIcon,
   Toolbar,
   Typography,
   Container,
+  Divider,
 } from "@mui/material";
-import type { CustomPalette } from "../../theme/palette";
+import {
+  Dashboard,
+  People,
+  Report,
+  Logout,
+} from "@mui/icons-material";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -25,6 +31,7 @@ interface AdminLayoutProps {
 const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const { admin } = useAppSelector((state) => state.admin);
 
   const handleLogout = () => {
@@ -35,9 +42,9 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const drawerWidth = 240;
 
   const menuItems = [
-    { text: "Dashboard", path: AdminRoutes.DASHBOARD },
-    { text: "Gerenciar Usuários", path: AdminRoutes.USER_MANAGEMENT },
-    { text: "Moderar Denúncias", path: AdminRoutes.COMPLAINT_MODERATION },
+    { text: "Dashboard", path: AdminRoutes.DASHBOARD, icon: Dashboard },
+    { text: "Gerenciar Usuários", path: AdminRoutes.USER_MANAGEMENT, icon: People },
+    { text: "Moderar Denúncias", path: AdminRoutes.COMPLAINT_MODERATION, icon: Report },
   ];
 
   return (
@@ -48,28 +55,36 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         sx={{
           width: `calc(100% - ${drawerWidth}px)`,
           ml: `${drawerWidth}px`,
-          bgcolor: (theme) => (theme.palette as CustomPalette).primary.main,
+          bgcolor: "white",
+          color: "text.primary",
+          boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
+          borderBottom: "1px solid #e0e0e0",
         }}
       >
-        <Toolbar>
-          <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
-            Painel Administrativo
-          </Typography>
-          <Typography variant="body2" sx={{ mr: 2 }}>
-            {admin?.email}
-          </Typography>
-          <Button
-            color="inherit"
-            onClick={handleLogout}
-            sx={{
-              bgcolor: "rgba(255,255,255,0.1)",
-              "&:hover": {
-                bgcolor: "rgba(255,255,255,0.2)",
-              },
-            }}
-          >
-            Sair
-          </Button>
+        <Toolbar sx={{ justifyContent: "space-between" }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            <Box
+              component="input"
+              placeholder="🔍 Pesquisa"
+              sx={{
+                border: "1px solid #e0e0e0",
+                borderRadius: "8px",
+                padding: "8px 16px",
+                backgroundColor: "#f5f5f5",
+                outline: "none",
+                fontSize: "14px",
+                minWidth: "200px",
+              }}
+            />
+          </Box>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+            <Typography variant="body2" color="text.secondary">
+              Nome admin
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {admin?.email || "emailadmin@email.com.br"}
+            </Typography>
+          </Box>
         </Toolbar>
       </AppBar>
 
@@ -81,42 +96,106 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
           "& .MuiDrawer-paper": {
             width: drawerWidth,
             boxSizing: "border-box",
-            bgcolor: (theme) => (theme.palette as CustomPalette).grey[800],
+            bgcolor: "white",
+            borderRight: "1px solid #e0e0e0",
           },
         }}
         variant="permanent"
         anchor="left"
       >
-        <Toolbar>
-          <Typography
-            variant="h6"
-            sx={{
-              color: "white",
-              fontWeight: "bold",
-            }}
-          >
-            Admin
-          </Typography>
+        <Toolbar sx={{ justifyContent: "center", py: 2 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Box
+              sx={{
+                width: 32,
+                height: 32,
+                bgcolor: "primary.main",
+                borderRadius: 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Typography variant="h6" color="white" fontWeight="bold">
+                B
+              </Typography>
+            </Box>
+            <Typography variant="h6" color="text.primary" fontWeight="bold">
+              Bizora
+            </Typography>
+          </Box>
         </Toolbar>
-        <List>
-          {menuItems.map((item) => (
-            <ListItem key={item.text} disablePadding>
+        
+        <Divider />
+        
+        <Box sx={{ p: 2 }}>
+          <Typography variant="overline" color="text.secondary" sx={{ fontSize: "11px", fontWeight: 600 }}>
+            Geral
+          </Typography>
+        </Box>
+        
+        <List sx={{ px: 2 }}>
+          {menuItems.map((item) => {
+            const IconComponent = item.icon;
+            const isActive = location.pathname === item.path;
+            return (
+              <ListItem key={item.text} disablePadding sx={{ mb: 0.5 }}>
+                <ListItemButton
+                  component={Link}
+                  to={item.path}
+                  sx={{
+                    borderRadius: 1,
+                    color: isActive ? "primary.main" : "text.secondary",
+                    bgcolor: isActive ? "rgba(254, 128, 8, 0.1)" : "transparent",
+                    "&:hover": {
+                      bgcolor: isActive ? "rgba(254, 128, 8, 0.15)" : "rgba(0,0,0,0.04)",
+                    },
+                  }}
+                >
+                  <ListItemIcon sx={{ color: "inherit", minWidth: 36 }}>
+                    <IconComponent fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText 
+                    primary={item.text} 
+                    primaryTypographyProps={{ 
+                      fontSize: "14px",
+                      fontWeight: isActive ? 600 : 400 
+                    }} 
+                  />
+                </ListItemButton>
+              </ListItem>
+            );
+          })}
+        </List>
+
+        <Box sx={{ mt: "auto", p: 2 }}>
+          <Divider sx={{ mb: 2 }} />
+          <Typography variant="overline" color="text.secondary" sx={{ fontSize: "11px", fontWeight: 600 }}>
+            Suporte
+          </Typography>
+          <List>
+            <ListItem disablePadding>
               <ListItemButton
-                component={Link}
-                to={item.path}
+                onClick={handleLogout}
                 sx={{
-                  color: "rgba(255,255,255,0.7)",
+                  borderRadius: 1,
+                  color: "text.secondary",
                   "&:hover": {
-                    bgcolor: "rgba(255,255,255,0.1)",
-                    color: "white",
+                    bgcolor: "rgba(0,0,0,0.04)",
                   },
                 }}
               >
-                <ListItemText primary={item.text} />
+                <ListItemIcon sx={{ color: "inherit", minWidth: 36 }}>
+                  <Logout fontSize="small" />
+                </ListItemIcon>
+                <ListItemText 
+                  primary="Sair" 
+                  primaryTypographyProps={{ fontSize: "14px" }} 
+                />
               </ListItemButton>
             </ListItem>
-          ))}
-        </List>
+          </List>
+        </Box>
       </Drawer>
 
       {/* Main content */}
@@ -124,12 +203,12 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         component="main"
         sx={{
           flexGrow: 1,
-          bgcolor: (theme) => (theme.palette as CustomPalette).grey[100],
+          bgcolor: "#f8f9fa",
           minHeight: "100vh",
         }}
       >
         <Toolbar />
-        <Container maxWidth="xl" sx={{ py: 3 }}>
+        <Container maxWidth="xl" sx={{ py: 4 }}>
           {children}
         </Container>
       </Box>
