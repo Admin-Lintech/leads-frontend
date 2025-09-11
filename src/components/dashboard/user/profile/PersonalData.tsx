@@ -346,7 +346,13 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
     // Componente memoizado para chips de freelancer types
   const FreelancerTypeChips = React.memo(() => (
-    <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", mb: 2 }}>
+    <Box sx={{ 
+      display: "flex", 
+      gap: { xs: 1, md: 1.5 }, 
+      flexWrap: "wrap", 
+      mb: 2,
+      width: "100%",
+    }}>
       {freelancerTypeIds.map((typeId: number) => {
         const freelancerType = freelancerTypes.find((type) => type.id === typeId);
         return freelancerType ? (
@@ -359,11 +365,15 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               backgroundColor: "background.paper",
               border: "1px solid",
               borderColor: "divider",
+              fontSize: { xs: "0.75rem", md: "0.875rem" },
+              height: { xs: "28px", md: "32px" },
               "& .MuiChip-label": {
                 color: "text.primary",
+                padding: { xs: "0 8px", md: "0 12px" },
               },
               "& .MuiChip-deleteIcon": {
                 color: "error.main",
+                fontSize: { xs: "16px", md: "18px" },
               },
             }}
           />
@@ -374,7 +384,13 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
   // Componente memoizado para chips de skills
   const SkillChips = React.memo(() => (
-    <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+    <Box sx={{ 
+      display: "flex", 
+      gap: { xs: 0.5, md: 1 }, 
+      flexWrap: "wrap",
+      width: { xs: "100%", md: "auto" },
+      minWidth: 0,
+    }}>
       {skillIds.map((skillId: number) => {
         const skill = availableSkills.find((s) => s.id === skillId);
         return skill ? (
@@ -382,16 +398,20 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
             key={skillId}
             label={skill.name}
             onDelete={() => handleRemoveSkill(skillId)}
-            deleteIcon={<Close sx={{ fontSize: 16 }} />}
+            deleteIcon={<Close sx={{ fontSize: { xs: 14, md: 16 } }} />}
             sx={{
               backgroundColor: "#D9E4F3",
               border: "1px solid",
               borderColor: "divider",
+              fontSize: { xs: "0.7rem", md: "0.875rem" },
+              height: { xs: "26px", md: "32px" },
               "& .MuiChip-label": {
                 color: "primary.main",
+                padding: { xs: "0 6px", md: "0 12px" },
               },
               "& .MuiChip-deleteIcon": {
                 color: "error.main",
+                fontSize: { xs: "14px", md: "16px" },
               },
             }}
           />
@@ -457,34 +477,55 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
     <Paper
       elevation={0}
       sx={{
-        py: 3,
+        py: { xs: 2, md: 3 },
+        px: { xs: 1, sm: 2, md: 3 },
         mb: 2,
         border: "1px solid transparent",
         borderColor: "transparent",
         borderRadius: 2,
+        maxWidth: "100%",
+        overflow: "hidden",
       }}
     >
       {/* Header */}
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+      <Stack 
+        direction="row" 
+        justifyContent="space-between" 
+        alignItems="center" 
+        sx={{ 
+          mb: { xs: 1.5, md: 2 },
+          flexWrap: "wrap",
+          gap: 1,
+        }}
+      >
         <Typography
           variant="h6"
           sx={{
             color: "primary.main",
             fontWeight: 600,
+            fontSize: { xs: "1.1rem", md: "1.25rem" },
           }}
         >
           Dados pessoais
         </Typography>
       </Stack>
 
-      <Divider sx={{ mb: 3 }} />
+      <Divider sx={{ mb: { xs: 2, md: 3 } }} />
 
       {/* Form */}
       <Box component="form" onSubmit={() => handleSubmit()}>
-        <Grid container spacing={3}>
+        <Grid container spacing={{ xs: 2, md: 3 }}>
           {/* CNPJ */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                mb: 1, 
+                color: "primary.main", 
+                fontWeight: 500,
+                fontSize: { xs: "0.875rem", md: "0.875rem" },
+              }}
+            >
               {user?.document.length === 11 ? "CPF *" : "CNPJ *"}
             </Typography>
             <ProfileInput
@@ -492,6 +533,8 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               value={document}
               variant="outlined"
               disabled
+              fullWidth
+              size="small"
               InputProps={{
                 inputComponent: MaskedInput as any,
                 inputProps: {
@@ -499,12 +542,27 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                 },
               }}
               required
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  fontSize: { xs: "0.875rem", md: "0.9rem" },
+                  height: { xs: "36px", md: "38px" },
+                  minHeight: { xs: "36px", md: "38px" },
+                },
+              }}
             />
           </Grid>
 
           {/* Company Name */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                mb: 1, 
+                color: "primary.main", 
+                fontWeight: 500,
+                fontSize: { xs: "0.875rem", md: "0.875rem" },
+              }}
+            >
               {user?.document.length === 11 ? "Nome" : "Razão Social"}
             </Typography>
             <ProfileInput
@@ -512,13 +570,30 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               value={name}
               onChange={(e) => setName(e.target.value)}
               variant="outlined"
+              fullWidth
+              size="small"
               required
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  fontSize: { xs: "0.875rem", md: "0.9rem" },
+                  height: { xs: "36px", md: "38px" },
+                  minHeight: { xs: "36px", md: "38px" },
+                },
+              }}
             />
           </Grid>
 
           {/* Email */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                mb: 1, 
+                color: "primary.main", 
+                fontWeight: 500,
+                fontSize: { xs: "0.875rem", md: "0.875rem" },
+              }}
+            >
               Email *
             </Typography>
             <ProfileInput
@@ -527,13 +602,30 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               value={email}
               variant="outlined"
               disabled
+              fullWidth
+              size="small"
               required
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  fontSize: { xs: "0.875rem", md: "0.9rem" },
+                  height: { xs: "36px", md: "38px" },
+                  minHeight: { xs: "36px", md: "38px" },
+                },
+              }}
             />
           </Grid>
 
           {/* Contact */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                mb: 1, 
+                color: "primary.main", 
+                fontWeight: 500,
+                fontSize: { xs: "0.875rem", md: "0.875rem" },
+              }}
+            >
               Contato *
             </Typography>
             <ProfileInput
@@ -541,6 +633,8 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               variant="outlined"
+              fullWidth
+              size="small"
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
@@ -550,6 +644,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                         variant="body2"
                         sx={{
                           color: "primary.main",
+                          fontSize: { xs: "0.75rem", md: "0.8rem" },
                         }}
                       >
                         +55
@@ -563,6 +658,13 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                 },
               }}
               required
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  fontSize: { xs: "0.875rem", md: "0.9rem" },
+                  height: { xs: "36px", md: "38px" },
+                  minHeight: { xs: "36px", md: "38px" },
+                },
+              }}
             />
           </Grid>
 
@@ -573,20 +675,29 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               sx={{
                 color: "primary.main",
                 fontWeight: 600,
-                mb: 2,
-                mt: 2,
+                mb: { xs: 1.5, md: 2 },
+                mt: { xs: 2, md: 2 },
+                fontSize: { xs: "1.1rem", md: "1.25rem" },
               }}
             >
               Endereço
             </Typography>
-            <Divider sx={{ mb: 3 }} />
+            <Divider sx={{ mb: { xs: 2, md: 3 } }} />
           </Grid>
 
           {/* ZIP Code - alone on its own line */}
           <Grid size={{ xs: 12 }}>
-            <Grid container spacing={3}>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+            <Grid container spacing={{ xs: 2, md: 3 }}>
+              <Grid size={{ xs: 12, sm: 8, md: 6 }}>
+                <Typography 
+                  variant="body2" 
+                  sx={{ 
+                    mb: 1, 
+                    color: "primary.main", 
+                    fontWeight: 500,
+                    fontSize: { xs: "0.875rem", md: "0.875rem" },
+                  }}
+                >
                   CEP *
                 </Typography>
                 <ProfileInput
@@ -595,6 +706,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value)}
                   variant="outlined"
+                  size="small"
                   disabled={loadingCep}
                   InputProps={{
                     inputComponent: MaskedInput as any,
@@ -603,12 +715,19 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                     },
                     endAdornment: loadingCep ? (
                       <InputAdornment position="end">
-                        <CircularProgress size={20} />
+                        <CircularProgress size={16} />
                       </InputAdornment>
                     ) : null,
                   }}
                   placeholder="Ex. 12345-000"
                   required
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      fontSize: { xs: "0.875rem", md: "0.9rem" },
+                      height: { xs: "36px", md: "38px" },
+                      minHeight: { xs: "36px", md: "38px" },
+                    },
+                  }}
                 />
               </Grid>
             </Grid>
@@ -616,8 +735,16 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
           {/* Address fields in the line below */}
           {/* Address */}
-          <Grid size={{ xs: 12, md: 6 }}>
-            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+          <Grid size={{ xs: 12, md: 8 }}>
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                mb: 1, 
+                color: "primary.main", 
+                fontWeight: 500,
+                fontSize: { xs: "0.875rem", md: "0.875rem" },
+              }}
+            >
               Endereço *
             </Typography>
             <ProfileInput
@@ -625,14 +752,31 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               variant="outlined"
+              fullWidth
+              size="small"
               placeholder="Ex. Avenida Leads Negocios"
               required
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  fontSize: { xs: "0.875rem", md: "0.9rem" },
+                  height: { xs: "36px", md: "38px" },
+                  minHeight: { xs: "36px", md: "38px" },
+                },
+              }}
             />
           </Grid>
 
           {/* Number */}
-          <Grid size={{ xs: 12, md: 2 }}>
-            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                mb: 1, 
+                color: "primary.main", 
+                fontWeight: 500,
+                fontSize: { xs: "0.875rem", md: "0.875rem" },
+              }}
+            >
               Número *
             </Typography>
             <ProfileInput
@@ -640,14 +784,31 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               value={number}
               onChange={(e) => setNumber(e.target.value)}
               variant="outlined"
+              fullWidth
+              size="small"
               placeholder="Número"
               required
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  fontSize: { xs: "0.875rem", md: "0.9rem" },
+                  height: { xs: "36px", md: "38px" },
+                  minHeight: { xs: "36px", md: "38px" },
+                },
+              }}
             />
           </Grid>
 
           {/* Complement */}
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 6 }}>
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                mb: 1, 
+                color: "primary.main", 
+                fontWeight: 500,
+                fontSize: { xs: "0.875rem", md: "0.875rem" },
+              }}
+            >
               Complemento
             </Typography>
             <ProfileInput
@@ -655,13 +816,30 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               value={complement}
               onChange={(e) => setComplement(e.target.value)}
               variant="outlined"
+              fullWidth
+              size="small"
               placeholder="Apartamento, sala, conjunto, etc"
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  fontSize: { xs: "0.875rem", md: "0.9rem" },
+                  height: { xs: "36px", md: "38px" },
+                  minHeight: { xs: "36px", md: "38px" },
+                },
+              }}
             />
           </Grid>
 
           {/* City */}
-          <Grid size={{ xs: 12, md: 3 }}>
-            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                mb: 1, 
+                color: "primary.main", 
+                fontWeight: 500,
+                fontSize: { xs: "0.875rem", md: "0.875rem" },
+              }}
+            >
               Cidade *
             </Typography>
             <ProfileInput
@@ -669,23 +847,44 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               value={city}
               onChange={(e) => setCity(e.target.value)}
               variant="outlined"
+              fullWidth
+              size="small"
               placeholder="Cidade"
               required
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  fontSize: { xs: "0.875rem", md: "0.9rem" },
+                  height: { xs: "36px", md: "38px" },
+                  minHeight: { xs: "36px", md: "38px" },
+                },
+              }}
             />
           </Grid>
 
           {/* State */}
-          <Grid size={{ xs: 12, md: 3 }}>
-            <Typography variant="body2" sx={{ mb: 1, color: "primary.main", fontWeight: 500 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+            <Typography 
+              variant="body2" 
+              sx={{ 
+                mb: 1, 
+                color: "primary.main", 
+                fontWeight: 500,
+                fontSize: { xs: "0.875rem", md: "0.875rem" },
+              }}
+            >
               Estado *
             </Typography>
             <FormControl
               fullWidth
               required
               variant="outlined"
+              size="small"
               sx={{
-                "& .MuiOutlinedInput-root ": {
+                "& .MuiOutlinedInput-root": {
                   borderRadius: "8px",
+                  fontSize: { xs: "0.875rem", md: "0.9rem" },
+                  height: { xs: "36px", md: "38px" },
+                  minHeight: { xs: "36px", md: "38px" },
                 },
                 "& .MuiOutlinedInput-input, \
    & .MuiSelect-icon": {
@@ -712,22 +911,33 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
           {/* Services Section */}
           <Grid size={{ xs: 12 }}>
             <Stack
-              direction="row"
+              direction={{ xs: "column", sm: "row" }}
               justifyContent="space-between"
-              alignItems="center"
-              sx={{ mb: 2, mt: 2 }}
+              alignItems={{ xs: "flex-start", sm: "center" }}
+              sx={{ 
+                mb: { xs: 1.5, md: 2 }, 
+                mt: { xs: 2, md: 2 },
+                gap: { xs: 1, sm: 2 },
+              }}
             >
               <Typography
                 variant="h6"
                 sx={{
                   color: "primary.main",
                   fontWeight: 600,
+                  fontSize: { xs: "1.1rem", md: "1.25rem" },
                 }}
               >
                 Serviços
               </Typography>
               <Stack direction="row" alignItems="center" spacing={1}>
-                <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                <Typography 
+                  variant="body2" 
+                  sx={{ 
+                    color: "text.secondary",
+                    fontSize: { xs: "0.75rem", md: "0.875rem" },
+                  }}
+                >
                   Editar serviços
                 </Typography>
                 <IconButton size="small" sx={{ color: "primary.main" }}>
@@ -735,11 +945,18 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                 </IconButton>
               </Stack>
             </Stack>
-            <Divider sx={{ mb: 3 }} />
+            <Divider sx={{ mb: { xs: 2, md: 3 } }} />
           </Grid>
 
           <Grid size={{ xs: 12 }}>
-            <Typography variant="body1" sx={{ mb: 2, color: "text.primary" }}>
+            <Typography 
+              variant="body1" 
+              sx={{ 
+                mb: 2, 
+                color: "text.primary",
+                fontSize: { xs: "0.875rem", md: "1rem" },
+              }}
+            >
               Tipo de serviço que você oferece:
             </Typography>
 
@@ -752,6 +969,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                 alignItems: "center",
                 gap: 1.5,
                 flexWrap: "wrap",
+                flexDirection: { xs: "column", sm: "row" },
               }}
             >
               <StyledAutocomplete
@@ -778,6 +996,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                   <TextField
                     {...params}
                     placeholder="Buscar categoria de serviço..."
+                    size="small"
                     sx={{
                       backgroundColor: "#FCFDFF",
                       borderRadius: "12px",
@@ -785,14 +1004,17 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                         borderRadius: "12px",
                         backgroundColor: "#FCFDFF",
                         borderColor: "#B0C7E6",
-                        fontSize: "16px",
+                        fontSize: { xs: "0.875rem", md: "0.9rem" },
+                        height: { xs: "36px", md: "38px" },
+                        minHeight: { xs: "36px", md: "38px" },
                       },
                     }}
                   />
                 )}
                 sx={{
                   flexGrow: 1,
-                  minWidth: "300px",
+                  minWidth: { xs: "100%", sm: "300px" },
+                  width: { xs: "100%", sm: "auto" },
                   "& .MuiAutocomplete-inputRoot": {
                     padding: "4px 14px !important",
                   },
@@ -804,16 +1026,30 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
           {/* Interests Section */}
           <Grid size={{ xs: 12 }}>
             <Stack
-              direction="row"
+              direction={{ xs: "column", sm: "row" }}
               justifyContent="space-between"
-              alignItems="center"
-              sx={{ mb: 2, mt: 4 }}
+              alignItems={{ xs: "flex-start", sm: "center" }}
+              sx={{ 
+                mb: 2, 
+                mt: { xs: 3, md: 4 },
+                gap: { xs: 2, sm: 1 },
+              }}
             >
-              <Typography variant="body1" sx={{ color: "text.primary" }}>
+              <Typography 
+                variant="body1" 
+                sx={{ 
+                  color: "text.primary",
+                  fontSize: { xs: "0.875rem", md: "1rem" },
+                }}
+              >
                 Selecione as suas Habilidades
               </Typography>
 
-              <Stack direction="row" spacing={1}>
+              <Stack 
+                direction={{ xs: "column", sm: "row" }} 
+                spacing={1}
+                sx={{ width: { xs: "100%", sm: "auto" } }}
+              >
                 <Button
                   variant="outlined"
                   size="small"
@@ -826,8 +1062,10 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                     borderColor: "primary.main",
                     color: "primary.main",
                     textTransform: "none",
-                    fontSize: "0.75rem",
-                    padding: "4px 12px",
+                    fontSize: { xs: "0.7rem", md: "0.75rem" },
+                    padding: { xs: "6px 12px", md: "4px 12px" },
+                    width: { xs: "100%", sm: "auto" },
+                    whiteSpace: { xs: "nowrap", sm: "normal" },
                     "&:hover": {
                       backgroundColor: "primary.light",
                       borderColor: "primary.main",
@@ -850,8 +1088,10 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                     borderColor: "error.main",
                     color: "error.main",
                     textTransform: "none",
-                    fontSize: "0.75rem",
-                    padding: "4px 12px",
+                    fontSize: { xs: "0.7rem", md: "0.75rem" },
+                    padding: { xs: "6px 12px", md: "4px 12px" },
+                    width: { xs: "100%", sm: "auto" },
+                    whiteSpace: { xs: "nowrap", sm: "normal" },
                     "&:hover": {
                       backgroundColor: "error.light",
                       borderColor: "error.main",
@@ -873,11 +1113,12 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                 gap: 2,
                 flexWrap: "wrap",
                 alignItems: "center",
-                p: 2,
+                p: { xs: 1.5, md: 2 },
                 backgroundColor: "background.paper",
                 border: "1px solid",
                 borderColor: "divider",
                 borderRadius: 1.5,
+                flexDirection: { xs: "column", md: "row" },
               }}
             >
               <SkillChips />
@@ -909,6 +1150,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                         : "Selecione uma categoria primeiro"
                     }
                     disabled={freelancerTypeIds.length === 0}
+                    size="small"
                     sx={{
                       backgroundColor: "#FCFDFF",
                       borderRadius: "12px",
@@ -916,13 +1158,16 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                         borderRadius: "12px",
                         backgroundColor: "#FCFDFF",
                         borderColor: "#B0C7E6",
-                        fontSize: "16px",
+                        fontSize: { xs: "0.875rem", md: "0.9rem" },
+                        height: { xs: "36px", md: "38px" },
+                        minHeight: { xs: "36px", md: "38px" },
                       },
                     }}
                   />
                 )}
                 sx={{
-                  minWidth: "300px",
+                  width: { xs: "100%", md: "300px" },
+                  minWidth: { xs: "100%", md: "300px" },
                   "& .MuiAutocomplete-inputRoot": {
                     padding: "4px 14px !important",
                   },
