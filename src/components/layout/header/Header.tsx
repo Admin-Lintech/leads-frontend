@@ -29,7 +29,6 @@ import {
   VideoCall,
   Notifications,
   AccountCircle,
-  PersonRemove,
   ReportProblem,
   Person,
   Logout,
