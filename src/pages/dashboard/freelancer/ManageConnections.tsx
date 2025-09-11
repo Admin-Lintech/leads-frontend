@@ -33,11 +33,26 @@ export default function ManageConnections() {
 
   return (
     <DashboardLayout>
-      <Grid container mb={"3rem"}>
-        <Typography variant="h5" sx={{ fontWeight: "bold", color: "primary.main" }}>
+      <Grid container mb={{ xs: 2, md: 3 }}>
+        <Typography 
+          variant="h5" 
+          sx={{ 
+            fontWeight: "bold", 
+            color: "primary.main",
+            fontSize: { xs: "1.25rem", md: "1.5rem" },
+            mb: 1,
+          }}
+        >
           Gerenciar conexões
         </Typography>
-        <Typography variant="body1" sx={{ mb: 4 }}>
+        <Typography 
+          variant="body1" 
+          sx={{ 
+            mb: { xs: 2, md: 4 },
+            fontSize: { xs: "0.875rem", md: "1rem" },
+            lineHeight: 1.5,
+          }}
+        >
           Tenha total controle sobre sua rede. Aqui você pode adquirir novas conexões estratégicas e
           monitorar de perto o volume de contatos disponíveis e já utilizados, garantindo o melhor
           aproveitamento dos seus recursos.
@@ -45,7 +60,7 @@ export default function ManageConnections() {
 
         <Paper
           sx={{
-            p: 2,
+            p: { xs: 2, md: 3 },
             backgroundColor: (theme) => (theme.palette as CustomPalette).blue[200],
             width: "100%",
             borderRadius: "8px",
@@ -53,8 +68,16 @@ export default function ManageConnections() {
             boxShadow: (theme) => `0 2px 4px ${(theme.palette as CustomPalette).blue[400]}`,
           }}
         >
-          <Grid size={12} sx={{ display: "flex", gap: 2 }}>
-            <Grid size={3}>
+          <Grid 
+            container 
+            spacing={{ xs: 2, md: 3 }}
+            sx={{ alignItems: "stretch" }}
+          >
+            {/* Card principal com conexões restantes */}
+            <Grid 
+              size={{ xs: 12, sm: 6, md: 4 }}
+              sx={{ display: "flex" }}
+            >
               <Box
                 sx={{
                   backgroundColor: "primary.main",
@@ -64,38 +87,93 @@ export default function ManageConnections() {
                   flexDirection: "column",
                   alignItems: "center",
                   justifyContent: "center",
-                  py: 2.5,
+                  py: { xs: 2, md: 2.5 },
+                  px: 2,
+                  width: "100%",
+                  minHeight: { xs: "120px", md: "140px" },
                 }}
               >
-                <Typography variant="h2">{connections.currentConnections}</Typography>
-                <Typography sx={{ fontSize: "1.3rem", textAlign: "center" }}>
+                <Typography 
+                  variant="h2" 
+                  sx={{ 
+                    fontSize: { xs: "2rem", sm: "2.5rem", md: "3rem" },
+                    lineHeight: 1,
+                    fontWeight: "bold",
+                  }}
+                >
+                  {connections.currentConnections}
+                </Typography>
+                <Typography 
+                  sx={{ 
+                    fontSize: { xs: "1rem", md: "1.3rem" }, 
+                    textAlign: "center",
+                    mt: 0.5,
+                  }}
+                >
                   Conexões <br /> restantes
                 </Typography>
               </Box>
             </Grid>
 
-            <Grid
-              size={9}
-              sx={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}
+            {/* Cards de estatísticas */}
+            <Grid 
+              size={{ xs: 12, sm: 6, md: 8 }}
+              sx={{ 
+                display: "flex", 
+                flexDirection: { xs: "row", sm: "column" },
+                gap: { xs: 2, md: 3 },
+                justifyContent: "space-between",
+              }}
             >
-              <Grid>
-                <ConnectionsBox>{connections.lastMonthUsedConnections}</ConnectionsBox>
-                <Typography>Conexões usadas no mês</Typography>
-              </Grid>
-              <Grid>
-                <ConnectionsBox>{connections.lastMonthPurchasedConnections}</ConnectionsBox>
-                <Typography>Conexões compradas no mês</Typography>
-              </Grid>
+              {/* Conexões usadas */}
+              <Box sx={{ flex: 1 }}>
+                <ConnectionsBox 
+                  sx={{ 
+                    fontSize: { xs: "1.5rem", md: "2rem" },
+                    mb: 0.5,
+                  }}
+                >
+                  {connections.lastMonthUsedConnections}
+                </ConnectionsBox>
+                <Typography
+                  sx={{
+                    fontSize: { xs: "0.8rem", md: "1rem" },
+                    textAlign: { xs: "center", sm: "left" },
+                  }}
+                >
+                  Conexões usadas no mês
+                </Typography>
+              </Box>
+
+              {/* Conexões compradas */}
+              <Box sx={{ flex: 1 }}>
+                <ConnectionsBox
+                  sx={{ 
+                    fontSize: { xs: "0.9rem", md: "2rem" },
+                    mb: 0.5,
+                  }}
+                >
+                  {connections.lastMonthPurchasedConnections}
+                </ConnectionsBox>
+                <Typography
+                  sx={{
+                    fontSize: { xs: "0.8rem", md: "1rem" },
+                    textAlign: { xs: "center", sm: "left" },
+                  }}
+                >
+                  Conexões compradas no mês
+                </Typography>
+              </Box>
             </Grid>
           </Grid>
 
-          <Divider sx={{ my: 2 }} />
+          <Divider sx={{ my: { xs: 2, md: 3 } }} />
 
           <Grid
-            size={12}
+            container
             sx={{
               display: "flex",
-              justifyContent: "flex-start",
+              justifyContent: { xs: "center", sm: "flex-start" },
             }}
           >
             <Button
@@ -103,9 +181,15 @@ export default function ManageConnections() {
                 backgroundColor: (theme) => (theme.palette as CustomPalette).primary.main,
                 color: "white",
                 textTransform: "none",
-                px: 4,
-                py: 1,
+                px: { xs: 3, md: 4 },
+                py: { xs: 1, md: 1.2 },
                 borderRadius: "8px",
+                fontSize: { xs: "0.875rem", md: "1rem" },
+                width: { xs: "100%", sm: "auto" },
+                maxWidth: { xs: "300px", sm: "none" },
+                "&:hover": {
+                  backgroundColor: (theme) => (theme.palette as CustomPalette).primary.dark,
+                },
               }}
               startIcon={<FaCreditCard />}
               onClick={() => navigate(DashboardRoutes.BUY_CONNECTIONS)}
