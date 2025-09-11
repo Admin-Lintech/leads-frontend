@@ -164,27 +164,24 @@ export default function Register() {
         }}
       >
         <Grid container alignItems={"center"} spacing={isMobile ? 1 : 2}>
-          <Grid size={isMobile ? 12 : 6}>
+          <Grid size={12}>
             <Typography
               variant="h4"
               sx={{
                 textAlign: "center",
-                fontSize: isMobile ? "1.5rem" : "1.75rem",
+                fontSize: isMobile ? "1.4rem" : "1.75rem",
                 color: "primary.dark",
                 fontWeight: 600,
                 mb: isMobile ? 0.5 : 1,
               }}
             >
-              Bem-vindo(a) ao <br /> Leads Negócios!
+              Bem-vindo(a) ao Leads Negócios!
             </Typography>
-          </Grid>
-
-          <Grid size={isMobile ? 12 : 6}>
             <Typography
               sx={{
                 textAlign: "center",
                 fontSize: isMobile ? "0.9rem" : "1rem",
-                mb: isMobile ? 1 : 0,
+                mb: isMobile ? 2 : 1,
               }}
             >
               Crie sua conta e aproveite!
@@ -210,7 +207,7 @@ export default function Register() {
           <form onSubmit={handleSubmit(onSubmit)}>
             <Grid container columnSpacing={2} rowSpacing={0.5}>
               <Grid
-                size={6}
+                size={isMobile ? 12 : 6}
                 sx={{
                   mb: 0.5,
                 }}
@@ -256,7 +253,7 @@ export default function Register() {
               </Grid>
 
               <Grid
-                size={6}
+                size={isMobile ? 12 : 6}
                 sx={{
                   mb: 0.5,
                 }}
@@ -292,7 +289,7 @@ export default function Register() {
               </Grid>
 
               <Grid
-                size={6}
+                size={isMobile ? 12 : 6}
                 sx={{
                   mb: 1,
                 }}
@@ -334,6 +331,7 @@ export default function Register() {
                           display: "flex",
                           alignItems: "center",
                           gap: 1,
+                          fontSize: isMobile ? "0.7rem" : "0.875rem",
                         }}
                       >
                         {passed ? <FaCheckSquare /> : <AiFillCloseSquare />} {req.label}
@@ -344,7 +342,7 @@ export default function Register() {
               </Grid>
 
               <Grid
-                size={6}
+                size={isMobile ? 12 : 6}
                 sx={{
                   mb: 1,
                 }}
@@ -386,7 +384,7 @@ export default function Register() {
             </Grid>
           </form>
           <Box mt={2} textAlign="center">
-            <Typography variant="caption" sx={{ color: "primary.main", fontSize: "0.75rem" }}>
+            <Typography variant="caption" sx={{ color: "primary.main", fontSize: isMobile ? "0.7rem" : "0.75rem" }}>
               Ao se registrar, você confirma que aceita os{" "}
               <Link to={DashboardRoutes.TERMS_OF_SERVICE} style={{ color: "#1976d2" }}>
                 Termos de Uso
