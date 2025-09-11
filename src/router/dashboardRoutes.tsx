@@ -12,6 +12,7 @@ import ManageConnections from "@/pages/dashboard/freelancer/ManageConnections";
 import Notifications from "@/pages/dashboard/user/Notifications";
 import TermsOfService from "../pages/legal/TermsOfService";
 import PrivacyPolicy from "../pages/legal/PrivacyPolicy";
+import HowItWorks from "../pages/howItWorks/HowItWorks";
 
 export enum DashboardRoutes {
   PROFILE = "/dashboard/perfil",
@@ -28,6 +29,7 @@ export enum DashboardRoutes {
   NOTIFICATIONS = "/dashboard/notificacoes",
   TERMS_OF_SERVICE = "/termos-de-uso",
   PRIVACY_POLICY = "/politica-de-privacidade",
+  HOW_IT_WORKS = "/como-funciona",
 }
 
 const dashboardRoutes: RouteObject[] = [
@@ -74,6 +76,10 @@ const dashboardRoutes: RouteObject[] = [
   {
     element: <Notifications />,
     path: DashboardRoutes.NOTIFICATIONS,
+  },
+  {
+    element: <HowItWorks />,
+    path: DashboardRoutes.HOW_IT_WORKS,
   },
 ];
 
