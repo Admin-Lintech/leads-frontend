@@ -6,6 +6,8 @@ export const ProfileInput = styled(TextField)(({ theme }) => ({
     fontSize: "0.875rem",
     height: "36px",
     minHeight: "36px",
+    boxSizing: "border-box",
+    overflow: "hidden",
     [theme.breakpoints.up("md")]: {
       fontSize: "0.9rem",
       height: "38px",
@@ -13,13 +15,18 @@ export const ProfileInput = styled(TextField)(({ theme }) => ({
     },
   },
   width: "100%",
+  maxWidth: "100%",
+  minWidth: 0,
   borderRadius: "8px",
   color: theme.palette.primary.main,
+  boxSizing: "border-box",
   "& input": {
     color: theme.palette.primary.main,
     fontSize: "0.875rem",
     padding: theme.spacing(0.5, 1),
     height: "auto",
+    boxSizing: "border-box",
+    overflow: "hidden",
     [theme.breakpoints.up("md")]: {
       fontSize: "0.9rem",
       padding: theme.spacing(0.75, 1.25),
@@ -28,6 +35,8 @@ export const ProfileInput = styled(TextField)(({ theme }) => ({
   "& .MuiInputBase-input": {
     padding: theme.spacing(0.5, 1),
     height: "auto",
+    boxSizing: "border-box",
+    overflow: "hidden",
     [theme.breakpoints.up("md")]: {
       padding: theme.spacing(0.75, 1.25),
     },

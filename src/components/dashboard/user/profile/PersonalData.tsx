@@ -484,7 +484,9 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
         borderColor: "transparent",
         borderRadius: 2,
         maxWidth: "100%",
+        width: "100%",
         overflow: "hidden",
+        boxSizing: "border-box",
       }}
     >
       {/* Header */}
@@ -513,8 +515,32 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
       <Divider sx={{ mb: { xs: 2, md: 3 } }} />
 
       {/* Form */}
-      <Box component="form" onSubmit={() => handleSubmit()}>
-        <Grid container spacing={{ xs: 2, md: 3 }}>
+      <Box 
+        component="form" 
+        onSubmit={() => handleSubmit()}
+        sx={{
+          width: "100%",
+          maxWidth: "100%",
+          overflow: "hidden",
+          boxSizing: "border-box",
+        }}
+      >
+        <Grid 
+          container 
+          spacing={{ xs: 2, md: 3 }}
+          sx={{
+            width: "100%",
+            maxWidth: "100%",
+            margin: 0,
+            boxSizing: "border-box",
+            "& .MuiGrid-item": {
+              paddingLeft: { xs: "16px", md: "24px" },
+              paddingTop: { xs: "16px", md: "24px" },
+              maxWidth: "100%",
+              boxSizing: "border-box",
+            },
+          }}
+        >
           {/* CNPJ */}
           <Grid size={{ xs: 12, md: 6 }}>
             <Typography 
@@ -880,11 +906,17 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               variant="outlined"
               size="small"
               sx={{
+                width: "100%",
+                maxWidth: "100%",
+                minWidth: 0,
+                boxSizing: "border-box",
                 "& .MuiOutlinedInput-root": {
                   borderRadius: "8px",
                   fontSize: { xs: "0.875rem", md: "0.9rem" },
                   height: { xs: "36px", md: "38px" },
                   minHeight: { xs: "36px", md: "38px" },
+                  boxSizing: "border-box",
+                  overflow: "hidden",
                 },
                 "& .MuiOutlinedInput-input, \
    & .MuiSelect-icon": {

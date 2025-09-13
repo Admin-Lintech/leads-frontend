@@ -104,15 +104,22 @@ export const SkillChip = styled(Chip)(({ theme }) => ({
 }));
 
 export const StyledAutocomplete = styled(Autocomplete)(({ theme }) => ({
+  width: "100%",
+  maxWidth: "100%",
+  minWidth: 0,
+  boxSizing: "border-box",
   "& .MuiOutlinedInput-root": {
     borderRadius: "12px",
     backgroundColor: "#FCFDFF",
     borderColor: "#B0C7E6",
     fontSize: "1rem",
     padding: "4px 14px",
+    boxSizing: "border-box",
+    overflow: "hidden",
     "& .MuiOutlinedInput-input": {
       color: theme.palette.primary.main,
       padding: "12px 0",
+      boxSizing: "border-box",
       "&::placeholder": {
         color: (theme.palette as CustomPalette).blue.placeholder,
         opacity: 1,
