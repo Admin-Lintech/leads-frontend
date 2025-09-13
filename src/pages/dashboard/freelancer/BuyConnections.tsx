@@ -71,12 +71,12 @@ export default function BuyConnections() {
       {/* Card de detalhes no topo para mobile */}
       {isMobile && (
         <Box sx={{ 
-          mb: 3,
+          mb: "1.875rem",
           display: "flex",
           justifyContent: "center",
-          width: "100%"
+          width: "18.75rem"
         }}>
-          <Box sx={{ width: "100%", maxWidth: "400px" }}>
+          <Box sx={{ width: "100%", maxWidth: "25rem" }}>
             <BuyDetailsCard />
           </Box>
         </Box>
