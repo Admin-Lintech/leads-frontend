@@ -18,6 +18,10 @@ import {
   ListItemIcon,
   ListItemText,
   Divider,
+  Drawer,
+  List,
+  ListItem,
+  ListItemButton,
 } from "@mui/material";
 import {
   Search,
@@ -34,6 +38,7 @@ import {
   Logout,
   Report,
   Assignment,
+  Menu as MenuIcon,
 } from "@mui/icons-material";
 /* import logo from "@/assets/imgs/logos/logo-biozora-full.png"; */
 /* import logo from "@/assets/imgs/logos/logo-biozora-nobg.png"; */
@@ -55,7 +60,7 @@ const Header = () => {
 
   const navigate = useNavigate();
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const isMobile = useMediaQuery(theme.breakpoints.down("md")); // Voltou para "md"
   const isSmallMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const dispatch = useAppDispatch();
 
@@ -63,6 +68,7 @@ const Header = () => {
   const [profileMenuAnchor, setProfileMenuAnchor] = useState<null | HTMLElement>(null);
   const [notificationMenuAnchor, setNotificationMenuAnchor] = useState<null | HTMLElement>(null);
   const [searchValue, setSearchValue] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Buscar contagem de notificações não lidas quando usuário está logado
   useEffect(() => {
@@ -106,6 +112,15 @@ const Header = () => {
     handleProfileMenuClose();
   };
 
+  // Handlers para a sidebar
+  const handleSidebarToggle = () => {
+    setSidebarOpen(!sidebarOpen);
+  };
+
+  const handleSidebarClose = () => {
+    setSidebarOpen(false);
+  };
+
   // Handler para a busca
   const handleSearchSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -136,25 +151,45 @@ const Header = () => {
     >
       <Toolbar
         sx={{
-          justifyContent: "center",
+          justifyContent: "space-between",
           py: 1,
           px: { xs: 1, sm: 2, md: 3 },
           gap: { xs: 1, md: 3 },
           boxShadow: "0 2px 5px rgba(0, 74, 173, 0.2)",
         }}
       >
-        {/* Logo */}
+        {/* Menu Button for Mobile */}
+        {isMobile && isAuthenticated && (
+          <IconButton
+            sx={{ color: "var(--layout-base-color)" }}
+            onClick={handleSidebarToggle}
+          >
+            <MenuIcon />
+          </IconButton>
+        )}
+
+        {/* Center content container */}
         <Box
-          component="img"
-          src={logo}
-          alt="Logo"
           sx={{
-            width: { xs: "6rem", md: "8rem" },
-            height: "auto",
-            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flex: 1,
+            gap: { xs: 1, md: 3 },
           }}
-          onClick={() => navigate(DashboardRoutes.DASHBOARD_HOME)}
-        />
+        >
+          {/* Logo */}
+          <Box
+            component="img"
+            src={logo}
+            alt="Logo"
+            sx={{
+              width: { xs: "6rem", md: "8rem" },
+              height: "auto",
+              cursor: "pointer",
+            }}
+            onClick={() => navigate(DashboardRoutes.DASHBOARD_HOME)}
+          />
 
         {/* Search Container */}
         {!isSmallMobile && (
@@ -356,7 +391,191 @@ const Header = () => {
             </>
           )}
         </Stack>
+        </Box>
       </Toolbar>
+
+      {/* Sidebar para Mobile */}
+      <Drawer
+        anchor="left"
+        open={sidebarOpen}
+        onClose={handleSidebarClose}
+        sx={{
+          "& .MuiDrawer-paper": {
+            width: 280,
+            backgroundColor: "#FCFDFF",
+            borderRight: "1px solid #B0C7E6",
+            boxShadow: "0px 4px 12px rgba(0, 74, 173, 0.15)",
+          },
+        }}
+      >
+        <Box sx={{ p: 2, borderBottom: "1px solid #B0C7E6" }}>
+          <Box
+            component="img"
+            src={logo}
+            alt="Logo"
+            sx={{
+              width: "120px",
+              height: "auto",
+              display: "block",
+              margin: "0 auto",
+            }}
+          />
+        </Box>
+        
+        <List sx={{ pt: 2 }}>
+          <ListItem disablePadding>
+            <ListItemButton
+              onClick={() => {
+                navigate(DashboardRoutes.MY_PROJECTS);
+                handleSidebarClose();
+              }}
+              sx={{
+                py: 1.5,
+                mx: 1,
+                borderRadius: "8px",
+                "&:hover": {
+                  backgroundColor: "#dfe7f3",
+                },
+              }}
+            >
+              <ListItemIcon>
+                <Assignment sx={{ color: "var(--layout-base-color)" }} />
+              </ListItemIcon>
+              <ListItemText
+                primary="Meus projetos"
+                sx={{
+                  "& .MuiTypography-root": {
+                    color: "var(--layout-base-color)",
+                    fontWeight: 500,
+                  },
+                }}
+              />
+            </ListItemButton>
+          </ListItem>
+
+          <ListItem disablePadding>
+            <ListItemButton
+              onClick={() => {
+                navigate(DashboardRoutes.MANAGE_CONNECTIONS);
+                handleSidebarClose();
+              }}
+              sx={{
+                py: 1.5,
+                mx: 1,
+                borderRadius: "8px",
+                "&:hover": {
+                  backgroundColor: "#dfe7f3",
+                },
+              }}
+            >
+              <ListItemIcon>
+                <CreditCard sx={{ color: "var(--layout-base-color)" }} />
+              </ListItemIcon>
+              <ListItemText
+                primary="Gerenciar conexões"
+                sx={{
+                  "& .MuiTypography-root": {
+                    color: "var(--layout-base-color)",
+                    fontWeight: 500,
+                  },
+                }}
+              />
+            </ListItemButton>
+          </ListItem>
+
+          <ListItem disablePadding>
+            <ListItemButton
+              onClick={() => {
+                navigate(DashboardRoutes.MY_COMPLAINTS);
+                handleSidebarClose();
+              }}
+              sx={{
+                py: 1.5,
+                mx: 1,
+                borderRadius: "8px",
+                "&:hover": {
+                  backgroundColor: "#dfe7f3",
+                },
+              }}
+            >
+              <ListItemIcon>
+                <ReportProblem sx={{ color: "var(--layout-base-color)" }} />
+              </ListItemIcon>
+              <ListItemText
+                primary="Minhas denúncias"
+                sx={{
+                  "& .MuiTypography-root": {
+                    color: "var(--layout-base-color)",
+                    fontWeight: 500,
+                  },
+                }}
+              />
+            </ListItemButton>
+          </ListItem>
+
+          <Divider sx={{ my: 2, mx: 1 }} />
+
+          <ListItem disablePadding>
+            <ListItemButton
+              onClick={() => {
+                navigate(DashboardRoutes.CONNECTIONS);
+                handleSidebarClose();
+              }}
+              sx={{
+                py: 1.5,
+                mx: 1,
+                borderRadius: "8px",
+                "&:hover": {
+                  backgroundColor: "#dfe7f3",
+                },
+              }}
+            >
+              <ListItemIcon>
+                <People sx={{ color: "var(--layout-base-color)" }} />
+              </ListItemIcon>
+              <ListItemText
+                primary="Conexões"
+                sx={{
+                  "& .MuiTypography-root": {
+                    color: "var(--layout-base-color)",
+                    fontWeight: 500,
+                  },
+                }}
+              />
+            </ListItemButton>
+          </ListItem>
+
+          <ListItem disablePadding>
+            <ListItemButton
+              onClick={() => {
+                navigate(DashboardRoutes.PUBLISHED_PROJECTS);
+                handleSidebarClose();
+              }}
+              sx={{
+                py: 1.5,
+                mx: 1,
+                borderRadius: "8px",
+                "&:hover": {
+                  backgroundColor: "#dfe7f3",
+                },
+              }}
+            >
+              <ListItemIcon>
+                <VideoCall sx={{ color: "var(--layout-base-color)" }} />
+              </ListItemIcon>
+              <ListItemText
+                primary="Projetos"
+                sx={{
+                  "& .MuiTypography-root": {
+                    color: "var(--layout-base-color)",
+                    fontWeight: 500,
+                  },
+                }}
+              />
+            </ListItemButton>
+          </ListItem>
+        </List>
+      </Drawer>
 
       {/* Dropdown Menu do Perfil */}
       <Menu
@@ -425,7 +644,7 @@ const Header = () => {
       />
 
       {/* Navigation Tabs for Logged In Users */}
-      {isAuthenticated && (
+      {isAuthenticated && !isMobile && (
         <Paper
           elevation={0}
           sx={{
