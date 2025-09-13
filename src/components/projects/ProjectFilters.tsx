@@ -169,15 +169,19 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
   return (
     <Box
       sx={{
-        width: "368px",
+        width: "100%",
+        maxWidth: { xs: "100%", lg: "368px" },
+        minWidth: 0,
         backgroundColor: "#FCFDFF",
         border: "1px solid #B0C7E6",
         borderRadius: "12px",
-        padding: "24px",
+        padding: { xs: "16px", md: "24px" },
         display: "flex",
         flexDirection: "column",
-        gap: "24px",
+        gap: { xs: "16px", md: "24px" },
         height: "fit-content",
+        boxSizing: "border-box",
+        overflow: "hidden",
       }}
     >
       {/* Palavras-chaves */}

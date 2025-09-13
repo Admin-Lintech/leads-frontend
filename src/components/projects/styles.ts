@@ -75,6 +75,15 @@ export const PageTitle = styled(Typography)(({ theme }) => ({
   color: theme.palette.primary.main,
   textAlign: "left",
   marginBottom: "8px",
+  boxSizing: "border-box",
+  wordBreak: "break-word",
+  [theme.breakpoints.down("md")]: {
+    fontSize: "2rem",
+    textAlign: "center",
+  },
+  [theme.breakpoints.down("sm")]: {
+    fontSize: "1.5rem",
+  },
 }));
 
 export const FileUploadBox = styled(Box)(({ theme }) => ({
