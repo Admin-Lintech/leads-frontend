@@ -120,7 +120,7 @@ export default function ManageConnections() {
               size={{ xs: 12, sm: 6, md: 8 }}
               sx={{ 
                 display: "flex", 
-                flexDirection: { xs: "row", sm: "column" },
+                flexDirection: { xs: "column", sm: "column" },
                 gap: { xs: 2, md: 3 },
                 justifyContent: "space-between",
               }}
@@ -138,7 +138,7 @@ export default function ManageConnections() {
                 <Typography
                   sx={{
                     fontSize: { xs: "0.8rem", md: "1rem" },
-                    textAlign: { xs: "center", sm: "left" },
+                    /* textAlign: { xs: "center", sm: "left" }, */
                   }}
                 >
                   Conexões usadas no mês
@@ -158,7 +158,7 @@ export default function ManageConnections() {
                 <Typography
                   sx={{
                     fontSize: { xs: "0.8rem", md: "1rem" },
-                    textAlign: { xs: "center", sm: "left" },
+                    /* textAlign: { xs: "center", sm: "left" }, */
                   }}
                 >
                   Conexões compradas no mês
