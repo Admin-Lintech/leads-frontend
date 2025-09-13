@@ -74,33 +74,58 @@
 }
 
 .containerPesquisa {
-  width: var(--layout-dashboard-max-width);
+  max-width: var(--layout-dashboard-max-width);
+  width: 100%;
   margin: 0 auto;
   margin-bottom: 40px;
+  box-sizing: border-box;
+  padding: 0 10px;
 }
 
 .searchForm {
-  margin: 10px 5px 10px 0;
+  margin: 10px 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .searchContainer {
   display: flex;
   align-items: center;
   position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .inputform {
   width: 100%;
+  min-width: 0;
+  flex: 1;
   border: 1px solid #b0c7e6;
-  padding: 13px 50px 13px 10px; /* Adicionado padding-right para espaço do botão */
+  padding: 13px 50px 13px 10px;
   border-radius: 7px;
   margin: 0;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  background-color: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.inputform:focus {
+  border-color: #004aad;
+  box-shadow: 0 0 0 2px rgba(0, 74, 173, 0.1);
+  outline: none;
 }
 
 .inputform::placeholder {
-  font-size: 12px; /* Tamanho da fonte */
+  font-size: 12px;
   font-weight: 200;
   font-style: italic;
+  color: #999;
+  opacity: 1;
 }
 
 .searchButton {
