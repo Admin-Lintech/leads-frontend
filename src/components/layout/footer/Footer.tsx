@@ -15,6 +15,7 @@ export default function Footer() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const firstColumn = freelancerTypes.slice(0, 4);
+  const secondColumn = freelancerTypes.slice(4, freelancerTypes.length);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });

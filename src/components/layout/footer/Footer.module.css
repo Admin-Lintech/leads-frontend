@@ -118,44 +118,48 @@
 @media (max-width: 448px) {
   .footerBody {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     padding: 15px;
     justify-content: center;
-
   }
-  
+
   .topContent {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     width: 100%;
   }
-  
+
   .logoSection {
     width: 100%;
     max-width: none;
     margin-bottom: 20px;
     text-align: center;
   }
-  
+
   .logo {
     width: 100px;
   }
-  
+
   .linksSection {
     width: 100%;
     max-width: none;
     flex-direction: column;
     gap: 20px;
+    align-items: center;
   }
-  
+
+  .linksSection ul {
+    text-align: start;
+  }
+
   .bloco {
     margin: 0 0 15px 0;
   }
-  
+
   .rodape {
     padding: 0 15px;
   }
-  
+
   .rodape p {
     font-size: 12px;
     text-align: center;
@@ -166,7 +170,7 @@
   .footerBody {
     padding: 20px 15px;
   }
-  
+
   .linksSection {
     gap: 30px;
   }
