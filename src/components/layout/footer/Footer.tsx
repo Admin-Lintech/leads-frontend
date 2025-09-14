@@ -79,7 +79,7 @@ export default function Footer() {
             </div>
           </div>
           <div className={`${styles.linksSection} ${styles.bloco}`}>
-            <div>
+            <div className={styles.servicesContainer}>
               <h4>
                 <i className="bi bi-postcard-fill"></i>Serviços
               </h4>
@@ -88,6 +88,13 @@ export default function Footer() {
                   <a href={`${DashboardRoutes.PUBLISHED_PROJECTS}?categories=${service.id}`} className={styles.linkStyle} key={index}><li>{service.name}</li></a>
                 ))}
               </ul>
+              {secondColumn.length > 0 && (
+                <ul className={styles.secondColumn}>
+                  {secondColumn.map((service, index) => (
+                    <a href={`${DashboardRoutes.PUBLISHED_PROJECTS}?categories=${service.id}`} className={styles.linkStyle} key={index + 4}><li>{service.name}</li></a>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         </div>

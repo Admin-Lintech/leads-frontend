@@ -115,6 +115,10 @@
   color: transparent !important;
 }
 
+.secondColumn {
+  display: none;
+}
+
 @media (max-width: 448px) {
   .footerBody {
     flex-direction: column;
@@ -150,6 +154,18 @@
 
   .linksSection ul {
     text-align: start;
+  }
+
+  .secondColumn {
+    display: block;
+    text-align: center;
+  }
+
+  .servicesContainer {
+    display: flex;
+    gap: 20px;
+    flex-direction: row;
+    justify-content: center;
   }
 
   .bloco {
