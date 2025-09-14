@@ -154,7 +154,7 @@ export default function Register() {
           width: isMobile ? "100%" : "50%",
           maxWidth: isMobile ? "500px" : "45rem",
           minHeight: isMobile ? "auto" : "100vh",
-          padding: isMobile ? "1.5rem" : "1.5rem 3%",
+          padding: isMobile ? "2rem 1.5rem" : "1.5rem 3%",
           borderRadius: isMobile ? "15px" : "15px 0 15px 0",
           display: "flex",
           flexDirection: "column",
@@ -163,16 +163,16 @@ export default function Register() {
           overflow: "auto",
         }}
       >
-        <Grid container alignItems={"center"} spacing={isMobile ? 1 : 2}>
-          <Grid size={12}>
+        {isMobile ? (
+          <>
             <Typography
               variant="h4"
               sx={{
                 textAlign: "center",
-                fontSize: isMobile ? "1.4rem" : "1.75rem",
+                fontSize: "1.4rem",
                 color: "primary.dark",
                 fontWeight: 600,
-                mb: isMobile ? 0.5 : 1,
+                mb: 0.5,
               }}
             >
               Bem-vindo(a) ao Leads Negócios!
@@ -180,28 +180,68 @@ export default function Register() {
             <Typography
               sx={{
                 textAlign: "center",
-                fontSize: isMobile ? "0.9rem" : "1rem",
-                mb: isMobile ? 2 : 1,
+                fontSize: "0.9rem",
+                mb: 2,
               }}
             >
               Crie sua conta e aproveite!
             </Typography>
-          </Grid>
-        </Grid>
 
-        <Grid container justifyContent="space-between" alignItems="center" spacing={isMobile ? 0 : 1}>
-          <Grid size={6} onClick={() => setValue("personType", "fisica")}>
-            <AuthTabPanel active={personType === "fisica"}>
-              <Typography fontSize={isMobile ? "0.9rem" : "1rem"}>Pessoa física</Typography>
-            </AuthTabPanel>
-          </Grid>
+            <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+              <Box flex={1} onClick={() => setValue("personType", "fisica")}>
+                <AuthTabPanel active={personType === "fisica"}>
+                  <Typography fontSize="0.9rem">Pessoa física</Typography>
+                </AuthTabPanel>
+              </Box>
+              <Box flex={1} onClick={() => setValue("personType", "juridica")}>
+                <AuthTabPanel active={personType === "juridica"}>
+                  <Typography fontSize="0.9rem">Empresa</Typography>
+                </AuthTabPanel>
+              </Box>
+            </Box>
+          </>
+        ) : (
+          <>
+            <Grid container alignItems={"center"} spacing={2}>
+              <Grid size={12}>
+                <Typography
+                  variant="h4"
+                  sx={{
+                    textAlign: "center",
+                    fontSize: "1.75rem",
+                    color: "primary.dark",
+                    fontWeight: 600,
+                    mb: 1,
+                  }}
+                >
+                  Bem-vindo(a) ao Leads Negócios!
+                </Typography>
+                <Typography
+                  sx={{
+                    textAlign: "center",
+                    fontSize: "1rem",
+                    mb: 1,
+                  }}
+                >
+                  Crie sua conta e aproveite!
+                </Typography>
+              </Grid>
+            </Grid>
 
-          <Grid size={6} onClick={() => setValue("personType", "juridica")}>
-            <AuthTabPanel active={personType === "juridica"}>
-              <Typography fontSize={isMobile ? "0.9rem" : "1rem"}>Empresa</Typography>
-            </AuthTabPanel>
-          </Grid>
-        </Grid>
+            <Grid container justifyContent="space-between" alignItems="center" spacing={1}>
+              <Grid size={6} onClick={() => setValue("personType", "fisica")}>
+                <AuthTabPanel active={personType === "fisica"}>
+                  <Typography fontSize="1rem">Pessoa física</Typography>
+                </AuthTabPanel>
+              </Grid>
+              <Grid size={6} onClick={() => setValue("personType", "juridica")}>
+                <AuthTabPanel active={personType === "juridica"}>
+                  <Typography fontSize="1rem">Empresa</Typography>
+                </AuthTabPanel>
+              </Grid>
+            </Grid>
+          </>
+        )}
 
         <AuthFormContainer>
           <form onSubmit={handleSubmit(onSubmit)}>
@@ -319,26 +359,6 @@ export default function Register() {
                     },
                   }}
                 />
-                <Box mt={1}>
-                  {passwordRequirements.map((req) => {
-                    const passed = req.test(passwordValue || "");
-                    return (
-                      <Typography
-                        key={req.label}
-                        variant="body2"
-                        sx={{
-                          color: passed ? "success.main" : "error.main",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 1,
-                          fontSize: isMobile ? "0.7rem" : "0.875rem",
-                        }}
-                      >
-                        {passed ? <FaCheckSquare /> : <AiFillCloseSquare />} {req.label}
-                      </Typography>
-                    );
-                  })}
-                </Box>
               </Grid>
 
               <Grid
@@ -373,6 +393,26 @@ export default function Register() {
                     },
                   }}
                 />
+                <Box mt={1}>
+                  {passwordRequirements.map((req) => {
+                    const passed = req.test(passwordValue || "");
+                    return (
+                      <Typography
+                        key={req.label}
+                        variant="body2"
+                        sx={{
+                          color: passed ? "success.main" : "error.main",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1,
+                          fontSize: isMobile ? "0.7rem" : "0.875rem",
+                        }}
+                      >
+                        {passed ? <FaCheckSquare /> : <AiFillCloseSquare />} {req.label}
+                      </Typography>
+                    );
+                  })}
+                </Box>
               </Grid>
 
               <Grid size={12}>
