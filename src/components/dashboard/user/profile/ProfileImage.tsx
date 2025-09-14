@@ -1,4 +1,4 @@
-import { Box, Avatar, Button, Stack } from "@mui/material";
+import { Box, Avatar, Button, Stack, useTheme, useMediaQuery } from "@mui/material";
 import { useState, useCallback } from "react";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { updateUser } from "@/api/api";
@@ -10,6 +10,8 @@ export default function ProfileImage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const dispatch = useAppDispatch();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const handleFileSelect = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -89,27 +91,34 @@ export default function ProfileImage() {
     <Box
       sx={{
         display: "flex",
-        alignItems: "center",
+        alignItems: isMobile ? "center" : "center",
+        flexDirection: isMobile ? "column" : "row",
         p: 3,
         pb: 0,
         pl: 0,
+        gap: isMobile ? 2 : 0,
       }}
     >
       <Avatar
         sx={{
-          width: 90,
-          height: 90,
-          mb: 2,
+          width: { xs: 80, md: 90 },
+          height: { xs: 80, md: 90 },
+          mb: isMobile ? 1 : 2,
           bgcolor: "primary.main",
-          fontSize: "3rem",
-          mr: "30px",
+          fontSize: { xs: "2.5rem", md: "3rem" },
+          mr: isMobile ? 0 : "30px",
         }}
         src={displayImageUrl}
       >
         {!displayImageUrl && user?.name?.charAt(0)?.toUpperCase()}
       </Avatar>
 
-      <Stack direction="row" spacing={2} alignItems="center">
+      <Stack 
+        direction={isMobile ? "column" : "row"} 
+        spacing={isMobile ? 1 : 2} 
+        alignItems="center"
+        sx={{ width: isMobile ? "100%" : "auto" }}
+      >
         <Button
           variant="outlined"
           component="label"
@@ -123,6 +132,9 @@ export default function ProfileImage() {
             textTransform: "none",
             textDecoration: "underline",
             fontWeight: "bold",
+            fontSize: { xs: "0.875rem", md: "0.875rem" },
+            padding: { xs: "8px 16px", md: "6px 16px" },
+            width: isMobile ? "200px" : "auto",
           }}
         >
           Escolher Foto
@@ -143,6 +155,9 @@ export default function ProfileImage() {
             color: "primary.main",
             bgcolor: "transparent",
             textTransform: "none",
+            fontSize: { xs: "0.875rem", md: "0.875rem" },
+            padding: { xs: "8px 16px", md: "6px 16px" },
+            width: isMobile ? "200px" : "auto",
           }}
         >
           Remover foto
