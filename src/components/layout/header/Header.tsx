@@ -29,7 +29,6 @@ import {
   VideoCall,
   Notifications,
   AccountCircle,
-  PersonRemove,
   ReportProblem,
   Person,
   Logout,
@@ -51,6 +50,7 @@ const Header = () => {
   const { activeTab } = useAppSelector((state) => state.header);
   const { unreadCount } = useAppSelector((state) => state.notifications);
   const { isAuthenticated } = useAppSelector((state) => state.auth);
+  const user = useAppSelector((state) => state.auth.user);
 
   const navigate = useNavigate();
   const theme = useTheme();
@@ -335,7 +335,20 @@ const Header = () => {
                     },
                   }}
                 >
-                  <AccountCircle />
+                  {user?.profile_image_path ? (
+                    <img
+                      src={user.profile_image_path}
+                      alt="Profile"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        borderRadius: '50%',
+                        objectFit: 'cover',
+                      }}
+                    />
+                  ) : (
+                    <AccountCircle />
+                  )}
                 </IconButton>
               </Stack>
             </>

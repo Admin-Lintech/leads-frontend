@@ -25,7 +25,6 @@ import {
   type RegisterFormData,
 } from "@/schemas/auth/register";
 import { validateDocument } from "@/utils/document-validation";
-import Dashboard from "../dashboard/user/Dashboard";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 
 export default function Register() {
@@ -76,12 +75,32 @@ export default function Register() {
       if (result.email_verification_required) {
         navigate(AuthRoutes.EMAIL_VERIFICATION);
       } else {
-        navigate("/dashboard");
+        navigate(DashboardRoutes.DASHBOARD_HOME);
       }
-    } catch (error) {
+    } catch (error: any) {
+      let errorMessage = "Erro ao criar conta. Tente novamente.";
+
+      if (error?.status === 422) {
+        // Erros de validação
+        if (error?.data?.errors && Array.isArray(error.data.errors)) {
+          const firstError = error.data.errors[0];
+          errorMessage = firstError.message || "Dados inválidos. Verifique os campos.";
+        } else if (error?.data?.message) {
+          errorMessage = error.data.message;
+        } else {
+          errorMessage = "Dados inválidos. Verifique os campos.";
+        }
+      } else if (error?.status === 400) {
+        errorMessage = error?.data?.message || "Dados inválidos. Verifique os campos.";
+      } else if (error?.status >= 500) {
+        errorMessage = "Erro no servidor. Tente novamente.";
+      } else if (!error?.status) {
+        errorMessage = "Erro de conexão. Verifique sua internet.";
+      }
+
       dispatch(
         showToast({
-          message: "Erro ao criar conta. Tente novamente.",
+          message: errorMessage,
           severity: ToastSeverity.Error,
         })
       );
