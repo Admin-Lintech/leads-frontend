@@ -26,6 +26,7 @@ import { loginUser } from "../../stores/auth/authActions";
 import { showToast, ToastSeverity } from "../../stores/toast";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 import { DashboardRoutes } from "../../router/dashboardRoutes";
+import { getErrorMessage } from "@/utils/errorUtils";
 
 const loginSchema = z.object({
   email: z.string().email("Email inválido").min(1, "Email é obrigatório"),
@@ -84,18 +85,9 @@ export default function Login() {
         navigate(DashboardRoutes.DASHBOARD_HOME);
       }
     } catch (error: any) {
-      let errorMessage = "Credenciais inválidas";
-
-      if (error?.status === 401) {
-        errorMessage = "Email ou senha incorretos";
-      } else if (error?.status === 422) {
-        errorMessage = "Dados inválidos";
-      } else if (error?.status >= 500) {
-        errorMessage = "Erro no servidor. Tente novamente.";
-      } else if (!error?.status) {
-        errorMessage = "Erro de conexão. Verifique sua internet.";
-      }
-
+      
+      const errorMessage = getErrorMessage(error);
+      
       dispatch(
         showToast({
           message: errorMessage,
