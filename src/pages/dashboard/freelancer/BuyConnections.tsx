@@ -108,15 +108,18 @@ export default function BuyConnections() {
               <Grid 
                 size={12} 
                 display={"flex"} 
-                gap={2}
+                gap={{ xs: 1, md: 2 }}
                 sx={{
-                  flexDirection: { xs: "column", sm: "row" }
+                  flexDirection: "row"
                 }}
               >
-                <Grid size={{ xs: 12, sm: 6 }}>
+                <Grid size={6}>
                   <PaymentMethodBox
                     active={paymentMethod === PaymentMethod.CREDIT_CARD}
                     onClick={() => setPaymentMethod(PaymentMethod.CREDIT_CARD)}
+                    sx={{
+                      padding: { xs: "0.75rem", md: "1rem" }
+                    }}
                   >
                     <Icon>
                       <FaCreditCard />
@@ -124,10 +127,11 @@ export default function BuyConnections() {
                     <Typography>Cartão</Typography>
                   </PaymentMethodBox>
                 </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
+                <Grid size={6}>
                   <PaymentMethodBox
                     sx={{
                       textTransform: "uppercase",
+                      padding: { xs: "0.75rem", md: "1rem" }
                     }}
                     active={paymentMethod === PaymentMethod.PIX}
                     onClick={() => setPaymentMethod(PaymentMethod.PIX)}
