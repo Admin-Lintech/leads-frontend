@@ -74,9 +74,10 @@ export default function BuyConnections() {
           mb: "1.875rem",
           display: "flex",
           justifyContent: "center",
+          paddingLeft: "1.5rem",
           width: "18.75rem"
         }}>
-          <Box sx={{ width: "100%", maxWidth: "25rem" }}>
+          <Box sx={{ width: "100%", maxWidth: "100%" }}>
             <BuyDetailsCard />
           </Box>
         </Box>
