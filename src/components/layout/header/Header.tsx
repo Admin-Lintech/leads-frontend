@@ -394,7 +394,6 @@ const Header = () => {
         </Box>
       </Toolbar>
 
-      {/* Sidebar para Mobile */}
       <Drawer
         anchor="left"
         open={sidebarOpen}
@@ -405,6 +404,8 @@ const Header = () => {
             backgroundColor: "#FCFDFF",
             borderRight: "1px solid #B0C7E6",
             boxShadow: "0px 4px 12px rgba(0, 74, 173, 0.15)",
+            display: "flex",
+            flexDirection: "column",
           },
         }}
       >
@@ -422,7 +423,7 @@ const Header = () => {
           />
         </Box>
         
-        <List sx={{ pt: 2 }}>
+        <List sx={{ pt: 2, flexGrow: 1 }}>
           <ListItem disablePadding>
             <ListItemButton
               onClick={() => {
@@ -575,6 +576,68 @@ const Header = () => {
             </ListItemButton>
           </ListItem>
         </List>
+
+        <Box sx={{ borderTop: "1px solid #B0C7E6", pt: 2 }}>
+          <ListItem disablePadding>
+            <ListItemButton
+              onClick={() => {
+                handleGoToProfile();
+                handleSidebarClose();
+              }}
+              sx={{
+                py: 1.5,
+                mx: 1,
+                borderRadius: "8px",
+                "&:hover": {
+                  backgroundColor: "#dfe7f3",
+                },
+              }}
+            >
+              <ListItemIcon>
+                <Person sx={{ color: "var(--layout-base-color)" }} />
+              </ListItemIcon>
+              <ListItemText
+                primary="Meu Perfil"
+                sx={{
+                  "& .MuiTypography-root": {
+                    color: "var(--layout-base-color)",
+                    fontWeight: 500,
+                  },
+                }}
+              />
+            </ListItemButton>
+          </ListItem>
+
+          <ListItem disablePadding>
+            <ListItemButton
+              onClick={() => {
+                handleLogout();
+                handleSidebarClose();
+              }}
+              sx={{
+                py: 1.5,
+                mx: 1,
+                borderRadius: "8px",
+                "&:hover": {
+                  backgroundColor: "#dfe7f3",
+                },
+              }}
+            >
+              <ListItemIcon>
+                <Logout sx={{ color: "#dc3545" }} />
+              </ListItemIcon>
+              <ListItemText
+                primary="Logout"
+                sx={{
+                  "& .MuiTypography-root": {
+                    color: "#dc3545",
+                    fontWeight: 500,
+                  },
+                }}
+              />
+            </ListItemButton>
+          </ListItem>
+        </Box>
       </Drawer>
 
       {/* Dropdown Menu do Perfil */}
