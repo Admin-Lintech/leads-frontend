@@ -170,9 +170,6 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
         <Box sx={{ mt: "auto", p: 2 }}>
           <Divider sx={{ mb: 2 }} />
-          <Typography variant="overline" color="text.secondary" sx={{ fontSize: "11px", fontWeight: 600 }}>
-            Suporte
-          </Typography>
           <List>
             <ListItem disablePadding>
               <ListItemButton
