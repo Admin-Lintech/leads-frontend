@@ -129,7 +129,7 @@ export default function ManageConnections() {
               <Box sx={{ flex: 1 }}>
                 <ConnectionsBox 
                   sx={{ 
-                    fontSize: { xs: "1.5rem", md: "2rem" },
+                    fontSize: { xs: "1.5rem", md: "1rem" },
                     mb: 0.5,
                   }}
                 >
@@ -149,7 +149,7 @@ export default function ManageConnections() {
               <Box sx={{ flex: 1 }}>
                 <ConnectionsBox
                   sx={{ 
-                    fontSize: { xs: "0.9rem", md: "2rem" },
+                    fontSize: { xs: "0.9rem", md: "1rem" },
                     mb: 0.5,
                   }}
                 >
