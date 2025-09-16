@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import AdminLayout from "../../components/layouts/AdminLayout";
-import { useUsers } from "../../hooks/useUsers";
+import { usePagination } from "../../hooks/usePagination";
+import { fetchUsersAdmin, blockUserAdmin, deleteUserAdmin } from "../../stores/admin/adminUsersActions";
 import type { UserFilters } from "../../types/admin";
 import {
   Box,
@@ -20,45 +21,111 @@ import {
   IconButton,
   Pagination,
   CircularProgress,
-  Alert,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  TableSortLabel,
 } from "@mui/material";
 import { Block, Delete, Search } from "@mui/icons-material";
+import { useAppDispatch } from "../../stores";
+import { showToast, ToastSeverity } from "../../stores/toast";
 
 const UserManagement: React.FC = () => {
-  const { users, loading, error, pagination, fetchUsers, blockUser, deleteUser } = useUsers();
-  const [filters, setFilters] = useState<UserFilters>({
-    page: 1,
-    per_page: 15,
-  });
+  const dispatch = useAppDispatch();
   const [searchTerm, setSearchTerm] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [sortBy, setSortBy] = useState("created_at");
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
+  const [hasPosted, setHasPosted] = useState<string>("");
+  const [hasTraded, setHasTraded] = useState<string>("");
 
-  useEffect(() => {
-    fetchUsers(filters);
-  }, [filters]);
+  const {
+    pageData: users,
+    isLoading: loading,
+    totalPages,
+    page: currentPage,
+    setPage,
+    updateFilters,
+    updateItem,
+    deleteItems,
+  } = usePagination({
+    key: "adminUsers",
+    fetchData: fetchUsersAdmin,
+    limit: 15,
+  });
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setFilters(prev => ({ ...prev, search: searchTerm, page: 1 }));
+    
+    const filters: UserFilters = {
+      search: searchTerm || undefined,
+      date_from: dateFrom || undefined,
+      date_to: dateTo || undefined,
+      order_by: sortBy,
+      sort_by: orderBy,
+      has_posted: hasPosted === "true" ? true : hasPosted === "false" ? false : undefined,
+      has_traded: hasTraded === "true" ? true : hasTraded === "false" ? false : undefined,
+    };
+
+    updateFilters(filters);
+  };
+
+  const handleSort = (column: string) => {
+    const isCurrentColumn = sortBy === column;
+    const newOrder = isCurrentColumn && orderBy === "desc" ? "asc" : "desc";
+    
+    setSortBy(column);
+    setOrderBy(newOrder);
+    
+    const filters: UserFilters = {
+      search: searchTerm || undefined,
+      date_from: dateFrom || undefined,
+      date_to: dateTo || undefined,
+      order_by: column,
+      sort_by: newOrder,
+      has_posted: hasPosted === "true" ? true : hasPosted === "false" ? false : undefined,
+      has_traded: hasTraded === "true" ? true : hasTraded === "false" ? false : undefined,
+    };
+
+    updateFilters(filters);
   };
 
   const handlePageChange = (page: number) => {
-    setFilters(prev => ({ ...prev, page }));
+    setPage(page);
   };
 
   const handleBlockUser = async (id: number) => {
     try {
-      await blockUser(id);
-    } catch (err: any) {
-      alert(err.message);
+      const result = await dispatch(blockUserAdmin(id)).unwrap();
+      updateItem(result.userData, (user) => user.id === id);
+      dispatch(showToast({
+        message: "Status do usuário atualizado com sucesso!",
+        severity: ToastSeverity.Success
+      }));
+    } catch (error: any) {
+      dispatch(showToast({
+        message: error || "Erro ao atualizar status do usuário",
+        severity: ToastSeverity.Error
+      }));
     }
   };
 
   const handleDeleteUser = async (id: number) => {
     if (window.confirm("Tem certeza que deseja excluir este usuário?")) {
       try {
-        await deleteUser(id);
-      } catch (err: any) {
-        alert(err.message);
+        await dispatch(deleteUserAdmin(id)).unwrap();
+        deleteItems((user) => user.id === id);
+        dispatch(showToast({
+          message: "Usuário excluído com sucesso!",
+          severity: ToastSeverity.Success
+        }));
+      } catch (error: any) {
+        dispatch(showToast({
+          message: error || "Erro ao excluir usuário",
+          severity: ToastSeverity.Error
+        }));
       }
     }
   };
@@ -101,7 +168,8 @@ const UserManagement: React.FC = () => {
                   fullWidth
                   label="Data de cadastro (início)"
                   type="date"
-                  onChange={(e) => setFilters(prev => ({ ...prev, date_from: e.target.value, page: 1 }))}
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
                   variant="outlined"
                   InputLabelProps={{ shrink: true }}
                 />
@@ -111,7 +179,8 @@ const UserManagement: React.FC = () => {
                   fullWidth
                   label="Data de cadastro (fim)"
                   type="date"
-                  onChange={(e) => setFilters(prev => ({ ...prev, date_to: e.target.value, page: 1 }))}
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
                   variant="outlined"
                   InputLabelProps={{ shrink: true }}
                 />
@@ -127,6 +196,36 @@ const UserManagement: React.FC = () => {
                 </Button>
               </Box>
             </Box>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 3, mb: 2 }}>
+              <Box sx={{ flex: 1, minWidth: "200px" }}>
+                <FormControl fullWidth variant="outlined">
+                  <InputLabel>Publicou projetos</InputLabel>
+                  <Select
+                    value={hasPosted}
+                    onChange={(e) => setHasPosted(e.target.value)}
+                    label="Publicou projetos"
+                  >
+                    <MenuItem value="">Todos</MenuItem>
+                    <MenuItem value="true">Sim</MenuItem>
+                    <MenuItem value="false">Não</MenuItem>
+                  </Select>
+                </FormControl>
+              </Box>
+              <Box sx={{ flex: 1, minWidth: "200px" }}>
+                <FormControl fullWidth variant="outlined">
+                  <InputLabel>Fez conexões</InputLabel>
+                  <Select
+                    value={hasTraded}
+                    onChange={(e) => setHasTraded(e.target.value)}
+                    label="Fez conexões"
+                  >
+                    <MenuItem value="">Todos</MenuItem>
+                    <MenuItem value="true">Sim</MenuItem>
+                    <MenuItem value="false">Não</MenuItem>
+                  </Select>
+                </FormControl>
+              </Box>
+            </Box>
           </Box>
         </CardContent>
       </Card>
@@ -134,12 +233,6 @@ const UserManagement: React.FC = () => {
       {/* Tabela de Usuários */}
       <Card>
         <CardContent>
-          {error && (
-            <Alert severity="error" sx={{ mb: 3 }}>
-              {error}
-            </Alert>
-          )}
-          
           {loading ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress />
@@ -150,11 +243,67 @@ const UserManagement: React.FC = () => {
                 <Table>
                   <TableHead>
                     <TableRow sx={{ bgcolor: "grey.50" }}>
-                      <TableCell sx={{ fontWeight: 600 }}>ID</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Nome</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Email</TableCell>
+                      <TableCell 
+                        sx={{ 
+                          fontWeight: 600, 
+                          cursor: "pointer",
+                          "&:hover": { backgroundColor: "grey.100" }
+                        }}
+                        onClick={() => handleSort("id")}
+                      >
+                        <TableSortLabel
+                          active={sortBy === "id"}
+                          direction={sortBy === "id" ? orderBy : "asc"}
+                        >
+                          ID
+                        </TableSortLabel>
+                      </TableCell>
+                      <TableCell 
+                        sx={{ 
+                          fontWeight: 600, 
+                          cursor: "pointer",
+                          "&:hover": { backgroundColor: "grey.100" }
+                        }}
+                        onClick={() => handleSort("name")}
+                      >
+                        <TableSortLabel
+                          active={sortBy === "name"}
+                          direction={sortBy === "name" ? orderBy : "asc"}
+                        >
+                          Nome
+                        </TableSortLabel>
+                      </TableCell>
+                      <TableCell 
+                        sx={{ 
+                          fontWeight: 600, 
+                          cursor: "pointer",
+                          "&:hover": { backgroundColor: "grey.100" }
+                        }}
+                        onClick={() => handleSort("email")}
+                      >
+                        <TableSortLabel
+                          active={sortBy === "email"}
+                          direction={sortBy === "email" ? orderBy : "asc"}
+                        >
+                          Email
+                        </TableSortLabel>
+                      </TableCell>
                       <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Data de Cadastro</TableCell>
+                      <TableCell 
+                        sx={{ 
+                          fontWeight: 600, 
+                          cursor: "pointer",
+                          "&:hover": { backgroundColor: "grey.100" }
+                        }}
+                        onClick={() => handleSort("created_at")}
+                      >
+                        <TableSortLabel
+                          active={sortBy === "created_at"}
+                          direction={sortBy === "created_at" ? orderBy : "asc"}
+                        >
+                          Data de Cadastro
+                        </TableSortLabel>
+                      </TableCell>
                       <TableCell sx={{ fontWeight: 600 }}>Ações</TableCell>
                     </TableRow>
                   </TableHead>
@@ -200,16 +349,16 @@ const UserManagement: React.FC = () => {
               </TableContainer>
 
               {/* Paginação */}
-              {pagination.last_page > 1 && (
+              {totalPages > 1 && (
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mt: 3 }}>
                   <Typography variant="body2" color="text.secondary">
-                    Mostrando {Math.min((pagination.current_page - 1) * pagination.per_page + 1, pagination.total)} até{" "}
-                    {Math.min(pagination.current_page * pagination.per_page, pagination.total)} de{" "}
-                    {pagination.total} resultados
+                    Mostrando {Math.min((currentPage - 1) * 15 + 1, users.length)} até{" "}
+                    {Math.min(currentPage * 15, users.length)} de{" "}
+                    {users.length} resultados na página atual
                   </Typography>
                   <Pagination
-                    count={pagination.last_page}
-                    page={pagination.current_page}
+                    count={totalPages}
+                    page={currentPage}
                     onChange={(_, page) => handlePageChange(page)}
                     color="primary"
                     showFirstButton
