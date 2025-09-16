@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import AdminLayout from "../../components/layouts/AdminLayout";
-import { useComplaints } from "../../hooks/useComplaints";
-import type { ComplaintFilters, Complaint, ComplaintStatus } from "../../types/complaint";
+import { usePagination } from "../../hooks/usePagination";
+import { fetchComplaintsAdmin, updateComplaintAdmin } from "../../stores/admin/adminComplaintsActions";
+import type { Complaint, ComplaintStatus } from "../../types/complaint";
 import {
   Box,
   Typography,
@@ -13,62 +14,202 @@ import {
   ListItemButton,
   Chip,
   TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Alert,
   CircularProgress,
   Pagination,
   Stack,
   Divider,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TableSortLabel,
 } from "@mui/material";
+import { CheckCircle, Cancel, Search } from "@mui/icons-material";
+import { useAppDispatch } from "../../stores";
+import { showToast, ToastSeverity } from "../../stores/toast";
 
 const ComplaintModeration: React.FC = () => {
-  const { complaints, loading, error, pagination, fetchComplaints, updateComplaint } = useComplaints();
-  const [filters, setFilters] = useState<ComplaintFilters>({
-    page: 1,
-    per_page: 15,
-    status: "pending",
-  });
+  const dispatch = useAppDispatch();
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
   const [response, setResponse] = useState("");
-  const [status, setStatus] = useState<ComplaintStatus>("pending");
+  const [sortBy, setSortBy] = useState("created_at");
+  const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
+  const [statusFilter, setStatusFilter] = useState<ComplaintStatus>("pending");
+  const [searchTerm, setSearchTerm] = useState("");
 
-  useEffect(() => {
-    fetchComplaints(filters);
-  }, [filters]);
+  // Lista reduzida para seleção (primeiros 5)
+  const {
+    pageData: complaintsPreview,
+    isLoading: loadingPreview,
+    updateFilters: updatePreviewFilters,
+    updateItem: updatePreviewItem,
+  } = usePagination({
+    key: "complaintsPreview",
+    fetchData: fetchComplaintsAdmin,
+    limit: 5,
+  });
 
-  const handlePageChange = (page: number) => {
-    setFilters(prev => ({ ...prev, page }));
+  // Lista completa para tabela
+  const {
+    pageData: complaintsTable,
+    isLoading: loadingTable,
+    totalPages,
+    page: currentPage,
+    setPage,
+    updateFilters: updateTableFilters,
+    updateItem: updateTableItem,
+  } = usePagination({
+    key: "complaintsTable",
+    fetchData: fetchComplaintsAdmin,
+    limit: 15,
+  });
+
+  // Funções auxiliares
+  const getStatusText = (status: ComplaintStatus): string => {
+    switch (status) {
+      case "pending":
+        return "Pendente";
+      case "resolved":
+        return "Aprovada";
+      case "rejected":
+        return "Rejeitada";
+      default:
+        return "Desconhecido";
+    }
+  };
+
+  const getStatusColor = (status: ComplaintStatus) => {
+    switch (status) {
+      case "pending":
+        return "warning";
+      case "resolved":
+        return "success";
+      case "rejected":
+        return "error";
+      default:
+        return "default";
+    }
   };
 
   const handleStatusFilter = (newStatus: ComplaintStatus) => {
-    setFilters(prev => ({ ...prev, status: newStatus, page: 1 }));
+    setStatusFilter(newStatus);
+    const filters = {
+      status: newStatus,
+      search: searchTerm || undefined,
+      order_by: sortBy,
+      sort_by: orderBy,
+    };
+    updatePreviewFilters(filters);
+    updateTableFilters(filters);
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const filters = {
+      status: statusFilter,
+      search: searchTerm || undefined,
+      order_by: sortBy,
+      sort_by: orderBy,
+    };
+    updatePreviewFilters(filters);
+    updateTableFilters(filters);
+  };
+
+  const handleSort = (column: string) => {
+    const isCurrentColumn = sortBy === column;
+    const newOrder = isCurrentColumn && orderBy === "desc" ? "asc" : "desc";
+    
+    setSortBy(column);
+    setOrderBy(newOrder);
+    
+    const filters = {
+      status: statusFilter,
+      search: searchTerm || undefined,
+      order_by: column,
+      sort_by: newOrder,
+    };
+    updatePreviewFilters(filters);
+    updateTableFilters(filters);
   };
 
   const handleSelectComplaint = (complaint: Complaint) => {
     setSelectedComplaint(complaint);
     setResponse(complaint.response || "");
-    setStatus(complaint.status);
   };
 
-  const handleUpdateComplaint = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedComplaint) return;
-
+  const handleApprove = async (complaint: Complaint) => {
     try {
-      await updateComplaint(selectedComplaint.id, {
-        status,
-        response: response.trim() || undefined,
-      });
+      await dispatch(updateComplaintAdmin({ 
+        id: complaint.id, 
+        data: { status: "resolved", response: response.trim() || undefined }
+      })).unwrap();
+      
+      // Atualizar em ambas as listas
+      const updatedComplaint = { ...complaint, status: "resolved" as ComplaintStatus, response: response.trim() || undefined };
+      updatePreviewItem(updatedComplaint, (c) => c.id === complaint.id);
+      updateTableItem(updatedComplaint, (c) => c.id === complaint.id);
+      
       setSelectedComplaint(null);
       setResponse("");
-      setStatus("pending" as ComplaintStatus);
-      // Recarregar a lista
-      fetchComplaints(filters);
-    } catch (err: any) {
-      alert(err.message);
+      
+      dispatch(showToast({
+        message: "Denúncia aprovada com sucesso!",
+        severity: ToastSeverity.Success
+      }));
+
+      // Buscar próxima denúncia pendente se estivermos na lista de pendentes
+      if (statusFilter === "pending") {
+        updatePreviewFilters({
+          status: statusFilter,
+          search: searchTerm || undefined,
+          order_by: sortBy,
+          sort_by: orderBy,
+        });
+      }
+    } catch (error: any) {
+      dispatch(showToast({
+        message: error || "Erro ao aprovar denúncia",
+        severity: ToastSeverity.Error
+      }));
+    }
+  };
+
+  const handleReject = async (complaint: Complaint) => {
+    try {
+      await dispatch(updateComplaintAdmin({ 
+        id: complaint.id, 
+        data: { status: "rejected", response: response.trim() || undefined }
+      })).unwrap();
+      
+      // Atualizar em ambas as listas
+      const updatedComplaint = { ...complaint, status: "rejected" as ComplaintStatus, response: response.trim() || undefined };
+      updatePreviewItem(updatedComplaint, (c) => c.id === complaint.id);
+      updateTableItem(updatedComplaint, (c) => c.id === complaint.id);
+      
+      setSelectedComplaint(null);
+      setResponse("");
+      
+      dispatch(showToast({
+        message: "Denúncia rejeitada com sucesso!",
+        severity: ToastSeverity.Success
+      }));
+
+      // Buscar próxima denúncia pendente se estivermos na lista de pendentes
+      if (statusFilter === "pending") {
+        updatePreviewFilters({
+          status: statusFilter,
+          search: searchTerm || undefined,
+          order_by: sortBy,
+          sort_by: orderBy,
+        });
+      }
+    } catch (error: any) {
+      dispatch(showToast({
+        message: error || "Erro ao rejeitar denúncia",
+        severity: ToastSeverity.Error
+      }));
     }
   };
 
@@ -80,19 +221,6 @@ const ComplaintModeration: React.FC = () => {
       hour: "2-digit",
       minute: "2-digit",
     });
-  };
-
-  const getStatusText = (status: ComplaintStatus) => {
-    switch (status) {
-      case "pending":
-        return "Pendente";
-      case "resolved":
-        return "Aprovada";
-      case "rejected":
-        return "Rejeitada";
-      default:
-        return status;
-    }
   };
 
   const getTypeText = (type: string) => {
@@ -130,29 +258,44 @@ const ComplaintModeration: React.FC = () => {
       {/* Filtros */}
       <Card sx={{ mb: 4 }}>
         <CardContent>
-          <Stack direction="row" spacing={2}>
-            <Button
-              variant={filters.status === "pending" ? "contained" : "outlined"}
-              color={filters.status === "pending" ? "warning" : "inherit"}
-              onClick={() => handleStatusFilter("pending")}
-            >
-              Pendentes
-            </Button>
-            <Button
-              variant={filters.status === "resolved" ? "contained" : "outlined"}
-              color={filters.status === "resolved" ? "success" : "inherit"}
-              onClick={() => handleStatusFilter("resolved")}
-            >
-              Aprovadas
-            </Button>
-            <Button
-              variant={filters.status === "rejected" ? "contained" : "outlined"}
-              color={filters.status === "rejected" ? "error" : "inherit"}
-              onClick={() => handleStatusFilter("rejected")}
-            >
-              Rejeitadas
-            </Button>
-          </Stack>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 3, mb: 2 }}>
+            <Box sx={{ display: "flex", gap: 2 }}>
+              <Button
+                variant={statusFilter === "pending" ? "contained" : "outlined"}
+                color={statusFilter === "pending" ? "warning" : "inherit"}
+                onClick={() => handleStatusFilter("pending")}
+              >
+                Pendentes
+              </Button>
+              <Button
+                variant={statusFilter === "resolved" ? "contained" : "outlined"}
+                color={statusFilter === "resolved" ? "success" : "inherit"}
+                onClick={() => handleStatusFilter("resolved")}
+              >
+                Aprovadas
+              </Button>
+              <Button
+                variant={statusFilter === "rejected" ? "contained" : "outlined"}
+                color={statusFilter === "rejected" ? "error" : "inherit"}
+                onClick={() => handleStatusFilter("rejected")}
+              >
+                Rejeitadas
+              </Button>
+            </Box>
+            <Box sx={{ flex: 1, minWidth: "250px" }} component="form" onSubmit={handleSearch}>
+              <TextField
+                fullWidth
+                label="Buscar"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Buscar por descrição..."
+                variant="outlined"
+                InputProps={{
+                  startAdornment: <Search sx={{ mr: 1, color: "text.secondary" }} />,
+                }}
+              />
+            </Box>
+          </Box>
         </CardContent>
       </Card>
 
@@ -161,23 +304,17 @@ const ComplaintModeration: React.FC = () => {
         <Card sx={{ flex: 1 }}>
           <CardContent>
             <Typography variant="h6" gutterBottom>
-              Denúncias ({getStatusText(filters.status || "pending")})
+              Denúncias ({getStatusText(statusFilter || "pending")})
             </Typography>
             
-            {error && (
-              <Alert severity="error" sx={{ mb: 2 }}>
-                {error}
-              </Alert>
-            )}
-            
-            {loading ? (
+            {loadingPreview ? (
               <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
                 <CircularProgress />
               </Box>
             ) : (
               <>
                 <List sx={{ maxHeight: 400, overflow: "auto" }}>
-                  {complaints.map((complaint) => (
+                  {complaintsPreview?.map((complaint: Complaint) => (
                     <ListItem key={complaint.id} disablePadding>
                       <ListItemButton
                         onClick={() => handleSelectComplaint(complaint)}
@@ -230,21 +367,7 @@ const ComplaintModeration: React.FC = () => {
                   ))}
                 </List>
 
-                {/* Paginação */}
-                {pagination.last_page > 1 && (
-                  <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mt: 2 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      {pagination.current_page} de {pagination.last_page}
-                    </Typography>
-                    <Pagination
-                      count={pagination.last_page}
-                      page={pagination.current_page}
-                      onChange={(_, page) => handlePageChange(page)}
-                      color="primary"
-                      size="small"
-                    />
-                  </Box>
-                )}
+                {/* Sem paginação para a lista prévia */}
               </>
             )}
           </CardContent>
@@ -310,20 +433,7 @@ const ComplaintModeration: React.FC = () => {
 
                 <Divider />
 
-                <Box component="form" onSubmit={handleUpdateComplaint} sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                  <FormControl fullWidth>
-                    <InputLabel>Status</InputLabel>
-                    <Select
-                      value={status}
-                      label="Status"
-                      onChange={(e) => setStatus(e.target.value as ComplaintStatus)}
-                    >
-                      <MenuItem value="pending">Pendente</MenuItem>
-                      <MenuItem value="resolved">Aprovar</MenuItem>
-                      <MenuItem value="rejected">Rejeitar</MenuItem>
-                    </Select>
-                  </FormControl>
-
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
                   <TextField
                     fullWidth
                     label="Resposta (opcional)"
@@ -335,23 +445,22 @@ const ComplaintModeration: React.FC = () => {
                     variant="outlined"
                   />
 
-                  <Stack direction="row" spacing={2}>
+                  <Stack direction="row" spacing={2} justifyContent="center">
                     <Button
-                      type="submit"
                       variant="contained"
-                      color="primary"
-                      fullWidth
+                      color="success"
+                      onClick={() => handleApprove(selectedComplaint)}
+                      startIcon={<CheckCircle />}
                     >
-                      Salvar
+                      Aprovar
                     </Button>
                     <Button
-                      type="button"
-                      variant="outlined"
-                      color="inherit"
-                      fullWidth
-                      onClick={() => setSelectedComplaint(null)}
+                      variant="contained"
+                      color="error"
+                      onClick={() => handleReject(selectedComplaint)}
+                      startIcon={<Cancel />}
                     >
-                      Cancelar
+                      Rejeitar
                     </Button>
                   </Stack>
                 </Box>
@@ -366,6 +475,140 @@ const ComplaintModeration: React.FC = () => {
           </CardContent>
         </Card>
       </Box>
+
+      {/* Tabela de Denúncias */}
+      <Card sx={{ mt: 4 }}>
+        <CardContent>
+          <Typography variant="h6" gutterBottom>
+            Todas as Denúncias
+          </Typography>
+          
+          {loadingTable ? (
+            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+              <CircularProgress />
+            </Box>
+          ) : (
+            <>
+              <TableContainer>
+                <Table>
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>
+                        <TableSortLabel
+                          active={sortBy === "id"}
+                          direction={sortBy === "id" ? orderBy : "asc"}
+                          onClick={() => handleSort("id")}
+                        >
+                          ID
+                        </TableSortLabel>
+                      </TableCell>
+                      <TableCell>
+                        <TableSortLabel
+                          active={sortBy === "description"}
+                          direction={sortBy === "description" ? orderBy : "asc"}
+                          onClick={() => handleSort("description")}
+                        >
+                          Descrição
+                        </TableSortLabel>
+                      </TableCell>
+                      <TableCell>
+                        <TableSortLabel
+                          active={sortBy === "status"}
+                          direction={sortBy === "status" ? orderBy : "asc"}
+                          onClick={() => handleSort("status")}
+                        >
+                          Status
+                        </TableSortLabel>
+                      </TableCell>
+                      <TableCell>
+                        <TableSortLabel
+                          active={sortBy === "created_at"}
+                          direction={sortBy === "created_at" ? orderBy : "asc"}
+                          onClick={() => handleSort("created_at")}
+                        >
+                          Data
+                        </TableSortLabel>
+                      </TableCell>
+                      <TableCell>Ações</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {complaintsTable?.map((complaint: Complaint) => (
+                      <TableRow key={complaint.id} hover>
+                        <TableCell>{complaint.id}</TableCell>
+                        <TableCell>
+                          <Typography variant="body2" noWrap sx={{ maxWidth: 200 }}>
+                            {complaint.description}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Chip
+                            label={getStatusText(complaint.status)}
+                            color={getStatusColor(complaint.status)}
+                            size="small"
+                            variant="outlined"
+                          />
+                        </TableCell>
+                        <TableCell>
+                          {new Date(complaint.created_at).toLocaleDateString("pt-BR")}
+                        </TableCell>
+                        <TableCell>
+                          <Stack direction="row" spacing={1}>
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              onClick={() => handleSelectComplaint(complaint)}
+                            >
+                              Ver
+                            </Button>
+                            {complaint.status === "pending" && (
+                              <>
+                                <Button
+                                  size="small"
+                                  variant="contained"
+                                  color="success"
+                                  onClick={() => handleApprove(complaint)}
+                                >
+                                  Aprovar
+                                </Button>
+                                <Button
+                                  size="small"
+                                  variant="contained"
+                                  color="error"
+                                  onClick={() => handleReject(complaint)}
+                                >
+                                  Rejeitar
+                                </Button>
+                              </>
+                            )}
+                          </Stack>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+
+              {/* Paginação da tabela */}
+              {totalPages > 1 && (
+                <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", mt: 3 }}>
+                  <Typography variant="body2" sx={{ mr: 2 }}>
+                    Página {currentPage} de {totalPages}
+                  </Typography>
+                  <Pagination
+                    count={totalPages}
+                    page={currentPage}
+                    onChange={(_, page) => setPage(page)}
+                    color="primary"
+                    showFirstButton
+                    showLastButton
+                  />
+                </Box>
+              )}
+            </>
+          )}
+        </CardContent>
+      </Card>
     </AdminLayout>
   );
 };
