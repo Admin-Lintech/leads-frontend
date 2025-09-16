@@ -237,6 +237,7 @@ const Header = () => {
                   </Button>
                   <Button
                     startIcon={<HelpOutline />}
+                    onClick={() => navigate(DashboardRoutes.HOW_IT_WORKS)}
                     sx={{
                       color: "var(--layout-base-color)",
                       fontWeight: 900,
