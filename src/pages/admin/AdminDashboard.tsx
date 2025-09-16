@@ -22,6 +22,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 
 const AdminDashboard: React.FC = () => {
   const [selectedPeriod, setSelectedPeriod] = useState("Mês");
+  const [selectedRevenuePeriod, setSelectedRevenuePeriod] = useState("15");
   const { stats, chartData, loading, error, fetchChartData } = useDashboard();
 
   const formatCurrency = (value: number) => {
@@ -63,6 +64,11 @@ const AdminDashboard: React.FC = () => {
       "Ano": "yearly" as const,
     };
     await fetchChartData(periodMap[period as keyof typeof periodMap]);
+  };
+
+  const handleRevenuePeriodChange = (days: string) => {
+    setSelectedRevenuePeriod(days);
+    // implementar futuramente logica no backend tambem
   };
 
   const getMonthName = (monthNumber: number) => {
@@ -257,27 +263,53 @@ const AdminDashboard: React.FC = () => {
                   </Typography>
                   <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2 }}>
                     <Chip 
-                      label="Últimas 24 horas" 
+                      label="Últimos 10 dias" 
                       size="small" 
-                      variant="outlined"
-                      sx={{ fontSize: "0.75rem" }}
+                      variant={selectedRevenuePeriod === "10" ? "filled" : "outlined"}
+                      color={selectedRevenuePeriod === "10" ? "primary" : "default"}
+                      onClick={() => handleRevenuePeriodChange("10")}
+                      sx={{ 
+                        fontSize: "0.75rem",
+                        cursor: "pointer",
+                        "&:hover": {
+                          backgroundColor: selectedRevenuePeriod === "10" ? "primary.dark" : "action.hover"
+                        }
+                      }}
                     />
                     <Chip 
                       label="Últimos 15 dias" 
                       size="small" 
-                      variant="filled" 
-                      color="primary"
-                      sx={{ fontSize: "0.75rem" }}
+                      variant={selectedRevenuePeriod === "15" ? "filled" : "outlined"}
+                      color={selectedRevenuePeriod === "15" ? "primary" : "default"}
+                      onClick={() => handleRevenuePeriodChange("15")}
+                      sx={{ 
+                        fontSize: "0.75rem",
+                        cursor: "pointer",
+                        "&:hover": {
+                          backgroundColor: selectedRevenuePeriod === "15" ? "primary.dark" : "action.hover"
+                        }
+                      }}
                     />
                     <Chip 
                       label="Últimos 30 dias" 
                       size="small" 
-                      variant="outlined"
-                      sx={{ fontSize: "0.75rem" }}
+                      variant={selectedRevenuePeriod === "30" ? "filled" : "outlined"}
+                      color={selectedRevenuePeriod === "30" ? "primary" : "default"}
+                      onClick={() => handleRevenuePeriodChange("30")}
+                      sx={{ 
+                        fontSize: "0.75rem",
+                        cursor: "pointer",
+                        "&:hover": {
+                          backgroundColor: selectedRevenuePeriod === "30" ? "primary.dark" : "action.hover"
+                        }
+                      }}
                     />
                   </Box>
                   <Typography variant="h5" fontWeight="bold" color="primary">
                     {stats?.total_revenue ? formatCurrency(stats.total_revenue) : "R$ 0,00"}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: "block" }}>
+                    Últimos {selectedRevenuePeriod} dias
                   </Typography>
                 </CardContent>
               </Card>
