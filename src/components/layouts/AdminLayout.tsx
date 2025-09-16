@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { AdminRoutes } from "../../router/adminRoutes";
 import { useAppDispatch, useAppSelector } from "../../stores";
 import { logout } from "../../stores/admin/adminSlice";
+// import { fetchAdmin } from "../../stores/admin/adminActions";
 import {
   AppBar,
   Box,
@@ -22,6 +23,7 @@ import {
   People,
   Report,
   Logout,
+  Work,
 } from "@mui/icons-material";
 
 interface AdminLayoutProps {
@@ -34,6 +36,13 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const location = useLocation();
   const { admin } = useAppSelector((state) => state.admin);
 
+  // TODO: Implementar fetchAdmin quando rota admin/me estiver disponível
+  // useEffect(() => {
+  //   if (token && !admin) {
+  //     dispatch(fetchAdmin());
+  //   }
+  // }, [token, admin, dispatch]);
+
   const handleLogout = () => {
     dispatch(logout());
     navigate(AdminRoutes.LOGIN);
@@ -45,6 +54,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     { text: "Dashboard", path: AdminRoutes.DASHBOARD, icon: Dashboard },
     { text: "Gerenciar Usuários", path: AdminRoutes.USER_MANAGEMENT, icon: People },
     { text: "Moderar Denúncias", path: AdminRoutes.COMPLAINT_MODERATION, icon: Report },
+    { text: "Gerenciar Projetos", path: AdminRoutes.PROJECT_MANAGEMENT, icon: Work },
   ];
 
   return (

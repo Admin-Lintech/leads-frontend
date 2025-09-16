@@ -35,3 +35,50 @@ export interface UserFilters {
   per_page?: number;
   page?: number;
 }
+
+export interface JobPost {
+  id: number;
+  title: string;
+  description: string;
+  budget?: number;
+  status: string;
+  is_digital: boolean;
+  freelancer_type_id?: number;
+  user_id: number;
+  created_at: string;
+  updated_at: string;
+  user?: {
+    id: number;
+    name: string;
+    email: string;
+  };
+  freelancerType?: {
+    id: number;
+    name: string;
+  };
+}
+
+export interface JobsResponse {
+  data: JobPost[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+}
+
+export interface JobFilters {
+  search?: string;
+  creator_name?: string;
+  status?: string;
+  is_digital?: boolean;
+  freelancer_type_id?: number;
+  experience?: string;
+  budget_min?: number;
+  budget_max?: number;
+  date_from?: string;
+  date_to?: string;
+  order_by?: string;
+  sort_by?: string;
+  per_page?: number;
+  page?: number;
+}
