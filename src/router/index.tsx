@@ -38,6 +38,10 @@ const router = createBrowserRouter([
         element: <PrivateRoute />,
         children: [...dashboardRoutes],
       },
+      /**
+       * Rotas públicas (termos de serviço e política de privacidade)
+       * TODO: colocar as rotas ebaixo em um arquivo seprado, algo como publicRoutes.tsx
+      */
       {
         element: <TermsOfService />,
         path: DashboardRoutes.TERMS_OF_SERVICE,

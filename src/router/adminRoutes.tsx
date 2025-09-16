@@ -1,4 +1,4 @@
-import type { RouteObject } from "react-router-dom";
+import { Navigate, type RouteObject } from "react-router-dom";
 import AdminLogin from "../pages/admin/AdminLogin";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import UserManagement from "@/pages/admin/UserManagement";
@@ -9,9 +9,14 @@ export enum AdminRoutes {
   DASHBOARD = "/admin/dashboard",
   USER_MANAGEMENT = "/admin/usuarios",
   COMPLAINT_MODERATION = "/admin/denuncias",
+  ADMIN = "/admin"
 }
 
 const adminRoutes: RouteObject[] = [
+  {
+    element: <Navigate to={AdminRoutes.LOGIN} replace />,
+    path: AdminRoutes.ADMIN,
+  },
   {
     element: <AdminLogin />,
     path: AdminRoutes.LOGIN,
