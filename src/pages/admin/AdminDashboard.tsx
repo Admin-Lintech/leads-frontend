@@ -4,7 +4,6 @@ import { useDashboard } from "../../hooks/useDashboard";
 import {
   Box,
   Typography,
-  Grid,
   Card,
   CardContent,
   Button,
@@ -12,12 +11,14 @@ import {
   Chip,
   CircularProgress,
   Alert,
+  Grid,
 } from "@mui/material";
 import {
   People,
   Notifications,
   CreditCard,
 } from "@mui/icons-material";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 const AdminDashboard: React.FC = () => {
   const [selectedPeriod, setSelectedPeriod] = useState("Mês");
@@ -79,8 +80,6 @@ const AdminDashboard: React.FC = () => {
     }));
   };
 
-  const maxValue = Math.max(...(formatChartData().map(item => item.value) || [0]));
-
   return (
     <AdminLayout>
       <Box sx={{ mb: 4 }}>
@@ -94,10 +93,17 @@ const AdminDashboard: React.FC = () => {
         {statsCards.map((card, index) => {
           const IconComponent = card.icon;
           return (
-            <Grid size={{ xs: 12, sm: 6, md: 4 }} key={index}>
+            <Grid 
+              size={{ xs: 12, sm: 6, md: 4 }}
+              key={index}
+              sx={{
+                display: "flex",
+                minHeight: "120px", // Garante altura mínima consistente
+              }}
+            >
               <Card
                 sx={{
-                  height: "100%",
+                  width: "100%",
                   display: "flex",
                   alignItems: "center",
                   p: 3,
@@ -115,6 +121,7 @@ const AdminDashboard: React.FC = () => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
+                    flexShrink: 0, // Impede que o ícone encolha
                   }}
                 >
                   <IconComponent sx={{ color: card.iconColor, fontSize: 32 }} />
@@ -177,38 +184,63 @@ const AdminDashboard: React.FC = () => {
               )}
               
               {/* Chart */}
-              {!loading && !error && (
-                <Box sx={{ height: 300, display: "flex", alignItems: "end", gap: 1 }}>
-                  {formatChartData().map((item, index) => (
-                    <Box
-                      key={item.month}
-                      sx={{
-                        flex: 1,
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: 1,
-                      }}
+              {!loading && !error && formatChartData().length > 0 && (
+                <Box sx={{ height: 350, width: "100%" }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart 
+                      data={formatChartData()} 
+                      margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
                     >
-                      <Box
-                        sx={{
-                          width: "100%",
-                          height: `${maxValue > 0 ? (item.value / maxValue) * 100 : 0}%`,
-                          backgroundColor: index % 2 === 0 ? "#E3F2FD" : "#1976D2",
-                          borderRadius: "4px 4px 0 0",
-                          minHeight: "8px",
-                          transition: "all 0.3s ease",
-                          "&:hover": {
-                            backgroundColor: "#1976D2",
-                            transform: "scale(1.05)",
-                          },
-                        }}
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                      <XAxis 
+                        dataKey="month" 
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fontSize: 12, fill: "#666" }}
                       />
-                      <Typography variant="caption" color="text.secondary" fontSize="0.75rem">
-                        {item.month}
-                      </Typography>
-                    </Box>
-                  ))}
+                      <YAxis 
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fontSize: 12, fill: "#666" }}
+                      />
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: "#fff", 
+                          border: "1px solid #e0e0e0", 
+                          borderRadius: "8px",
+                          boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
+                        }}
+                        cursor={{ fill: "rgba(33, 150, 243, 0.1)" }}
+                      />
+                      <Bar 
+                        dataKey="value" 
+                        fill="#1976D2" 
+                        radius={[4, 4, 0, 0]}
+                        name="Conexões"
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </Box>
+              )}
+              
+              {/* Empty State */}
+              {!loading && !error && formatChartData().length === 0 && (
+                <Box 
+                  sx={{ 
+                    height: 350, 
+                    display: "flex", 
+                    flexDirection: "column",
+                    alignItems: "center", 
+                    justifyContent: "center",
+                    color: "text.secondary"
+                  }}
+                >
+                  <Typography variant="h6" sx={{ mb: 1 }}>
+                    Nenhum dado disponível
+                  </Typography>
+                  <Typography variant="body2">
+                    Os dados aparecerão aqui quando houver atividade no período selecionado
+                  </Typography>
                 </Box>
               )}
             </CardContent>
@@ -216,32 +248,54 @@ const AdminDashboard: React.FC = () => {
         </Grid>
 
         <Grid size={{ xs: 12, lg: 4 }}>
-          <Card sx={{ borderRadius: 2, boxShadow: "0 2px 8px rgba(0,0,0,0.1)", mb: 3 }}>
-            <CardContent sx={{ p: 3 }}>
-              <Typography variant="h6" component="h2" color="primary" gutterBottom>
-                Valores recebidos
-              </Typography>
-              <Box sx={{ display: "flex", gap: 1, mb: 2 }}>
-                <Chip label="Últimas 24 horas" size="small" variant="outlined" />
-                <Chip label="Últimos 15 dias" size="small" variant="filled" color="primary" />
-                <Chip label="Últimos 30 dias" size="small" variant="outlined" />
-              </Box>
-              <Typography variant="h5" fontWeight="bold" color="primary">
-                19 de Dez
-              </Typography>
-            </CardContent>
-          </Card>
+          <Grid container spacing={3}>
+            <Grid size={12}>
+              <Card sx={{ borderRadius: 2, boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
+                <CardContent sx={{ p: 3 }}>
+                  <Typography variant="h6" component="h2" color="primary" gutterBottom>
+                    Valores recebidos
+                  </Typography>
+                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2 }}>
+                    <Chip 
+                      label="Últimas 24 horas" 
+                      size="small" 
+                      variant="outlined"
+                      sx={{ fontSize: "0.75rem" }}
+                    />
+                    <Chip 
+                      label="Últimos 15 dias" 
+                      size="small" 
+                      variant="filled" 
+                      color="primary"
+                      sx={{ fontSize: "0.75rem" }}
+                    />
+                    <Chip 
+                      label="Últimos 30 dias" 
+                      size="small" 
+                      variant="outlined"
+                      sx={{ fontSize: "0.75rem" }}
+                    />
+                  </Box>
+                  <Typography variant="h5" fontWeight="bold" color="primary">
+                    {stats?.total_revenue ? formatCurrency(stats.total_revenue) : "R$ 0,00"}
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
 
-          <Card sx={{ borderRadius: 2, boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
-            <CardContent sx={{ p: 3 }}>
-              <Typography variant="h6" component="h2" color="primary" gutterBottom>
-                Atividades Recentes
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Nenhuma atividade recente
-              </Typography>
-            </CardContent>
-          </Card>
+            <Grid size={12}>
+              <Card sx={{ borderRadius: 2, boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
+                <CardContent sx={{ p: 3 }}>
+                  <Typography variant="h6" component="h2" color="primary" gutterBottom>
+                    Atividades Recentes
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Nenhuma atividade recente
+                  </Typography>
+                </CardContent>
+              </Card>
+            </Grid>
+          </Grid>
         </Grid>
       </Grid>
     </AdminLayout>
