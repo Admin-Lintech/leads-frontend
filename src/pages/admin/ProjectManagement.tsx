@@ -32,6 +32,7 @@ import {
 import { Delete, Search, ExpandMore, FilterList } from "@mui/icons-material";
 import { useAppDispatch, useAppSelector } from "../../stores";
 import { showToast, ToastSeverity } from "../../stores/toast";
+import ConfirmationModal from "../../components/common/ConfirmationModal";
 
 const ProjectManagement: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -50,6 +51,11 @@ const ProjectManagement: React.FC = () => {
   const [freelancerTypeId, setFreelancerTypeId] = useState<string>("");
   const [experience, setExperience] = useState<string>("");
   const [filtersExpanded, setFiltersExpanded] = useState(false);
+
+  // Estados para modal de confirmação
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [jobToDelete, setJobToDelete] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Buscar freelancer types ao carregar o componente
   useEffect(() => {
@@ -141,20 +147,37 @@ const ProjectManagement: React.FC = () => {
   };
 
   const handleDeleteJob = async (id: number) => {
-    if (window.confirm("Tem certeza que deseja excluir este projeto?")) {
-      try {
-        await dispatch(deleteJobAdmin(id)).unwrap();
-        deleteItems((job) => job.id === id);
-        dispatch(showToast({
-          message: "Projeto excluído com sucesso!",
-          severity: ToastSeverity.Success
-        }));
-      } catch (error: any) {
-        dispatch(showToast({
-          message: error || "Erro ao excluir projeto",
-          severity: ToastSeverity.Error
-        }));
-      }
+    setJobToDelete(id);
+    setDeleteModalOpen(true);
+  };
+
+  const confirmDeleteJob = async () => {
+    if (!jobToDelete) return;
+
+    try {
+      setIsDeleting(true);
+      await dispatch(deleteJobAdmin(jobToDelete)).unwrap();
+      deleteItems((job) => job.id === jobToDelete);
+      dispatch(showToast({
+        message: "Projeto excluído com sucesso!",
+        severity: ToastSeverity.Success
+      }));
+    } catch (error: any) {
+      dispatch(showToast({
+        message: error || "Erro ao excluir projeto",
+        severity: ToastSeverity.Error
+      }));
+    } finally {
+      setIsDeleting(false);
+      setDeleteModalOpen(false);
+      setJobToDelete(null);
+    }
+  };
+
+  const handleCloseDeleteModal = () => {
+    if (!isDeleting) {
+      setDeleteModalOpen(false);
+      setJobToDelete(null);
     }
   };
 
@@ -529,6 +552,19 @@ const ProjectManagement: React.FC = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Modal de Confirmação de Exclusão */}
+      <ConfirmationModal
+        open={deleteModalOpen}
+        onClose={handleCloseDeleteModal}
+        onConfirm={confirmDeleteJob}
+        title="Excluir Projeto"
+        message="Tem certeza que deseja excluir este projeto? Esta ação não pode ser desfeita e todos os dados do projeto serão removidos permanentemente."
+        confirmText="Excluir"
+        cancelText="Cancelar"
+        isLoading={isDeleting}
+        variant="danger"
+      />
     </AdminLayout>
   );
 };

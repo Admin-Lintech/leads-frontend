@@ -30,6 +30,7 @@ import {
 import { Block, Delete, Search } from "@mui/icons-material";
 import { useAppDispatch } from "../../stores";
 import { showToast, ToastSeverity } from "../../stores/toast";
+import ConfirmationModal from "../../components/common/ConfirmationModal";
 
 const UserManagement: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -40,6 +41,11 @@ const UserManagement: React.FC = () => {
   const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
   const [hasPosted, setHasPosted] = useState<string>("");
   const [hasTraded, setHasTraded] = useState<string>("");
+  
+  // Estados para modal de confirmação
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const {
     pageData: users,
@@ -113,20 +119,37 @@ const UserManagement: React.FC = () => {
   };
 
   const handleDeleteUser = async (id: number) => {
-    if (window.confirm("Tem certeza que deseja excluir este usuário?")) {
-      try {
-        await dispatch(deleteUserAdmin(id)).unwrap();
-        deleteItems((user) => user.id === id);
-        dispatch(showToast({
-          message: "Usuário excluído com sucesso!",
-          severity: ToastSeverity.Success
-        }));
-      } catch (error: any) {
-        dispatch(showToast({
-          message: error || "Erro ao excluir usuário",
-          severity: ToastSeverity.Error
-        }));
-      }
+    setUserToDelete(id);
+    setDeleteModalOpen(true);
+  };
+
+  const confirmDeleteUser = async () => {
+    if (!userToDelete) return;
+
+    try {
+      setIsDeleting(true);
+      await dispatch(deleteUserAdmin(userToDelete)).unwrap();
+      deleteItems((user) => user.id === userToDelete);
+      dispatch(showToast({
+        message: "Usuário excluído com sucesso!",
+        severity: ToastSeverity.Success
+      }));
+    } catch (error: any) {
+      dispatch(showToast({
+        message: error || "Erro ao excluir usuário",
+        severity: ToastSeverity.Error
+      }));
+    } finally {
+      setIsDeleting(false);
+      setDeleteModalOpen(false);
+      setUserToDelete(null);
+    }
+  };
+
+  const handleCloseDeleteModal = () => {
+    if (!isDeleting) {
+      setDeleteModalOpen(false);
+      setUserToDelete(null);
     }
   };
 
@@ -370,6 +393,19 @@ const UserManagement: React.FC = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Modal de Confirmação de Exclusão */}
+      <ConfirmationModal
+        open={deleteModalOpen}
+        onClose={handleCloseDeleteModal}
+        onConfirm={confirmDeleteUser}
+        title="Excluir Usuário"
+        message="Tem certeza que deseja excluir este usuário? Esta ação não pode ser desfeita e todos os dados do usuário serão removidos permanentemente."
+        confirmText="Excluir"
+        cancelText="Cancelar"
+        isLoading={isDeleting}
+        variant="danger"
+      />
     </AdminLayout>
   );
 };
