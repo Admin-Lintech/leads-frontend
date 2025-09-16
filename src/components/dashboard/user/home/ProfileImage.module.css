@@ -93,9 +93,11 @@
   align-items: center;
   position: relative;
   isolation: isolate;
-  width: 100%;
-  max-width: 100%;
+  width: calc(100% + 20px);
+  margin-left: -10px;
+  margin-right: -10px;
   box-sizing: border-box;
+  padding: 0 10px;
 }
 
 .inputform {
@@ -103,7 +105,7 @@
   min-width: 0;
   flex: 1;
   border: 1px solid #b0c7e6;
-  padding: 13px 50px 13px 10px;
+  padding: 13px 10px 13px 10px;
   border-radius: 7px;
   margin: 0;
   box-sizing: border-box;
@@ -129,8 +131,6 @@
 }
 
 .searchButton {
-  position: absolute;
-  right: 10px;
   background: var(--layout-gradient-primary);
   color: #fff;
   border: none;
@@ -141,6 +141,8 @@
   align-items: center;
   justify-content: center;
   transition: opacity 0.2s ease;
+  margin-left: 10px;
+  flex-shrink: 0;
 }
 
 .searchButton:hover {
@@ -197,11 +199,15 @@
   }
 
   .searchContainer {
-    max-width: 400px;
+    max-width: none;
+    width: calc(100% + 20px);
+    margin-left: -10px;
+    margin-right: -10px;
+    padding: 0 10px;
   }
 
   .inputform {
-    padding: 10px 40px 10px 10px;
+    padding: 10px 10px 10px 10px;
     font-size: 14px;
   }
 
@@ -211,6 +217,7 @@
 
   .searchButton {
     padding: 6px 10px;
+    margin-left: 8px;
   }
 
   .searchButton svg {
@@ -235,11 +242,15 @@
   }
 
   .searchContainer {
-    max-width: 300px;
+    max-width: none;
+    width: calc(100% + 20px);
+    margin-left: -10px;
+    margin-right: -10px;
+    padding: 0 10px;
   }
 
   .inputform {
-    padding: 8px 35px 8px 8px;
+    padding: 8px 8px 8px 8px;
     font-size: 13px;
   }
 
@@ -248,8 +259,8 @@
   }
 
   .searchButton {
-    right: 5px;
     padding: 5px 8px;
+    margin-left: 5px;
   }
 
   .searchButton svg {
