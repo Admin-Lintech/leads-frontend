@@ -434,7 +434,18 @@ export default function CreateProject() {
                   name="targetType"
                   control={control}
                   render={({ field }) => (
-                    <RadioGroup {...field} row sx={{ gap: 3, justifyContent: "flex-start", mt: 2 }}>
+                    <RadioGroup
+                      {...field}
+                      row
+                      sx={{
+                        gap: {
+                          xs: 1,
+                          md: 3,
+                        },
+                        justifyContent: "flex-start",
+                        mt: 2,
+                      }}
+                    >
                       <FormControlLabel
                         value="person"
                         control={<Radio />}
@@ -1104,7 +1115,18 @@ export default function CreateProject() {
               </Box>
               <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
               {/* Botões de ação */}
-              <Stack direction="row" justifyContent="flex-end" alignItems="center" sx={{ mt: 5 }}>
+              <Stack
+                direction={{ xs: "column-reverse", sm: "row" }}
+                justifyContent="flex-end"
+                alignItems="center"
+                sx={{
+                  mt: 5,
+                  gap: {
+                    xs: 2,
+                    sm: 0,
+                  },
+                }}
+              >
                 <Button
                   type="submit"
                   variant="contained"
