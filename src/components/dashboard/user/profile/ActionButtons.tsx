@@ -21,11 +21,11 @@ interface ActionButtonsProps {
   isSaving?: boolean;
 }
 
-export default function ActionButtons({ 
-  onSave, 
-  onDiscard, 
+export default function ActionButtons({
+  onSave,
+  onDiscard,
   isFormDirty = false,
-  isSaving = false 
+  isSaving = false,
 }: ActionButtonsProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -48,8 +48,8 @@ export default function ActionButtons({
     try {
       setIsDeleting(true);
       await dispatch(deleteAccount()).unwrap();
-      
-      navigate('/');
+
+      navigate("/");
     } catch (error) {
       console.error("Erro ao deletar conta:", error);
       dispatch(showToast({ message: "Erro ao deletar conta", severity: ToastSeverity.Error }));
@@ -78,7 +78,7 @@ export default function ActionButtons({
                 bgcolor: "primary.main",
                 color: "#fff",
                 "&:hover": {
-                  bgcolor: "primary.dark",
+                  bgcolor: "secondary.dark",
                 },
                 "&:disabled": {
                   bgcolor: "grey.400",
@@ -113,23 +113,23 @@ export default function ActionButtons({
           </Stack>
 
           {/* Delete Account Button */}
-            <Button
+          <Button
             variant="outlined"
             onClick={() => setDeleteDialogOpen(true)}
             sx={{
               color: "#dc3545",
               borderColor: "#dc3545",
               "&:hover": {
-              bgcolor: "#dc3545",
-              color: "#fff",
+                bgcolor: "#dc3545",
+                color: "#fff",
               },
               textTransform: "none",
               fontWeight: "bold",
               borderRadius: "8px",
             }}
-            >
+          >
             Encerrar minha conta
-            </Button>
+          </Button>
         </Stack>
       </Box>
 
@@ -147,8 +147,8 @@ export default function ActionButtons({
         </DialogTitle>
         <DialogContent>
           <Typography variant="body1">
-            Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita. 
-            Todos os seus dados sensíveis serão removidos permanentemente.
+            Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita. Todos os seus
+            dados sensíveis serão removidos permanentemente.
           </Typography>
         </DialogContent>
         <DialogActions>

@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Grid, Typography, Divider, Box, InputAdornment, useMediaQuery, useTheme } from "@mui/material";
+import {
+  Grid,
+  Typography,
+  Divider,
+  Box,
+  InputAdornment,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthRoutes } from "../../router/authRoutes";
@@ -25,7 +33,6 @@ import {
   type RegisterFormData,
 } from "@/schemas/auth/register";
 import { validateDocument } from "@/utils/document-validation";
-import Dashboard from "../dashboard/user/Dashboard";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 
 export default function Register() {
@@ -72,16 +79,36 @@ export default function Register() {
           document: data.document,
         })
       ).unwrap();
-      
+
       if (result.email_verification_required) {
         navigate(AuthRoutes.EMAIL_VERIFICATION);
       } else {
-        navigate("/dashboard");
+        navigate(DashboardRoutes.DASHBOARD_HOME);
       }
-    } catch (error) {
+    } catch (error: any) {
+      let errorMessage = "Erro ao criar conta. Tente novamente.";
+
+      if (error?.status === 422) {
+        // Erros de validação
+        if (error?.data?.errors && Array.isArray(error.data.errors)) {
+          const firstError = error.data.errors[0];
+          errorMessage = firstError.message || "Dados inválidos. Verifique os campos.";
+        } else if (error?.data?.message) {
+          errorMessage = error.data.message;
+        } else {
+          errorMessage = "Dados inválidos. Verifique os campos.";
+        }
+      } else if (error?.status === 400) {
+        errorMessage = error?.data?.message || "Dados inválidos. Verifique os campos.";
+      } else if (error?.status >= 500) {
+        errorMessage = "Erro no servidor. Tente novamente.";
+      } else if (!error?.status) {
+        errorMessage = "Erro de conexão. Verifique sua internet.";
+      }
+
       dispatch(
         showToast({
-          message: "Erro ao criar conta. Tente novamente.",
+          message: errorMessage,
           severity: ToastSeverity.Error,
         })
       );
@@ -120,22 +147,22 @@ export default function Register() {
         backgroundImage: !isMobile
           ? "url('https://img.freepik.com/fotos-gratis/aproxime-se-das-pessoas-que-trabalham-em-casa_23-2149173381.jpg?semt=ais_hybrid&w=740')"
           : "none",
-        backgroundColor: isMobile ? "#f5f5f5" : "transparent",
+        backgroundColor: isMobile ? "white" : "transparent",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
         justifyContent: isMobile ? "center" : "flex-end",
         alignItems: isMobile ? "center" : "stretch",
-        padding: isMobile ? 2 : 0,
+        padding: 0,
       }}
     >
       <Grid
         sx={{
-          backgroundColor: "white",
+          backgroundColor: isMobile ? "transparent" : "white",
           width: isMobile ? "100%" : "50%",
           maxWidth: isMobile ? "500px" : "45rem",
           minHeight: isMobile ? "auto" : "100vh",
-          padding: isMobile ? "1.5rem" : "1.5rem 3%",
+          padding: isMobile ? "2rem 1rem" : "1.5rem 3%",
           borderRadius: isMobile ? "15px" : "15px 0 15px 0",
           display: "flex",
           flexDirection: "column",
@@ -144,54 +171,91 @@ export default function Register() {
           overflow: "auto",
         }}
       >
-        <Grid container alignItems={"center"} spacing={isMobile ? 1 : 2}>
-          <Grid size={isMobile ? 12 : 6}>
+        {isMobile ? (
+          <>
             <Typography
               variant="h4"
               sx={{
                 textAlign: "center",
-                fontSize: isMobile ? "1.5rem" : "1.75rem",
-                color: "primary.dark",
+                fontSize: "1.4rem",
+                color: "secondary.dark",
                 fontWeight: 600,
-                mb: isMobile ? 0.5 : 1,
+                mb: 0.5,
               }}
             >
-              Bem-vindo(a) ao <br /> Leads Negócios!
+              Bem-vindo(a) ao Leads Negócios!
             </Typography>
-          </Grid>
-
-          <Grid size={isMobile ? 12 : 6}>
             <Typography
               sx={{
                 textAlign: "center",
-                fontSize: isMobile ? "0.9rem" : "1rem",
-                mb: isMobile ? 1 : 0,
+                fontSize: "0.9rem",
+                mb: 2,
               }}
             >
               Crie sua conta e aproveite!
             </Typography>
-          </Grid>
-        </Grid>
 
-        <Grid container justifyContent="space-between" alignItems="center" spacing={isMobile ? 0 : 1}>
-          <Grid size={6} onClick={() => setValue("personType", "fisica")}>
-            <AuthTabPanel active={personType === "fisica"}>
-              <Typography fontSize={isMobile ? "0.9rem" : "1rem"}>Pessoa física</Typography>
-            </AuthTabPanel>
-          </Grid>
+            <Box display="flex" justifyContent="space-between" alignItems="center">
+              <Box flex={1} onClick={() => setValue("personType", "fisica")}>
+                <AuthTabPanel active={personType === "fisica"}>
+                  <Typography fontSize="0.9rem">Pessoa física</Typography>
+                </AuthTabPanel>
+              </Box>
+              <Box flex={1} onClick={() => setValue("personType", "juridica")}>
+                <AuthTabPanel active={personType === "juridica"}>
+                  <Typography fontSize="0.9rem">Empresa</Typography>
+                </AuthTabPanel>
+              </Box>
+            </Box>
+          </>
+        ) : (
+          <>
+            <Grid container alignItems={"center"} spacing={2}>
+              <Grid size={12}>
+                <Typography
+                  variant="h4"
+                  sx={{
+                    textAlign: "center",
+                    fontSize: "1.75rem",
+                    color: "secondary.dark",
+                    fontWeight: 600,
+                    mb: 1,
+                  }}
+                >
+                  Bem-vindo(a) ao Leads Negócios!
+                </Typography>
+                <Typography
+                  sx={{
+                    textAlign: "center",
+                    fontSize: "1rem",
+                    mb: 1,
+                  }}
+                >
+                  Crie sua conta e aproveite!
+                </Typography>
+              </Grid>
+            </Grid>
 
-          <Grid size={6} onClick={() => setValue("personType", "juridica")}>
-            <AuthTabPanel active={personType === "juridica"}>
-              <Typography fontSize={isMobile ? "0.9rem" : "1rem"}>Empresa</Typography>
-            </AuthTabPanel>
-          </Grid>
-        </Grid>
+            <Grid container justifyContent="space-between" alignItems="center" spacing={1}>
+              <Grid size={6} onClick={() => setValue("personType", "fisica")}>
+                <AuthTabPanel active={personType === "fisica"}>
+                  <Typography fontSize="1rem">Pessoa física</Typography>
+                </AuthTabPanel>
+              </Grid>
+              <Grid size={6} onClick={() => setValue("personType", "juridica")}>
+                <AuthTabPanel active={personType === "juridica"}>
+                  <Typography fontSize="1rem">Empresa</Typography>
+                </AuthTabPanel>
+              </Grid>
+            </Grid>
+          </>
+        )}
 
         <AuthFormContainer>
           <form onSubmit={handleSubmit(onSubmit)}>
             <Grid container columnSpacing={2} rowSpacing={0.5}>
               <Grid
-                size={6}
+                size={isMobile ? 12 : 6}
                 sx={{
                   mb: 0.5,
                 }}
@@ -215,7 +279,9 @@ export default function Register() {
                     <Typography
                       variant="body2"
                       sx={{
-                        color: validateDocument(documentValue, personType) ? "success.main" : "error.main",
+                        color: validateDocument(documentValue, personType)
+                          ? "success.main"
+                          : "error.main",
                         display: "flex",
                         alignItems: "center",
                         gap: 1,
@@ -228,7 +294,8 @@ export default function Register() {
                         </>
                       ) : (
                         <>
-                          <AiFillCloseSquare /> {personType === "fisica" ? "CPF inválido" : "CNPJ inválido"}
+                          <AiFillCloseSquare />{" "}
+                          {personType === "fisica" ? "CPF inválido" : "CNPJ inválido"}
                         </>
                       )}
                     </Typography>
@@ -237,7 +304,7 @@ export default function Register() {
               </Grid>
 
               <Grid
-                size={6}
+                size={isMobile ? 12 : 6}
                 sx={{
                   mb: 0.5,
                 }}
@@ -273,7 +340,7 @@ export default function Register() {
               </Grid>
 
               <Grid
-                size={6}
+                size={isMobile ? 12 : 6}
                 sx={{
                   mb: 1,
                 }}
@@ -303,29 +370,10 @@ export default function Register() {
                     },
                   }}
                 />
-                <Box mt={1}>
-                  {passwordRequirements.map((req) => {
-                    const passed = req.test(passwordValue || "");
-                    return (
-                      <Typography
-                        key={req.label}
-                        variant="body2"
-                        sx={{
-                          color: passed ? "success.main" : "error.main",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 1,
-                        }}
-                      >
-                        {passed ? <FaCheckSquare /> : <AiFillCloseSquare />} {req.label}
-                      </Typography>
-                    );
-                  })}
-                </Box>
               </Grid>
 
               <Grid
-                size={6}
+                size={isMobile ? 12 : 6}
                 sx={{
                   mb: 1,
                 }}
@@ -356,6 +404,26 @@ export default function Register() {
                     },
                   }}
                 />
+                <Box mt={1}>
+                  {passwordRequirements.map((req) => {
+                    const passed = req.test(passwordValue || "");
+                    return (
+                      <Typography
+                        key={req.label}
+                        variant="body2"
+                        sx={{
+                          color: passed ? "success.main" : "error.main",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1,
+                          fontSize: isMobile ? "0.7rem" : "0.875rem",
+                        }}
+                      >
+                        {passed ? <FaCheckSquare /> : <AiFillCloseSquare />} {req.label}
+                      </Typography>
+                    );
+                  })}
+                </Box>
               </Grid>
 
               <Grid size={12}>
@@ -367,7 +435,10 @@ export default function Register() {
             </Grid>
           </form>
           <Box mt={2} textAlign="center">
-            <Typography variant="caption" sx={{ color: "primary.main", fontSize: "0.75rem" }}>
+            <Typography
+              variant="caption"
+              sx={{ color: "primary.main", fontSize: isMobile ? "0.7rem" : "0.75rem" }}
+            >
               Ao se registrar, você confirma que aceita os{" "}
               <Link to={DashboardRoutes.TERMS_OF_SERVICE} style={{ color: "#1976d2" }}>
                 Termos de Uso

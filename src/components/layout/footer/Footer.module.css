@@ -1,9 +1,9 @@
 .footer {
   width: 100%;
-  background-color: #FCFDFF;
+  background-color: #fcfdff;
   filter: drop-shadow(0 -10px 12px #004bad23);
   border-radius: 20px 20px 0 0;
-  margin-top: 70px;
+  margin-top: 1rem;
 }
 
 .footerBody {
@@ -20,8 +20,8 @@
   width: 100%;
 }
 
-.bloco{
-    margin: 0 15px;
+.bloco {
+  margin: 0 15px;
 }
 
 .logoSection {
@@ -37,10 +37,10 @@
 
 .logoSection p {
   font-size: 14px;
-  color: #001A3D;
+  color: #001a3d;
 }
-.logoSection strong{
-    color: #0b5cc7;
+.logoSection strong {
+  color: #0b5cc7;
 }
 
 .socials {
@@ -50,7 +50,7 @@
 .socials a {
   margin-right: 10px;
   font-size: 20px;
-  color: #004AAD;
+  color: #004aad;
 }
 
 .linksSection {
@@ -60,10 +60,9 @@
   flex: 2;
   min-width: 100px;
   max-width: 200px;
-
 }
-.linksSection i{
-    margin-right: 5px;
+.linksSection i {
+  margin-right: 5px;
 }
 
 .linksSection h4 {
@@ -77,18 +76,15 @@
   margin: 0;
 }
 
-
-
-
 .linksSection li {
   font-size: 13px;
   margin: 3px 0;
-  color: #001A3D;
+  color: #001a3d;
 }
 
 .rodape {
   height: 40px;
-  background-color: #D9E4F3;
+  background-color: #d9e4f3;
   width: 100%;
   display: flex;
   justify-content: center;
@@ -98,7 +94,7 @@
 .rodape p {
   margin: 0 5px;
   font-size: 13px;
-  color: #001A3D;
+  color: #001a3d;
 }
 
 /* Novos estilos organizados */
@@ -117,4 +113,81 @@
 
 .transparentHeader {
   color: transparent !important;
+}
+
+.secondColumn {
+  display: none;
+}
+
+@media (max-width: 448px) {
+  .footerBody {
+    flex-direction: column;
+    align-items: center;
+    padding: 15px;
+    justify-content: center;
+  }
+
+  .topContent {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  .logoSection {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .logo {
+    width: 100px;
+  }
+
+  .linksSection {
+    width: 100%;
+    max-width: none;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .linksSection ul {
+    text-align: start;
+  }
+
+  .secondColumn {
+    display: block;
+    text-align: center;
+  }
+
+  .servicesContainer {
+    display: flex;
+    gap: 20px;
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .bloco {
+    margin: 0 0 15px 0;
+  }
+
+  .rodape {
+    padding: 0 15px;
+  }
+
+  .rodape p {
+    font-size: 12px;
+    text-align: center;
+  }
+}
+
+@media (min-width: 449px) and (max-width: 768px) {
+  .footerBody {
+    padding: 20px 15px;
+  }
+
+  .linksSection {
+    gap: 30px;
+  }
 }

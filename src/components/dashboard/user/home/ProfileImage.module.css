@@ -1,24 +1,28 @@
-.inputFile input{
+.inputFile input {
   display: none;
 }
-.inputFile label{
-  border: 1px solid #B0C7E6;
+.inputFile label {
+  border: 1px solid #b0c7e6;
   padding: 10px 25px;
   border-radius: 5px;
-  color: #004AAD;
-  font-weight: 900;
+  color: #004aad;
+  font-weight: 200;
   margin-left: 15px;
   font-size: 15px;
   cursor: pointer;
 }
 
+.descPefil {
+  margin-bottom: 15px;
+  font-size: 13px;
+}
 
 .perfilImg {
   width: 70px;
   height: 70px;
   border-radius: 50%;
   overflow: hidden;
-  border: 3px solid #004AAD;
+  border: 3px solid #004aad;
   box-shadow: 0 4px 12px rgba(0, 74, 173, 0.2);
   transition: all 0.3s ease;
   position: relative;
@@ -37,7 +41,7 @@
   display: block;
 }
 
-.containerPerflImage{
+.containerPerflImage {
   margin-top: 50px;
   margin: 50px auto 0 auto;
   align-items: center;
@@ -45,64 +49,89 @@
   max-width: var(--layout-dashboard-max-width);
 }
 
-.removerFoto{
+.removerFoto {
   font-size: 15px;
   margin-left: 10px;
   background-color: transparent;
   padding: 10px 25px;
-  color: #004AAD;
+  color: #004aad;
   font-weight: 100;
 }
 
-
-.perfilName{
+.perfilName {
   color: var(--layout-base-color);
-  margin-left: 20PX;
+  margin-left: 20px;
   font-size: 30px;
   font-weight: 900;
 }
 
-.descPefil{
-  width:  var(--layout-dashboard-max-width);
+.descPefil {
+  width: var(--layout-dashboard-max-width);
   margin: 0 auto;
   color: var(--layout-base-color-dark);
   margin-top: 5px;
   margin-bottom: 40px;
 }
 
-.containerPesquisa{
-  width: var(--layout-dashboard-max-width);
+.containerPesquisa {
+  max-width: var(--layout-dashboard-max-width);
+  width: 100%;
   margin: 0 auto;
   margin-bottom: 40px;
+  box-sizing: border-box;
+  padding: 0 10px;
 }
 
 .searchForm {
-  margin: 10px 5px 10px 0;
+  margin: 10px 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .searchContainer {
   display: flex;
   align-items: center;
   position: relative;
+  isolation: isolate;
+  width: calc(100% + 20px);
+  margin-left: -10px;
+  margin-right: -10px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  height: 1.8rem;
 }
 
-.inputform{
-     width: 100%;
-     border: 1px solid #B0C7E6;
-     padding: 13px 50px 13px 10px; /* Adicionado padding-right para espaço do botão */
-     border-radius: 7px;
-     margin: 0;
+.inputform {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #b0c7e6;
+  padding: 13px 10px 13px 10px;
+  border-radius: 7px;
+  margin: 0;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  background-color: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.inputform:focus {
+  border-color: #004aad;
+  box-shadow: 0 0 0 2px rgba(0, 74, 173, 0.1);
+  outline: none;
 }
 
 .inputform::placeholder {
-  font-size: 12px; /* Tamanho da fonte */
+  font-size: 12px;
   font-weight: 200;
   font-style: italic;
+  color: #999;
+  opacity: 1;
 }
 
 .searchButton {
-  position: absolute;
-  right: 10px;
   background: var(--layout-gradient-primary);
   color: #fff;
   border: none;
@@ -113,6 +142,9 @@
   align-items: center;
   justify-content: center;
   transition: opacity 0.2s ease;
+  margin-left: 10px;
+  flex-shrink: 0;
+  height: 100%;
 }
 
 .searchButton:hover {
@@ -123,20 +155,123 @@
   font-size: 18px;
 }
 
-.containerPesquisaDesc{
+.containerPesquisaDesc {
   font-size: 12px;
 }
 
-.containerPesquisaDesc span{
+.containerPesquisaDesc span {
   color: var(--layout-base-color);
 }
 
 .createProject {
-     margin-right: 15px;
-     font-weight: 700;
-     padding: 8px 15px;
-     background: var(--layout-gradient-primary);
-    color: #fff;  
-    margin-top: 50px;
+  margin-right: 15px;
+  font-weight: 700;
+  padding: 8px 15px;
+  background: var(--layout-gradient-primary);
+  color: #fff;
+  margin-top: 50px;
 }
 
+/* Responsividade */
+@media (max-width: 768px) {
+  .containerPerflImage {
+    margin-top: 30px;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .perfilImg {
+    width: 60px;
+    height: 60px;
+  }
+
+  .perfilName {
+    margin-left: 0;
+    margin-top: 15px;
+    font-size: 24px;
+  }
+
+  .descPefil {
+    margin-bottom: 20px;
+    width: fit-content;
+  }
+
+  .containerPesquisa {
+    margin-bottom: 30px;
+  }
+
+  .searchContainer {
+    max-width: none;
+    width: calc(100% + 20px);
+    margin-left: -10px;
+    margin-right: -10px;
+    padding: 0 10px;
+  }
+
+  .inputform {
+    padding: 10px 10px 10px 10px;
+    font-size: 14px;
+  }
+
+  .inputform::placeholder {
+    font-size: 11px;
+  }
+
+  .searchButton {
+    padding: 6px 10px;
+    margin-left: 8px;
+  }
+
+  .searchButton svg {
+    font-size: 16px;
+  }
+
+  .createProject {
+    margin-top: 30px;
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .perfilName {
+    font-size: 20px;
+  }
+
+  .descPefil {
+    margin-bottom: 15px;
+    font-size: 13px;
+  }
+
+  .searchContainer {
+    max-width: none;
+    width: calc(100% + 20px);
+    margin-left: -10px;
+    margin-right: -10px;
+    padding: 0 10px;
+  }
+
+  .inputform {
+    padding: 8px 8px 8px 8px;
+    font-size: 13px;
+  }
+
+  .inputform::placeholder {
+    font-size: 10px;
+  }
+
+  .searchButton {
+    padding: 5px 8px;
+    margin-left: 5px;
+  }
+
+  .searchButton svg {
+    font-size: 14px;
+  }
+
+  .createProject {
+    margin-right: 10px;
+    padding: 8px 15px;
+    font-size: 13px;
+  }
+}

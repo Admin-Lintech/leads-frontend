@@ -1,6 +1,6 @@
 import { alpha, Box, Button, Chip, Paper, styled, Typography } from "@mui/material";
 
-export const ProjectContainer = styled(Paper)(() => ({
+export const ProjectContainer = styled(Paper)(({ theme }) => ({
   backgroundColor: "#FCFDFF",
   border: "1px solid #B0C7E6",
   borderRadius: "12px",
@@ -8,6 +8,15 @@ export const ProjectContainer = styled(Paper)(() => ({
   marginBottom: "40px",
   display: "block",
   maxWidth: "100%",
+  [theme.breakpoints.down("md")]: {
+    padding: "32px",
+    marginBottom: "24px",
+  },
+  [theme.breakpoints.down("sm")]: {
+    padding: "20px",
+    marginBottom: "16px",
+    borderRadius: "8px",
+  },
 }));
 
 export const ProjectTitle = styled(Typography)(({ theme }) => ({
@@ -20,27 +29,48 @@ export const ProjectTitle = styled(Typography)(({ theme }) => ({
   wordBreak: "break-word",
   overflowWrap: "break-word",
   hyphens: "auto",
+  [theme.breakpoints.down("md")]: {
+    fontSize: "28px",
+  },
+  [theme.breakpoints.down("sm")]: {
+    fontSize: "24px",
+    lineHeight: "1.2",
+  },
 }));
 
-export const ProjectDate = styled(Typography)(() => ({
+export const ProjectDate = styled(Typography)(({ theme }) => ({
   fontWeight: 400,
   fontSize: "20px",
   color: "#00214E",
   marginBottom: "32px",
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
+  [theme.breakpoints.down("md")]: {
+    fontSize: "18px",
+    marginBottom: "24px",
+  },
+  [theme.breakpoints.down("sm")]: {
+    fontSize: "16px",
+    marginBottom: "16px",
+  },
 }));
 
-export const SectionLabel = styled(Typography)(() => ({
+export const SectionLabel = styled(Typography)(({ theme }) => ({
   fontWeight: 700,
   fontSize: "24px",
   color: "#001A3D",
   marginBottom: "8px",
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
+  [theme.breakpoints.down("md")]: {
+    fontSize: "20px",
+  },
+  [theme.breakpoints.down("sm")]: {
+    fontSize: "18px",
+  },
 }));
 
-export const SectionContent = styled(Typography)(() => ({
+export const SectionContent = styled(Typography)(({ theme }) => ({
   fontWeight: 400,
   fontSize: "20px",
   color: "#00214E",
@@ -50,6 +80,15 @@ export const SectionContent = styled(Typography)(() => ({
   wordBreak: "break-word",
   overflowWrap: "break-word",
   hyphens: "auto",
+  [theme.breakpoints.down("md")]: {
+    fontSize: "18px",
+    marginBottom: "24px",
+  },
+  [theme.breakpoints.down("sm")]: {
+    fontSize: "16px",
+    marginBottom: "16px",
+    lineHeight: "1.4",
+  },
 }));
 
 export const SkillChip = styled(Chip)(({ theme }) => ({
@@ -67,7 +106,7 @@ export const SkillChip = styled(Chip)(({ theme }) => ({
   },
 }));
 
-export const InfoSidebar = styled(Box)(() => ({
+export const InfoSidebar = styled(Box)(({ theme }) => ({
   backgroundColor: "#E6EDF7",
   border: "2px solid #B0C7E6",
   borderRadius: "12px",
@@ -81,6 +120,18 @@ export const InfoSidebar = styled(Box)(() => ({
   justifyContent: "space-between",
   alignItems: "stretch",
   gap: "24px",
+  [theme.breakpoints.down("md")]: {
+    padding: "24px 16px",
+    minHeight: "300px",
+    gap: "16px",
+  },
+  [theme.breakpoints.down("sm")]: {
+    padding: "16px",
+    minHeight: "auto",
+    gap: "12px",
+    borderRadius: "8px",
+    marginTop: "16px",
+  },
 }));
 
 export const InfoTitle = styled(Typography)(() => ({
@@ -151,7 +202,7 @@ export const ConnectButton = styled(Button)(({ theme }) => ({
   border: "1px solid #E6EDF7",
   width: "100%",
   "&:hover": {
-    background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
+    background: `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, #001E47 100%)`,
   },
 }));
 
@@ -162,12 +213,21 @@ export const QuestionText = styled(Typography)(() => ({
   textAlign: "center",
 }));
 
-export const BottomDescription = styled(Typography)(() => ({
+export const BottomDescription = styled(Typography)(({ theme }) => ({
   fontWeight: 400,
   fontSize: "20px",
   color: "#002C68",
   textAlign: "center",
   marginBottom: "40px",
+  [theme.breakpoints.down("md")]: {
+    fontSize: "18px",
+    marginBottom: "32px",
+  },
+  [theme.breakpoints.down("sm")]: {
+    fontSize: "16px",
+    marginBottom: "24px",
+    lineHeight: "1.4",
+  },
 }));
 
 export const ActionButton = styled(Button, {
@@ -179,13 +239,25 @@ export const ActionButton = styled(Button, {
   fontWeight: 400,
   padding: "16px 32px",
   height: "56px",
+  [theme.breakpoints.down("md")]: {
+    fontSize: "18px",
+    padding: "14px 24px",
+    height: "48px",
+  },
+  [theme.breakpoints.down("sm")]: {
+    fontSize: "16px",
+    padding: "12px 16px",
+    height: "44px",
+    borderRadius: "8px",
+    minWidth: "120px",
+  },
   ...(buttonVariant === "primary"
     ? {
         background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, #001E47 100%)`,
         color: "#FCFDFF",
         border: "1px solid #E6EDF7",
         "&:hover": {
-          background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
+          background: `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, #001E47 100%)`,
         },
       }
     : buttonVariant === "secondary"

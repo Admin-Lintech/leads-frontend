@@ -252,18 +252,20 @@ export default function CreateProject() {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validar o formulário
     const isValid = await trigger();
-    
+
     if (!isValid) {
-      dispatch(showToast({
-        message: "Por favor, corrija os erros no formulário antes de continuar.",
-        severity: ToastSeverity.Error
-      }));
+      dispatch(
+        showToast({
+          message: "Por favor, corrija os erros no formulário antes de continuar.",
+          severity: ToastSeverity.Error,
+        })
+      );
       return;
     }
-    
+
     // Se válido, chamar handleSubmit
     handleSubmit(onSubmit)(e);
   };
@@ -271,10 +273,12 @@ export default function CreateProject() {
   const onSubmit = async (_data: CreateProjectFormData) => {
     // Verificar se o usuário tem o estado preenchido
     if (!user?.state || user.state.trim() === "") {
-      dispatch(showToast({
-        message: "Você precisa preencher seu estado no perfil antes de criar um projeto.",
-        severity: ToastSeverity.Error
-      }));
+      dispatch(
+        showToast({
+          message: "Você precisa preencher seu estado no perfil antes de criar um projeto.",
+          severity: ToastSeverity.Error,
+        })
+      );
       return; // Não prossegue se o estado não estiver preenchido
     }
 
@@ -285,10 +289,12 @@ export default function CreateProject() {
       setCurrentStep("preview");
     } catch (error) {
       console.error("Erro ao processar projeto:", error);
-      dispatch(showToast({
-        message: "Ocorreu um erro ao processar o projeto. Tente novamente.",
-        severity: ToastSeverity.Error
-      }));
+      dispatch(
+        showToast({
+          message: "Ocorreu um erro ao processar o projeto. Tente novamente.",
+          severity: ToastSeverity.Error,
+        })
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -421,7 +427,6 @@ export default function CreateProject() {
                 </Grid>
               </Box>
               <Divider sx={{ my: 3, borderColor: "#B0C7E6" }} />
-              
               {/* Seção 2: Para quem é o serviço */}
               <Box sx={{ mb: 3 }}>
                 <SectionTitle>Para quem é o serviço?</SectionTitle>
@@ -429,16 +434,23 @@ export default function CreateProject() {
                   name="targetType"
                   control={control}
                   render={({ field }) => (
-                    <RadioGroup 
-                      {...field} 
-                      row 
-                      sx={{ gap: 3, justifyContent: "flex-start", mt: 2 }}
+                    <RadioGroup
+                      {...field}
+                      row
+                      sx={{
+                        gap: {
+                          xs: 1,
+                          md: 3,
+                        },
+                        justifyContent: "flex-start",
+                        mt: 2,
+                      }}
                     >
                       <FormControlLabel
                         value="person"
                         control={<Radio />}
                         label="Pessoa física (prestador de serviço individual)"
-                        sx={{ 
+                        sx={{
                           color: "#002C68",
                           border: "1px solid #E1E5E9",
                           borderRadius: "8px",
@@ -454,7 +466,7 @@ export default function CreateProject() {
                         value="enterprise"
                         control={<Radio />}
                         label="Empresa (pessoa jurídica)"
-                        sx={{ 
+                        sx={{
                           color: "#002C68",
                           border: "1px solid #E1E5E9",
                           borderRadius: "8px",
@@ -497,7 +509,8 @@ export default function CreateProject() {
                         lineHeight: 1.5,
                       }}
                     >
-                      Uma boa descrição deve incluir: detalhes específicos do serviço, materiais necessários, localização aproximada, e expectativas do resultado final.
+                      Uma boa descrição deve incluir: detalhes específicos do serviço, materiais
+                      necessários, localização aproximada, e expectativas do resultado final.
                     </Typography>
                     <Controller
                       name="description"
@@ -517,7 +530,13 @@ export default function CreateProject() {
                           error={!!errors.description}
                           helperText={
                             errors.description?.message || (
-                              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                              <Box
+                                sx={{
+                                  display: "flex",
+                                  justifyContent: "space-between",
+                                  alignItems: "center",
+                                }}
+                              >
                                 <span></span>
                                 <Typography
                                   variant="caption"
@@ -1059,7 +1078,7 @@ export default function CreateProject() {
                 <SectionTitle>Tipo de serviço</SectionTitle>
                 <Box>
                   <FieldLabel>Onde o serviço será realizado?</FieldLabel>
-                  <Stack direction="row" spacing={3} sx={{ mt: 2 }}>
+                  <Stack direction={{ xs: "column", sm: "row" }} spacing={3} sx={{ mt: 2 }}>
                     <ServiceTypeButton
                       selected={serviceType === "local"}
                       onClick={() => setValue("serviceType", "local")}
@@ -1077,6 +1096,16 @@ export default function CreateProject() {
                       Remoto
                     </ServiceTypeButton>
                   </Stack>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      mt: { xs: 2, sm: 0 },
+                      textAlign: { xs: "center", sm: "left" },
+                      color: "#6B7280",
+                    }}
+                  >
+                    Escolha o tipo de serviço que melhor se adequa às suas necessidades.
+                  </Typography>
                   {errors.serviceType && (
                     <Typography color="error" variant="caption" sx={{ mt: 1, display: "block" }}>
                       {errors.serviceType.message}
@@ -1086,7 +1115,18 @@ export default function CreateProject() {
               </Box>
               <Divider sx={{ my: 5, borderColor: "#B0C7E6" }} />
               {/* Botões de ação */}
-              <Stack direction="row" justifyContent="flex-end" alignItems="center" sx={{ mt: 5 }}>
+              <Stack
+                direction={{ xs: "column-reverse", sm: "row" }}
+                justifyContent="flex-end"
+                alignItems="center"
+                sx={{
+                  mt: 5,
+                  gap: {
+                    xs: 2,
+                    sm: 0,
+                  },
+                }}
+              >
                 <Button
                   type="submit"
                   variant="contained"
@@ -1094,7 +1134,7 @@ export default function CreateProject() {
                   disabled={isSubmitting || !user?.state || user.state.trim() === ""}
                   sx={{
                     background: (theme) =>
-                      `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+                      `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.secondary.dark} 100%)`,
                     color: "#FCFDFF",
                     textTransform: "none",
                     fontSize: "15px",
@@ -1104,7 +1144,7 @@ export default function CreateProject() {
                     minWidth: "240px",
                     "&:hover": {
                       background: (theme) =>
-                        `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.dark} 100%)`,
+                        `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, ${theme.palette.secondary.dark} 100%)`,
                     },
                     "&:disabled": {
                       background: "#B0C7E6",
@@ -1112,17 +1152,21 @@ export default function CreateProject() {
                     },
                   }}
                 >
-                  {isSubmitting ? "Processando..." : (!user?.state || user.state.trim() === "") ? "Atualize seu estado no perfil" : "Revisar publicação"}
+                  {isSubmitting
+                    ? "Processando..."
+                    : !user?.state || user.state.trim() === ""
+                    ? "Atualize seu estado no perfil"
+                    : "Revisar publicação"}
                 </Button>
                 {(!user?.state || user.state.trim() === "") && !isSubmitting && (
-                  <Typography 
-                    variant="body2" 
-                    sx={{ 
-                      mt: 1, 
-                      color: "#666", 
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      mt: 1,
+                      color: "#666",
                       fontSize: "14px",
                       textAlign: "center",
-                      maxWidth: "300px"
+                      maxWidth: "300px",
                     }}
                   >
                     Para criar um projeto, você precisa atualizar seu estado na página de perfil.

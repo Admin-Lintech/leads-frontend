@@ -10,10 +10,11 @@
   color: #fe8008;
   font-weight: 900;
   font-size: 30px;
+  margin-top: 0;
 }
 
 .subTitle {
-  color: #001A3D;
+  color: #001a3d;
   text-align: center;
   margin: 0 auto;
 }
@@ -46,7 +47,7 @@
 }
 
 .itemCard::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background-color: #002c65be;
@@ -62,4 +63,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+@media (max-width: 600px) {
+  .itemCard {
+    width: 150px;
+    height: 80px;
+    margin: 5px;
+  }
 }

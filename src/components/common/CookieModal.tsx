@@ -9,31 +9,43 @@ import {
 } from '@mui/material';
 import { Close, Cookie } from '@mui/icons-material';
 
-const CookieModal: React.FC = () => {
+interface CookieModalProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+const CookieModal: React.FC<CookieModalProps> = ({ isOpen = false, onClose }) => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const cookieAccepted = localStorage.getItem('cookieAccepted');
-    if (!cookieAccepted) {
-      const timer = setTimeout(() => {
-        setIsVisible(true);
-      }, 2000);
-      return () => clearTimeout(timer);
+    if (isOpen) {
+      setIsVisible(true);
+    } else {
+      const cookieAccepted = localStorage.getItem('cookieAccepted');
+      if (!cookieAccepted) {
+        const timer = setTimeout(() => {
+          setIsVisible(true);
+        }, 2000);
+        return () => clearTimeout(timer);
+      }
     }
-  }, []);
+  }, [isOpen]);
 
   const handleAccept = () => {
     localStorage.setItem('cookieAccepted', 'true');
     setIsVisible(false);
+    onClose?.();
   };
 
   const handleDecline = () => {
     localStorage.setItem('cookieAccepted', 'false');
     setIsVisible(false);
+    onClose?.();
   };
 
   const handleClose = () => {
     setIsVisible(false);
+    onClose?.();
   };
 
   if (!isVisible) return null;

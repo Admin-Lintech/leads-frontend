@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "./Works.module.css";
 
 const Works = () => {
@@ -29,9 +28,7 @@ const Works = () => {
         <div className={styles.item}>
           <i className="bi bi-person-check-fill"></i>
           <p className={styles.itemTitle}>Conectar</p>
-          <p className={styles.itemDesc}>
-            Conecte-se com clientes próximos e inicie colaborações.
-          </p>
+          <p className={styles.itemDesc}>Conecte-se com clientes próximos e inicie colaborações.</p>
         </div>
       </div>
     </div>

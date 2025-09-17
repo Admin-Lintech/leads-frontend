@@ -1,18 +1,18 @@
 .faq {
   width: 100%;
-  background: linear-gradient(135deg, #FCFDFF 0%, #F0F9FF 100%);
+  background: linear-gradient(135deg, #fcfdff 0%, #f0f9ff 100%);
   padding: 50px 0;
   position: relative;
 }
 
 .faq::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #1588BE 0%, #fe8008 100%);
+  background: linear-gradient(90deg, #1588be 0%, #fe8008 100%);
 }
 
 .container {
@@ -27,27 +27,28 @@
 }
 
 .title {
-  color: #1588BE;
+  color: #1588be;
   font-weight: 900;
   font-size: clamp(28px, 5vw, 48px);
   margin-bottom: 20px;
   position: relative;
+  margin-top: 0;
 }
 
 .title::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -10px;
   left: 50%;
   transform: translateX(-50%);
   width: 80px;
   height: 4px;
-  background: linear-gradient(90deg, #1588BE 0%, #fe8008 100%);
+  background: linear-gradient(90deg, #1588be 0%, #fe8008 100%);
   border-radius: 2px;
 }
 
 .subtitle {
-  color: #567BAD;
+  color: #567bad;
   font-size: clamp(16px, 2vw, 20px);
   font-weight: 400;
   margin: 0;
@@ -62,13 +63,13 @@
   background: white;
   border-radius: 15px;
   margin-bottom: 20px;
-  border: 2px solid #E6EDF7;
+  border: 2px solid #e6edf7;
   overflow: hidden;
   transition: all 0.3s ease;
 }
 
 .faqItem:hover {
-  border-color: #B0C7E6;
+  border-color: #b0c7e6;
   box-shadow: 0 8px 25px rgba(0, 74, 173, 0.1);
 }
 
@@ -91,16 +92,16 @@
 }
 
 .faqQuestion:hover {
-  background-color: #F8FAFC;
+  background-color: #f8fafc;
 }
 
 .faqItem.open .faqQuestion {
-  background: linear-gradient(135deg, #fe8008 0%, #1588BE 100%);
+  background: linear-gradient(135deg, #fe8008 0%, #1588be 100%);
   color: white;
 }
 
 .questionText {
-  color: #001A3D;
+  color: #001a3d;
   font-size: clamp(16px, 2vw, 18px);
   font-weight: 600;
   line-height: 1.4;
@@ -114,7 +115,7 @@
 
 .chevron {
   font-size: 20px;
-  color: #1588BE;
+  color: #1588be;
   transition: all 0.3s ease;
   margin-left: 20px;
 }
@@ -136,11 +137,11 @@
 
 .answerContent {
   padding: 0 30px 30px;
-  border-top: 1px solid #E6EDF7;
+  border-top: 1px solid #e6edf7;
 }
 
 .answerContent p {
-  color: #567BAD;
+  color: #567bad;
   font-size: clamp(15px, 1.8vw, 16px);
   line-height: 1.6;
   margin: 20px 0 0;
@@ -153,38 +154,38 @@
 }
 
 .helpCard {
-  background: linear-gradient(135deg, #E6EDF7 0%, #D1E7F0 100%);
+  background: linear-gradient(135deg, #e6edf7 0%, #d1e7f0 100%);
   border-radius: 20px;
   padding: 40px;
   text-align: center;
-  border: 2px solid #B0C7E6;
+  border: 2px solid #b0c7e6;
   max-width: 400px;
   width: 100%;
 }
 
 .helpCard i {
   font-size: 50px;
-  color: #1588BE;
+  color: #1588be;
   margin-bottom: 20px;
   display: block;
 }
 
 .helpCard h3 {
-  color: #001A3D;
+  color: #001a3d;
   font-size: clamp(20px, 3vw, 24px);
   font-weight: 700;
   margin-bottom: 15px;
 }
 
 .helpCard p {
-  color: #567BAD;
+  color: #567bad;
   font-size: clamp(14px, 2vw, 16px);
   line-height: 1.5;
   margin-bottom: 25px;
 }
 
 .contactButton {
-  background: linear-gradient(135deg, #1588BE 0%, #fe8008 100%);
+  background: linear-gradient(135deg, #1588be 0%, #fe8008 100%);
   color: white;
   border: none;
   border-radius: 12px;
@@ -214,31 +215,31 @@
   .faq {
     padding: 60px 0;
   }
-  
+
   .container {
     padding: 0 15px;
   }
-  
+
   .header {
     margin-bottom: 40px;
   }
-  
+
   .faqList {
     margin-bottom: 40px;
   }
-  
+
   .faqQuestion {
     padding: 20px;
   }
-  
+
   .chevron {
     margin-left: 15px;
   }
-  
+
   .answerContent {
     padding: 0 20px 25px;
   }
-  
+
   .helpCard {
     padding: 30px 20px;
   }
@@ -248,23 +249,22 @@
   .faq {
     padding: 40px 0;
   }
-  
+
   .faqQuestion {
     padding: 15px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
   }
-  
+
   .chevron {
-    margin-left: 0;
-    align-self: flex-end;
+    align-self: center;
   }
-  
+
   .answerContent {
     padding: 0 15px 20px;
   }
-  
+
   .helpCard {
     padding: 25px 15px;
   }

@@ -4,42 +4,43 @@ import { AuthRoutes } from "@/router/authRoutes";
 import { use } from "react";
 import { useAppSelector } from "@/stores";
 
-
 const CallToAction = () => {
   const auth = useAppSelector((state) => state.auth);
-  
-  const linkToRedirect = auth.isAuthenticated ? DashboardRoutes.PUBLISHED_PROJECTS : AuthRoutes.LOGIN;
+
+  const linkToRedirect = auth.isAuthenticated
+    ? DashboardRoutes.PUBLISHED_PROJECTS
+    : AuthRoutes.LOGIN;
   const ctas = [
     {
       icon: "bi-person-raised-hand",
       text: "Publique seu pedido de serviço grátis",
-      emoji: "🙋"
+      emoji: "🙋",
     },
     {
       icon: "bi-briefcase",
       text: "Cadastre-se como profissional e conquiste mais clientes",
-      emoji: "💼"
+      emoji: "💼",
     },
     {
       icon: "bi-rocket-takeoff",
       text: "Receba novos orçamentos e feche negócios reais",
-      emoji: "🚀"
+      emoji: "🚀",
     },
     {
       icon: "bi-phone",
       text: "Comece agora e aumente sua carteira de clientes",
-      emoji: "📲"
+      emoji: "📲",
     },
     {
       icon: "bi-shield-lock",
       text: "Crie sua conta e tenha acesso a oportunidades exclusivas",
-      emoji: "🔒"
+      emoji: "🔒",
     },
     {
       icon: "bi-graph-up",
       text: "Aumente sua visibilidade e alcance mais clientes",
-      emoji: "📈"
-    }
+      emoji: "📈",
+    },
   ];
 
   return (
@@ -47,9 +48,11 @@ const CallToAction = () => {
       <div className={styles.container}>
         <div className={styles.header}>
           <h2 className={styles.title}>Comece Agora</h2>
-          <p className={styles.subtitle}>Escolha como você quer usar a Bizora e transforme suas necessidades em resultados</p>
+          <p className={styles.subtitle}>
+            Escolha como você quer usar a Bizora e transforme suas necessidades em resultados
+          </p>
         </div>
-        
+
         <div className={styles.ctaGrid}>
           {ctas.map((cta, index) => (
             <div key={index} className={styles.ctaCard}>
@@ -61,7 +64,7 @@ const CallToAction = () => {
           ))}
           <a className={styles.ctaButton} href={linkToRedirect}>
             Começar
-            <i className="bi bi-arrow-right"></i>
+            <i className="bi bi-arrow-right" style={{ position: "relative", top: "0.1rem" }}></i>
           </a>
         </div>
       </div>
