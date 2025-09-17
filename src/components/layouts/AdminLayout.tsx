@@ -88,7 +88,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         }}
       >
         <Toolbar sx={{ justifyContent: "end" }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+          <Box sx={{ display: "flex", alignItems: "center", marginRight: 4 }}>
             <IconButton
               sx={{ color: "text.primary" }}
               onClick={handleNotificationMenuOpen}
@@ -97,9 +97,6 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                 <Notifications />
               </Badge>
             </IconButton>
-            <Typography variant="body2" color="text.secondary">
-              {admin?.email || "emailadmin@email.com.br"}
-            </Typography>
           </Box>
         </Toolbar>
       </AppBar>

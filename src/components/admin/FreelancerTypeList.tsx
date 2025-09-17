@@ -15,7 +15,7 @@ import {
   Chip,
 } from "@mui/material";
 import { Edit, Delete } from "@mui/icons-material";
-import type { FreelancerType } from "@/stores/freelancerType/types";
+import type { FreelancerType, Skill } from "@/stores/freelancerType/types";
 
 interface FreelancerTypeListProps {
   freelancerTypes: FreelancerType[];
@@ -51,6 +51,18 @@ const FreelancerTypeList: React.FC<FreelancerTypeListProps> = ({
     });
   };
 
+  const formatSkills = (skills?: Skill[]) => {
+    if (!skills || skills.length === 0) {
+      return "Nenhuma habilidade";
+    }
+
+    const skillNames = skills.map(skill => skill.name);
+    const firstThree = skillNames.slice(0, 3);
+    const hasMore = skillNames.length > 3;
+
+    return hasMore ? `${firstThree.join(", ")}...` : firstThree.join(", ");
+  };
+
   const handleChangePage = (_: unknown, newPage: number) => {
     onPageChange(newPage + 1);
   };
@@ -75,6 +87,7 @@ const FreelancerTypeList: React.FC<FreelancerTypeListProps> = ({
             <TableRow sx={{ bgcolor: "#f5f5f5" }}>
               <TableCell sx={{ fontWeight: 600 }}>ID</TableCell>
               <TableCell sx={{ fontWeight: 600 }}>Nome</TableCell>
+              <TableCell sx={{ fontWeight: 600 }}>Habilidades</TableCell>
               <TableCell sx={{ fontWeight: 600 }}>Data de Criação</TableCell>
               <TableCell sx={{ fontWeight: 600 }}>Última Atualização</TableCell>
               <TableCell sx={{ fontWeight: 600, textAlign: "center" }}>Ações</TableCell>
@@ -83,7 +96,7 @@ const FreelancerTypeList: React.FC<FreelancerTypeListProps> = ({
           <TableBody>
             {(freelancerTypes?.length === 0 || !freelancerTypes) ? (
               <TableRow>
-                <TableCell colSpan={5} sx={{ textAlign: "center", py: 4 }}>
+                <TableCell colSpan={6} sx={{ textAlign: "center", py: 4 }}>
                   <Typography color="text.secondary">
                     Nenhuma categoria encontrada
                   </Typography>
@@ -113,6 +126,11 @@ const FreelancerTypeList: React.FC<FreelancerTypeListProps> = ({
                   <TableCell>
                     <Typography variant="body2" sx={{ fontWeight: 500 }}>
                       {freelancerType.name}
+                    </Typography>
+                  </TableCell>
+                  <TableCell>
+                    <Typography variant="body2" color="text.secondary">
+                      {formatSkills(freelancerType.skills)}
                     </Typography>
                   </TableCell>
                   <TableCell>
