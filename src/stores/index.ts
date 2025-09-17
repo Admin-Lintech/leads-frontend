@@ -13,10 +13,12 @@ import complaintReducer from "./complaint/complaintSlice";
 import notificationReducer from "./notification/notificationSlice";
 import performanceReducer from "./dashboard/dashboardSlice";
 import reportModalReducer from "./modal/reportModalSlice";
+import adminReducer from "./admin/adminSlice";
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
+    admin: adminReducer,
     toast: toastReducer,
     header: headerReducer,
     project: projectReducer,
