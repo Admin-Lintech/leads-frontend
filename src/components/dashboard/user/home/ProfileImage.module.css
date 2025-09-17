@@ -98,6 +98,7 @@
   margin-right: -10px;
   box-sizing: border-box;
   padding: 0 10px;
+  height: 1.8rem;
 }
 
 .inputform {
@@ -143,6 +144,7 @@
   transition: opacity 0.2s ease;
   margin-left: 10px;
   flex-shrink: 0;
+  height: 100%;
 }
 
 .searchButton:hover {

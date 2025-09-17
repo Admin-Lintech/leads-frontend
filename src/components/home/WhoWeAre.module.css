@@ -1,18 +1,18 @@
 .whoWeAre {
   width: 100%;
-  background: linear-gradient(135deg, #E6EDF7 0%, #D1E7F0 50%, #E6EDF7 100%);
+  background: linear-gradient(135deg, #e6edf7 0%, #d1e7f0 50%, #e6edf7 100%);
   padding: 50px 0;
   position: relative;
 }
 
 .whoWeAre::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #1588BE 0%, #fe8008 100%);
+  background: linear-gradient(90deg, #1588be 0%, #fe8008 100%);
 }
 
 .container {
@@ -28,22 +28,23 @@
 }
 
 .title {
-  color: #1588BE;
+  color: #1588be;
   font-weight: 900;
   font-size: clamp(28px, 5vw, 48px);
   margin-bottom: 40px;
   position: relative;
+  margin-top: 0;
 }
 
 .title::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -15px;
   left: 50%;
   transform: translateX(-50%);
   width: 80px;
   height: 4px;
-  background: linear-gradient(90deg, #1588BE 0%, #fe8008 100%);
+  background: linear-gradient(90deg, #1588be 0%, #fe8008 100%);
   border-radius: 2px;
 }
 
@@ -54,7 +55,7 @@
 }
 
 .paragraph {
-  color: #001A3D;
+  color: #001a3d;
   font-size: clamp(16px, 2vw, 18px);
   line-height: 1.7;
   text-align: justify;
@@ -76,15 +77,15 @@
   .whoWeAre {
     padding: 60px 0;
   }
-  
+
   .container {
     padding: 0 15px;
   }
-  
+
   .textContent {
     gap: 20px;
   }
-  
+
   .paragraph {
     text-align: left;
   }
@@ -94,11 +95,11 @@
   .whoWeAre {
     padding: 40px 0;
   }
-  
+
   .title {
     margin-bottom: 30px;
   }
-  
+
   .textContent {
     gap: 15px;
   }

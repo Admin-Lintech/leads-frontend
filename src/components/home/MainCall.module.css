@@ -1,20 +1,19 @@
 .mainCall {
   width: 100%;
-  background: linear-gradient(135deg, #001A3D 0%, #0F6B9A 50%, #1588BE 100%);
+  background: linear-gradient(135deg, #001a3d 0%, #0f6b9a 50%, #1588be 100%);
   padding: 80px 0;
   position: relative;
   overflow: hidden;
 }
 
 .mainCall::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-image: 
-    radial-gradient(circle at 20% 50%, rgba(254, 128, 8, 0.1) 0%, transparent 50%),
+  background-image: radial-gradient(circle at 20% 50%, rgba(254, 128, 8, 0.1) 0%, transparent 50%),
     radial-gradient(circle at 80% 20%, rgba(21, 136, 190, 0.1) 0%, transparent 50%),
     radial-gradient(circle at 40% 80%, rgba(254, 128, 8, 0.05) 0%, transparent 50%);
 }
@@ -42,7 +41,7 @@
 }
 
 .title {
-  color: #FCFDFF;
+  color: #fcfdff;
   font-weight: 700;
   font-size: clamp(24px, 4vw, 36px);
   line-height: 1.4;
@@ -68,7 +67,7 @@
 }
 
 .highlight span {
-  color: #D1E7F0;
+  color: #d1e7f0;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -89,19 +88,19 @@
   .mainCall {
     padding: 60px 0;
   }
-  
+
   .container {
     padding: 0 15px;
   }
-  
+
   .quoteIcon {
     margin-bottom: 20px;
   }
-  
+
   .quoteIcon i {
     font-size: 40px;
   }
-  
+
   .highlight {
     flex-direction: column;
     gap: 10px;
@@ -112,7 +111,7 @@
   .mainCall {
     padding: 40px 0;
   }
-  
+
   .title {
     margin-bottom: 30px;
   }
