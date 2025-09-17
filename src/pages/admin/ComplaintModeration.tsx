@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import AdminLayout from "../../components/layouts/AdminLayout";
 import { usePagination } from "../../hooks/usePagination";
 import { fetchComplaintsAdmin, updateComplaintAdmin } from "../../stores/admin/adminComplaintsActions";
 import type { Complaint, ComplaintStatus } from "../../types/complaint";
+import ComplaintDetailsModal from "../../components/admin/ComplaintDetailsModal";
 import {
   Box,
   Typography,
@@ -38,6 +39,11 @@ const ComplaintModeration: React.FC = () => {
   const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
   const [statusFilter, setStatusFilter] = useState<ComplaintStatus>("pending");
   const [searchTerm, setSearchTerm] = useState("");
+  
+  // Estados para o modal
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalComplaint, setModalComplaint] = useState<Complaint | null>(null);
+  const [modalResponse, setModalResponse] = useState("");
 
   // Lista reduzida para seleção (primeiros 5)
   const {
@@ -65,6 +71,23 @@ const ComplaintModeration: React.FC = () => {
     fetchData: fetchComplaintsAdmin,
     limit: 15,
   });
+
+  // Effect para aplicar filtros iniciais e garantir que os dados sejam carregados
+  useEffect(() => {
+    const initialFilters = {
+      status: statusFilter,
+      order_by: sortBy,
+      sort_by: orderBy,
+    };
+    
+    // Aplicar filtros com um pequeno delay para garantir que os hooks estejam prontos
+    const timer = setTimeout(() => {
+      updatePreviewFilters(initialFilters);
+      updateTableFilters(initialFilters);
+    }, 100);
+    
+    return () => clearTimeout(timer);
+  }, []);
 
   // Funções auxiliares
   const getStatusText = (status: ComplaintStatus): string => {
@@ -95,6 +118,9 @@ const ComplaintModeration: React.FC = () => {
 
   const handleStatusFilter = (newStatus: ComplaintStatus) => {
     setStatusFilter(newStatus);
+    setSelectedComplaint(null); // Limpar seleção
+    setResponse(""); // Limpar resposta
+    
     const filters = {
       status: newStatus,
       search: searchTerm || undefined,
@@ -139,20 +165,36 @@ const ComplaintModeration: React.FC = () => {
     setResponse(complaint.response || "");
   };
 
+  const handleOpenModal = (complaint: Complaint) => {
+    setModalComplaint(complaint);
+    setModalResponse(complaint.response || "");
+    setModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setModalComplaint(null);
+    setModalResponse("");
+  };
+
   const handleApprove = async (complaint: Complaint) => {
+    const responseText = selectedComplaint?.id === complaint.id ? response : modalResponse;
     try {
       await dispatch(updateComplaintAdmin({ 
         id: complaint.id, 
-        data: { status: "resolved", response: response.trim() || undefined }
+        data: { status: "resolved", response: responseText.trim() || undefined }
       })).unwrap();
       
       // Atualizar em ambas as listas
-      const updatedComplaint = { ...complaint, status: "resolved" as ComplaintStatus, response: response.trim() || undefined };
+      const updatedComplaint = { ...complaint, status: "resolved" as ComplaintStatus, response: responseText.trim() || undefined };
       updatePreviewItem(updatedComplaint, (c) => c.id === complaint.id);
       updateTableItem(updatedComplaint, (c) => c.id === complaint.id);
       
-      setSelectedComplaint(null);
-      setResponse("");
+      // Limpar estados
+      if (selectedComplaint?.id === complaint.id) {
+        setSelectedComplaint(null);
+        setResponse("");
+      }
       
       dispatch(showToast({
         message: "Denúncia aprovada com sucesso!",
@@ -177,19 +219,23 @@ const ComplaintModeration: React.FC = () => {
   };
 
   const handleReject = async (complaint: Complaint) => {
+    const responseText = selectedComplaint?.id === complaint.id ? response : modalResponse;
     try {
       await dispatch(updateComplaintAdmin({ 
         id: complaint.id, 
-        data: { status: "rejected", response: response.trim() || undefined }
+        data: { status: "rejected", response: responseText.trim() || undefined }
       })).unwrap();
       
       // Atualizar em ambas as listas
-      const updatedComplaint = { ...complaint, status: "rejected" as ComplaintStatus, response: response.trim() || undefined };
+      const updatedComplaint = { ...complaint, status: "rejected" as ComplaintStatus, response: responseText.trim() || undefined };
       updatePreviewItem(updatedComplaint, (c) => c.id === complaint.id);
       updateTableItem(updatedComplaint, (c) => c.id === complaint.id);
       
-      setSelectedComplaint(null);
-      setResponse("");
+      // Limpar estados
+      if (selectedComplaint?.id === complaint.id) {
+        setSelectedComplaint(null);
+        setResponse("");
+      }
       
       dispatch(showToast({
         message: "Denúncia rejeitada com sucesso!",
@@ -310,6 +356,12 @@ const ComplaintModeration: React.FC = () => {
             {loadingPreview ? (
               <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
                 <CircularProgress />
+              </Box>
+            ) : complaintsPreview?.length === 0 ? (
+              <Box sx={{ textAlign: "center", py: 4 }}>
+                <Typography variant="body2" color="text.secondary">
+                  Nenhuma denúncia encontrada para o filtro selecionado.
+                </Typography>
               </Box>
             ) : (
               <>
@@ -487,6 +539,12 @@ const ComplaintModeration: React.FC = () => {
             <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress />
             </Box>
+          ) : complaintsTable?.length === 0 ? (
+            <Box sx={{ textAlign: "center", py: 4 }}>
+              <Typography variant="body2" color="text.secondary">
+                Nenhuma denúncia encontrada para o filtro selecionado.
+              </Typography>
+            </Box>
           ) : (
             <>
               <TableContainer>
@@ -557,7 +615,7 @@ const ComplaintModeration: React.FC = () => {
                             <Button
                               size="small"
                               variant="outlined"
-                              onClick={() => handleSelectComplaint(complaint)}
+                              onClick={() => handleOpenModal(complaint)}
                             >
                               Ver
                             </Button>
@@ -609,6 +667,17 @@ const ComplaintModeration: React.FC = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Modal de Detalhes */}
+      <ComplaintDetailsModal
+        open={modalOpen}
+        onClose={handleCloseModal}
+        complaint={modalComplaint}
+        response={modalResponse}
+        onResponseChange={setModalResponse}
+        onApprove={handleApprove}
+        onReject={handleReject}
+      />
     </AdminLayout>
   );
 };
