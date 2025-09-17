@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { AdminRoutes } from "../../router/adminRoutes";
 import { useAppDispatch, useAppSelector } from "../../stores";
 import { logout } from "../../stores/admin/adminSlice";
-// import { fetchAdmin } from "../../stores/admin/adminActions";
+import { fetchUnreadCount } from "../../stores/notification/notificationAction";
+import AdminNotificationDropdown from "../admin/AdminNotificationDropdown";
 import {
   AppBar,
   Box,
@@ -17,6 +18,8 @@ import {
   Typography,
   Container,
   Divider,
+  IconButton,
+  Badge,
 } from "@mui/material";
 import {
   Dashboard,
@@ -24,6 +27,7 @@ import {
   Report,
   Logout,
   Work,
+  Notifications,
 } from "@mui/icons-material";
 
 interface AdminLayoutProps {
@@ -35,13 +39,23 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { admin } = useAppSelector((state) => state.admin);
+  const { unreadCount } = useAppSelector((state) => state.notifications);
 
-  // TODO: Implementar fetchAdmin quando rota admin/me estiver disponível
-  // useEffect(() => {
-  //   if (token && !admin) {
-  //     dispatch(fetchAdmin());
-  //   }
-  // }, [token, admin, dispatch]);
+  const [notificationMenuAnchor, setNotificationMenuAnchor] = useState<null | HTMLElement>(null);
+
+  useEffect(() => {
+    if (admin) {
+      dispatch(fetchUnreadCount());
+    }
+  }, [admin, dispatch]);
+
+  const handleNotificationMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
+    setNotificationMenuAnchor(event.currentTarget);
+  };
+
+  const handleNotificationMenuClose = () => {
+    setNotificationMenuAnchor(null);
+  };
 
   const handleLogout = () => {
     dispatch(logout());
@@ -71,26 +85,16 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
           borderBottom: "1px solid #e0e0e0",
         }}
       >
-        <Toolbar sx={{ justifyContent: "space-between" }}>
+        <Toolbar sx={{ justifyContent: "end" }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <Box
-              component="input"
-              placeholder="🔍 Pesquisa"
-              sx={{
-                border: "1px solid #e0e0e0",
-                borderRadius: "8px",
-                padding: "8px 16px",
-                backgroundColor: "#f5f5f5",
-                outline: "none",
-                fontSize: "14px",
-                minWidth: "200px",
-              }}
-            />
-          </Box>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <Typography variant="body2" color="text.secondary">
-              Nome admin
-            </Typography>
+            <IconButton
+              sx={{ color: "text.primary" }}
+              onClick={handleNotificationMenuOpen}
+            >
+              <Badge badgeContent={unreadCount} color="primary">
+                <Notifications />
+              </Badge>
+            </IconButton>
             <Typography variant="body2" color="text.secondary">
               {admin?.email || "emailadmin@email.com.br"}
             </Typography>
@@ -219,6 +223,13 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
           {children}
         </Container>
       </Box>
+
+      {/* Dropdown de Notificações */}
+      <AdminNotificationDropdown
+        anchorEl={notificationMenuAnchor}
+        open={Boolean(notificationMenuAnchor)}
+        onClose={handleNotificationMenuClose}
+      />
     </Box>
   );
 };
