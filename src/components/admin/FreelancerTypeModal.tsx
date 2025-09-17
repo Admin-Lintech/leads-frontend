@@ -159,6 +159,7 @@ const FreelancerTypeModal: React.FC<FreelancerTypeModalProps> = ({
               disabled={loading}
               placeholder="Ex: Designer Gráfico, Desenvolvedor, etc."
               sx={{
+                marginTop: 1,
                 "& .MuiOutlinedInput-root": {
                   borderRadius: "8px",
                 },
