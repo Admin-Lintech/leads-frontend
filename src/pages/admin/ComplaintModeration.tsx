@@ -51,6 +51,8 @@ const ComplaintModeration: React.FC = () => {
     isLoading: loadingPreview,
     updateFilters: updatePreviewFilters,
     updateItem: updatePreviewItem,
+    deleteItems: deletePreviewItems,
+    total: previewTotal,
   } = usePagination({
     key: "complaintsPreview",
     fetchData: fetchComplaintsAdmin,
@@ -66,13 +68,18 @@ const ComplaintModeration: React.FC = () => {
     setPage,
     updateFilters: updateTableFilters,
     updateItem: updateTableItem,
+    deleteItems: deleteTableItems,
+    total: tableTotal,
   } = usePagination({
     key: "complaintsTable",
     fetchData: fetchComplaintsAdmin,
     limit: 15,
   });
 
-  // Effect para aplicar filtros iniciais e garantir que os dados sejam carregados
+  // Estados para controlar quando os dados estão realmente carregados
+  const [previewDataReady, setPreviewDataReady] = useState(false);
+  const [tableDataReady, setTableDataReady] = useState(false);
+
   useEffect(() => {
     const initialFilters = {
       status: statusFilter,
@@ -80,7 +87,6 @@ const ComplaintModeration: React.FC = () => {
       sort_by: orderBy,
     };
     
-    // Aplicar filtros com um pequeno delay para garantir que os hooks estejam prontos
     const timer = setTimeout(() => {
       updatePreviewFilters(initialFilters);
       updateTableFilters(initialFilters);
@@ -88,6 +94,38 @@ const ComplaintModeration: React.FC = () => {
     
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!loadingPreview && previewTotal >= 0) {
+      setPreviewDataReady(true);
+      
+      if (previewTotal === 0 && complaintsPreview?.length > 0) {
+        const currentFilters = {
+          status: statusFilter,
+          search: searchTerm || undefined,
+          order_by: sortBy,
+          sort_by: orderBy,
+        };
+        updatePreviewFilters(currentFilters);
+      }
+    }
+  }, [loadingPreview, previewTotal, complaintsPreview, statusFilter, searchTerm, sortBy, orderBy]);
+
+  useEffect(() => {
+    if (!loadingTable && tableTotal >= 0) {
+      setTableDataReady(true);
+      
+      if (tableTotal === 0 && complaintsTable?.length > 0) {
+        const currentFilters = {
+          status: statusFilter,
+          search: searchTerm || undefined,
+          order_by: sortBy,
+          sort_by: orderBy,
+        };
+        updateTableFilters(currentFilters);
+      }
+    }
+  }, [loadingTable, tableTotal, complaintsTable, statusFilter, searchTerm, sortBy, orderBy]);
 
   // Funções auxiliares
   const getStatusText = (status: ComplaintStatus): string => {
@@ -121,6 +159,10 @@ const ComplaintModeration: React.FC = () => {
     setSelectedComplaint(null); // Limpar seleção
     setResponse(""); // Limpar resposta
     
+    // Resetar estados de controle
+    setPreviewDataReady(false);
+    setTableDataReady(false);
+    
     const filters = {
       status: newStatus,
       search: searchTerm || undefined,
@@ -133,6 +175,11 @@ const ComplaintModeration: React.FC = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Resetar estados de controle
+    setPreviewDataReady(false);
+    setTableDataReady(false);
+    
     const filters = {
       status: statusFilter,
       search: searchTerm || undefined,
@@ -149,6 +196,10 @@ const ComplaintModeration: React.FC = () => {
     
     setSortBy(column);
     setOrderBy(newOrder);
+    
+    // Resetar estados de controle
+    setPreviewDataReady(false);
+    setTableDataReady(false);
     
     const filters = {
       status: statusFilter,
@@ -185,15 +236,15 @@ const ComplaintModeration: React.FC = () => {
         data: { status: "resolved", response: responseText.trim() || undefined }
       })).unwrap();
       
-      // Atualizar em ambas as listas
-      const updatedComplaint = { ...complaint, status: "resolved" as ComplaintStatus, response: responseText.trim() || undefined };
-      updatePreviewItem(updatedComplaint, (c) => c.id === complaint.id);
-      updateTableItem(updatedComplaint, (c) => c.id === complaint.id);
-      
-      // Limpar estados
+      // Limpar estados se for a denúncia selecionada
       if (selectedComplaint?.id === complaint.id) {
         setSelectedComplaint(null);
         setResponse("");
+      }
+      
+      // Fechar modal se estiver aberto
+      if (modalOpen && modalComplaint?.id === complaint.id) {
+        handleCloseModal();
       }
       
       dispatch(showToast({
@@ -201,14 +252,34 @@ const ComplaintModeration: React.FC = () => {
         severity: ToastSeverity.Success
       }));
 
-      // Buscar próxima denúncia pendente se estivermos na lista de pendentes
+      // Se estivermos na lista de pendentes, remover da lista e buscar novas
       if (statusFilter === "pending") {
-        updatePreviewFilters({
-          status: statusFilter,
-          search: searchTerm || undefined,
-          order_by: sortBy,
-          sort_by: orderBy,
-        });
+        // Remover da lista de preview
+        deletePreviewItems((c) => c.id === complaint.id);
+        
+        // Remover da lista da tabela
+        deleteTableItems((c) => c.id === complaint.id);
+        
+        // Buscar novos dados para repor
+        setTimeout(() => {
+          updatePreviewFilters({
+            status: statusFilter,
+            search: searchTerm || undefined,
+            order_by: sortBy,
+            sort_by: orderBy,
+          });
+          updateTableFilters({
+            status: statusFilter,
+            search: searchTerm || undefined,
+            order_by: sortBy,
+            sort_by: orderBy,
+          });
+        }, 500);
+      } else {
+        // Se não estivermos na lista de pendentes, apenas atualizar o item
+        const updatedComplaint = { ...complaint, status: "resolved" as ComplaintStatus, response: responseText.trim() || undefined };
+        updatePreviewItem(updatedComplaint, (c) => c.id === complaint.id);
+        updateTableItem(updatedComplaint, (c) => c.id === complaint.id);
       }
     } catch (error: any) {
       dispatch(showToast({
@@ -226,15 +297,15 @@ const ComplaintModeration: React.FC = () => {
         data: { status: "rejected", response: responseText.trim() || undefined }
       })).unwrap();
       
-      // Atualizar em ambas as listas
-      const updatedComplaint = { ...complaint, status: "rejected" as ComplaintStatus, response: responseText.trim() || undefined };
-      updatePreviewItem(updatedComplaint, (c) => c.id === complaint.id);
-      updateTableItem(updatedComplaint, (c) => c.id === complaint.id);
-      
-      // Limpar estados
+      // Limpar estados se for a denúncia selecionada
       if (selectedComplaint?.id === complaint.id) {
         setSelectedComplaint(null);
         setResponse("");
+      }
+      
+      // Fechar modal se estiver aberto
+      if (modalOpen && modalComplaint?.id === complaint.id) {
+        handleCloseModal();
       }
       
       dispatch(showToast({
@@ -242,14 +313,34 @@ const ComplaintModeration: React.FC = () => {
         severity: ToastSeverity.Success
       }));
 
-      // Buscar próxima denúncia pendente se estivermos na lista de pendentes
+      // Se estivermos na lista de pendentes, remover da lista e buscar novas
       if (statusFilter === "pending") {
-        updatePreviewFilters({
-          status: statusFilter,
-          search: searchTerm || undefined,
-          order_by: sortBy,
-          sort_by: orderBy,
-        });
+        // Remover da lista de preview
+        deletePreviewItems((c) => c.id === complaint.id);
+        
+        // Remover da lista da tabela
+        deleteTableItems((c) => c.id === complaint.id);
+        
+        // Buscar novos dados para repor
+        setTimeout(() => {
+          updatePreviewFilters({
+            status: statusFilter,
+            search: searchTerm || undefined,
+            order_by: sortBy,
+            sort_by: orderBy,
+          });
+          updateTableFilters({
+            status: statusFilter,
+            search: searchTerm || undefined,
+            order_by: sortBy,
+            sort_by: orderBy,
+          });
+        }, 500);
+      } else {
+        // Se não estivermos na lista de pendentes, apenas atualizar o item
+        const updatedComplaint = { ...complaint, status: "rejected" as ComplaintStatus, response: responseText.trim() || undefined };
+        updatePreviewItem(updatedComplaint, (c) => c.id === complaint.id);
+        updateTableItem(updatedComplaint, (c) => c.id === complaint.id);
       }
     } catch (error: any) {
       dispatch(showToast({
@@ -353,11 +444,11 @@ const ComplaintModeration: React.FC = () => {
               Denúncias ({getStatusText(statusFilter || "pending")})
             </Typography>
             
-            {loadingPreview ? (
+            {loadingPreview || !previewDataReady ? (
               <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
                 <CircularProgress />
               </Box>
-            ) : complaintsPreview?.length === 0 ? (
+            ) : (previewTotal === 0 || complaintsPreview?.length === 0) ? (
               <Box sx={{ textAlign: "center", py: 4 }}>
                 <Typography variant="body2" color="text.secondary">
                   Nenhuma denúncia encontrada para o filtro selecionado.
@@ -535,11 +626,11 @@ const ComplaintModeration: React.FC = () => {
             Todas as Denúncias
           </Typography>
           
-          {loadingTable ? (
+          {loadingTable || !tableDataReady ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress />
             </Box>
-          ) : complaintsTable?.length === 0 ? (
+          ) : (tableTotal === 0 || complaintsTable?.length === 0) ? (
             <Box sx={{ textAlign: "center", py: 4 }}>
               <Typography variant="body2" color="text.secondary">
                 Nenhuma denúncia encontrada para o filtro selecionado.

@@ -244,8 +244,9 @@ const ComplaintDetailsModal: React.FC<ComplaintDetailsModalProps> = ({
 
       <DialogActions sx={{ p: 3 }}>
         <Button onClick={onClose} color="inherit">
-          Fechar
+          Cancelar
         </Button>
+        
         {complaint.status === "pending" && (
           <Stack direction="row" spacing={2}>
             <Button
@@ -265,6 +266,28 @@ const ComplaintDetailsModal: React.FC<ComplaintDetailsModalProps> = ({
               Rejeitar
             </Button>
           </Stack>
+        )}
+        
+        {complaint.status === "resolved" && (
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleReject}
+            startIcon={<Cancel />}
+          >
+            Rejeitar
+          </Button>
+        )}
+        
+        {complaint.status === "rejected" && (
+          <Button
+            variant="contained"
+            color="success"
+            onClick={handleApprove}
+            startIcon={<CheckCircle />}
+          >
+            Aprovar
+          </Button>
         )}
       </DialogActions>
     </Dialog>
