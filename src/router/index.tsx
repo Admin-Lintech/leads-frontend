@@ -15,6 +15,7 @@ import { getFreelancerTypes } from "@/stores/project/projectAction";
 import CookieModal from "@/components/common/CookieModal";
 import TermsOfService from "@/pages/legal/TermsOfService";
 import PrivacyPolicy from "@/pages/legal/PrivacyPolicy";
+import HowItWorks from "@/pages/howItWorks/HowItWorks";
 
 const router = createBrowserRouter([
   {
@@ -36,6 +37,10 @@ const router = createBrowserRouter([
       {
         element: <PrivacyPolicy />,
         path: DashboardRoutes.PRIVACY_POLICY,
+      },
+      {
+        element: <HowItWorks />,
+        path: DashboardRoutes.HOW_IT_WORKS,
       },
       { path: "*", element: <NotFound /> },
     ],

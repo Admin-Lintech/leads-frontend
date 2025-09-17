@@ -276,6 +276,7 @@ const Header = () => {
                         fontSize: { xs: "0.8rem", md: "1rem" },
                         textTransform: "none",
                       }}
+                      onClick={() => navigate(DashboardRoutes.HOW_IT_WORKS)}
                     >
                       Como funciona?
                     </Button>

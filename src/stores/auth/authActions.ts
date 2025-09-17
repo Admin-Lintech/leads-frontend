@@ -32,7 +32,11 @@ export const loginUser = createAsyncThunk(
 
       return data;
     } catch (error: any) {
-      return rejectWithValue(error?.response);
+      return rejectWithValue({
+        status: error?.response?.status,
+        data: error?.response?.data,
+        message: error?.message || "Erro desconhecido"
+      });
     }
   }
 );
@@ -49,7 +53,11 @@ export const registerUser = createAsyncThunk(
 
       return data;
     } catch (error: any) {
-      return rejectWithValue(error?.response);
+      return rejectWithValue({
+        status: error?.response?.status,
+        data: error?.response?.data,
+        message: error?.message || "Erro de conexão"
+      });
     }
   }
 );
@@ -68,7 +76,11 @@ export const fetchUser = createAsyncThunk("auth/me", async (_, { rejectWithValue
     };
   } catch (error: any) {
     dispatch(logout());
-    return rejectWithValue(error?.response?.data || "Erro ao buscar usuário");
+    return rejectWithValue({
+      status: error?.response?.status,
+      data: error?.response?.data,
+      message: error?.message || "Erro ao buscar usuário"
+    });
   }
 });
 
@@ -82,7 +94,11 @@ export const deleteAccount = createAsyncThunk(
 
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error?.response?.data || "Erro ao deletar conta");
+      return rejectWithValue({
+        status: error?.response?.status,
+        data: error?.response?.data,
+        message: error?.message || "Erro ao deletar conta"
+      });
     }
   }
 );
@@ -95,7 +111,11 @@ export const updateProfile = createAsyncThunk(
 
       return response.data.data;
     } catch (error: any) {
-      return rejectWithValue(error?.response?.data || "Erro ao atualizar perfil");
+      return rejectWithValue({
+        status: error?.response?.status,
+        data: error?.response?.data,
+        message: error?.message || "Erro ao atualizar perfil"
+      });
     }
   }
 );
@@ -113,7 +133,11 @@ export const updateProfileImage = createAsyncThunk(
 
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error?.response?.data || "Erro ao atualizar perfil");
+      return rejectWithValue({
+        status: error?.response?.status,
+        data: error?.response?.data,
+        message: error?.message || "Erro ao atualizar perfil"
+      });
     }
   }
 );
@@ -125,7 +149,11 @@ export const sendVerificationCode = createAsyncThunk(
       const response = await apiClient.post("auth/send-confirmation-code");
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error?.response?.data || "Erro ao enviar código");
+      return rejectWithValue({
+        status: error?.response?.status,
+        data: error?.response?.data,
+        message: error?.message || "Erro ao enviar código"
+      });
     }
   }
 );
@@ -137,7 +165,11 @@ export const verifyEmailCode = createAsyncThunk(
       const response = await apiClient.post("auth/validate-confirmation-code", { code });
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error?.response?.data || "Erro ao verificar código");
+      return rejectWithValue({
+        status: error?.response?.status,
+        data: error?.response?.data,
+        message: error?.message || "Erro ao verificar código"
+      });
     }
   }
 );
