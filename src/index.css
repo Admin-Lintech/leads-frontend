@@ -66,4 +66,19 @@ button {
 
 body {
   margin: 0;
+  overflow-x: hidden;
+}
+
+/* Evita overflow de dropdowns e menus */
+#root {
+  overflow-x: hidden;
+}
+
+/* Garante que popover e menu componentes não causem overflow */
+.MuiPopover-root {
+  --popper-offset: 0px;
+}
+
+.MuiMenu-root .MuiPaper-root {
+  max-width: calc(100vw - 16px) !important;
 }

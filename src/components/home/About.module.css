@@ -1,18 +1,18 @@
 .about {
   width: 100%;
-  background-color: #FCFDFF;
+  background-color: #fcfdff;
   padding: 40px 0;
   position: relative;
 }
 
 .about::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #fe8008 0%, #1588BE 100%);
+  background: linear-gradient(90deg, #fe8008 0%, #1588be 100%);
   /* linha divisoria mais fina e não ocupando 100% do espaço */
   /* width: 80%;
   margin: 0 auto; */
@@ -36,17 +36,18 @@
   font-size: clamp(28px, 5vw, 48px);
   margin-bottom: 40px;
   position: relative;
+  margin-top: 0;
 }
 
 .title::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -15px;
   left: 50%;
   transform: translateX(-50%);
   width: 80px;
   height: 4px;
-  background: linear-gradient(90deg, #fe8008 0%, #1588BE 100%);
+  background: linear-gradient(90deg, #fe8008 0%, #1588be 100%);
   border-radius: 2px;
 }
 
@@ -57,7 +58,7 @@
 }
 
 .paragraph {
-  color: #001A3D;
+  color: #001a3d;
   font-size: clamp(16px, 2vw, 18px);
   line-height: 1.7;
   text-align: justify;
@@ -71,7 +72,7 @@
 
 .paragraph:last-child {
   font-weight: 600;
-  color: #0F6B9A;
+  color: #0f6b9a;
 }
 
 /* Responsividade */
@@ -79,15 +80,15 @@
   .about {
     padding: 60px 0;
   }
-  
+
   .container {
     padding: 0 15px;
   }
-  
+
   .textContent {
     gap: 20px;
   }
-  
+
   .paragraph {
     text-align: left;
   }
@@ -97,11 +98,11 @@
   .about {
     padding: 40px 0;
   }
-  
+
   .title {
     margin-bottom: 30px;
   }
-  
+
   .textContent {
     gap: 15px;
   }

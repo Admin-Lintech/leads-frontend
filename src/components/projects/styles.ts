@@ -11,7 +11,6 @@ import {
   Paper,
 } from "@mui/material";
 
-
 export const StyledTextField = styled(TextField)(({ theme }) => ({
   backgroundColor: "#FCFDFF",
   borderRadius: "12px",
@@ -75,6 +74,15 @@ export const PageTitle = styled(Typography)(({ theme }) => ({
   color: theme.palette.primary.main,
   textAlign: "left",
   marginBottom: "8px",
+  boxSizing: "border-box",
+  wordBreak: "break-word",
+  [theme.breakpoints.down("md")]: {
+    fontSize: "2rem",
+    textAlign: "center",
+  },
+  [theme.breakpoints.down("sm")]: {
+    fontSize: "1.5rem",
+  },
 }));
 
 export const FileUploadBox = styled(Box)(({ theme }) => ({
@@ -104,15 +112,22 @@ export const SkillChip = styled(Chip)(({ theme }) => ({
 }));
 
 export const StyledAutocomplete = styled(Autocomplete)(({ theme }) => ({
+  width: "100%",
+  maxWidth: "100%",
+  minWidth: 0,
+  boxSizing: "border-box",
   "& .MuiOutlinedInput-root": {
     borderRadius: "12px",
     backgroundColor: "#FCFDFF",
     borderColor: "#B0C7E6",
     fontSize: "1rem",
     padding: "4px 14px",
+    boxSizing: "border-box",
+    overflow: "hidden",
     "& .MuiOutlinedInput-input": {
       color: theme.palette.primary.main,
       padding: "12px 0",
+      boxSizing: "border-box",
       "&::placeholder": {
         color: (theme.palette as CustomPalette).blue.placeholder,
         opacity: 1,
@@ -163,7 +178,7 @@ export const UploadButton = styled(Button)(({ theme }) => ({
   padding: "12px 24px",
   border: "1px solid #E6EDF7",
   "&:hover": {
-    background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
+    background: `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, #001E47 100%)`,
   },
 }));
 

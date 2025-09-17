@@ -1,8 +1,9 @@
-import React from 'react';
-import { Alert, AlertTitle, Button, Box } from '@mui/material';
-import { LocationOff, Settings } from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
-import { DashboardRoutes } from '@/router/dashboardRoutes';
+import React from "react";
+import { Alert, AlertTitle, Button, Box, useTheme } from "@mui/material";
+import { LocationOff, Settings } from "@mui/icons-material";
+import { useNavigate } from "react-router-dom";
+import { DashboardRoutes } from "@/router/dashboardRoutes";
+import type { CustomPalette } from "@/theme/palette";
 
 const LocationBanner: React.FC = () => {
   const navigate = useNavigate();
@@ -11,18 +12,34 @@ const LocationBanner: React.FC = () => {
     navigate(DashboardRoutes.PROFILE);
   };
 
+  const theme = useTheme();
+  const palette = theme.palette.primary as CustomPalette["primary"];
+
   return (
-    <Alert 
-      severity="warning" 
-      icon={<LocationOff />}
-      sx={{ 
+    <Alert
+      severity="warning"
+      icon={
+        <LocationOff
+          sx={{
+            position: { xs: "absolute", md: "relative" },
+            right: { xs: 16, md: 0 },
+            top: { xs: 25, md: 0 },
+          }}
+        />
+      }
+      sx={{
         mb: 3,
-        borderRadius: '12px',
-        backgroundColor: '#FFF8E1',
-        borderColor: '#FFB74D',
-        '& .MuiAlert-message': {
-          flex: 1
-        }
+        borderRadius: "12px",
+        backgroundColor: palette.superLight,
+        borderColor: palette.light,
+        "& .MuiAlert-message": {
+          flex: 1,
+        },
+        display: {
+          xs: "block",
+          md: "flex",
+        },
+        position: "relative",
       }}
       action={
         <Button
@@ -30,24 +47,25 @@ const LocationBanner: React.FC = () => {
           startIcon={<Settings />}
           onClick={handleGoToProfile}
           sx={{
-            color: '#F57C00',
-            textTransform: 'none',
+            color: palette.darkActive,
+            textTransform: "none",
             fontWeight: 600,
-            '&:hover': {
-              backgroundColor: 'rgba(245, 124, 0, 0.04)'
-            }
+            "&:hover": {
+              backgroundColor: "rgba(245, 124, 0, 0.04)",
+            },
+            width: { xs: "100%", md: "auto" },
           }}
         >
           Completar Perfil
         </Button>
       }
     >
-      <AlertTitle sx={{ fontWeight: 600, color: '#E65100' }}>
+      <AlertTitle sx={{ fontWeight: 600, color: palette.superDark }}>
         Melhore sua busca por projetos
       </AlertTitle>
-      <Box sx={{ color: '#EF6C00' }}>
-        Complete seu CEP no perfil para ver os projetos ordenados por proximidade. 
-        Projetos mais próximos aparecerão primeiro!
+      <Box sx={{ color: palette.dark }}>
+        Complete seu CEP no perfil para ver os projetos ordenados por proximidade. Projetos mais
+        próximos aparecerão primeiro!
       </Box>
     </Alert>
   );

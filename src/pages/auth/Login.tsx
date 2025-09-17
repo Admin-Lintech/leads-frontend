@@ -7,6 +7,8 @@ import {
   InputAdornment,
   Paper,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import type { CustomPalette } from "../../theme/palette";
 import { useForm } from "react-hook-form";
@@ -40,6 +42,8 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   const { isAuthenticated, emailVerificationRequired } = useAppSelector((state) => state.auth);
 
@@ -78,7 +82,7 @@ export default function Login() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       const result = await dispatch(loginUser(data)).unwrap();
-      
+
       if (result.email_verification_required) {
         navigate(AuthRoutes.EMAIL_VERIFICATION);
       } else {
@@ -109,30 +113,36 @@ export default function Login() {
         height: "100vh",
         display: "flex",
         width: "100%",
+        flexDirection: { xs: "column", md: "row" },
       }}
     >
       <Grid
         sx={{
           backgroundColor: "white",
-          width: { base: "50%", lg: "30%" },
-          height: "100%",
+          width: { xs: "100%", md: "50%", lg: "30%" },
+          height: { xs: "auto", md: "100%" },
+          minHeight: { xs: "100vh", md: "auto" },
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
+          padding: { xs: 2, md: 0 },
         }}
       >
         <Paper
           sx={{
-            width: "70%",
+            width: { xs: "100%", md: "70%" },
             borderRadius: "20px",
-            boxShadow: (theme) =>
-              `0 3px 8px ${alpha((theme.palette as CustomPalette).primary.dark, 0.3)}`,
-            paddingY: 4,
-            paddingX: 6,
-            backgroundColor: (theme) => (theme.palette as CustomPalette).blue[200],
-            border: (theme) =>
-              `1px solid ${alpha((theme.palette as CustomPalette).primary.main, 0.4)}`,
+            boxShadow: (theme) => ({
+              md: `0 3px 8px ${alpha((theme.palette as CustomPalette).secondary.dark, 0.3)}`,
+            }),
+            paddingY: { xs: 3, md: 4 },
+            paddingX: { xs: 2, md: 6 },
+            backgroundColor: (theme) => ({ md: (theme.palette as CustomPalette).blue[200] }),
+            border: (theme) => ({
+              md: `1px solid ${alpha((theme.palette as CustomPalette).primary.main, 0.4)}`,
+            }),
           }}
+          elevation={theme.breakpoints.down("md") ? 0 : 1}
         >
           <Grid
             container
@@ -146,10 +156,10 @@ export default function Login() {
             <Grid size={12}>
               <Box
                 sx={{
-                  width: "150px",
+                  width: { xs: "120px", md: "150px" },
                   height: "auto",
                   margin: "0 auto",
-                  marginBottom: 2,
+                  marginBottom: { xs: 1.5, md: 2 },
                 }}
               >
                 <img src={logo} alt="Login Icon" style={{ width: "100%", height: "100%" }} />
@@ -160,7 +170,7 @@ export default function Login() {
               <Typography
                 sx={{
                   fontWeight: "bold",
-                  fontSize: "1.5rem",
+                  fontSize: { xs: "1.3rem", md: "1.5rem" },
                   color: (theme) => (theme.palette as CustomPalette).primary.main,
                 }}
               >
@@ -171,13 +181,13 @@ export default function Login() {
 
           <Divider
             sx={{
-              marginY: 4,
+              marginY: { xs: 3, md: 4 },
             }}
           />
 
           <Typography
             sx={{
-              fontSize: "1.2rem",
+              fontSize: { xs: "1.1rem", md: "1.2rem" },
               color: (theme) => (theme.palette as CustomPalette).primary.main,
               textAlign: "center",
               fontWeight: "bold",
@@ -189,8 +199,8 @@ export default function Login() {
           <Typography
             sx={{
               textAlign: "center",
-              fontSize: "1rem",
-              marginBottom: 4,
+              fontSize: { xs: "0.9rem", md: "1rem" },
+              marginBottom: { xs: 3, md: 4 },
             }}
           >
             Encontre os melhores prestadores de serviço perto de você. Faça login e comece agora!
@@ -225,7 +235,7 @@ export default function Login() {
                   {...register("password")}
                   error={!!errors.password}
                   sx={{
-                    marginBottom: "0.5rem",
+                    marginBottom: isMobile ? "0.3rem" : "0.5rem",
                   }}
                   slotProps={{
                     input: {
@@ -256,7 +266,7 @@ export default function Login() {
                   style={{ textDecoration: "none", width: "fit-content", display: "block" }}
                 >
                   <Typography
-                    color="primary.dark"
+                    color="secondary.dark"
                     variant="body2"
                     sx={{
                       width: "fit-content",

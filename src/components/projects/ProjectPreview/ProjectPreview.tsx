@@ -113,16 +113,27 @@ export default function ProjectPreview({
     <Box>
       {/* Project Preview - Single Card with Sidebar */}
       <ProjectContainer elevation={0}>
-        <Box sx={{ display: "flex", gap: "32px", alignItems: "flex-start" }}>
-          <Box sx={{ flex: "1 1 50%", minWidth: 0 }}>
+        <Box 
+          sx={{ 
+            display: "flex", 
+            gap: { xs: 0, md: "32px" }, 
+            alignItems: "flex-start",
+            flexDirection: { xs: "column", md: "row" },
+          }}
+        >
+          <Box sx={{ 
+            flex: { xs: "1 1 100%", md: "1 1 50%" }, 
+            minWidth: 0,
+            width: { xs: "100%", md: "auto" },
+          }}>
             {/* Project Header */}
-            <Box sx={{ mb: 4 }}>
+            <Box sx={{ mb: { xs: 3, md: 4 } }}>
               <ProjectTitle>{formData.title || "Título do projeto aqui"}</ProjectTitle>
               <ProjectDate>{formatCurrentDate()}</ProjectDate>
             </Box>
 
             {/* Project Details */}
-            <Stack spacing={4}>
+            <Stack spacing={{ xs: 3, md: 4 }}>
               {/* Description */}
               <Box>
                 <SectionLabel>Descrição de projeto:</SectionLabel>
@@ -155,12 +166,24 @@ export default function ProjectPreview({
               </Box>
             </Stack>
 
-            <Divider sx={{ my: 4, borderColor: "#B0C7E6" }} />
+            <Divider sx={{ 
+              my: { xs: 3, md: 4 }, 
+              borderColor: "#B0C7E6",
+              display: { xs: "block", md: "block" },
+            }} />
 
             {/* Skills */}
             <Box>
               <SectionLabel>Habilidades desejadas</SectionLabel>
-              <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
+              <Stack 
+                direction="row" 
+                spacing={1} 
+                sx={{ 
+                  mt: 2,
+                  flexWrap: "wrap",
+                  gap: { xs: 1, md: 1 },
+                }}
+              >
                 {getSkillNames().length > 0 ? (
                   getSkillNames().map((skillName, index) => (
                     <SkillChip key={index} label={skillName} />
@@ -173,7 +196,7 @@ export default function ProjectPreview({
           </Box>
 
           {/* Info Sidebar - 50% */}
-          <InfoSidebar>
+          <InfoSidebar sx={{ flex: { xs: "1 1 100%", md: "1 1 50%" } }}>
             <Box>
               <InfoTitle>Informações extras</InfoTitle>
 
@@ -247,23 +270,47 @@ export default function ProjectPreview({
       </ProjectContainer>
 
       {/* Bottom Description */}
-      <BottomDescription>
-        Ao clicar em 'Publicar Projeto', seu pedido será encaminhado para profissionais qualificados
-        em sua região, que entrarão em contato para apresentar seus orçamentos.
-      </BottomDescription>
+            {/* Description at bottom - Full Width */}
+      <ProjectContainer elevation={0} sx={{ mt: { xs: 2, md: 3 } }}>
+        <BottomDescription>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut porta tellus eu
+          molestie convallis. Pellentesque habitant morbi tristique senectus et netus et
+          malesuada fames ac turpis egestas. Sed maximus accumsan felis quis cursus.
+          Pellentesque varius sem vitae maximus luctus. Nam sed enim in augue vestibulum
+          tempor vel eu quam. Ut id magna ut lacus posuere hendrerit non eget urna.
+        </BottomDescription>
+      </ProjectContainer>
 
-      {/* Action Buttons */}
-      <Stack direction="row" justifyContent="space-between" alignItems="center">
+      {/* Action Buttons - Full Width */}
+      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mt: { xs: 2, md: 3 } }}>
         <ActionButton
           buttonVariant="secondary"
           onClick={handleDiscardProject}
           startIcon={<Delete />}
+          sx={{ 
+            display: { xs: "none", sm: "flex" }
+          }}
         >
           Descartar projeto
         </ActionButton>
 
-        <Stack direction="row" spacing={2}>
-          <ActionButton buttonVariant="edit" onClick={onEdit} startIcon={<Edit />}>
+        <Stack 
+          direction={{ xs: "column", sm: "row" }} 
+          spacing={2} 
+          sx={{ 
+            width: { xs: "100%", sm: "auto" },
+            justifyContent: { xs: "stretch", sm: "flex-end" }
+          }}
+        >
+          <ActionButton 
+            buttonVariant="edit" 
+            onClick={onEdit} 
+            startIcon={<Edit />}
+            sx={{ 
+              flex: { xs: "1", sm: "auto" },
+              order: { xs: 1, sm: 0 }
+            }}
+          >
             Editar projeto
           </ActionButton>
 
@@ -272,11 +319,27 @@ export default function ProjectPreview({
             onClick={handlePublishProject}
             disabled={isSubmitting}
             startIcon={<Login />}
+            sx={{ 
+              flex: { xs: "1", sm: "auto" },
+              order: { xs: 2, sm: 1 }
+            }}
           >
             {isSubmitting ? "Publicando..." : "Publicar projeto"}
           </ActionButton>
         </Stack>
       </Stack>
+
+      {/* Mobile Discard Button */}
+      <Box sx={{ display: { xs: "block", sm: "none" }, mt: 2 }}>
+        <ActionButton
+          buttonVariant="secondary"
+          onClick={handleDiscardProject}
+          startIcon={<Delete />}
+          sx={{ width: "100%" }}
+        >
+          Descartar projeto
+        </ActionButton>
+      </Box>
     </Box>
   );
 }

@@ -1,7 +1,7 @@
 import useSettings from "@/hooks/useSettings";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import type { CustomPalette } from "@/theme/palette";
-import { Box, Divider, Grid, Icon, TextField, Typography } from "@mui/material";
+import { Box, Divider, Grid, Icon, TextField, Typography, useTheme, useMediaQuery } from "@mui/material";
 import { useEffect } from "react";
 import { FaLock, FaMinusSquare, FaPlusSquare } from "react-icons/fa";
 import { setConnections } from "@/stores/freelancer/connections/buyConnections/buyConnections";
@@ -9,6 +9,8 @@ import { setConnections } from "@/stores/freelancer/connections/buyConnections/b
 export default function BuyDetailsCard() {
   const settings = useSettings();
   const connections = useAppSelector((state) => state.buyConnections.connections);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const dispatch = useAppDispatch();
   const isShowingSuccessModal = useAppSelector((state) => state.buyConnections.showSuccessModal);
@@ -31,9 +33,10 @@ export default function BuyDetailsCard() {
       sx={{
         backgroundColor: "primary.main",
         color: "#fff",
-        padding: "3rem 2rem",
-        borderRadius: "8px",
+        padding: { xs: "2rem 1.5rem", md: "3rem 2rem" },
+        borderRadius: "12px",
         width: "100%",
+        boxShadow: "0 4px 20px rgba(0, 0, 0, 0.1)",
       }}
     >
       <Grid
@@ -78,24 +81,36 @@ export default function BuyDetailsCard() {
           alignItems="center"
           justifyContent={"space-between"}
           width={"100%"}
+          sx={{
+            flexWrap: { xs: "wrap", md: "nowrap" },
+            gap: { xs: 1, md: 0 }
+          }}
         >
-          <Typography>Conexões</Typography>
+          <Typography sx={{ 
+            flex: { xs: "1 1 100%", md: "auto" },
+            mb: { xs: 1, md: 0 }
+          }}>
+            Conexões
+          </Typography>
           {paymentGenerated || isProcessingPayment ? (
             <Typography sx={{ display: "block" }}>{connections}</Typography>
           ) : (
             <Grid
               display={"flex"}
               alignItems="center"
-              gap={1}
-              ml={2}
+              gap={{ xs: 2, md: 1 }}
               sx={{
-                width: "22%",
+                flex: { xs: "1 1 100%", md: "auto" },
+                justifyContent: { xs: "center", md: "flex-end" },
+                width: { xs: "100%", md: "auto" },
+                minWidth: { xs: "140px", md: "auto" }
               }}
             >
               <Icon
                 sx={{
-                  fontSize: "1rem",
+                  fontSize: { xs: "1.4rem", md: "1rem" },
                   cursor: connections > settings.minCreditValue ? "pointer" : "not-allowed",
+                  color: connections > settings.minCreditValue ? "#fff" : "#ccc",
                 }}
                 onClick={() =>
                   dispatch(
@@ -114,19 +129,26 @@ export default function BuyDetailsCard() {
                 variant="outlined"
                 sx={{
                   backgroundColor: "#fff",
-                  width: "auto",
-                  borderRadius: "5px",
+                  width: { xs: "60px", md: "45px" },
+                  borderRadius: "8px",
+                  "& .MuiOutlinedInput-root": {
+                    borderRadius: "8px",
+                  },
                   "& input": {
-                    padding: "0.2rem 0.5rem",
+                    padding: { xs: "8px 12px", md: "6px 8px" },
                     textAlign: "center",
+                    fontSize: { xs: "1.1rem", md: "0.9rem" },
+                    fontWeight: "600",
+                    color: "#333",
                   },
                 }}
                 onChange={(e) => setConnections(Number(e.target.value))}
               />
               <Icon
                 sx={{
-                  fontSize: "1rem",
+                  fontSize: { xs: "1.4rem", md: "1rem" },
                   cursor: connections < settings.maxCreditValue ? "pointer" : "not-allowed",
+                  color: connections < settings.maxCreditValue ? "#fff" : "#ccc",
                 }}
                 onClick={() =>
                   connections < settings.maxCreditValue && dispatch(setConnections(connections + 1))
@@ -137,7 +159,13 @@ export default function BuyDetailsCard() {
             </Grid>
           )}
 
-          <Typography sx={{ fontWeight: "bold", ml: 1 }}>
+          <Typography sx={{ 
+            fontWeight: "bold", 
+            ml: { xs: 0, md: 1 },
+            flex: { xs: "1 1 100%", md: "auto" },
+            textAlign: { xs: "center", md: "right" },
+            mt: { xs: 1, md: 0 }
+          }}>
             <strong>{formattedTotalPrice}</strong>
           </Typography>
         </Grid>

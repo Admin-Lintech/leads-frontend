@@ -39,8 +39,11 @@ export default function Profile() {
     <DashboardLayout>
       <Box
         sx={{
-          width: "var(--layout-dashboard-max-width)",
+          maxWidth: "var(--layout-dashboard-max-width)",
+          width: "100%",
           margin: "0 auto",
+          boxSizing: "border-box",
+          padding: "0 10px",
         }}
       >
         <ProfileImage />

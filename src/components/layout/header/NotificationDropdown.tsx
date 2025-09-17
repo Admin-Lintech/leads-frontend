@@ -7,8 +7,10 @@ import {
   CircularProgress,
   Button,
   IconButton,
+  useTheme,
+  useMediaQuery,
 } from "@mui/material";
-import { Notifications as NotificationsIcon, Launch, MarkEmailRead } from "@mui/icons-material";
+import { Notifications as NotificationsIcon, MarkEmailRead } from "@mui/icons-material";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import {
   fetchNotifications,
@@ -28,11 +30,13 @@ interface NotificationDropdownProps {
 const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ anchorEl, open, onClose }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { notifications, loading, unreadCount, markingAsRead, currentPage, lastPage } =
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const isSmallMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const { notifications, loading, unreadCount, markingAsRead } =
     useAppSelector((state) => state.notifications);
 
   const [hasLoadedOnOpen, setHasLoadedOnOpen] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
 
   // Carregar notificações quando o dropdown abre
   useEffect(() => {
@@ -58,16 +62,6 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ anchorEl, o
       }
     }
   }, [open, notifications, hasLoadedOnOpen, dispatch]);
-
-  const handleLoadMore = async () => {
-    setLoadingMore(true);
-    try {
-      const nextPage = currentPage + 1;
-      await dispatch(fetchNotifications({ page: nextPage, limit: 5, read_status: "unread" }));
-    } finally {
-      setLoadingMore(false);
-    }
-  };
 
   const handleNotificationClick = async (notification: Notification) => {
     // Marcar como lida se não estiver lida
@@ -119,58 +113,70 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ anchorEl, o
       onClose={onClose}
       anchorOrigin={{
         vertical: "bottom",
-        horizontal: "right",
+        horizontal: isMobile ? "left" : "right",
       }}
       transformOrigin={{
         vertical: "top",
-        horizontal: "right",
+        horizontal: isMobile ? "left" : "right",
       }}
-      sx={{
-        "& .MuiPaper-root": {
-          backgroundColor: "#FCFDFF",
-          border: "1px solid #B0C7E6",
-          borderRadius: "12px",
-          boxShadow: "0px 4px 12px rgba(0, 74, 173, 0.15)",
-          width: 420,
-          maxHeight: 400,
-          mt: 1,
-          overflowY: "auto",
+      slotProps={{
+        paper: {
+          sx: {
+            backgroundColor: "#FCFDFF",
+            border: "1px solid #B0C7E6",
+            borderRadius: "12px",
+            boxShadow: "0px 4px 12px rgba(0, 74, 173, 0.15)",
+            width: { xs: 280, sm: 350, md: 400 },
+            maxWidth: "90vw",
+            maxHeight: { xs: 350, md: 400 },
+            mt: 1,
+            overflowY: "auto",
+            // Garante que o menu não saia da tela
+            position: "relative",
 
-          "&::-webkit-scrollbar": {
-            width: "4px",
-          },
-          "&::-webkit-scrollbar-track": {
-            backgroundColor: "transparent",
-            marginTop: "10px",
-            marginBottom: "10px",
-          },
-          "&::-webkit-scrollbar-thumb": {
-            backgroundColor: "rgba(176, 199, 230, 0.6)",
-            borderRadius: "6px",
-            "&:hover": {
-              backgroundColor: "rgba(0, 74, 173, 0.8)",
+            "&::-webkit-scrollbar": {
+              width: "4px",
+            },
+            "&::-webkit-scrollbar-track": {
+              backgroundColor: "transparent",
+              marginTop: "10px",
+              marginBottom: "10px",
+            },
+            "&::-webkit-scrollbar-thumb": {
+              backgroundColor: "rgba(176, 199, 230, 0.6)",
+              borderRadius: "6px",
+              "&:hover": {
+                backgroundColor: "rgba(0, 74, 173, 0.8)",
+              },
+            },
+            "&::-webkit-scrollbar-thumb:active": {
+              backgroundColor: "#003285",
+            },
+            "&::-webkit-scrollbar-button": {
+              display: "none",
+            },
+            "&::-webkit-scrollbar-corner": {
+              display: "none",
             },
           },
-          "&::-webkit-scrollbar-thumb:active": {
-            backgroundColor: "#003285",
-          },
-          "&::-webkit-scrollbar-button": {
-            display: "none",
-          },
-          "&::-webkit-scrollbar-corner": {
-            display: "none",
-          },
         },
-        "& .MuiList-root": {
-          width: "100%",
-          padding: 0,
+        root: {
+          sx: {
+            "& .MuiList-root": {
+              width: "100%",
+              padding: 0,
+            },
+          },
         },
       }}
+      // Garante que o menu se ajuste automaticamente para não sair da viewport
+      disablePortal={false}
+      keepMounted={false}
     >
       {/* Header */}
-      <Box sx={{ p: 2, borderBottom: "1px solid #E0E0E0" }}>
+      <Box sx={{ p: { xs: 1.5, md: 2 }, borderBottom: "1px solid #E0E0E0" }}>
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Typography variant="h6" sx={{ color: "#004AAD", fontWeight: 600 }}>
+          <Typography variant="h6" sx={{ color: "#004AAD", fontWeight: 600, fontSize: { xs: "1rem", md: "1.25rem" } }}>
             Notificações
           </Typography>
           {unreadCount > 0 && (
@@ -181,11 +187,12 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ anchorEl, o
               disabled={markingAsRead}
               sx={{
                 color: "#004AAD",
-                fontSize: "0.75rem",
+                fontSize: { xs: "0.7rem", md: "0.75rem" },
                 textTransform: "none",
+                px: { xs: 1, md: 2 },
               }}
             >
-              Marcar todas como lidas
+              {isSmallMobile ? "Marcar lidas" : "Marcar todas como lidas"}
             </Button>
           )}
         </Box>
@@ -194,14 +201,17 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ anchorEl, o
       {/* Content */}
       <Box sx={{ width: "100%" }}>
         {loading ? (
-          <Box sx={{ display: "flex", justifyContent: "center", p: 3 }}>
+          <Box sx={{ display: "flex", justifyContent: "center", p: { xs: 2, md: 3 } }}>
             <CircularProgress size={24} />
           </Box>
         ) : notifications.length === 0 ? (
-          <Box sx={{ p: 3, textAlign: "center" }}>
-            <NotificationsIcon sx={{ fontSize: 48, color: "#B0C7E6", mb: 1 }} />
-            <Typography variant="body2" sx={{ color: "#666" }}>
+          <Box sx={{ p: { xs: 2, md: 3 }, textAlign: "center" }}>
+            <NotificationsIcon sx={{ fontSize: { xs: 36, md: 48 }, color: "#B0C7E6", mb: 1 }} />
+            <Typography variant="body2" sx={{ color: "#666", fontSize: { xs: "0.75rem", md: "0.875rem" } }}>
               Nenhuma notificação encontrada
+            </Typography>
+            <Typography variant="body2" sx={{ mt: 1, color: "#999", fontSize: { xs: "0.7rem", md: "0.8rem" } }}>
+              Os dados aparecerão aqui quando houver atividade
             </Typography>
           </Box>
         ) : (
@@ -212,8 +222,8 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ anchorEl, o
                 key={notification.id}
                 onClick={() => handleNotificationClick(notification)}
                 sx={{
-                  py: 1,
-                  px: 2,
+                  py: { xs: 1, md: 1.5 },
+                  px: { xs: 1.5, md: 2 },
                   borderBottom: "1px solid #F0F0F0",
                   backgroundColor: !notification.read_at ? "#F8F9FA" : "transparent",
                   "&:hover": {
@@ -262,7 +272,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ anchorEl, o
                       sx={{
                         color: "#004AAD",
                         fontWeight: 600,
-                        fontSize: "0.875rem",
+                        fontSize: { xs: "0.8rem", md: "0.875rem" },
                         mb: 0.5,
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -279,13 +289,13 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ anchorEl, o
                       variant="body2"
                       sx={{
                         color: "#666",
-                        fontSize: "0.8rem",
+                        fontSize: { xs: "0.75rem", md: "0.8rem" },
                         lineHeight: 1.3,
                         mb: 0.5,
                         overflow: "hidden",
                         textOverflow: "ellipsis",
                         display: "-webkit-box",
-                        WebkitLineClamp: 3,
+                        WebkitLineClamp: { xs: 2, md: 3 },
                         WebkitBoxOrient: "vertical",
                         wordBreak: "break-word",
                         hyphens: "auto",
@@ -298,7 +308,7 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ anchorEl, o
                       variant="caption"
                       sx={{
                         color: "#999",
-                        fontSize: "0.7rem",
+                        fontSize: { xs: "0.65rem", md: "0.7rem" },
                         // Garantir que a data não quebre
                         whiteSpace: "nowrap",
                         overflow: "hidden",
@@ -317,20 +327,21 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ anchorEl, o
 
       {/* Footer */}
       {
-        <Box sx={{ p: 1, borderTop: "1px solid #E0E0E0", textAlign: "center" }}>
+        <Box sx={{ p: { xs: 1, md: 1.5 }, borderTop: "1px solid #E0E0E0", textAlign: "center" }}>
           <Button
             size="small"
             sx={{
               color: "#004AAD",
-              fontSize: "0.75rem",
+              fontSize: { xs: "0.7rem", md: "0.75rem" },
               textTransform: "none",
+              px: { xs: 1, md: 2 },
             }}
             onClick={() => {
               navigate("/dashboard/notificacoes");
               onClose();
             }}
           >
-            Ver todas as notificações
+            {isSmallMobile ? "Ver todas" : "Ver todas as notificações"}
           </Button>
         </Box>
       }
