@@ -111,8 +111,7 @@ const FreelancerTypeManagement: React.FC = () => {
           sx={{
             p: 3,
             borderRadius: "12px",
-            background: "linear-gradient(135deg, #004AAD 0%, #0066CC 100%)",
-            color: "white",
+            color: "black",
             mb: 3,
           }}
         >
