@@ -11,7 +11,6 @@ import {
   Paper,
 } from "@mui/material";
 
-
 export const StyledTextField = styled(TextField)(({ theme }) => ({
   backgroundColor: "#FCFDFF",
   borderRadius: "12px",
@@ -179,7 +178,7 @@ export const UploadButton = styled(Button)(({ theme }) => ({
   padding: "12px 24px",
   border: "1px solid #E6EDF7",
   "&:hover": {
-    background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
+    background: `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, #001E47 100%)`,
   },
 }));
 

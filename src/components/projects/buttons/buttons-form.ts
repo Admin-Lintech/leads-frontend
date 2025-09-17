@@ -11,7 +11,7 @@ export const UploadButton = styled(Button)(({ theme }) => ({
   minWidth: "200px",
   border: "1px solid #E6EDF7",
   "&:hover": {
-    background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
+    background: `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, #001E47 100%)`,
   },
 }));
 

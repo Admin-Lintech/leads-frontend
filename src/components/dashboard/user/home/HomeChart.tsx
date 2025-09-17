@@ -62,8 +62,8 @@ const HomeChart = () => {
         return (
           <BarChart data={typesData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="name" stroke={theme.palette.primary.dark} fontSize={12} />
-            <YAxis stroke={theme.palette.primary.dark} fontSize={12} />
+            <XAxis dataKey="name" stroke={theme.palette.secondary.dark} fontSize={12} />
+            <YAxis stroke={theme.palette.secondary.dark} fontSize={12} />
             <Tooltip />
             <Bar dataKey="publicados" fill={theme.palette.primary.main} radius={[5, 5, 0, 0]} />
             <Bar dataKey="conectados" fill={theme.palette.secondary.main} radius={[5, 5, 0, 0]} />
@@ -106,8 +106,8 @@ const HomeChart = () => {
         return (
           <BarChart data={citiesData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="cidade" stroke={theme.palette.primary.dark} fontSize={12} />
-            <YAxis stroke={theme.palette.primary.dark} fontSize={12} />
+            <XAxis dataKey="cidade" stroke={theme.palette.secondary.dark} fontSize={12} />
+            <YAxis stroke={theme.palette.secondary.dark} fontSize={12} />
             <Tooltip />
             <Bar dataKey="quantidade" fill={theme.palette.primary.main} radius={[5, 5, 0, 0]} />
           </BarChart>
@@ -118,8 +118,8 @@ const HomeChart = () => {
         return (
           <BarChart data={connectionsByPeriod} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="periodo" stroke={theme.palette.primary.dark} fontSize={12} />
-            <YAxis stroke={theme.palette.primary.dark} fontSize={12} />
+            <XAxis dataKey="periodo" stroke={theme.palette.secondary.dark} fontSize={12} />
+            <YAxis stroke={theme.palette.secondary.dark} fontSize={12} />
             <Tooltip />
             <Bar dataKey="conexoes" fill={theme.palette.secondary.main} radius={[5, 5, 0, 0]} />
           </BarChart>
@@ -142,7 +142,7 @@ const HomeChart = () => {
         variant="h5"
         component="h2"
         sx={{
-          color: theme.palette.primary.dark,
+          color: theme.palette.secondary.dark,
           fontWeight: 200,
           mb: 3,
           textAlign: "center",
@@ -165,7 +165,7 @@ const HomeChart = () => {
           variant="h6"
           component="h3"
           sx={{
-            color: theme.palette.primary.dark,
+            color: theme.palette.secondary.dark,
             mb: 2,
             fontSize: { xs: "1.1rem", md: "1.25rem" },
           }}

@@ -1,12 +1,4 @@
-import {
-  alpha,
-  Box,
-  Button,
-  Divider,
-  Grid,
-  Paper,
-  Typography,
-} from "@mui/material";
+import { alpha, Box, Button, Divider, Grid, Paper, Typography } from "@mui/material";
 import type { CustomPalette } from "../../theme/palette";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -26,13 +18,15 @@ const forgotPasswordSchema = z.object({
   email: z.string().email("Email inválido").min(1, "Email é obrigatório"),
 });
 
-const resetPasswordSchema = z.object({
-  password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres"),
-  password_confirmation: z.string().min(8, "A confirmação deve ter pelo menos 8 caracteres"),
-}).refine((data) => data.password === data.password_confirmation, {
-  message: "As senhas não coincidem",
-  path: ["password_confirmation"],
-});
+const resetPasswordSchema = z
+  .object({
+    password: z.string().min(8, "A senha deve ter pelo menos 8 caracteres"),
+    password_confirmation: z.string().min(8, "A confirmação deve ter pelo menos 8 caracteres"),
+  })
+  .refine((data) => data.password === data.password_confirmation, {
+    message: "As senhas não coincidem",
+    path: ["password_confirmation"],
+  });
 
 type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
@@ -47,8 +41,8 @@ export default function ForgotPassword() {
 
   // Verificar se há parâmetros na URL para modo de reset
   useEffect(() => {
-    const email = searchParams.get('email');
-    const token = searchParams.get('token');
+    const email = searchParams.get("email");
+    const token = searchParams.get("token");
 
     if (email && token) {
       setIsResetMode(true);
@@ -121,8 +115,8 @@ export default function ForgotPassword() {
 
   const onSubmitReset = async (data: ResetPasswordFormData) => {
     try {
-      const email = searchParams.get('email');
-      const token = searchParams.get('token');
+      const email = searchParams.get("email");
+      const token = searchParams.get("token");
 
       if (!email || !token) {
         dispatch(
@@ -134,12 +128,14 @@ export default function ForgotPassword() {
         return;
       }
 
-      await dispatch(resetPassword({
-        email,
-        token,
-        password: data.password,
-        password_confirmation: data.password_confirmation,
-      })).unwrap();
+      await dispatch(
+        resetPassword({
+          email,
+          token,
+          password: data.password,
+          password_confirmation: data.password_confirmation,
+        })
+      ).unwrap();
 
       dispatch(
         showToast({
@@ -151,7 +147,6 @@ export default function ForgotPassword() {
       setTimeout(() => {
         navigate(AuthRoutes.LOGIN);
       }, 2000);
-
     } catch (error: any) {
       dispatch(
         showToast({
@@ -197,7 +192,7 @@ export default function ForgotPassword() {
             width: { xs: "90%", sm: "80%", md: "70%" },
             borderRadius: "20px",
             boxShadow: (theme) =>
-              `0 3px 8px ${alpha((theme.palette as CustomPalette).primary.dark, 0.3)}`,
+              `0 3px 8px ${alpha((theme.palette as CustomPalette).secondary.dark, 0.3)}`,
             paddingY: { xs: 3, sm: 4 },
             paddingX: { xs: 3, sm: 6 },
             backgroundColor: (theme) => (theme.palette as CustomPalette).blue[200],
@@ -267,7 +262,8 @@ export default function ForgotPassword() {
                   marginBottom: 4,
                 }}
               >
-                Para {userInfo?.name || 'o usuário'} ({userInfo?.email || searchParams.get('email')})
+                Para {userInfo?.name || "o usuário"} ({userInfo?.email || searchParams.get("email")}
+                )
               </Typography>
 
               <form onSubmit={handleFormSubmitReset} noValidate>
@@ -333,121 +329,119 @@ export default function ForgotPassword() {
                 </Grid>
               </form>
             </>
-          ) : (
-            // Modo de solicitar email
-            !isSubmitted ? (
-              <>
-                <Typography
+          ) : // Modo de solicitar email
+          !isSubmitted ? (
+            <>
+              <Typography
+                sx={{
+                  fontSize: { xs: "1rem", sm: "1.2rem" },
+                  color: (theme) => (theme.palette as CustomPalette).primary.main,
+                  textAlign: "center",
+                  fontWeight: "bold",
+                  marginBottom: 1,
+                }}
+              >
+                Recupere sua senha
+              </Typography>
+              <Typography
+                sx={{
+                  textAlign: "center",
+                  fontSize: { xs: "0.9rem", sm: "1rem" },
+                  marginBottom: 4,
+                }}
+              >
+                Digite seu email e enviaremos um link para redefinir sua senha.
+              </Typography>
+
+              <form onSubmit={handleFormSubmit} noValidate>
+                <Grid
+                  container
                   sx={{
-                    fontSize: { xs: "1rem", sm: "1.2rem" },
-                    color: (theme) => (theme.palette as CustomPalette).primary.main,
-                    textAlign: "center",
-                    fontWeight: "bold",
-                    marginBottom: 1,
+                    width: "100%",
                   }}
                 >
-                  Recupere sua senha
-                </Typography>
-                <Typography
-                  sx={{
-                    textAlign: "center",
-                    fontSize: { xs: "0.9rem", sm: "1rem" },
-                    marginBottom: 4,
-                  }}
-                >
-                  Digite seu email e enviaremos um link para redefinir sua senha.
-                </Typography>
-
-                <form onSubmit={handleFormSubmit} noValidate>
-                  <Grid
-                    container
-                    sx={{
-                      width: "100%",
-                    }}
-                  >
-                    <Grid size={12}>
-                      <AuthLabel>E-mail</AuthLabel>
-                      <AuthTextField
-                        fullWidth
-                        variant="outlined"
-                        {...register("email")}
-                        error={!!errors.email}
-                        sx={{
-                          marginBottom: { xs: "0.5rem", sm: "1rem" },
-                        }}
-                        placeholder="exemplo@email.com.br"
-                      />
-                    </Grid>
-
-                    <Grid size={12}>
-                      <Button
-                        type="submit"
-                        fullWidth
-                        variant="contained"
-                        disabled={isSubmitting || !isEmailFilled}
-                        sx={{
-                          py: { xs: 1.2, sm: 1.5 },
-                          textTransform: "none",
-                          fontSize: { xs: "0.9rem", sm: "1rem" },
-                          borderRadius: "12px",
-                          backgroundColor: (theme) => (theme.palette as CustomPalette).primary.main,
-                          "&:disabled": {
-                            backgroundColor: (theme) => theme.palette.grey[600],
-                            color: "#fff",
-                          },
-                          color: "#fff",
-                        }}
-                        startIcon={<CgArrowRightR />}
-                      >
-                        {isSubmitting ? "Enviando..." : "Enviar link de recuperação"}
-                      </Button>
-                    </Grid>
+                  <Grid size={12}>
+                    <AuthLabel>E-mail</AuthLabel>
+                    <AuthTextField
+                      fullWidth
+                      variant="outlined"
+                      {...register("email")}
+                      error={!!errors.email}
+                      sx={{
+                        marginBottom: { xs: "0.5rem", sm: "1rem" },
+                      }}
+                      placeholder="exemplo@email.com.br"
+                    />
                   </Grid>
-                </form>
-              </>
-            ) : (
-              <>
-                <Typography
-                  sx={{
-                    fontSize: { xs: "1rem", sm: "1.2rem" },
-                    color: (theme) => (theme.palette as CustomPalette).primary.main,
-                    textAlign: "center",
-                    fontWeight: "bold",
-                    marginBottom: 1,
-                  }}
-                >
-                  Email enviado!
-                </Typography>
-                <Typography
-                  sx={{
-                    textAlign: "center",
-                    fontSize: { xs: "0.9rem", sm: "1rem" },
-                    marginBottom: 4,
-                  }}
-                >
-                  Enviamos um link de recuperação para <strong>{getValues("email")}</strong>.
-                  Verifique sua caixa de entrada e siga as instruções para redefinir sua senha.
-                </Typography>
 
-                <Grid size={12}>
-                  <Button
-                    fullWidth
-                    variant="contained"
-                    onClick={() => setIsSubmitted(false)}
-                    sx={{
-                      py: { xs: 1.2, sm: 1.5 },
-                      textTransform: "none",
-                      fontSize: { xs: "0.9rem", sm: "1rem" },
-                      borderRadius: "12px",
-                      backgroundColor: (theme) => (theme.palette as CustomPalette).primary.main,
-                      color: "#fff",
-                    }}
-                  >
-                    Enviar outro email
-                  </Button>
+                  <Grid size={12}>
+                    <Button
+                      type="submit"
+                      fullWidth
+                      variant="contained"
+                      disabled={isSubmitting || !isEmailFilled}
+                      sx={{
+                        py: { xs: 1.2, sm: 1.5 },
+                        textTransform: "none",
+                        fontSize: { xs: "0.9rem", sm: "1rem" },
+                        borderRadius: "12px",
+                        backgroundColor: (theme) => (theme.palette as CustomPalette).primary.main,
+                        "&:disabled": {
+                          backgroundColor: (theme) => theme.palette.grey[600],
+                          color: "#fff",
+                        },
+                        color: "#fff",
+                      }}
+                      startIcon={<CgArrowRightR />}
+                    >
+                      {isSubmitting ? "Enviando..." : "Enviar link de recuperação"}
+                    </Button>
+                  </Grid>
                 </Grid>
-              </>
-            )
+              </form>
+            </>
+          ) : (
+            <>
+              <Typography
+                sx={{
+                  fontSize: { xs: "1rem", sm: "1.2rem" },
+                  color: (theme) => (theme.palette as CustomPalette).primary.main,
+                  textAlign: "center",
+                  fontWeight: "bold",
+                  marginBottom: 1,
+                }}
+              >
+                Email enviado!
+              </Typography>
+              <Typography
+                sx={{
+                  textAlign: "center",
+                  fontSize: { xs: "0.9rem", sm: "1rem" },
+                  marginBottom: 4,
+                }}
+              >
+                Enviamos um link de recuperação para <strong>{getValues("email")}</strong>.
+                Verifique sua caixa de entrada e siga as instruções para redefinir sua senha.
+              </Typography>
+
+              <Grid size={12}>
+                <Button
+                  fullWidth
+                  variant="contained"
+                  onClick={() => setIsSubmitted(false)}
+                  sx={{
+                    py: { xs: 1.2, sm: 1.5 },
+                    textTransform: "none",
+                    fontSize: { xs: "0.9rem", sm: "1rem" },
+                    borderRadius: "12px",
+                    backgroundColor: (theme) => (theme.palette as CustomPalette).primary.main,
+                    color: "#fff",
+                  }}
+                >
+                  Enviar outro email
+                </Button>
+              </Grid>
+            </>
           )}
 
           <Typography

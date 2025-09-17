@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Grid, Typography, Divider, Box, InputAdornment, useMediaQuery, useTheme } from "@mui/material";
+import {
+  Grid,
+  Typography,
+  Divider,
+  Box,
+  InputAdornment,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthRoutes } from "../../router/authRoutes";
@@ -71,7 +79,7 @@ export default function Register() {
           document: data.document,
         })
       ).unwrap();
-      
+
       if (result.email_verification_required) {
         navigate(AuthRoutes.EMAIL_VERIFICATION);
       } else {
@@ -170,7 +178,7 @@ export default function Register() {
               sx={{
                 textAlign: "center",
                 fontSize: "1.4rem",
-                color: "primary.dark",
+                color: "secondary.dark",
                 fontWeight: 600,
                 mb: 0.5,
               }}
@@ -209,7 +217,7 @@ export default function Register() {
                   sx={{
                     textAlign: "center",
                     fontSize: "1.75rem",
-                    color: "primary.dark",
+                    color: "secondary.dark",
                     fontWeight: 600,
                     mb: 1,
                   }}
@@ -271,7 +279,9 @@ export default function Register() {
                     <Typography
                       variant="body2"
                       sx={{
-                        color: validateDocument(documentValue, personType) ? "success.main" : "error.main",
+                        color: validateDocument(documentValue, personType)
+                          ? "success.main"
+                          : "error.main",
                         display: "flex",
                         alignItems: "center",
                         gap: 1,
@@ -284,7 +294,8 @@ export default function Register() {
                         </>
                       ) : (
                         <>
-                          <AiFillCloseSquare /> {personType === "fisica" ? "CPF inválido" : "CNPJ inválido"}
+                          <AiFillCloseSquare />{" "}
+                          {personType === "fisica" ? "CPF inválido" : "CNPJ inválido"}
                         </>
                       )}
                     </Typography>
@@ -424,7 +435,10 @@ export default function Register() {
             </Grid>
           </form>
           <Box mt={2} textAlign="center">
-            <Typography variant="caption" sx={{ color: "primary.main", fontSize: isMobile ? "0.7rem" : "0.75rem" }}>
+            <Typography
+              variant="caption"
+              sx={{ color: "primary.main", fontSize: isMobile ? "0.7rem" : "0.75rem" }}
+            >
               Ao se registrar, você confirma que aceita os{" "}
               <Link to={DashboardRoutes.TERMS_OF_SERVICE} style={{ color: "#1976d2" }}>
                 Termos de Uso

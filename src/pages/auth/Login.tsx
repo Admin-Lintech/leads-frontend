@@ -81,7 +81,7 @@ export default function Login() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       const result = await dispatch(loginUser(data)).unwrap();
-      
+
       if (result.email_verification_required) {
         navigate(AuthRoutes.EMAIL_VERIFICATION);
       } else {
@@ -148,7 +148,7 @@ export default function Login() {
             width: { xs: "100%", md: "70%" },
             borderRadius: "20px",
             boxShadow: (theme) =>
-              `0 3px 8px ${alpha((theme.palette as CustomPalette).primary.dark, 0.3)}`,
+              `0 3px 8px ${alpha((theme.palette as CustomPalette).secondary.dark, 0.3)}`,
             paddingY: { xs: 3, md: 4 },
             paddingX: { xs: 4, md: 6 },
             backgroundColor: (theme) => (theme.palette as CustomPalette).blue[200],
@@ -278,7 +278,7 @@ export default function Login() {
                   style={{ textDecoration: "none", width: "fit-content", display: "block" }}
                 >
                   <Typography
-                    color="primary.dark"
+                    color="secondary.dark"
                     variant="body2"
                     sx={{
                       width: "fit-content",

@@ -202,7 +202,7 @@ export const ConnectButton = styled(Button)(({ theme }) => ({
   border: "1px solid #E6EDF7",
   width: "100%",
   "&:hover": {
-    background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
+    background: `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, #001E47 100%)`,
   },
 }));
 
@@ -257,7 +257,7 @@ export const ActionButton = styled(Button, {
         color: "#FCFDFF",
         border: "1px solid #E6EDF7",
         "&:hover": {
-          background: `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, #001E47 100%)`,
+          background: `linear-gradient(135deg, ${theme.palette.secondary.dark} 0%, #001E47 100%)`,
         },
       }
     : buttonVariant === "secondary"

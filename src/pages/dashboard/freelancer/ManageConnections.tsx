@@ -181,7 +181,7 @@ export default function ManageConnections() {
                 width: { xs: "100%", sm: "auto" },
                 maxWidth: { xs: "300px", sm: "none" },
                 "&:hover": {
-                  backgroundColor: (theme) => (theme.palette as CustomPalette).primary.dark,
+                  backgroundColor: (theme) => (theme.palette as CustomPalette).secondary.dark,
                 },
               }}
               startIcon={<FaCreditCard />}

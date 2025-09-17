@@ -11,7 +11,7 @@ export default function ProfileImage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const dispatch = useAppDispatch();
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   const handleFileSelect = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -113,9 +113,9 @@ export default function ProfileImage() {
         {!displayImageUrl && user?.name?.charAt(0)?.toUpperCase()}
       </Avatar>
 
-      <Stack 
-        direction={isMobile ? "column" : "row"} 
-        spacing={isMobile ? 1 : 2} 
+      <Stack
+        direction={isMobile ? "column" : "row"}
+        spacing={isMobile ? 1 : 2}
         alignItems="center"
         sx={{ width: isMobile ? "100%" : "auto" }}
       >
@@ -172,7 +172,7 @@ export default function ProfileImage() {
               color: "white",
               textTransform: "none",
               "&:hover": {
-                bgcolor: "primary.dark",
+                bgcolor: "secondary.dark",
               },
             }}
           >

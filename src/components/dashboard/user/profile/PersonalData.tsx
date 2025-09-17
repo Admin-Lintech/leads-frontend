@@ -47,18 +47,14 @@ interface MaskedInputProps {
 }
 
 const MaskedInput = React.memo(({ onChange, name, mask, value, ...other }: MaskedInputProps) => {
-  const memoizedOnAccept = useCallback((value: string) => {
-    onChange({ target: { name, value } });
-  }, [onChange, name]);
-
-  return (
-    <IMaskInput
-      {...other}
-      mask={mask}
-      value={value}
-      onAccept={memoizedOnAccept}
-    />
+  const memoizedOnAccept = useCallback(
+    (value: string) => {
+      onChange({ target: { name, value } });
+    },
+    [onChange, name]
   );
+
+  return <IMaskInput {...other} mask={mask} value={value} onAccept={memoizedOnAccept} />;
 });
 
 export default React.memo(function PersonalData({ onFormStateChange }: PersonalDataProps = {}) {
@@ -206,14 +202,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
         setIsFormDirty(hasChanges);
       }
     }
-  }, [
-    document, name, email, phone, postalCode, address, number, complement, city, state,
-    freelancerTypeIds, skillIds,
-    originalDocument, originalName, originalEmail, originalPhone, originalPostalCode,
-    originalAddress, originalNumber, originalComplement, originalCity, originalState,
-    originalFreelancerTypeIds, originalSkillIds,
-    isFormDirty
-  ]);
+  }, [document, name, email, phone, postalCode, address, number, complement, city, state, freelancerTypeIds, skillIds, originalDocument, originalName, originalEmail, originalPhone, originalPostalCode, originalAddress, originalNumber, originalComplement, originalCity, originalState, originalFreelancerTypeIds, originalSkillIds, isFormDirty]);
 
   const handleDiscard = useCallback(() => {
     isUpdatingRef.current = true;
@@ -239,9 +228,18 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
       isUpdatingRef.current = false;
     }, 0);
   }, [
-    originalDocument, originalName, originalEmail, originalPhone, originalPostalCode,
-    originalAddress, originalNumber, originalComplement, originalCity, originalState,
-    originalFreelancerTypeIds, originalSkillIds
+    originalDocument,
+    originalName,
+    originalEmail,
+    originalPhone,
+    originalPostalCode,
+    originalAddress,
+    originalNumber,
+    originalComplement,
+    originalCity,
+    originalState,
+    originalFreelancerTypeIds,
+    originalSkillIds,
   ]);
 
   // Auto-preencher endereço via ViaCEP
@@ -261,7 +259,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
             setState(data.uf);
           }
         } catch (error) {
-          console.error('Erro ao buscar endereço:', error);
+          console.error("Erro ao buscar endereço:", error);
         } finally {
           setLoadingCep(false);
         }
@@ -287,18 +285,15 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
     return Array.from(skillMap.values());
   }, [freelancerTypes, freelancerTypeIds]);
 
-  const handleAddFreelancerType = useCallback(
-    (freelancerType: FreelancerType) => {
-      setFreelancerTypeIds((prev) => {
-        if (!prev.includes(freelancerType.id)) {
-          return [...prev, freelancerType.id];
-        }
-        return prev;
-      });
-      setFreelancerTypeInputValue("");
-    },
-    []
-  );
+  const handleAddFreelancerType = useCallback((freelancerType: FreelancerType) => {
+    setFreelancerTypeIds((prev) => {
+      if (!prev.includes(freelancerType.id)) {
+        return [...prev, freelancerType.id];
+      }
+      return prev;
+    });
+    setFreelancerTypeInputValue("");
+  }, []);
 
   const handleRemoveFreelancerType = useCallback(
     (freelancerTypeId: number) => {
@@ -318,18 +313,15 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
     [freelancerTypeIds, freelancerTypes]
   );
 
-  const handleAddSkill = useCallback(
-    (skill: Skill) => {
-      setSkillIds((prev) => {
-        if (!prev.includes(skill.id)) {
-          return [...prev, skill.id];
-        }
-        return prev;
-      });
-      setSkillInputValue("");
-    },
-    []
-  );
+  const handleAddSkill = useCallback((skill: Skill) => {
+    setSkillIds((prev) => {
+      if (!prev.includes(skill.id)) {
+        return [...prev, skill.id];
+      }
+      return prev;
+    });
+    setSkillInputValue("");
+  }, []);
 
   const handleRemoveSkill = useCallback((skillId: number) => {
     setSkillIds((prev) => prev.filter((id) => id !== skillId));
@@ -344,15 +336,17 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
     setSkillIds([]);
   }, []);
 
-    // Componente memoizado para chips de freelancer types
+  // Componente memoizado para chips de freelancer types
   const FreelancerTypeChips = React.memo(() => (
-    <Box sx={{ 
-      display: "flex", 
-      gap: { xs: 1, md: 1.5 }, 
-      flexWrap: "wrap", 
-      mb: 2,
-      width: "100%",
-    }}>
+    <Box
+      sx={{
+        display: "flex",
+        gap: { xs: 1, md: 1.5 },
+        flexWrap: "wrap",
+        mb: 2,
+        width: "100%",
+      }}
+    >
       {freelancerTypeIds.map((typeId: number) => {
         const freelancerType = freelancerTypes.find((type) => type.id === typeId);
         return freelancerType ? (
@@ -384,13 +378,15 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
   // Componente memoizado para chips de skills
   const SkillChips = React.memo(() => (
-    <Box sx={{ 
-      display: "flex", 
-      gap: { xs: 0.5, md: 1 }, 
-      flexWrap: "wrap",
-      width: { xs: "100%", md: "auto" },
-      minWidth: 0,
-    }}>
+    <Box
+      sx={{
+        display: "flex",
+        gap: { xs: 0.5, md: 1 },
+        flexWrap: "wrap",
+        width: { xs: "100%", md: "auto" },
+        minWidth: 0,
+      }}
+    >
       {skillIds.map((skillId: number) => {
         const skill = availableSkills.find((s) => s.id === skillId);
         return skill ? (
@@ -420,50 +416,66 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
     </Box>
   ));
 
-  const handleSubmit = useCallback(async (e?: FormEvent) => {
-    if (e) e.preventDefault();
+  const handleSubmit = useCallback(
+    async (e?: FormEvent) => {
+      if (e) e.preventDefault();
 
-    setIsSaving(true);
+      setIsSaving(true);
 
-    try {
-      const updateData = {
-        name,
-        phone: phone.replaceAll(/\D/g, ""),
-        postal_code: postalCode.replaceAll(/\D/g, ""),
-        address,
-        number: number ? number : undefined,
-        complement,
-        city,
-        state,
-        skill_ids: skillIds,
-        freelancer_type_ids: freelancerTypeIds,
-      };
+      try {
+        const updateData = {
+          name,
+          phone: phone.replaceAll(/\D/g, ""),
+          postal_code: postalCode.replaceAll(/\D/g, ""),
+          address,
+          number: number ? number : undefined,
+          complement,
+          city,
+          state,
+          skill_ids: skillIds,
+          freelancer_type_ids: freelancerTypeIds,
+        };
 
-      await dispatch(updateProfile(updateData)).unwrap();
+        await dispatch(updateProfile(updateData)).unwrap();
 
-      // Atualizar dados originais após salvar com sucesso
-      setOriginalDocument(document);
-      setOriginalName(name);
-      setOriginalEmail(email);
-      setOriginalPhone(phone);
-      setOriginalPostalCode(postalCode);
-      setOriginalAddress(address);
-      setOriginalNumber(number);
-      setOriginalComplement(complement);
-      setOriginalCity(city);
-      setOriginalState(state);
-      setOriginalFreelancerTypeIds([...freelancerTypeIds]);
-      setOriginalSkillIds([...skillIds]);
+        // Atualizar dados originais após salvar com sucesso
+        setOriginalDocument(document);
+        setOriginalName(name);
+        setOriginalEmail(email);
+        setOriginalPhone(phone);
+        setOriginalPostalCode(postalCode);
+        setOriginalAddress(address);
+        setOriginalNumber(number);
+        setOriginalComplement(complement);
+        setOriginalCity(city);
+        setOriginalState(state);
+        setOriginalFreelancerTypeIds([...freelancerTypeIds]);
+        setOriginalSkillIds([...skillIds]);
 
-      setIsFormDirty(false);
+        setIsFormDirty(false);
 
-      console.log("Perfil atualizado com sucesso!");
-    } catch (error) {
-      console.error("Erro ao atualizar perfil:", error);
-    } finally {
-      setIsSaving(false);
-    }
-  }, [dispatch, name, phone, postalCode, address, number, complement, city, state, skillIds, freelancerTypeIds, document]);
+        console.log("Perfil atualizado com sucesso!");
+      } catch (error) {
+        console.error("Erro ao atualizar perfil:", error);
+      } finally {
+        setIsSaving(false);
+      }
+    },
+    [
+      dispatch,
+      name,
+      phone,
+      postalCode,
+      address,
+      number,
+      complement,
+      city,
+      state,
+      skillIds,
+      freelancerTypeIds,
+      document,
+    ]
+  );
 
   useEffect(() => {
     if (onFormStateChange) {
@@ -490,11 +502,11 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
       }}
     >
       {/* Header */}
-      <Stack 
-        direction="row" 
-        justifyContent="space-between" 
-        alignItems="center" 
-        sx={{ 
+      <Stack
+        direction="row"
+        justifyContent="space-between"
+        alignItems="center"
+        sx={{
           mb: { xs: 1.5, md: 2 },
           flexWrap: "wrap",
           gap: 1,
@@ -515,8 +527,8 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
       <Divider sx={{ mb: { xs: 2, md: 3 } }} />
 
       {/* Form */}
-      <Box 
-        component="form" 
+      <Box
+        component="form"
         onSubmit={() => handleSubmit()}
         sx={{
           width: "100%",
@@ -525,8 +537,8 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
           boxSizing: "border-box",
         }}
       >
-        <Grid 
-          container 
+        <Grid
+          container
           spacing={{ xs: 2, md: 3 }}
           sx={{
             width: "100%",
@@ -543,11 +555,11 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
         >
           {/* CNPJ */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                mb: 1, 
-                color: "primary.main", 
+            <Typography
+              variant="body2"
+              sx={{
+                mb: 1,
+                color: "primary.main",
                 fontWeight: 500,
                 fontSize: { xs: "0.875rem", md: "0.875rem" },
               }}
@@ -580,11 +592,11 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
           {/* Company Name */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                mb: 1, 
-                color: "primary.main", 
+            <Typography
+              variant="body2"
+              sx={{
+                mb: 1,
+                color: "primary.main",
                 fontWeight: 500,
                 fontSize: { xs: "0.875rem", md: "0.875rem" },
               }}
@@ -611,11 +623,11 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
           {/* Email */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                mb: 1, 
-                color: "primary.main", 
+            <Typography
+              variant="body2"
+              sx={{
+                mb: 1,
+                color: "primary.main",
                 fontWeight: 500,
                 fontSize: { xs: "0.875rem", md: "0.875rem" },
               }}
@@ -643,11 +655,11 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
           {/* Contact */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                mb: 1, 
-                color: "primary.main", 
+            <Typography
+              variant="body2"
+              sx={{
+                mb: 1,
+                color: "primary.main",
                 fontWeight: 500,
                 fontSize: { xs: "0.875rem", md: "0.875rem" },
               }}
@@ -715,11 +727,11 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
           <Grid size={{ xs: 12 }}>
             <Grid container spacing={{ xs: 2, md: 3 }}>
               <Grid size={{ xs: 12, sm: 8, md: 6 }}>
-                <Typography 
-                  variant="body2" 
-                  sx={{ 
-                    mb: 1, 
-                    color: "primary.main", 
+                <Typography
+                  variant="body2"
+                  sx={{
+                    mb: 1,
+                    color: "primary.main",
                     fontWeight: 500,
                     fontSize: { xs: "0.875rem", md: "0.875rem" },
                   }}
@@ -762,11 +774,11 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
           {/* Address fields in the line below */}
           {/* Address */}
           <Grid size={{ xs: 12, md: 8 }}>
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                mb: 1, 
-                color: "primary.main", 
+            <Typography
+              variant="body2"
+              sx={{
+                mb: 1,
+                color: "primary.main",
                 fontWeight: 500,
                 fontSize: { xs: "0.875rem", md: "0.875rem" },
               }}
@@ -794,11 +806,11 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
           {/* Number */}
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                mb: 1, 
-                color: "primary.main", 
+            <Typography
+              variant="body2"
+              sx={{
+                mb: 1,
+                color: "primary.main",
                 fontWeight: 500,
                 fontSize: { xs: "0.875rem", md: "0.875rem" },
               }}
@@ -826,11 +838,11 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
           {/* Complement */}
           <Grid size={{ xs: 12, sm: 6, md: 6 }}>
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                mb: 1, 
-                color: "primary.main", 
+            <Typography
+              variant="body2"
+              sx={{
+                mb: 1,
+                color: "primary.main",
                 fontWeight: 500,
                 fontSize: { xs: "0.875rem", md: "0.875rem" },
               }}
@@ -857,11 +869,11 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
           {/* City */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                mb: 1, 
-                color: "primary.main", 
+            <Typography
+              variant="body2"
+              sx={{
+                mb: 1,
+                color: "primary.main",
                 fontWeight: 500,
                 fontSize: { xs: "0.875rem", md: "0.875rem" },
               }}
@@ -889,11 +901,11 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
 
           {/* State */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Typography 
-              variant="body2" 
-              sx={{ 
-                mb: 1, 
-                color: "primary.main", 
+            <Typography
+              variant="body2"
+              sx={{
+                mb: 1,
+                color: "primary.main",
                 fontWeight: 500,
                 fontSize: { xs: "0.875rem", md: "0.875rem" },
               }}
@@ -946,8 +958,8 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               direction={{ xs: "column", sm: "row" }}
               justifyContent="space-between"
               alignItems={{ xs: "flex-start", sm: "center" }}
-              sx={{ 
-                mb: { xs: 1.5, md: 2 }, 
+              sx={{
+                mb: { xs: 1.5, md: 2 },
                 mt: { xs: 2, md: 2 },
                 gap: { xs: 1, sm: 2 },
               }}
@@ -963,9 +975,9 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                 Serviços
               </Typography>
               <Stack direction="row" alignItems="center" spacing={1}>
-                <Typography 
-                  variant="body2" 
-                  sx={{ 
+                <Typography
+                  variant="body2"
+                  sx={{
                     color: "text.secondary",
                     fontSize: { xs: "0.75rem", md: "0.875rem" },
                   }}
@@ -981,10 +993,10 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
           </Grid>
 
           <Grid size={{ xs: 12 }}>
-            <Typography 
-              variant="body1" 
-              sx={{ 
-                mb: 2, 
+            <Typography
+              variant="body1"
+              sx={{
+                mb: 2,
                 color: "text.primary",
                 fontSize: { xs: "0.875rem", md: "1rem" },
               }}
@@ -1015,9 +1027,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                     handleAddFreelancerType(newValue as FreelancerType);
                   }
                 }}
-                options={freelancerTypes.filter(
-                  (type) => !freelancerTypeIds.includes(type.id)
-                )}
+                options={freelancerTypes.filter((type) => !freelancerTypeIds.includes(type.id))}
                 getOptionLabel={(option) => (option as FreelancerType).name}
                 filterOptions={(options, { inputValue }) =>
                   options.filter((option) =>
@@ -1061,15 +1071,15 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
               direction={{ xs: "column", sm: "row" }}
               justifyContent="space-between"
               alignItems={{ xs: "flex-start", sm: "center" }}
-              sx={{ 
-                mb: 2, 
+              sx={{
+                mb: 2,
                 mt: { xs: 3, md: 4 },
                 gap: { xs: 2, sm: 1 },
               }}
             >
-              <Typography 
-                variant="body1" 
-                sx={{ 
+              <Typography
+                variant="body1"
+                sx={{
                   color: "text.primary",
                   fontSize: { xs: "0.875rem", md: "1rem" },
                 }}
@@ -1077,8 +1087,8 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                 Selecione as suas Habilidades
               </Typography>
 
-              <Stack 
-                direction={{ xs: "column", sm: "row" }} 
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
                 spacing={1}
                 sx={{ width: { xs: "100%", sm: "auto" } }}
               >
@@ -1087,8 +1097,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                   size="small"
                   onClick={handleAddAllSkills}
                   disabled={
-                    availableSkills.length === 0 ||
-                    skillIds.length === availableSkills.length
+                    availableSkills.length === 0 || skillIds.length === availableSkills.length
                   }
                   sx={{
                     borderColor: "primary.main",
@@ -1099,7 +1108,7 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
                     width: { xs: "100%", sm: "auto" },
                     whiteSpace: { xs: "nowrap", sm: "normal" },
                     "&:hover": {
-                      backgroundColor: "primary.light",
+                      backgroundColor: "secondary.light",
                       borderColor: "primary.main",
                     },
                     "&:disabled": {

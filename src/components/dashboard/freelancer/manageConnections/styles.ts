@@ -1,7 +1,7 @@
 import { Box, styled } from "@mui/material";
 
 export const ConnectionsBox = styled(Box)(({ theme }) => ({
-  backgroundColor: theme.palette.primary.dark,
+  backgroundColor: theme.palette.secondary.dark,
   color: "white",
   display: "flex",
   alignItems: "center",

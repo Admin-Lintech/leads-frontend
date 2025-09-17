@@ -5,6 +5,6 @@ export const ConnectionChartButton = styled(Button)<{ active: boolean }>(({ them
   borderRadius: "8px",
   textTransform: "none",
   padding: "0.2rem 1.5rem",
-  backgroundColor: active ? (theme.palette as CustomPalette).primary.darkActive : "transparent",
+  backgroundColor: active ? (theme.palette as CustomPalette).secondary.darkActive : "transparent",
   color: active ? "#fff" : theme.palette.primary.main,
 }));

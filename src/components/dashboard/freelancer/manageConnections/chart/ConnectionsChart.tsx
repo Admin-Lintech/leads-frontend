@@ -24,7 +24,7 @@ const ConnectionsChart = () => {
   const [activeFilter, setActiveFilter] = useState<FilterType>("monthly");
   const barColors = [
     (theme.palette as CustomPalette).blue[300],
-    (theme.palette as CustomPalette).primary.superDark,
+    (theme.palette as CustomPalette).secondary.superDark,
   ];
   const [data, setData] = useState<{ [key in FilterType]: PeriodData[] }>({
     monthly: [],
