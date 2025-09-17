@@ -33,6 +33,8 @@ import { Delete, Search, ExpandMore, FilterList } from "@mui/icons-material";
 import { useAppDispatch, useAppSelector } from "../../stores";
 import { showToast, ToastSeverity } from "../../stores/toast";
 import ConfirmationModal from "../../components/common/ConfirmationModal";
+import type { Job } from "@/models/job";
+import type User from "@/models/user";
 
 const ProjectManagement: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -423,7 +425,7 @@ const ProjectManagement: React.FC = () => {
                         </TableSortLabel>
                       </TableCell>
                       <TableCell sx={{ fontWeight: 600 }}>Criador</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Tipo</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Tipo Fr.</TableCell>
                       <TableCell sx={{ fontWeight: 600 }}>Digital</TableCell>
                       <TableCell
                         sx={{
@@ -459,7 +461,7 @@ const ProjectManagement: React.FC = () => {
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {jobs.map((job) => (
+                    {jobs.map((job: Job & { user: User }) => (
                       <TableRow key={job.id} hover>
                         <TableCell>#{job.id}</TableCell>
                         <TableCell>
@@ -489,7 +491,7 @@ const ProjectManagement: React.FC = () => {
                         </TableCell>
                         <TableCell>
                           <Chip 
-                            label={job.freelancerType?.name || "N/A"} 
+                            label={job.freelancer_type?.name || "N/A"} 
                             size="small" 
                             variant="outlined"
                             color="primary"
