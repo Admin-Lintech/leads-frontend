@@ -118,18 +118,18 @@ const FreelancerTypeManagement: React.FC = () => {
           <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 2 }}>
             <Category sx={{ fontSize: 32 }} />
             <Typography variant="h4" sx={{ fontWeight: 600 }}>
-              Gerenciar Categorias
+              Tipos de Freelancers
             </Typography>
           </Box>
           <Typography variant="body1" sx={{ opacity: 0.9 }}>
-            Gerencie as categorias de freelancers disponíveis na plataforma. 
+            Gerencie os tipos de freelancers disponíveis na plataforma. 
             Aqui você pode criar, editar e excluir tipos de profissionais.
           </Typography>
         </Paper>
 
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
           <Typography variant="h5" sx={{ fontWeight: 600, color: "#001A3D" }}>
-            Lista de Categorias ({pagination.total} total)
+            Lista de Freelancers ({pagination.total} total)
           </Typography>
           <Button
             variant="contained"
@@ -146,7 +146,7 @@ const FreelancerTypeManagement: React.FC = () => {
               },
             }}
           >
-            Nova Categoria
+            Novo Tipo de Freelancer
           </Button>
         </Box>
 

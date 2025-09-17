@@ -168,13 +168,13 @@ const FreelancerTypeModal: React.FC<FreelancerTypeModalProps> = ({
             {/* Skills */}
             <Box>
               <Typography variant="h6" sx={{ mb: 2, color: "text.primary" }}>
-                Skills
+                Habilidades
               </Typography>
               
               {skills.map((skill, index) => (
                 <Box key={index} sx={{ display: "flex", gap: 1, mb: 2 }}>
                   <TextField
-                    label={`Skill ${index + 1}`}
+                    label={`Habilidade ${index + 1}`}
                     value={skill}
                     onChange={(e) => handleSkillChange(index, e.target.value)}
                     variant="outlined"

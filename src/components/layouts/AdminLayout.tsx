@@ -70,7 +70,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     { text: "Gerenciar Usuários", path: AdminRoutes.USER_MANAGEMENT, icon: People },
     { text: "Moderar Denúncias", path: AdminRoutes.COMPLAINT_MODERATION, icon: Report },
     { text: "Gerenciar Projetos", path: AdminRoutes.PROJECT_MANAGEMENT, icon: Work },
-    { text: "Gerenciar Categorias", path: AdminRoutes.FREELANCER_TYPE_MANAGEMENT, icon: Category },
+    { text: "Freelancer Tipos", path: AdminRoutes.FREELANCER_TYPE_MANAGEMENT, icon: Category },
   ];
 
   return (
