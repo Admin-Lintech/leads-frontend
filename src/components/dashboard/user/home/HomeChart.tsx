@@ -280,7 +280,15 @@ const HomeChart = () => {
           </ButtonGroup>
         </Box>
 
-        <Box sx={{ width: "100%", height: { xs: 250, md: 300 } }}>
+        <Box
+          sx={{
+            width: { xs: "120%", md: "100%" },
+            height: { xs: 220, md: 300 },
+            position: { xs: "relative", md: "static" },
+            left: { xs: "-46px", md: 0 },
+            bottom: { xs: "-12px", md: 0 },
+          }}
+        >
           <ResponsiveContainer width="100%" height="100%">
             {renderChart()}
           </ResponsiveContainer>

@@ -160,10 +160,7 @@ const Header = () => {
       >
         {/* Menu Button for Mobile */}
         {isMobile && isAuthenticated && (
-          <IconButton
-            sx={{ color: "var(--layout-base-color)" }}
-            onClick={handleSidebarToggle}
-          >
+          <IconButton sx={{ color: "var(--layout-base-color)" }} onClick={handleSidebarToggle}>
             <MenuIcon />
           </IconButton>
         )}
@@ -191,206 +188,214 @@ const Header = () => {
             onClick={() => navigate(DashboardRoutes.DASHBOARD_HOME)}
           />
 
-        {/* Search Container */}
-        {!isSmallMobile && (
-          <Paper
-            component="form"
-            onSubmit={handleSearchSubmit}
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              width: { xs: "40%", md: "280px" },
-              maxWidth: "280px",
-              bgcolor: "#d9e4f3",
-              border: "1px solid #b0c7e6",
-              borderRadius: "7px",
-              px: 1,
-              py: 0.5,
-              mx: 2,
-            }}
-            elevation={0}
-          >
-            <IconButton
-              type="submit"
+          {/* Search Container */}
+          {!isSmallMobile && (
+            <Paper
+              component="form"
+              onSubmit={handleSearchSubmit}
               sx={{
-                p: "10px",
-                color: "var(--layout-base-color)",
+                display: "flex",
+                alignItems: "center",
+                width: { xs: "40%", md: "280px" },
+                maxWidth: "280px",
+                bgcolor: "#d9e4f3",
+                border: "1px solid #b0c7e6",
+                borderRadius: "7px",
+                px: 1,
+                py: 0.5,
+                mx: 2,
               }}
-              aria-label="search"
+              elevation={0}
             >
-              <Search />
-            </IconButton>
-            <InputBase
-              sx={{
-                ml: 1,
-                flex: 1,
-                color: "var(--layout-base-color)",
-                fontSize: "0.8rem",
-                "& .MuiInputBase-input::placeholder": {
-                  color: "var(--layout-base-color)",
-                  fontWeight: 900,
-                  opacity: 1,
-                },
-              }}
-              placeholder="Qual serviço você procura?"
-              inputProps={{ "aria-label": "search services" }}
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              onKeyPress={handleSearchKeyPress}
-            />
-          </Paper>
-        )}
-
-        {/* Menu */}
-        <Stack direction="row" alignItems="center" spacing={1}>
-          {!isAuthenticated ? (
-            // Guest Menu
-            <>
-              {!isMobile && (
-                <>
-                  <Button
-                    startIcon={<Home />}
-                    sx={{
-                      color: "var(--layout-base-color)",
-                      fontWeight: 900,
-                      fontSize: { xs: "0.8rem", md: "1rem" },
-                      textTransform: "none",
-                    }}
-                  >
-                    Início
-                  </Button>
-                  <Button
-                    startIcon={<CreditCard />}
-                    onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}
-                    sx={{
-                      color: "var(--layout-base-color)",
-                      fontWeight: 900,
-                      fontSize: { xs: "0.8rem", md: "1rem" },
-                      textTransform: "none",
-                    }}
-                  >
-                    Serviços
-                  </Button>
-                  <Button
-                    startIcon={<HelpOutline />}
-                    sx={{
-                      color: "var(--layout-base-color)",
-                      fontWeight: 900,
-                      fontSize: { xs: "0.8rem", md: "1rem" },
-                      textTransform: "none",
-                    }}
-                  >
-                    Como funciona?
-                  </Button>
-                </>
-              )}
-              <Button
-                variant="contained"
-                startIcon={<Login />}
-                onClick={() => navigate(AuthRoutes.LOGIN)}
+              <IconButton
+                type="submit"
                 sx={{
-                  background: "var(--layout-gradient-primary)",
-                  color: "#fff",
-                  fontWeight: 600,
-                  textTransform: "none",
-                  px: { xs: 2, md: 3 },
-                  py: 1,
-                  fontSize: { xs: "0.8rem", md: "1rem" },
-                  ml: 1,
+                  p: "10px",
+                  color: "var(--layout-base-color)",
                 }}
+                aria-label="search"
               >
-                Login
-              </Button>
-            </>
-          ) : (
-            // Logged In Menu
-            <>
-              {!isMobile && (
-                <>
-                  <Button
-                    startIcon={<People />}
-                    sx={{
-                      color: "var(--layout-base-color)",
-                      fontWeight: 900,
-                      fontSize: { xs: "0.8rem", md: "1rem" },
-                      textTransform: "none",
-                    }}
-                    onClick={() => navigate(DashboardRoutes.CONNECTIONS)}
-                  >
-                    Conexões
-                  </Button>
-                  <Button
-                    startIcon={<VideoCall />}
-                    sx={{
-                      color: "var(--layout-base-color)",
-                      fontWeight: 900,
-                      fontSize: { xs: "0.8rem", md: "1rem" },
-                      textTransform: "none",
-                    }}
-                    onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}
-                  >
-                    Projetos
-                  </Button>
-                  <Button
-                    startIcon={<Report />}
-                    sx={{
-                      color: "var(--layout-base-color)",
-                      fontWeight: 900,
-                      fontSize: { xs: "0.8rem", md: "1rem" },
-                      textTransform: "none",
-                    }}
-                    onClick={() => navigate(DashboardRoutes.MY_COMPLAINTS)}
-                  >
-                    Denúncias
-                  </Button>
-                </>
-              )}
+                <Search />
+              </IconButton>
+              <InputBase
+                sx={{
+                  ml: 1,
+                  flex: 1,
+                  color: "var(--layout-base-color)",
+                  fontSize: "0.8rem",
+                  "& .MuiInputBase-input::placeholder": {
+                    color: "var(--layout-base-color)",
+                    fontWeight: 900,
+                    opacity: 1,
+                  },
+                }}
+                placeholder="Qual serviço você procura?"
+                inputProps={{ "aria-label": "search services" }}
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+                onKeyPress={handleSearchKeyPress}
+              />
+            </Paper>
+          )}
 
-              <Stack direction="row" alignItems="center" spacing={1}>
-                <IconButton
-                  sx={{ color: "var(--layout-base-color)" }}
-                  onClick={handleNotificationMenuOpen}
-                >
-                  <Badge badgeContent={unreadCount} color="primary">
-                    <Notifications />
-                  </Badge>
-                </IconButton>
-                {/* <IconButton sx={{ color: "#dc3545" }}>
-                  <Warning />
-                </IconButton> */}
-                <IconButton
-                  onClick={handleProfileMenuOpen}
+          {/* Menu */}
+          <Stack direction="row" alignItems="center" spacing={1}>
+            {!isAuthenticated ? (
+              // Guest Menu
+              <>
+                {!isMobile && (
+                  <>
+                    <Button
+                      startIcon={<Home />}
+                      sx={{
+                        color: "var(--layout-base-color)",
+                        fontWeight: 900,
+                        fontSize: { xs: "0.8rem", md: "1rem" },
+                        textTransform: "none",
+                      }}
+                    >
+                      Início
+                    </Button>
+                    <Button
+                      startIcon={<CreditCard />}
+                      onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}
+                      sx={{
+                        color: "var(--layout-base-color)",
+                        fontWeight: 900,
+                        fontSize: { xs: "0.8rem", md: "1rem" },
+                        textTransform: "none",
+                      }}
+                    >
+                      Serviços
+                    </Button>
+                    <Button
+                      startIcon={<HelpOutline />}
+                      sx={{
+                        color: "var(--layout-base-color)",
+                        fontWeight: 900,
+                        fontSize: { xs: "0.8rem", md: "1rem" },
+                        textTransform: "none",
+                      }}
+                    >
+                      Como funciona?
+                    </Button>
+                  </>
+                )}
+                <Button
+                  variant="contained"
+                  startIcon={<Login />}
+                  onClick={() => navigate(AuthRoutes.LOGIN)}
                   sx={{
                     background: "var(--layout-gradient-primary)",
                     color: "#fff",
-                    width: 40,
-                    height: 40,
+                    fontWeight: 600,
+                    textTransform: "none",
+                    px: { xs: 2, md: 3 },
+                    py: 1,
+                    fontSize: { xs: "0.8rem", md: "1rem" },
                     ml: 1,
-                    "&:hover": {
-                      background: "var(--layout-gradient-primary)",
-                      opacity: 0.9,
-                    },
                   }}
                 >
-                  {user?.profile_image_path ? (
-                    <img
-                      src={user.profile_image_path}
-                      alt="Profile"
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        borderRadius: '50%',
-                        objectFit: 'cover',
+                  Login
+                </Button>
+              </>
+            ) : (
+              // Logged In Menu
+              <>
+                {!isMobile && (
+                  <>
+                    <Button
+                      startIcon={<People />}
+                      sx={{
+                        color: "var(--layout-base-color)",
+                        fontWeight: 900,
+                        fontSize: { xs: "0.8rem", md: "1rem" },
+                        textTransform: "none",
                       }}
-                    />
-                  ) : (
-                    <AccountCircle />
-                  )}
-                </IconButton>
-              </Stack>
-            </>
-          )}
-        </Stack>
+                      onClick={() => navigate(DashboardRoutes.CONNECTIONS)}
+                    >
+                      Conexões
+                    </Button>
+                    <Button
+                      startIcon={<VideoCall />}
+                      sx={{
+                        color: "var(--layout-base-color)",
+                        fontWeight: 900,
+                        fontSize: { xs: "0.8rem", md: "1rem" },
+                        textTransform: "none",
+                      }}
+                      onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}
+                    >
+                      Projetos
+                    </Button>
+                    <Button
+                      startIcon={<Report />}
+                      sx={{
+                        color: "var(--layout-base-color)",
+                        fontWeight: 900,
+                        fontSize: { xs: "0.8rem", md: "1rem" },
+                        textTransform: "none",
+                      }}
+                      onClick={() => navigate(DashboardRoutes.MY_COMPLAINTS)}
+                    >
+                      Denúncias
+                    </Button>
+                  </>
+                )}
+
+                <Stack direction="row" alignItems="center" spacing={1}>
+                  <IconButton
+                    sx={{
+                      color: "var(--layout-base-color)",
+                      position: "relative",
+                      left: {
+                        xs: "5rem",
+                        md: 0,
+                      },
+                    }}
+                    onClick={handleNotificationMenuOpen}
+                  >
+                    <Badge badgeContent={unreadCount} color="primary">
+                      <Notifications />
+                    </Badge>
+                  </IconButton>
+                  {/* <IconButton sx={{ color: "#dc3545" }}>
+                  <Warning />
+                </IconButton> */}
+                  <IconButton
+                    onClick={handleProfileMenuOpen}
+                    sx={{
+                      background: "var(--layout-gradient-primary)",
+                      color: "#fff",
+                      width: 40,
+                      height: 40,
+                      ml: 1,
+                      "&:hover": {
+                        background: "var(--layout-gradient-primary)",
+                        opacity: 0.9,
+                      },
+                      display: { xs: "none ", md: "flex" },
+                    }}
+                  >
+                    {user?.profile_image_path ? (
+                      <img
+                        src={user.profile_image_path}
+                        alt="Profile"
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          borderRadius: "50%",
+                          objectFit: "cover",
+                        }}
+                      />
+                    ) : (
+                      <AccountCircle />
+                    )}
+                  </IconButton>
+                </Stack>
+              </>
+            )}
+          </Stack>
         </Box>
       </Toolbar>
 
@@ -422,7 +427,7 @@ const Header = () => {
             }}
           />
         </Box>
-        
+
         <List sx={{ pt: 2, flexGrow: 1 }}>
           <ListItem disablePadding>
             <ListItemButton
