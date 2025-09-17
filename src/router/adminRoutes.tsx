@@ -4,6 +4,7 @@ import AdminDashboard from "@/pages/admin/AdminDashboard";
 import UserManagement from "@/pages/admin/UserManagement";
 import ComplaintModeration from "@/pages/admin/ComplaintModeration";
 import ProjectManagement from "@/pages/admin/ProjectManagement";
+import FreelancerTypeManagement from "@/pages/admin/FreelancerTypeManagement";
 
 export enum AdminRoutes {
   LOGIN = "/admin/login",
@@ -11,6 +12,7 @@ export enum AdminRoutes {
   USER_MANAGEMENT = "/admin/usuarios",
   COMPLAINT_MODERATION = "/admin/denuncias",
   PROJECT_MANAGEMENT = "/admin/projetos",
+  FREELANCER_TYPE_MANAGEMENT = "/admin/categorias",
   ADMIN = "/admin"
 }
 
@@ -38,6 +40,10 @@ const adminRoutes: RouteObject[] = [
   {
     element: <ProjectManagement />,
     path: AdminRoutes.PROJECT_MANAGEMENT,
+  },
+  {
+    element: <FreelancerTypeManagement />,
+    path: AdminRoutes.FREELANCER_TYPE_MANAGEMENT,
   },
 ];
 
