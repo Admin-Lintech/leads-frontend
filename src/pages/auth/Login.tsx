@@ -147,14 +147,17 @@ export default function Login() {
           sx={{
             width: { xs: "100%", md: "70%" },
             borderRadius: "20px",
-            boxShadow: (theme) =>
-              `0 3px 8px ${alpha((theme.palette as CustomPalette).secondary.dark, 0.3)}`,
+            boxShadow: (theme) => ({
+              md: `0 3px 8px ${alpha((theme.palette as CustomPalette).secondary.dark, 0.3)}`,
+            }),
             paddingY: { xs: 3, md: 4 },
-            paddingX: { xs: 4, md: 6 },
-            backgroundColor: (theme) => (theme.palette as CustomPalette).blue[200],
-            border: (theme) =>
-              `1px solid ${alpha((theme.palette as CustomPalette).primary.main, 0.4)}`,
+            paddingX: { xs: 2, md: 6 },
+            backgroundColor: (theme) => ({ md: (theme.palette as CustomPalette).blue[200] }),
+            border: (theme) => ({
+              md: `1px solid ${alpha((theme.palette as CustomPalette).primary.main, 0.4)}`,
+            }),
           }}
+          elevation={theme.breakpoints.down("md") ? 0 : 1}
         >
           <Grid
             container

@@ -147,22 +147,22 @@ export default function Register() {
         backgroundImage: !isMobile
           ? "url('https://img.freepik.com/fotos-gratis/aproxime-se-das-pessoas-que-trabalham-em-casa_23-2149173381.jpg?semt=ais_hybrid&w=740')"
           : "none",
-        backgroundColor: isMobile ? "#f5f5f5" : "transparent",
+        backgroundColor: isMobile ? "white" : "transparent",
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
         justifyContent: isMobile ? "center" : "flex-end",
         alignItems: isMobile ? "center" : "stretch",
-        padding: isMobile ? 2 : 0,
+        padding: 0,
       }}
     >
       <Grid
         sx={{
-          backgroundColor: "white",
+          backgroundColor: isMobile ? "transparent" : "white",
           width: isMobile ? "100%" : "50%",
           maxWidth: isMobile ? "500px" : "45rem",
           minHeight: isMobile ? "auto" : "100vh",
-          padding: isMobile ? "2rem 1.5rem" : "1.5rem 3%",
+          padding: isMobile ? "2rem 1rem" : "1.5rem 3%",
           borderRadius: isMobile ? "15px" : "15px 0 15px 0",
           display: "flex",
           flexDirection: "column",
@@ -195,7 +195,7 @@ export default function Register() {
               Crie sua conta e aproveite!
             </Typography>
 
-            <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+            <Box display="flex" justifyContent="space-between" alignItems="center">
               <Box flex={1} onClick={() => setValue("personType", "fisica")}>
                 <AuthTabPanel active={personType === "fisica"}>
                   <Typography fontSize="0.9rem">Pessoa física</Typography>
