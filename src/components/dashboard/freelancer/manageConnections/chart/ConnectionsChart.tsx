@@ -92,7 +92,7 @@ const ConnectionsChart = () => {
             alignItems: "center",
           }}
         >
-          <Grid size={3}>
+          <Grid size={{ xs: 12, md: 3 }}>
             <Typography
               variant="h6"
               component="h4"
@@ -105,7 +105,16 @@ const ConnectionsChart = () => {
             </Typography>
           </Grid>
 
-          <Grid size={9} sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <Grid
+            size={{ xs: 12, md: 9 }}
+            sx={{
+              display: "flex",
+              justifyContent: {
+                xs: "flex-start",
+                md: "flex-end",
+              },
+            }}
+          >
             <Box sx={{ mb: 3, gap: 1, display: "flex" }}>
               <ConnectionChartButton
                 variant={activeFilter === "daily" ? "contained" : "outlined"}
@@ -132,7 +141,15 @@ const ConnectionsChart = () => {
           </Grid>
         </Grid>
 
-        <Box sx={{ width: "100%", height: 300 }}>
+        <Box
+          sx={{
+            width: { xs: "110%", md: "100%" },
+            height: { xs: 220, md: 300 },
+            position: { xs: "relative", md: "static" },
+            left: { xs: "-16px", md: 0 },
+            bottom: { xs: "-12px", md: 0 },
+          }}
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={currentData} margin={{ top: 10, right: 30, left: 0, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />

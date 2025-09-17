@@ -34,10 +34,10 @@ export default function ManageConnections() {
   return (
     <DashboardLayout>
       <Grid container mb={{ xs: 2, md: 3 }}>
-        <Typography 
-          variant="h5" 
-          sx={{ 
-            fontWeight: "bold", 
+        <Typography
+          variant="h5"
+          sx={{
+            fontWeight: "bold",
             color: "primary.main",
             fontSize: { xs: "1.25rem", md: "1.5rem" },
             mb: 1,
@@ -45,9 +45,9 @@ export default function ManageConnections() {
         >
           Gerenciar conexões
         </Typography>
-        <Typography 
-          variant="body1" 
-          sx={{ 
+        <Typography
+          variant="body1"
+          sx={{
             mb: { xs: 2, md: 4 },
             fontSize: { xs: "0.875rem", md: "1rem" },
             lineHeight: 1.5,
@@ -68,16 +68,9 @@ export default function ManageConnections() {
             boxShadow: (theme) => `0 2px 4px ${(theme.palette as CustomPalette).blue[400]}`,
           }}
         >
-          <Grid 
-            container 
-            spacing={{ xs: 2, md: 3 }}
-            sx={{ alignItems: "stretch" }}
-          >
+          <Grid container spacing={{ xs: 2, md: 3 }} sx={{ alignItems: "stretch" }}>
             {/* Card principal com conexões restantes */}
-            <Grid 
-              size={{ xs: 12, sm: 6, md: 4 }}
-              sx={{ display: "flex" }}
-            >
+            <Grid size={{ xs: 6, md: 4 }} sx={{ display: "flex" }}>
               <Box
                 sx={{
                   backgroundColor: "primary.main",
@@ -93,9 +86,9 @@ export default function ManageConnections() {
                   minHeight: { xs: "120px", md: "140px" },
                 }}
               >
-                <Typography 
-                  variant="h2" 
-                  sx={{ 
+                <Typography
+                  variant="h2"
+                  sx={{
                     fontSize: { xs: "2rem", sm: "2.5rem", md: "3rem" },
                     lineHeight: 1,
                     fontWeight: "bold",
@@ -103,9 +96,9 @@ export default function ManageConnections() {
                 >
                   {connections.currentConnections}
                 </Typography>
-                <Typography 
-                  sx={{ 
-                    fontSize: { xs: "1rem", md: "1.3rem" }, 
+                <Typography
+                  sx={{
+                    fontSize: { xs: "1rem", md: "1.3rem" },
                     textAlign: "center",
                     mt: 0.5,
                   }}
@@ -116,10 +109,10 @@ export default function ManageConnections() {
             </Grid>
 
             {/* Cards de estatísticas */}
-            <Grid 
-              size={{ xs: 12, sm: 6, md: 8 }}
-              sx={{ 
-                display: "flex", 
+            <Grid
+              size={{ xs: 6, sm: 6, md: 8 }}
+              sx={{
+                display: "flex",
                 flexDirection: { xs: "column", sm: "column" },
                 gap: { xs: 2, md: 3 },
                 justifyContent: "space-between",
@@ -127,8 +120,8 @@ export default function ManageConnections() {
             >
               {/* Conexões usadas */}
               <Box sx={{ flex: 1 }}>
-                <ConnectionsBox 
-                  sx={{ 
+                <ConnectionsBox
+                  sx={{
                     fontSize: { xs: "1.5rem", md: "1rem" },
                     mb: 0.5,
                   }}
@@ -148,8 +141,8 @@ export default function ManageConnections() {
               {/* Conexões compradas */}
               <Box sx={{ flex: 1 }}>
                 <ConnectionsBox
-                  sx={{ 
-                    fontSize: { xs: "0.9rem", md: "1rem" },
+                  sx={{
+                    fontSize: { xs: "1.5rem", md: "1rem" },
                     mb: 0.5,
                   }}
                 >
