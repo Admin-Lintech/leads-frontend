@@ -12,10 +12,10 @@ export interface AdminState {
 
 const initialState: AdminState = {
   admin: null,
-  token: localStorage.getItem("admin_token"),
+  token: localStorage.getItem("token"),
   isLoading: false,
   error: null,
-  isAuthenticated: !!localStorage.getItem("admin_token"),
+  isAuthenticated: !!localStorage.getItem("token"),
 };
 
 const adminSlice = createSlice({
@@ -26,7 +26,7 @@ const adminSlice = createSlice({
       state.admin = null;
       state.token = null;
       state.isAuthenticated = false;
-      localStorage.removeItem("admin_token");
+      localStorage.removeItem("token");
     },
     setAdmin: (state, action: PayloadAction<Admin>) => {
       state.admin = action.payload;
@@ -41,7 +41,7 @@ const adminSlice = createSlice({
         state.token = action.payload.access_token;
         state.isAuthenticated = true;
         state.error = null;
-        localStorage.setItem("admin_token", action.payload.access_token);
+        localStorage.setItem("token", action.payload.access_token);
       })
       .addCase(loginAdmin.pending, (state) => {
         state.isLoading = true;
@@ -60,7 +60,7 @@ const adminSlice = createSlice({
         state.isLoading = true;
       })
       .addCase(fetchAdmin.rejected, (state) => {
-        localStorage.removeItem("admin_token");
+        localStorage.removeItem("token");
         state.token = null;
         state.isLoading = false;
       });
