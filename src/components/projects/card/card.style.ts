@@ -60,19 +60,48 @@ export const SkillChip = styled(Chip)(() => ({
 }));
 
 export const MoreDetailsButton = styled(Button)(() => ({
-  color: "#004AAD",
-  textDecoration: "underline",
+  textDecoration: "none",
   fontSize: "15px",
-  fontWeight: 400,
+  fontWeight: 500,
   textTransform: "none",
-  padding: "8px 12px",
+  backgroundColor: "#004AAD",
+  color: "#FFFFFF",
+  padding: "10px 16px",
   borderRadius: "12px",
   minWidth: "auto",
   lineHeight: "1.171875em",
   letterSpacing: "-2%",
+  border: "2px solid transparent",
+  position: "relative",
+  overflow: "hidden",
+  transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+  "&::before": {
+    content: '""',
+    position: "absolute",
+    top: 0,
+    left: "-100%",
+    width: "100%",
+    height: "100%",
+    background: "linear-gradient(90deg, transparent, rgba(0, 74, 173, 0.1), transparent)",
+    transition: "left 0.5s ease",
+  },
   "&:hover": {
-    backgroundColor: "transparent",
-    textDecoration: "none",
+    color: "#FFFFFF",
+    borderColor: "#004AAD",
+    transform: "translateY(-1px)",
+    boxShadow: "0 4px 12px rgba(0, 74, 173, 0.3)",
+    "&::before": {
+      left: "100%",
+    },
+  },
+  "&:active": {
+    transform: "translateY(0)",
+    boxShadow: "0 2px 8px rgba(0, 74, 173, 0.2)",
+  },
+  "&:focus": {
+    outline: "none",
+    borderColor: "#004AAD",
+    boxShadow: "0 0 0 3px rgba(0, 74, 173, 0.1)",
   },
 }));
 
