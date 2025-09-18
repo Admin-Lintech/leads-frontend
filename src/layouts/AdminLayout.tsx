@@ -30,6 +30,7 @@ import {
   Notifications,
   Category,
   AttachMoney as Money,
+  Settings,
 } from "@mui/icons-material";
 
 interface AdminLayoutProps {
@@ -72,6 +73,8 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     { text: "Moderar Denúncias", path: AdminRoutes.COMPLAINT_MODERATION, icon: Report },
     { text: "Gerenciar Projetos", path: AdminRoutes.PROJECT_MANAGEMENT, icon: Work },
     { text: "Freelancer Tipos", path: AdminRoutes.FREELANCER_TYPE_MANAGEMENT, icon: Category },
+    { text: "Gerenciar Transações", path: AdminRoutes.TRANSACTIONS_MANAGEMENT, icon: Money },
+    { text: "Configurações", path: AdminRoutes.SETTINGS_MANAGEMENT, icon: Settings }
   ];
 
   return (
