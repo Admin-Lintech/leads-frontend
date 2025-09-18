@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import AdminLayout from "../../components/layouts/AdminLayout";
-import { usePagination } from "../../hooks/usePagination";
-import { fetchUsersAdmin, blockUserAdmin, deleteUserAdmin } from "../../stores/admin/adminUsersActions";
-import type { UserFilters } from "../../types/admin";
+import AdminLayout from "@/layouts/AdminLayout";
+import { usePagination } from "@/hooks/usePagination";
+import { fetchUsersAdmin, blockUserAdmin, deleteUserAdmin } from "@/stores/admin/adminUsersActions";
+import type { UserFilters } from "@/types/admin";
 import {
   Box,
   Typography,
@@ -41,7 +41,7 @@ const UserManagement: React.FC = () => {
   const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
   const [hasPosted, setHasPosted] = useState<string>("");
   const [hasTraded, setHasTraded] = useState<string>("");
-  
+
   // Estados para modal de confirmação
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<number | null>(null);
@@ -64,7 +64,7 @@ const UserManagement: React.FC = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     const filters: UserFilters = {
       search: searchTerm || undefined,
       date_from: dateFrom || undefined,
@@ -81,10 +81,10 @@ const UserManagement: React.FC = () => {
   const handleSort = (column: string) => {
     const isCurrentColumn = sortBy === column;
     const newOrder = isCurrentColumn && orderBy === "desc" ? "asc" : "desc";
-    
+
     setSortBy(column);
     setOrderBy(newOrder);
-    
+
     const filters: UserFilters = {
       search: searchTerm || undefined,
       date_from: dateFrom || undefined,
@@ -106,15 +106,19 @@ const UserManagement: React.FC = () => {
     try {
       const result = await dispatch(blockUserAdmin(id)).unwrap();
       updateItem(result.userData, (user) => user.id === id);
-      dispatch(showToast({
-        message: "Status do usuário atualizado com sucesso!",
-        severity: ToastSeverity.Success
-      }));
+      dispatch(
+        showToast({
+          message: "Status do usuário atualizado com sucesso!",
+          severity: ToastSeverity.Success,
+        })
+      );
     } catch (error: any) {
-      dispatch(showToast({
-        message: error || "Erro ao atualizar status do usuário",
-        severity: ToastSeverity.Error
-      }));
+      dispatch(
+        showToast({
+          message: error || "Erro ao atualizar status do usuário",
+          severity: ToastSeverity.Error,
+        })
+      );
     }
   };
 
@@ -130,15 +134,19 @@ const UserManagement: React.FC = () => {
       setIsDeleting(true);
       await dispatch(deleteUserAdmin(userToDelete)).unwrap();
       deleteItems((user) => user.id === userToDelete);
-      dispatch(showToast({
-        message: "Usuário excluído com sucesso!",
-        severity: ToastSeverity.Success
-      }));
+      dispatch(
+        showToast({
+          message: "Usuário excluído com sucesso!",
+          severity: ToastSeverity.Success,
+        })
+      );
     } catch (error: any) {
-      dispatch(showToast({
-        message: error || "Erro ao excluir usuário",
-        severity: ToastSeverity.Error
-      }));
+      dispatch(
+        showToast({
+          message: error || "Erro ao excluir usuário",
+          severity: ToastSeverity.Error,
+        })
+      );
     } finally {
       setIsDeleting(false);
       setDeleteModalOpen(false);
@@ -266,11 +274,11 @@ const UserManagement: React.FC = () => {
                 <Table>
                   <TableHead>
                     <TableRow sx={{ bgcolor: "grey.50" }}>
-                      <TableCell 
-                        sx={{ 
-                          fontWeight: 600, 
+                      <TableCell
+                        sx={{
+                          fontWeight: 600,
                           cursor: "pointer",
-                          "&:hover": { backgroundColor: "grey.100" }
+                          "&:hover": { backgroundColor: "grey.100" },
                         }}
                         onClick={() => handleSort("id")}
                       >
@@ -281,11 +289,11 @@ const UserManagement: React.FC = () => {
                           ID
                         </TableSortLabel>
                       </TableCell>
-                      <TableCell 
-                        sx={{ 
-                          fontWeight: 600, 
+                      <TableCell
+                        sx={{
+                          fontWeight: 600,
                           cursor: "pointer",
-                          "&:hover": { backgroundColor: "grey.100" }
+                          "&:hover": { backgroundColor: "grey.100" },
                         }}
                         onClick={() => handleSort("name")}
                       >
@@ -296,11 +304,11 @@ const UserManagement: React.FC = () => {
                           Nome
                         </TableSortLabel>
                       </TableCell>
-                      <TableCell 
-                        sx={{ 
-                          fontWeight: 600, 
+                      <TableCell
+                        sx={{
+                          fontWeight: 600,
                           cursor: "pointer",
-                          "&:hover": { backgroundColor: "grey.100" }
+                          "&:hover": { backgroundColor: "grey.100" },
                         }}
                         onClick={() => handleSort("email")}
                       >
@@ -312,11 +320,11 @@ const UserManagement: React.FC = () => {
                         </TableSortLabel>
                       </TableCell>
                       <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                      <TableCell 
-                        sx={{ 
-                          fontWeight: 600, 
+                      <TableCell
+                        sx={{
+                          fontWeight: 600,
                           cursor: "pointer",
-                          "&:hover": { backgroundColor: "grey.100" }
+                          "&:hover": { backgroundColor: "grey.100" },
                         }}
                         onClick={() => handleSort("created_at")}
                       >
@@ -373,11 +381,18 @@ const UserManagement: React.FC = () => {
 
               {/* Paginação */}
               {totalPages > 1 && (
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mt: 3 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    mt: 3,
+                  }}
+                >
                   <Typography variant="body2" color="text.secondary">
                     Mostrando {Math.min((currentPage - 1) * 15 + 1, users.length)} até{" "}
-                    {Math.min(currentPage * 15, users.length)} de{" "}
-                    {users.length} resultados na página atual
+                    {Math.min(currentPage * 15, users.length)} de {users.length} resultados na
+                    página atual
                   </Typography>
                   <Pagination
                     count={totalPages}

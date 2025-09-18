@@ -4,6 +4,8 @@ import AdminDashboard from "@/pages/admin/AdminDashboard";
 import UserManagement from "@/pages/admin/UserManagement";
 import ComplaintModeration from "@/pages/admin/ComplaintModeration";
 import ProjectManagement from "@/pages/admin/ProjectManagement";
+import TransactionsManagement from "@/pages/admin/TransactionsManagement";
+import SettingsManagement from "@/pages/admin/SettingsManagement";
 
 export enum AdminRoutes {
   LOGIN = "/admin/login",
@@ -11,7 +13,9 @@ export enum AdminRoutes {
   USER_MANAGEMENT = "/admin/usuarios",
   COMPLAINT_MODERATION = "/admin/denuncias",
   PROJECT_MANAGEMENT = "/admin/projetos",
-  ADMIN = "/admin"
+  ADMIN = "/admin",
+  TRANSACTIONS_MANAGEMENT = "/admin/transacoes",
+  SETTINGS_MANAGEMENT = "/admin/configuracoes",
 }
 
 const adminRoutes: RouteObject[] = [
@@ -38,6 +42,14 @@ const adminRoutes: RouteObject[] = [
   {
     element: <ProjectManagement />,
     path: AdminRoutes.PROJECT_MANAGEMENT,
+  },
+  {
+    element: <TransactionsManagement />,
+    path: AdminRoutes.TRANSACTIONS_MANAGEMENT,
+  },
+  {
+    element: <SettingsManagement />,
+    path: AdminRoutes.SETTINGS_MANAGEMENT,
   },
 ];
 

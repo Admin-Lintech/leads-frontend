@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { AdminRoutes } from "../../router/adminRoutes";
-import { useAppDispatch, useAppSelector } from "../../stores";
-import { logout } from "../../stores/admin/adminSlice";
-import { fetchUnreadCount } from "../../stores/notification/notificationAction";
-import AdminNotificationDropdown from "../admin/AdminNotificationDropdown";
+import { AdminRoutes } from "../router/adminRoutes";
+import { useAppDispatch, useAppSelector } from "../stores";
+import { logout } from "../stores/admin/adminSlice";
+import { fetchUnreadCount } from "../stores/notification/notificationAction";
+import AdminNotificationDropdown from "@/components/admin/AdminNotificationDropdown";
 import {
   AppBar,
   Box,
@@ -28,6 +28,8 @@ import {
   Logout,
   Work,
   Notifications,
+  AttachMoney as Money,
+  Settings,
 } from "@mui/icons-material";
 
 interface AdminLayoutProps {
@@ -69,6 +71,12 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     { text: "Gerenciar Usuários", path: AdminRoutes.USER_MANAGEMENT, icon: People },
     { text: "Moderar Denúncias", path: AdminRoutes.COMPLAINT_MODERATION, icon: Report },
     { text: "Gerenciar Projetos", path: AdminRoutes.PROJECT_MANAGEMENT, icon: Work },
+    {
+      text: "Gerenciar Transações",
+      path: AdminRoutes.TRANSACTIONS_MANAGEMENT,
+      icon: Money,
+    },
+    { text: "Configurações", path: AdminRoutes.SETTINGS_MANAGEMENT, icon: Settings },
   ];
 
   return (
@@ -87,10 +95,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       >
         <Toolbar sx={{ justifyContent: "end" }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <IconButton
-              sx={{ color: "text.primary" }}
-              onClick={handleNotificationMenuOpen}
-            >
+            <IconButton sx={{ color: "text.primary" }} onClick={handleNotificationMenuOpen}>
               <Badge badgeContent={unreadCount} color="primary">
                 <Notifications />
               </Badge>
@@ -139,15 +144,19 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             </Typography>
           </Box>
         </Toolbar>
-        
+
         <Divider />
-        
+
         <Box sx={{ p: 2 }}>
-          <Typography variant="overline" color="text.secondary" sx={{ fontSize: "11px", fontWeight: 600 }}>
+          <Typography
+            variant="overline"
+            color="text.secondary"
+            sx={{ fontSize: "11px", fontWeight: 600 }}
+          >
             Geral
           </Typography>
         </Box>
-        
+
         <List sx={{ px: 2 }}>
           {menuItems.map((item) => {
             const IconComponent = item.icon;
@@ -169,12 +178,12 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                   <ListItemIcon sx={{ color: "inherit", minWidth: 36 }}>
                     <IconComponent fontSize="small" />
                   </ListItemIcon>
-                  <ListItemText 
-                    primary={item.text} 
-                    primaryTypographyProps={{ 
+                  <ListItemText
+                    primary={item.text}
+                    primaryTypographyProps={{
                       fontSize: "14px",
-                      fontWeight: isActive ? 600 : 400 
-                    }} 
+                      fontWeight: isActive ? 600 : 400,
+                    }}
                   />
                 </ListItemButton>
               </ListItem>
@@ -199,10 +208,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                 <ListItemIcon sx={{ color: "inherit", minWidth: 36 }}>
                   <Logout fontSize="small" />
                 </ListItemIcon>
-                <ListItemText 
-                  primary="Sair" 
-                  primaryTypographyProps={{ fontSize: "14px" }} 
-                />
+                <ListItemText primary="Sair" primaryTypographyProps={{ fontSize: "14px" }} />
               </ListItemButton>
             </ListItem>
           </List>

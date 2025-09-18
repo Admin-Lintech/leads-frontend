@@ -28,10 +28,10 @@ const router = createBrowserRouter([
       /**
        * Rotas de admin
        */
-      ...adminRoutes.filter(route => route.path === AdminRoutes.LOGIN),
+      ...adminRoutes.filter((route) => route.path === AdminRoutes.LOGIN),
       {
         element: <PrivateAdminRoute />,
-        children: adminRoutes.filter(route => route.path !== AdminRoutes.LOGIN),
+        children: adminRoutes.filter((route) => route.path !== AdminRoutes.LOGIN),
       },
       /**
        * Rotas privadas
@@ -43,7 +43,7 @@ const router = createBrowserRouter([
       /**
        * Rotas públicas (termos de serviço e política de privacidade)
        * TODO: colocar as rotas ebaixo em um arquivo seprado, algo como publicRoutes.tsx
-      */
+       */
       {
         element: <TermsOfService />,
         path: DashboardRoutes.TERMS_OF_SERVICE,
