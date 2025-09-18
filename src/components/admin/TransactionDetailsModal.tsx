@@ -20,6 +20,13 @@ const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString("pt-BR");
 };
 
+const formatCurrency = (amount: number) => {
+  return (amount / 100).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+}
+
 const TransactionDetailsModal: React.FC<TransactionDetailsModalProps> = ({
   open,
   onClose,
@@ -37,12 +44,9 @@ const TransactionDetailsModal: React.FC<TransactionDetailsModalProps> = ({
             <Typography>
               <strong>ID da Transação:</strong> {transaction.transaction_id}
             </Typography>
-            <Typography>
-              <strong>ID do Usuário:</strong> {transaction.user_id}
-            </Typography>
 
             <Typography>
-              <strong>Valor:</strong> {transaction.amount}
+              <strong>Valor:</strong> {formatCurrency(transaction.amount)}
             </Typography>
             <Typography>
               <strong>Data:</strong> {formatDate(transaction.created_at)}

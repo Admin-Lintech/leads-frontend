@@ -17,6 +17,12 @@ const SETTINGS = [
   { key: "credit_price", label: "Preço do crédito" },
 ];
 
+export interface Setting {
+  key: string;
+  label: string;
+  description: string;
+}
+
 const SettingsManagement: React.FC = () => {
   const [settings, setSettings] = useState<{ [key: string]: string }>({});
   const [loading, setLoading] = useState(true);
@@ -83,7 +89,8 @@ const SettingsManagement: React.FC = () => {
                   value={settings[setting.key] || ""}
                   onChange={(e) => handleChange(setting.key, e.target.value)}
                   variant="outlined"
-                  type="number"
+                  type={setting.key === "credit_price" ? "number" : "text"}
+                  inputProps={{ step: setting.key === 'credit_price' ? '0.01' : '1' }}
                   fullWidth
                 />
               ))}
