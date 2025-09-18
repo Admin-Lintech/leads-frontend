@@ -14,6 +14,7 @@ import notificationReducer from "./notification/notificationSlice";
 import performanceReducer from "./dashboard/dashboardSlice";
 import reportModalReducer from "./modal/reportModalSlice";
 import adminReducer from "./admin/adminSlice";
+import freelancerTypeReducer from "./freelancerType/freelancerTypeSlice";
 
 export const store = configureStore({
   reducer: {
@@ -30,6 +31,7 @@ export const store = configureStore({
     notifications: notificationReducer,
     dashboard: performanceReducer,
     reportModal: reportModalReducer,
+    freelancerType: freelancerTypeReducer,
   },
 });
 

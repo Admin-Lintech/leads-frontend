@@ -28,8 +28,8 @@ import {
   Logout,
   Work,
   Notifications,
+  Category,
   AttachMoney as Money,
-  Settings,
 } from "@mui/icons-material";
 
 interface AdminLayoutProps {
@@ -71,12 +71,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     { text: "Gerenciar Usuários", path: AdminRoutes.USER_MANAGEMENT, icon: People },
     { text: "Moderar Denúncias", path: AdminRoutes.COMPLAINT_MODERATION, icon: Report },
     { text: "Gerenciar Projetos", path: AdminRoutes.PROJECT_MANAGEMENT, icon: Work },
-    {
-      text: "Gerenciar Transações",
-      path: AdminRoutes.TRANSACTIONS_MANAGEMENT,
-      icon: Money,
-    },
-    { text: "Configurações", path: AdminRoutes.SETTINGS_MANAGEMENT, icon: Settings },
+    { text: "Freelancer Tipos", path: AdminRoutes.FREELANCER_TYPE_MANAGEMENT, icon: Category },
   ];
 
   return (
@@ -94,15 +89,15 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         }}
       >
         <Toolbar sx={{ justifyContent: "end" }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            <IconButton sx={{ color: "text.primary" }} onClick={handleNotificationMenuOpen}>
+          <Box sx={{ display: "flex", alignItems: "center", marginRight: 4 }}>
+            <IconButton
+              sx={{ color: "text.primary" }}
+              onClick={handleNotificationMenuOpen}
+            >
               <Badge badgeContent={unreadCount} color="primary">
                 <Notifications />
               </Badge>
             </IconButton>
-            <Typography variant="body2" color="text.secondary">
-              {admin?.email || "emailadmin@email.com.br"}
-            </Typography>
           </Box>
         </Toolbar>
       </AppBar>

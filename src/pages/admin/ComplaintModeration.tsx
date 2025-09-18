@@ -76,7 +76,6 @@ const ComplaintModeration: React.FC = () => {
     limit: 15,
   });
 
-  // Estados para controlar quando os dados estão realmente carregados
   const [previewDataReady, setPreviewDataReady] = useState(false);
   const [tableDataReady, setTableDataReady] = useState(false);
 
@@ -127,7 +126,6 @@ const ComplaintModeration: React.FC = () => {
     }
   }, [loadingTable, tableTotal, complaintsTable, statusFilter, searchTerm, sortBy, orderBy]);
 
-  // Funções auxiliares
   const getStatusText = (status: ComplaintStatus): string => {
     switch (status) {
       case "pending":
@@ -156,10 +154,9 @@ const ComplaintModeration: React.FC = () => {
 
   const handleStatusFilter = (newStatus: ComplaintStatus) => {
     setStatusFilter(newStatus);
-    setSelectedComplaint(null); // Limpar seleção
-    setResponse(""); // Limpar resposta
+    setSelectedComplaint(null);
+    setResponse("");
 
-    // Resetar estados de controle
     setPreviewDataReady(false);
     setTableDataReady(false);
 
@@ -176,7 +173,6 @@ const ComplaintModeration: React.FC = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Resetar estados de controle
     setPreviewDataReady(false);
     setTableDataReady(false);
 
@@ -197,7 +193,6 @@ const ComplaintModeration: React.FC = () => {
     setSortBy(column);
     setOrderBy(newOrder);
 
-    // Resetar estados de controle
     setPreviewDataReady(false);
     setTableDataReady(false);
 
@@ -238,13 +233,11 @@ const ComplaintModeration: React.FC = () => {
         })
       ).unwrap();
 
-      // Limpar estados se for a denúncia selecionada
       if (selectedComplaint?.id === complaint.id) {
         setSelectedComplaint(null);
         setResponse("");
       }
 
-      // Fechar modal se estiver aberto
       if (modalOpen && modalComplaint?.id === complaint.id) {
         handleCloseModal();
       }
@@ -256,15 +249,11 @@ const ComplaintModeration: React.FC = () => {
         })
       );
 
-      // Se estivermos na lista de pendentes, remover da lista e buscar novas
       if (statusFilter === "pending") {
-        // Remover da lista de preview
         deletePreviewItems((c) => c.id === complaint.id);
 
-        // Remover da lista da tabela
         deleteTableItems((c) => c.id === complaint.id);
 
-        // Buscar novos dados para repor
         setTimeout(() => {
           updatePreviewFilters({
             status: statusFilter,
@@ -280,7 +269,6 @@ const ComplaintModeration: React.FC = () => {
           });
         }, 500);
       } else {
-        // Se não estivermos na lista de pendentes, apenas atualizar o item
         const updatedComplaint = {
           ...complaint,
           status: "resolved" as ComplaintStatus,
@@ -309,13 +297,11 @@ const ComplaintModeration: React.FC = () => {
         })
       ).unwrap();
 
-      // Limpar estados se for a denúncia selecionada
       if (selectedComplaint?.id === complaint.id) {
         setSelectedComplaint(null);
         setResponse("");
       }
 
-      // Fechar modal se estiver aberto
       if (modalOpen && modalComplaint?.id === complaint.id) {
         handleCloseModal();
       }
@@ -327,15 +313,11 @@ const ComplaintModeration: React.FC = () => {
         })
       );
 
-      // Se estivermos na lista de pendentes, remover da lista e buscar novas
       if (statusFilter === "pending") {
-        // Remover da lista de preview
         deletePreviewItems((c) => c.id === complaint.id);
 
-        // Remover da lista da tabela
         deleteTableItems((c) => c.id === complaint.id);
 
-        // Buscar novos dados para repor
         setTimeout(() => {
           updatePreviewFilters({
             status: statusFilter,
@@ -351,7 +333,6 @@ const ComplaintModeration: React.FC = () => {
           });
         }, 500);
       } else {
-        // Se não estivermos na lista de pendentes, apenas atualizar o item
         const updatedComplaint = {
           ...complaint,
           status: "rejected" as ComplaintStatus,
