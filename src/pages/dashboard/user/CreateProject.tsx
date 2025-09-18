@@ -22,7 +22,7 @@ import {
   ArrowBack,
   Send,
 } from "@mui/icons-material";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -44,6 +44,7 @@ import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
 import { useAppSelector, useAppDispatch } from "@/stores";
 import { showToast, ToastSeverity } from "@/stores/toast";
+import { useDebounce } from "@/hooks/useDebounce";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
@@ -69,7 +70,9 @@ export default function CreateProject() {
   const [availableSkills, setAvailableSkills] = useState<Skill[]>([]);
   const [countryCode, setCountryCode] = useState("+55");
   const [skillInputValue, setSkillInputValue] = useState("");
+  const descriptionLengthRef = useRef(0);
   const [descriptionLength, setDescriptionLength] = useState(0);
+  const descriptionTimer = useRef<NodeJS.Timeout | null>(null);
 
   const freelancerTypes = useAppSelector((state) => state.project.freelancerTypes);
   const user = useAppSelector((state) => state.auth?.user);
@@ -102,9 +105,9 @@ export default function CreateProject() {
   });
 
   // Usar useWatch otimizado em vez de múltiplos watch()
-  const [serviceType, freelancerTypeId, skills, files, targetType] = useWatch({
+  const [serviceType, freelancerTypeId, skills, files] = useWatch({
     control,
-    name: ["serviceType", "freelancerTypeId", "skills", "files", "targetType"],
+    name: ["serviceType", "freelancerTypeId", "skills", "files"],
   });
 
   // Funções memoizadas para evitar re-criação a cada render
@@ -176,11 +179,15 @@ export default function CreateProject() {
 
   // Atualizar skills disponíveis localmente (sem watch problemático)
   useEffect(() => {
+    console.log("Atualizando skills disponíveis...");
+
     setAvailableSkills(filteredAvailableSkills);
   }, [filteredAvailableSkills]);
 
   // Limpar skills inválidas apenas quando a categoria muda (sem dependência de skills)
   useEffect(() => {
+    console.log("Categoria mudou, validando skills...");
+
     if (freelancerTypeId && skills?.length) {
       const selectedType = freelancerTypes.find((type) => type.id === freelancerTypeId);
       if (selectedType) {
@@ -192,10 +199,12 @@ export default function CreateProject() {
         }
       }
     }
-  }, [freelancerTypeId, freelancerTypes, setValue]); // Removido 'skills' da dependência
+  }, [freelancerTypeId, freelancerTypes]);
 
   // Preencher campos com dados do usuário logado
   useEffect(() => {
+    console.log("Preenchendo dados do usuário...");
+
     if (user) {
       // Preencher apenas se os campos estiverem vazios
       if (!watch("fullName") && user.name) {
@@ -208,7 +217,17 @@ export default function CreateProject() {
         setValue("phone", user.phone);
       }
     }
-  }, [user, setValue, watch]);
+  }, [user]);
+
+  // const updateDescriptionLength = useDebounce(() => {
+  //   setDescriptionLength(description.length);
+  // }, 300);
+
+  // useEffect(() => {
+  //   console.log("Descrição mudou, atualizando contagem de caracteres...");
+
+  //   updateDescriptionLength();
+  // }, [description]);
 
   const handleAddSkill = useCallback(
     (skillId: number) => {
@@ -217,7 +236,7 @@ export default function CreateProject() {
         setValue("skills", [...currentSkills, skillId]);
       }
     },
-    [skills, setValue]
+    [skills]
   );
 
   const handleRemoveSkill = useCallback(
@@ -226,7 +245,7 @@ export default function CreateProject() {
       const newSkills = currentSkills.filter((skillId) => skillId !== skillToRemove);
       setValue("skills", newSkills);
     },
-    [skills, setValue]
+    [skills]
   );
 
   const handleFileUpload = useCallback(
@@ -238,7 +257,7 @@ export default function CreateProject() {
         setValue("files", updatedFiles);
       }
     },
-    [files, setValue]
+    [files]
   );
 
   const handleRemoveFile = useCallback(
@@ -247,7 +266,7 @@ export default function CreateProject() {
       const newFiles = currentFiles.filter((_, i) => i !== index);
       setValue("files", newFiles);
     },
-    [files, setValue]
+    [files]
   );
 
   const handleFormSubmit = async (e: React.FormEvent) => {
@@ -307,6 +326,8 @@ export default function CreateProject() {
   const handleGoBack = () => {
     navigate(-1);
   };
+
+  console.log("Renderizando", Math.random());
 
   return (
     <DashboardLayout>
@@ -417,7 +438,7 @@ export default function CreateProject() {
                           )}
                           sx={{
                             "& .MuiAutocomplete-inputRoot": {
-                              padding: "4px 14px !important",
+                              padding: "20px 14px !important",
                             },
                           }}
                         />
@@ -512,57 +533,49 @@ export default function CreateProject() {
                       Uma boa descrição deve incluir: detalhes específicos do serviço, materiais
                       necessários, localização aproximada, e expectativas do resultado final.
                     </Typography>
-                    <Controller
-                      name="description"
-                      control={control}
-                      render={({ field: { onChange, value, ...field } }) => (
-                        <StyledTextField
-                          {...field}
-                          value={value || ""}
-                          onChange={(e) => {
-                            onChange(e);
-                            setDescriptionLength(e.target.value.length);
-                          }}
-                          fullWidth
-                          multiline
-                          rows={4}
-                          placeholder="Escreva aqui sua descrição..."
-                          error={!!errors.description}
-                          helperText={
-                            errors.description?.message || (
-                              <Box
-                                sx={{
-                                  display: "flex",
-                                  justifyContent: "space-between",
-                                  alignItems: "center",
-                                }}
-                              >
-                                <span></span>
-                                <Typography
-                                  variant="caption"
-                                  sx={{
-                                    color: descriptionLength >= 100 ? "#16A34A" : "#6B7280",
-                                    fontSize: "12px",
-                                  }}
-                                >
-                                  {descriptionLength}/100 caracteres mínimo
-                                </Typography>
-                              </Box>
-                            )
-                          }
-                          sx={{
-                            "& .MuiOutlinedInput-root": {
-                              alignItems: "flex-start",
-                            },
-                            "& .MuiFormHelperText-root": {
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              margin: "3px 14px 0",
-                            },
-                          }}
-                        />
-                      )}
+                    <StyledTextField
+                      {...register("description")}
+                      fullWidth
+                      multiline
+                      rows={4}
+                      placeholder="Escreva aqui sua descrição..."
+                      error={!!errors.description}
+                      helperText={
+                        errors.description?.message || (
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              color: descriptionLength >= 100 ? "#16A34A" : "#6B7280",
+                              fontSize: "12px",
+                            }}
+                          >
+                            {descriptionLength}/100 caracteres mínimo
+                          </Typography>
+                        )
+                      }
+                      onChange={(e) => {
+                        register("description").onChange(e);
+                        descriptionLengthRef.current = e.target.value.length;
+
+                        if (descriptionTimer.current) {
+                          clearTimeout(descriptionTimer.current);
+                        }
+
+                        descriptionTimer.current = setTimeout(() => {
+                          setDescriptionLength(descriptionLengthRef.current);
+                        }, 100);
+                      }}
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          alignItems: "flex-start",
+                        },
+                        "& .MuiFormHelperText-root": {
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          margin: "3px 14px 0",
+                        },
+                      }}
                     />
                   </Grid>
                   {/* Coluna Direita - Upload de Arquivos */}

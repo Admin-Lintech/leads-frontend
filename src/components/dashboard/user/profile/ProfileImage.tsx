@@ -1,7 +1,6 @@
 import { Box, Avatar, Button, Stack, useTheme, useMediaQuery } from "@mui/material";
 import { useState, useCallback } from "react";
 import { useAppDispatch, useAppSelector } from "@/stores";
-import { updateUser } from "@/api/api";
 import { showToast, ToastSeverity } from "@/stores/toast";
 import { updateProfileImage } from "@/stores/auth/authActions";
 

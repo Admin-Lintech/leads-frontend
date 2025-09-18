@@ -28,6 +28,7 @@ import { fetchAddressByCep } from "@/services/viaCepService";
 import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
 import { BRAZILIAN_STATES } from "@/data/brazilianStates";
+import { showToast, ToastSeverity } from "@/stores/toast";
 
 interface PersonalDataProps {
   onFormStateChange?: (
@@ -455,6 +456,10 @@ export default React.memo(function PersonalData({ onFormStateChange }: PersonalD
         setIsFormDirty(false);
 
         console.log("Perfil atualizado com sucesso!");
+
+        dispatch(
+          showToast({ message: "Perfil atualizado com sucesso!", severity: ToastSeverity.Success })
+        );
       } catch (error) {
         console.error("Erro ao atualizar perfil:", error);
       } finally {

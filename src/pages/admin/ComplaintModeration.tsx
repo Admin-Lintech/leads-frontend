@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
-import AdminLayout from "../../components/layouts/AdminLayout";
-import { usePagination } from "../../hooks/usePagination";
-import { fetchComplaintsAdmin, updateComplaintAdmin } from "../../stores/admin/adminComplaintsActions";
-import type { Complaint, ComplaintStatus } from "../../types/complaint";
-import ComplaintDetailsModal from "../../components/admin/ComplaintDetailsModal";
+import AdminLayout from "@/layouts/AdminLayout";
+import { usePagination } from "@/hooks/usePagination";
+import { fetchComplaintsAdmin, updateComplaintAdmin } from "@/stores/admin/adminComplaintsActions";
+import type { Complaint, ComplaintStatus } from "@/types/complaint";
+import ComplaintDetailsModal from "@/components/admin/ComplaintDetailsModal";
 import {
   Box,
   Typography,
@@ -39,7 +39,7 @@ const ComplaintModeration: React.FC = () => {
   const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
   const [statusFilter, setStatusFilter] = useState<ComplaintStatus>("pending");
   const [searchTerm, setSearchTerm] = useState("");
-  
+
   // Estados para o modal
   const [modalOpen, setModalOpen] = useState(false);
   const [modalComplaint, setModalComplaint] = useState<Complaint | null>(null);
@@ -76,7 +76,6 @@ const ComplaintModeration: React.FC = () => {
     limit: 15,
   });
 
-  // Estados para controlar quando os dados estão realmente carregados
   const [previewDataReady, setPreviewDataReady] = useState(false);
   const [tableDataReady, setTableDataReady] = useState(false);
 
@@ -86,19 +85,19 @@ const ComplaintModeration: React.FC = () => {
       order_by: sortBy,
       sort_by: orderBy,
     };
-    
+
     const timer = setTimeout(() => {
       updatePreviewFilters(initialFilters);
       updateTableFilters(initialFilters);
     }, 100);
-    
+
     return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     if (!loadingPreview && previewTotal >= 0) {
       setPreviewDataReady(true);
-      
+
       if (previewTotal === 0 && complaintsPreview?.length > 0) {
         const currentFilters = {
           status: statusFilter,
@@ -114,7 +113,7 @@ const ComplaintModeration: React.FC = () => {
   useEffect(() => {
     if (!loadingTable && tableTotal >= 0) {
       setTableDataReady(true);
-      
+
       if (tableTotal === 0 && complaintsTable?.length > 0) {
         const currentFilters = {
           status: statusFilter,
@@ -127,7 +126,6 @@ const ComplaintModeration: React.FC = () => {
     }
   }, [loadingTable, tableTotal, complaintsTable, statusFilter, searchTerm, sortBy, orderBy]);
 
-  // Funções auxiliares
   const getStatusText = (status: ComplaintStatus): string => {
     switch (status) {
       case "pending":
@@ -156,13 +154,12 @@ const ComplaintModeration: React.FC = () => {
 
   const handleStatusFilter = (newStatus: ComplaintStatus) => {
     setStatusFilter(newStatus);
-    setSelectedComplaint(null); // Limpar seleção
-    setResponse(""); // Limpar resposta
-    
-    // Resetar estados de controle
+    setSelectedComplaint(null);
+    setResponse("");
+
     setPreviewDataReady(false);
     setTableDataReady(false);
-    
+
     const filters = {
       status: newStatus,
       search: searchTerm || undefined,
@@ -175,11 +172,10 @@ const ComplaintModeration: React.FC = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Resetar estados de controle
+
     setPreviewDataReady(false);
     setTableDataReady(false);
-    
+
     const filters = {
       status: statusFilter,
       search: searchTerm || undefined,
@@ -193,14 +189,13 @@ const ComplaintModeration: React.FC = () => {
   const handleSort = (column: string) => {
     const isCurrentColumn = sortBy === column;
     const newOrder = isCurrentColumn && orderBy === "desc" ? "asc" : "desc";
-    
+
     setSortBy(column);
     setOrderBy(newOrder);
-    
-    // Resetar estados de controle
+
     setPreviewDataReady(false);
     setTableDataReady(false);
-    
+
     const filters = {
       status: statusFilter,
       search: searchTerm || undefined,
@@ -231,36 +226,34 @@ const ComplaintModeration: React.FC = () => {
   const handleApprove = async (complaint: Complaint) => {
     const responseText = selectedComplaint?.id === complaint.id ? response : modalResponse;
     try {
-      await dispatch(updateComplaintAdmin({ 
-        id: complaint.id, 
-        data: { status: "resolved", response: responseText.trim() || undefined }
-      })).unwrap();
-      
-      // Limpar estados se for a denúncia selecionada
+      await dispatch(
+        updateComplaintAdmin({
+          id: complaint.id,
+          data: { status: "resolved", response: responseText.trim() || undefined },
+        })
+      ).unwrap();
+
       if (selectedComplaint?.id === complaint.id) {
         setSelectedComplaint(null);
         setResponse("");
       }
-      
-      // Fechar modal se estiver aberto
+
       if (modalOpen && modalComplaint?.id === complaint.id) {
         handleCloseModal();
       }
-      
-      dispatch(showToast({
-        message: "Denúncia aprovada com sucesso!",
-        severity: ToastSeverity.Success
-      }));
 
-      // Se estivermos na lista de pendentes, remover da lista e buscar novas
+      dispatch(
+        showToast({
+          message: "Denúncia aprovada com sucesso!",
+          severity: ToastSeverity.Success,
+        })
+      );
+
       if (statusFilter === "pending") {
-        // Remover da lista de preview
         deletePreviewItems((c) => c.id === complaint.id);
-        
-        // Remover da lista da tabela
+
         deleteTableItems((c) => c.id === complaint.id);
-        
-        // Buscar novos dados para repor
+
         setTimeout(() => {
           updatePreviewFilters({
             status: statusFilter,
@@ -276,52 +269,55 @@ const ComplaintModeration: React.FC = () => {
           });
         }, 500);
       } else {
-        // Se não estivermos na lista de pendentes, apenas atualizar o item
-        const updatedComplaint = { ...complaint, status: "resolved" as ComplaintStatus, response: responseText.trim() || undefined };
+        const updatedComplaint = {
+          ...complaint,
+          status: "resolved" as ComplaintStatus,
+          response: responseText.trim() || undefined,
+        };
         updatePreviewItem(updatedComplaint, (c) => c.id === complaint.id);
         updateTableItem(updatedComplaint, (c) => c.id === complaint.id);
       }
     } catch (error: any) {
-      dispatch(showToast({
-        message: error || "Erro ao aprovar denúncia",
-        severity: ToastSeverity.Error
-      }));
+      dispatch(
+        showToast({
+          message: error || "Erro ao aprovar denúncia",
+          severity: ToastSeverity.Error,
+        })
+      );
     }
   };
 
   const handleReject = async (complaint: Complaint) => {
     const responseText = selectedComplaint?.id === complaint.id ? response : modalResponse;
     try {
-      await dispatch(updateComplaintAdmin({ 
-        id: complaint.id, 
-        data: { status: "rejected", response: responseText.trim() || undefined }
-      })).unwrap();
-      
-      // Limpar estados se for a denúncia selecionada
+      await dispatch(
+        updateComplaintAdmin({
+          id: complaint.id,
+          data: { status: "rejected", response: responseText.trim() || undefined },
+        })
+      ).unwrap();
+
       if (selectedComplaint?.id === complaint.id) {
         setSelectedComplaint(null);
         setResponse("");
       }
-      
-      // Fechar modal se estiver aberto
+
       if (modalOpen && modalComplaint?.id === complaint.id) {
         handleCloseModal();
       }
-      
-      dispatch(showToast({
-        message: "Denúncia rejeitada com sucesso!",
-        severity: ToastSeverity.Success
-      }));
 
-      // Se estivermos na lista de pendentes, remover da lista e buscar novas
+      dispatch(
+        showToast({
+          message: "Denúncia rejeitada com sucesso!",
+          severity: ToastSeverity.Success,
+        })
+      );
+
       if (statusFilter === "pending") {
-        // Remover da lista de preview
         deletePreviewItems((c) => c.id === complaint.id);
-        
-        // Remover da lista da tabela
+
         deleteTableItems((c) => c.id === complaint.id);
-        
-        // Buscar novos dados para repor
+
         setTimeout(() => {
           updatePreviewFilters({
             status: statusFilter,
@@ -337,16 +333,21 @@ const ComplaintModeration: React.FC = () => {
           });
         }, 500);
       } else {
-        // Se não estivermos na lista de pendentes, apenas atualizar o item
-        const updatedComplaint = { ...complaint, status: "rejected" as ComplaintStatus, response: responseText.trim() || undefined };
+        const updatedComplaint = {
+          ...complaint,
+          status: "rejected" as ComplaintStatus,
+          response: responseText.trim() || undefined,
+        };
         updatePreviewItem(updatedComplaint, (c) => c.id === complaint.id);
         updateTableItem(updatedComplaint, (c) => c.id === complaint.id);
       }
     } catch (error: any) {
-      dispatch(showToast({
-        message: error || "Erro ao rejeitar denúncia",
-        severity: ToastSeverity.Error
-      }));
+      dispatch(
+        showToast({
+          message: error || "Erro ao rejeitar denúncia",
+          severity: ToastSeverity.Error,
+        })
+      );
     }
   };
 
@@ -443,12 +444,12 @@ const ComplaintModeration: React.FC = () => {
             <Typography variant="h6" gutterBottom>
               Denúncias ({getStatusText(statusFilter || "pending")})
             </Typography>
-            
+
             {loadingPreview || !previewDataReady ? (
               <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
                 <CircularProgress />
               </Box>
-            ) : (previewTotal === 0 || complaintsPreview?.length === 0) ? (
+            ) : previewTotal === 0 || complaintsPreview?.length === 0 ? (
               <Box sx={{ textAlign: "center", py: 4 }}>
                 <Typography variant="body2" color="text.secondary">
                   Nenhuma denúncia encontrada para o filtro selecionado.
@@ -464,14 +465,22 @@ const ComplaintModeration: React.FC = () => {
                         selected={selectedComplaint?.id === complaint.id}
                         sx={{
                           border: 1,
-                          borderColor: selectedComplaint?.id === complaint.id ? "primary.main" : "grey.300",
+                          borderColor:
+                            selectedComplaint?.id === complaint.id ? "primary.main" : "grey.300",
                           borderRadius: 1,
                           mb: 1,
                           p: 2,
                         }}
                       >
                         <Box sx={{ width: "100%" }}>
-                          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
+                          <Box
+                            sx={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "center",
+                              mb: 1,
+                            }}
+                          >
                             <Typography variant="subtitle2" fontWeight="bold">
                               #{complaint.id}
                             </Typography>
@@ -479,17 +488,19 @@ const ComplaintModeration: React.FC = () => {
                               label={getStatusText(complaint.status)}
                               size="small"
                               color={
-                                complaint.status === "pending" ? "warning" :
-                                complaint.status === "resolved" ? "success" : "error"
+                                complaint.status === "pending"
+                                  ? "warning"
+                                  : complaint.status === "resolved"
+                                  ? "success"
+                                  : "error"
                               }
                               variant="outlined"
                             />
                           </Box>
                           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-                            {complaint.description.length > 100 
+                            {complaint.description.length > 100
                               ? complaint.description.substring(0, 100) + "..."
-                              : complaint.description
-                            }
+                              : complaint.description}
                           </Typography>
                           <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
                             <Typography variant="caption" color="text.secondary">
@@ -522,7 +533,7 @@ const ComplaintModeration: React.FC = () => {
             <Typography variant="h6" gutterBottom>
               Detalhes da Denúncia
             </Typography>
-            
+
             {selectedComplaint ? (
               <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
                 <Box>
@@ -625,12 +636,12 @@ const ComplaintModeration: React.FC = () => {
           <Typography variant="h6" gutterBottom>
             Todas as Denúncias
           </Typography>
-          
+
           {loadingTable || !tableDataReady ? (
             <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress />
             </Box>
-          ) : (tableTotal === 0 || complaintsTable?.length === 0) ? (
+          ) : tableTotal === 0 || complaintsTable?.length === 0 ? (
             <Box sx={{ textAlign: "center", py: 4 }}>
               <Typography variant="body2" color="text.secondary">
                 Nenhuma denúncia encontrada para o filtro selecionado.
@@ -740,7 +751,9 @@ const ComplaintModeration: React.FC = () => {
 
               {/* Paginação da tabela */}
               {totalPages > 1 && (
-                <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", mt: 3 }}>
+                <Box
+                  sx={{ display: "flex", justifyContent: "center", alignItems: "center", mt: 3 }}
+                >
                   <Typography variant="body2" sx={{ mr: 2 }}>
                     Página {currentPage} de {totalPages}
                   </Typography>

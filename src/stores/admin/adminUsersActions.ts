@@ -13,7 +13,7 @@ export const fetchUsersAdmin = createAsyncThunk(
         ...props.filters,
       };
 
-      const response = await apiClient.get<UsersResponse>("/users", { params });
+      const response = await apiClient.get<UsersResponse>("admin/users", { params });
 
       return {
         data: response.data.data,
@@ -30,7 +30,7 @@ export const blockUserAdmin = createAsyncThunk(
   "admin/blockUser",
   async (userId: number, { rejectWithValue }) => {
     try {
-      const response = await apiClient.patch(`/users/${userId}/block`);
+      const response = await apiClient.patch(`admin/users/${userId}/block`);
       return { userId, userData: response.data.data };
     } catch (error: any) {
       const errorMessage = error?.response?.data?.message || "Erro ao bloquear/desbloquear usuário";
@@ -43,7 +43,7 @@ export const deleteUserAdmin = createAsyncThunk(
   "admin/deleteUser",
   async (userId: number, { rejectWithValue }) => {
     try {
-      await apiClient.delete(`/users/${userId}`);
+      await apiClient.delete(`admin/users/${userId}`);
       return userId;
     } catch (error: any) {
       const errorMessage = error?.response?.data?.message || "Erro ao excluir usuário";
