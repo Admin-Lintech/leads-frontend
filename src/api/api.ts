@@ -11,7 +11,7 @@ let token: any = {
 // Criar instância customizada do axios
 const apiClient: AxiosInstance = axios.create({
   baseURL: BASE_URL,
-  timeout: 10000, // 10 segundos
+  timeout: 20000, // 20 segundos
   headers: {
     Accept: "application/json",
   },
@@ -34,13 +34,9 @@ const getCSRFToken = (): string | null => {
 // Interceptor de requisição - adiciona token e CSRF token automaticamente
 apiClient.interceptors.request.use(
   async (config: any) => {
-    // Verificar se é uma rota de admin (rotas que precisam de token admin)
-    const adminRoutes = ['/complaints', '/users', '/transactions', '/skills', '/freelancer-types', '/admin', '/jobs'];
-    const isAdminRoute = adminRoutes.some(route => config.url?.startsWith(route));
-    
-    const token = isAdminRoute 
-      ? localStorage.getItem("admin_token")
-      : localStorage.getItem("token");
+    const isAdminRoute = config?.url?.startsWith("/admin") || config?.url?.startsWith("admin");
+
+    const token = localStorage.getItem(isAdminRoute ? "admin_token" : "token");
     const csrfToken = getCSRFToken();
 
     if (token) {
@@ -82,15 +78,13 @@ apiClient.interceptors.response.use(
   (error) => {
     // Se token expirou ou é inválido (401)
     if (error.response?.status === 401) {
-      // Verificar se é uma rota de admin para remover o token correto
-      const adminRoutes = ['/complaints', '/users', '/transactions', '/skills', '/freelancer-types', '/jobs'];
-      const isAdminRoute = adminRoutes.some(route => error.config?.url?.startsWith(route));
-      
+      const isAdminRoute = error.config?.url?.startsWith("admin");
+
       if (isAdminRoute) {
         localStorage.removeItem("admin_token");
         // Redirecionar para login admin se necessário
-        if (window.location.pathname.startsWith('/admin')) {
-          window.location.href = '/admin/login';
+        if (window.location.pathname.startsWith("/admin")) {
+          window.location.href = "/admin/login";
         }
       } else {
         localStorage.removeItem("token");
@@ -172,9 +166,3 @@ export const initializeCSRF = async (): Promise<void> => {
 };
 
 export default apiClient;
-
-// Função para atualizar usuário (incluindo upload de imagem)
-export const updateUser = async (data: FormData) => {
-  const response = await apiClient.put("/users", data);
-  return response.data;
-};

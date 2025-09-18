@@ -10,8 +10,7 @@ const MainCall = () => {
           </div>
           
           <h2 className={styles.title}>
-            Na Bizora, quem precisa de serviços encontra quem oferece soluções. O cliente pede de
-            graça, e os profissionais têm a oportunidade de conquistar novos negócios todos os dias.
+            Na Bizora, quem precisa de serviços encontra quem oferece soluções. O cliente solicita de forma gratuita, e os profissionais têm a oportunidade de conquistar novos negócios todos os dias.
           </h2>
           
           <div className={styles.highlight}>

@@ -220,7 +220,7 @@ export default function PixPaymentArea() {
             <Icon
               sx={{
                 fontSize: "1.4rem",
-                color: "primary.dark",
+                color: "secondary.dark",
                 position: "relative",
                 bottom: "0.1rem",
               }}
@@ -298,7 +298,7 @@ export default function PixPaymentArea() {
                   fontSize: "0.5rem",
                   width: "30%",
                   "&:hover": {
-                    backgroundColor: copied ? "success.dark" : "primary.dark",
+                    backgroundColor: copied ? "success.dark" : "secondary.dark",
                   },
                   "&:disabled": {
                     backgroundColor: "grey.400",

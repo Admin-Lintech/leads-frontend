@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from "react";
-import AdminLayout from "../../components/layouts/AdminLayout";
-import { usePagination } from "../../hooks/usePagination";
-import {
-  fetchComplaintsAdmin,
-  updateComplaintAdmin,
-} from "../../stores/admin/adminComplaintsActions";
-import type { Complaint, ComplaintStatus } from "../../types/complaint";
-import ComplaintDetailsModal from "../../components/admin/ComplaintDetailsModal";
+import AdminLayout from "@/layouts/AdminLayout";
+import { usePagination } from "@/hooks/usePagination";
+import { fetchComplaintsAdmin, updateComplaintAdmin } from "@/stores/admin/adminComplaintsActions";
+import type { Complaint, ComplaintStatus } from "@/types/complaint";
+import ComplaintDetailsModal from "@/components/admin/ComplaintDetailsModal";
 import {
   Box,
   Typography,

@@ -2,7 +2,7 @@
   color: var(--layout-base-color);
   text-align: center;
   font-weight: 900;
-  padding-top: 50px;
+  /* padding-top: 50px; */
   font-size: 27px;
   margin-bottom: 12px;
 }
@@ -72,4 +72,35 @@
 .areaFormInput button {
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .areaForm {
+    margin: 50px 20px;
+    padding: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .areaForm {
+    margin: 30px 15px;
+    padding: 20px;
+    height: auto;
+  }
+
+  .areaFormInput > div {
+    flex-direction: row;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .areaFormInput input {
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .areaFormInput button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
 }

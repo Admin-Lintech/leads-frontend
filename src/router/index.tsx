@@ -17,6 +17,7 @@ import { getFreelancerTypes } from "@/stores/project/projectAction";
 import CookieModal from "@/components/common/CookieModal";
 import TermsOfService from "@/pages/legal/TermsOfService";
 import PrivacyPolicy from "@/pages/legal/PrivacyPolicy";
+import HowItWorks from "@/pages/howItWorks/HowItWorks";
 
 const router = createBrowserRouter([
   {
@@ -27,10 +28,10 @@ const router = createBrowserRouter([
       /**
        * Rotas de admin
        */
-      ...adminRoutes.filter(route => route.path === AdminRoutes.LOGIN),
+      ...adminRoutes.filter((route) => route.path === AdminRoutes.LOGIN),
       {
         element: <PrivateAdminRoute />,
-        children: adminRoutes.filter(route => route.path !== AdminRoutes.LOGIN),
+        children: adminRoutes.filter((route) => route.path !== AdminRoutes.LOGIN),
       },
       /**
        * Rotas privadas
@@ -42,7 +43,7 @@ const router = createBrowserRouter([
       /**
        * Rotas públicas (termos de serviço e política de privacidade)
        * TODO: colocar as rotas ebaixo em um arquivo seprado, algo como publicRoutes.tsx
-      */
+       */
       {
         element: <TermsOfService />,
         path: DashboardRoutes.TERMS_OF_SERVICE,
@@ -50,6 +51,10 @@ const router = createBrowserRouter([
       {
         element: <PrivacyPolicy />,
         path: DashboardRoutes.PRIVACY_POLICY,
+      },
+      {
+        element: <HowItWorks />,
+        path: DashboardRoutes.HOW_IT_WORKS,
       },
       { path: "*", element: <NotFound /> },
     ],

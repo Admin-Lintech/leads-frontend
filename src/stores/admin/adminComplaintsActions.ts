@@ -13,7 +13,7 @@ export const fetchComplaintsAdmin = createAsyncThunk(
         ...props.filters,
       };
 
-      const response = await apiClient.get<ComplaintsResponse>("/complaints", { params });
+      const response = await apiClient.get<ComplaintsResponse>("admin/complaints", { params });
 
       return {
         data: response.data.data,
@@ -28,9 +28,9 @@ export const fetchComplaintsAdmin = createAsyncThunk(
 
 export const updateComplaintAdmin = createAsyncThunk(
   "admin/updateComplaint",
-  async ({ id, data }: { id: number, data: ComplaintUpdateData }, { rejectWithValue }) => {
+  async ({ id, data }: { id: number; data: ComplaintUpdateData }, { rejectWithValue }) => {
     try {
-      await apiClient.put(`/complaints/${id}`, data);
+      await apiClient.put(`/admin/complaints/${id}`, data);
       return { id, data: { ...data, id } };
     } catch (error: any) {
       const errorMessage = error?.response?.data?.message || "Erro ao atualizar denúncia";

@@ -13,7 +13,7 @@ export const fetchJobsAdmin = createAsyncThunk(
         ...props.filters,
       };
 
-      const response = await apiClient.get<JobsResponse>("/jobs", { params });
+      const response = await apiClient.get<JobsResponse>("admin/jobs", { params });
 
       return {
         data: response.data.data,
@@ -30,7 +30,7 @@ export const deleteJobAdmin = createAsyncThunk(
   "admin/deleteJob",
   async (jobId: number, { rejectWithValue }) => {
     try {
-      await apiClient.delete(`/jobs/${jobId}`);
+      await apiClient.delete(`admin/jobs/${jobId}`);
       return jobId;
     } catch (error: any) {
       const errorMessage = error?.response?.data?.message || "Erro ao excluir projeto";
@@ -43,7 +43,7 @@ export const updateJobAdmin = createAsyncThunk(
   "admin/updateJob",
   async ({ id, data }: { id: number; data: any }, { rejectWithValue }) => {
     try {
-      const response = await apiClient.put(`/jobs/${id}`, data);
+      const response = await apiClient.put(`admin/jobs/${id}`, data);
       return { jobId: id, jobData: response.data.data };
     } catch (error: any) {
       const errorMessage = error?.response?.data?.message || "Erro ao atualizar projeto";

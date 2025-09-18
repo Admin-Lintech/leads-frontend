@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import AdminLayout from "../../components/layouts/AdminLayout";
-import { usePagination } from "../../hooks/usePagination";
-import { fetchJobsAdmin, deleteJobAdmin } from "../../stores/admin/adminJobsActions";
+import AdminLayout from "@/layouts/AdminLayout";
+import { usePagination } from "@/hooks/usePagination";
+import { fetchJobsAdmin, deleteJobAdmin } from "@/stores/admin/adminJobsActions";
 import {
   Box,
   Typography,
@@ -39,7 +39,7 @@ import type User from "@/models/user";
 const ProjectManagement: React.FC = () => {
   const dispatch = useAppDispatch();
   const { freelancerTypes } = useAppSelector((state) => state.project);
-  
+
   // Estados dos filtros
   const [searchTerm, setSearchTerm] = useState("");
   const [creatorName, setCreatorName] = useState("");
@@ -113,10 +113,10 @@ const ProjectManagement: React.FC = () => {
     setExperience("");
     setSortBy("created_at");
     setOrderBy("desc");
-    
+
     updateFilters({
       order_by: "created_at",
-      sort_by: "desc"
+      sort_by: "desc",
     });
   };
 
@@ -160,15 +160,19 @@ const ProjectManagement: React.FC = () => {
       setIsDeleting(true);
       await dispatch(deleteJobAdmin(jobToDelete)).unwrap();
       deleteItems((job) => job.id === jobToDelete);
-      dispatch(showToast({
-        message: "Projeto excluído com sucesso!",
-        severity: ToastSeverity.Success
-      }));
+      dispatch(
+        showToast({
+          message: "Projeto excluído com sucesso!",
+          severity: ToastSeverity.Success,
+        })
+      );
     } catch (error: any) {
-      dispatch(showToast({
-        message: error || "Erro ao excluir projeto",
-        severity: ToastSeverity.Error
-      }));
+      dispatch(
+        showToast({
+          message: error || "Erro ao excluir projeto",
+          severity: ToastSeverity.Error,
+        })
+      );
     } finally {
       setIsDeleting(false);
       setDeleteModalOpen(false);
@@ -206,7 +210,7 @@ const ProjectManagement: React.FC = () => {
             <Typography variant="h6" component="h2">
               Filtros de Busca
             </Typography>
-            <Chip 
+            <Chip
               label={filtersExpanded ? "Ocultar Filtros Avançados" : "Mostrar Filtros Avançados"}
               onClick={() => setFiltersExpanded(!filtersExpanded)}
               variant="outlined"
@@ -261,7 +265,10 @@ const ProjectManagement: React.FC = () => {
             </Box>
 
             {/* Filtros avançados - expansíveis */}
-            <Accordion expanded={filtersExpanded} onChange={() => setFiltersExpanded(!filtersExpanded)}>
+            <Accordion
+              expanded={filtersExpanded}
+              onChange={() => setFiltersExpanded(!filtersExpanded)}
+            >
               <AccordionSummary expandIcon={<ExpandMore />}>
                 <Typography variant="subtitle1">Filtros Avançados</Typography>
               </AccordionSummary>
@@ -398,7 +405,7 @@ const ProjectManagement: React.FC = () => {
                         sx={{
                           fontWeight: 600,
                           cursor: "pointer",
-                          "&:hover": { backgroundColor: "grey.100" }
+                          "&:hover": { backgroundColor: "grey.100" },
                         }}
                         onClick={() => handleSort("id")}
                       >
@@ -413,7 +420,7 @@ const ProjectManagement: React.FC = () => {
                         sx={{
                           fontWeight: 600,
                           cursor: "pointer",
-                          "&:hover": { backgroundColor: "grey.100" }
+                          "&:hover": { backgroundColor: "grey.100" },
                         }}
                         onClick={() => handleSort("title")}
                       >
@@ -431,7 +438,7 @@ const ProjectManagement: React.FC = () => {
                         sx={{
                           fontWeight: 600,
                           cursor: "pointer",
-                          "&:hover": { backgroundColor: "grey.100" }
+                          "&:hover": { backgroundColor: "grey.100" },
                         }}
                         onClick={() => handleSort("budget")}
                       >
@@ -446,7 +453,7 @@ const ProjectManagement: React.FC = () => {
                         sx={{
                           fontWeight: 600,
                           cursor: "pointer",
-                          "&:hover": { backgroundColor: "grey.100" }
+                          "&:hover": { backgroundColor: "grey.100" },
                         }}
                         onClick={() => handleSort("created_at")}
                       >
@@ -470,11 +477,14 @@ const ProjectManagement: React.FC = () => {
                               {job.title}
                             </Typography>
                             {job.description && (
-                              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-                                {job.description.length > 50 
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                sx={{ display: "block", mt: 0.5 }}
+                              >
+                                {job.description.length > 50
                                   ? `${job.description.substring(0, 50)}...`
-                                  : job.description
-                                }
+                                  : job.description}
                               </Typography>
                             )}
                           </Box>
@@ -490,29 +500,31 @@ const ProjectManagement: React.FC = () => {
                           </Box>
                         </TableCell>
                         <TableCell>
-                          <Chip 
-                            label={job.freelancer_type?.name || "N/A"} 
-                            size="small" 
+                          <Chip
+                            label={job.freelancer_type?.name || "N/A"}
+                            size="small"
                             variant="outlined"
                             color="primary"
                           />
                         </TableCell>
                         <TableCell>
-                          <Chip 
-                            label={job.is_digital ? "Digital" : "Presencial"} 
-                            size="small" 
+                          <Chip
+                            label={job.is_digital ? "Digital" : "Presencial"}
+                            size="small"
                             color={job.is_digital ? "success" : "default"}
                           />
                         </TableCell>
                         <TableCell>
                           <Typography variant="body2" fontWeight={600} color="success.main">
-                            {job.budget ? `R$ ${Number(job.budget).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` : "N/A"}
+                            {job.budget
+                              ? `R$ ${Number(job.budget).toLocaleString("pt-BR", {
+                                  minimumFractionDigits: 2,
+                                })}`
+                              : "N/A"}
                           </Typography>
                         </TableCell>
                         <TableCell>
-                          <Typography variant="body2">
-                            {formatDate(job.created_at)}
-                          </Typography>
+                          <Typography variant="body2">{formatDate(job.created_at)}</Typography>
                         </TableCell>
                         <TableCell>
                           <Box sx={{ display: "flex", gap: 1 }}>
@@ -534,11 +546,18 @@ const ProjectManagement: React.FC = () => {
 
               {/* Paginação */}
               {totalPages > 1 && (
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mt: 3 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    mt: 3,
+                  }}
+                >
                   <Typography variant="body2" color="text.secondary">
                     Mostrando {Math.min((currentPage - 1) * 15 + 1, jobs.length)} até{" "}
-                    {Math.min(currentPage * 15, jobs.length)} de{" "}
-                    {jobs.length} resultados na página atual
+                    {Math.min(currentPage * 15, jobs.length)} de {jobs.length} resultados na página
+                    atual
                   </Typography>
                   <Pagination
                     count={totalPages}

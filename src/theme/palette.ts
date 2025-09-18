@@ -2,25 +2,30 @@ import { type Palette, type PaletteOptions } from "@mui/material/styles";
 
 interface CustomPaletteOptions extends PaletteOptions {
   blue: {
-    50?: string;
-    100?: string;
-    200?: string;
-    300?: string;
-    400?: string;
-    500?: string;
-    600?: string;
-    700?: string;
-    800?: string;
-    900?: string;
+    200: string;
+    300: string;
+    400: string;
+    500: string;
     placeholder: string;
   };
   primary: {
     light: string;
     main: string;
     dark: string;
+    superDark: string;
+    darkActive: string;
+    mainAlt: string;
+    contrastText: string;
+    superLight: string;
+  };
+  secondary: {
+    light: string;
+    main: string;
+    dark: string;
+    superDark: string;
     darkActive: string;
     contrastText: string;
-    superDark: string;
+    superLight: string;
   };
   gray: {
     300: string;
@@ -30,25 +35,30 @@ interface CustomPaletteOptions extends PaletteOptions {
 
 export interface CustomPalette extends Palette {
   blue: {
-    50?: string;
-    100?: string;
-    200?: string;
-    300?: string;
-    400?: string;
-    500?: string;
-    600?: string;
-    700?: string;
-    800?: string;
-    900?: string;
+    200: string;
+    300: string;
+    400: string;
+    500: string;
     placeholder: string;
   };
   primary: {
     light: string;
     main: string;
     dark: string;
+    superDark: string;
+    darkActive: string;
+    mainAlt: string;
+    contrastText: string;
+    superLight: string;
+  };
+  secondary: {
+    light: string;
+    main: string;
+    dark: string;
+    superDark: string;
     darkActive: string;
     contrastText: string;
-    superDark: string;
+    superLigth: string;
   };
   gray: {
     300: string;
@@ -58,17 +68,23 @@ export interface CustomPalette extends Palette {
 
 const palette: CustomPaletteOptions = {
   primary: {
-    light: "#7FB3D5",
-    //main: "#1588BE",
-    /* main: "#63B934", */
-    main: "#fe8008",
-    dark: "#0F6B9A",
-    superDark: "#0A4F7A",
-    darkActive: "#0F6B9A",
+    superLight: "#FFF3E0", // laranja super claro
+    light: "#FFB74D", // laranja claro
+    main: "#fe8008", // laranja principal
+    dark: "#EF6C00", // laranja escuro
+    superDark: "#E65100", // laranja super escuro
+    darkActive: "#F57C00", // laranja ativo
+    mainAlt: "#FFB74D", // laranja alternativo
     contrastText: "#FFFFFF",
   },
   secondary: {
-    main: "#63B934",
+    superLight: "#D1E7F0", // azul claro
+    main: "#1588BE", // azul principal
+    dark: "#0F6B9A", // azul escuro
+    superDark: "#0A4F7A", // azul super escuro
+    darkActive: "#4A90C7", // azul ativo
+    contrastText: "#FFFFFF",
+    light: "#7FB3D5",
   },
   background: {
     default: "#f5f5f5",
@@ -79,7 +95,7 @@ const palette: CustomPaletteOptions = {
     300: "#A3D4E8",
     400: "#7FB3D5",
     500: "#1588BE",
-    placeholder: "#4A90C7", 
+    placeholder: "#4A90C7",
   },
   gray: {
     "300": "#E6EDF7",
