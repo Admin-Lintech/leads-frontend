@@ -670,7 +670,7 @@ const Header = () => {
               maxWidth: "90vw",
               mt: 1,
               // Garante que o menu não saia da tela
-              position: "relative",
+              position: "absolute",
               overflow: "visible",
             },
           },
