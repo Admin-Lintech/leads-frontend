@@ -51,3 +51,16 @@ export const updateJobAdmin = createAsyncThunk(
     }
   }
 );
+
+export const fetchJobDetailsAdmin = createAsyncThunk(
+  "admin/fetchJobDetails",
+  async (jobId: number, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.get(`admin/jobs/${jobId}`);
+      return response.data;
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || "Erro ao buscar detalhes do projeto";
+      return rejectWithValue(errorMessage);
+    }
+  }
+);
