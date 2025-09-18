@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import AdminLayout from "@/layouts/AdminLayout";
 import {
   Typography,
   Paper,
@@ -23,6 +22,7 @@ import { clearError } from "@/stores/freelancerType/freelancerTypeSlice";
 import FreelancerTypeList from "@/components/admin/FreelancerTypeList";
 import FreelancerTypeModal from "@/components/admin/FreelancerTypeModal";
 import type { FreelancerType, CreateFreelancerTypeData, UpdateFreelancerTypeData } from "@/stores/freelancerType/types";
+import AdminLayout from "@/layouts/AdminLayout";
 
 const FreelancerTypeManagement: React.FC = () => {
   const dispatch = useAppDispatch();
