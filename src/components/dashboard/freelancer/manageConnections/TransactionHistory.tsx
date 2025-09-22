@@ -126,7 +126,7 @@ export default function TransactionHistory() {
         </Typography>
 
         <Grid display="flex" alignItems="center" gap={2}>
-          <Typography variant="body1" sx={{ ml: 2, color: "text.primary", fontWeight: "bold" }}>
+          <Typography variant="body1" sx={{ color: "text.primary", fontWeight: "bold" }}>
             Filtrar por
           </Typography>
           <Select

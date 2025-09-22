@@ -17,14 +17,18 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
+  Button,
 } from "@mui/material";
 import { Search, Visibility } from "@mui/icons-material";
+import { MdFileDownload } from "react-icons/md";
 import AdminLayout from "@/layouts/AdminLayout";
 import { usePagination } from "@/hooks/usePagination";
 import type { Transaction } from "@/models/transactions";
 
 import { fetchTransactionsAdmin } from "@/stores/admin/adminTransactionsActions";
 import TransactionDetailsModal from "@/components/admin/TransactionDetailsModal";
+import AdminExportModal from "@/components/admin/AdminExportModal";
+import { exportAdminTransactions } from "@/api/exportApi";
 
 const TransactionsManagement: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -36,6 +40,7 @@ const TransactionsManagement: React.FC = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [status, setStatus] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<string>("");
+  const [exportModalOpen, setExportModalOpen] = useState(false);
 
   const {
     pageData: transactions,
@@ -99,15 +104,46 @@ const TransactionsManagement: React.FC = () => {
     });
   };
 
+  const handleExport = async (limit?: number) => {
+    const currentFilters = {
+      search: searchTerm || undefined,
+      status: status || undefined,
+      payment_method: paymentMethod || undefined,
+      date_from: dateFrom || undefined,
+      date_to: dateTo || undefined,
+      limit,
+    };
+
+    await exportAdminTransactions(currentFilters);
+  };
+
+  const getCurrentFilters = () => ({
+    search: searchTerm,
+    status,
+    payment_method: paymentMethod,
+    date_from: dateFrom,
+    date_to: dateTo,
+  });
+
   return (
     <AdminLayout>
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          Gerenciamento de Transações
-        </Typography>
-        <Typography variant="body1" color="text.secondary">
-          Visualize todas as transações da plataforma
-        </Typography>
+      <Box sx={{ mb: 4, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+        <Box>
+          <Typography variant="h4" component="h1" gutterBottom>
+            Gerenciamento de Transações
+          </Typography>
+          <Typography variant="body1" color="text.secondary">
+            Visualize todas as transações da plataforma
+          </Typography>
+        </Box>
+        <Button
+          variant="contained"
+          startIcon={<MdFileDownload />}
+          onClick={() => setExportModalOpen(true)}
+          sx={{ mt: 1 }}
+        >
+          Exportar Excel
+        </Button>
       </Box>
       <Card sx={{ mb: 4 }}>
         <CardContent>
@@ -247,6 +283,14 @@ const TransactionsManagement: React.FC = () => {
         open={modalOpen}
         onClose={handleCloseModal}
         transaction={selectedTransaction}
+      />
+      
+      {/* Modal de exportação */}
+      <AdminExportModal
+        open={exportModalOpen}
+        onClose={() => setExportModalOpen(false)}
+        onExport={handleExport}
+        currentFilters={getCurrentFilters()}
       />
     </AdminLayout>
   );

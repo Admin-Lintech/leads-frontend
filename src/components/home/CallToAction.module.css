@@ -149,6 +149,7 @@
   margin: 0 auto;
   min-width: 140px;
   display: flex;
+  grid-column: 1 / -1;
 }
 
 .ctaButton:hover {
