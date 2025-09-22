@@ -10,14 +10,16 @@
   padding: 20px;
   display: flex;
   align-items: center;
-  justify-content: space-around;
+  justify-content: center;
 }
 
 .topContent {
   display: flex;
   justify-content: center;
+  align-items: flex-start;
   flex-wrap: wrap;
   width: 100%;
+  gap: 20px;
 }
 
 .bloco {
@@ -27,7 +29,10 @@
 .logoSection {
   flex: 1;
   min-width: 200px;
-  max-width: 100px;
+  max-width: 350px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .logo {
@@ -38,6 +43,8 @@
 .logoSection p {
   font-size: 14px;
   color: #001a3d;
+  text-align: center;
+  max-width: 280px;
 }
 .logoSection strong {
   color: #0b5cc7;
@@ -45,11 +52,14 @@
 
 .socials {
   margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
 }
 
 .socials a {
-  margin-right: 10px;
-  font-size: 20px;
+  margin-right: 0;
+  font-size: 25px;
   color: #004aad;
 }
 
@@ -119,6 +129,49 @@
   display: none;
 }
 
+.linksContainer {
+  display: flex;
+  gap: 40px;
+  flex-wrap: wrap;
+  flex: 2;
+  justify-content: center;
+}
+
+.servicesColumns {
+  display: flex;
+  gap: 20px;
+}
+
+.servicesColumns ul {
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 768px) {
+  .mobileLinksContainer {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    width: 100%;
+    justify-content: space-around;
+  }
+
+  .mobileLinksContainer .linksSection {
+    flex: 1;
+    max-width: none;
+    min-width: auto;
+  }
+
+  .servicesColumns {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .secondColumn {
+    display: block;
+  }
+}
+
 @media (max-width: 448px) {
   .footerBody {
     flex-direction: column;
@@ -144,28 +197,35 @@
     width: 100px;
   }
 
-  .linksSection {
+  .linksContainer {
     width: 100%;
+    flex-direction: row;
+    gap: 15px;
+    justify-content: space-between;
+  }
+
+  .linksSection {
+    width: auto;
     max-width: none;
     flex-direction: column;
-    gap: 20px;
-    align-items: center;
+    gap: 10px;
+    align-items: flex-start;
+    flex: 1;
   }
 
   .linksSection ul {
     text-align: start;
   }
 
-  .secondColumn {
-    display: block;
-    text-align: center;
-  }
-
   .servicesContainer {
     display: flex;
-    gap: 20px;
-    flex-direction: row;
-    justify-content: center;
+    gap: 10px;
+    flex-direction: column;
+  }
+
+  .servicesColumns {
+    flex-direction: column;
+    gap: 0;
   }
 
   .bloco {
@@ -182,12 +242,47 @@
   }
 }
 
+@media (min-width: 769px) {
+  .topContent {
+    justify-content: center;
+    align-items: flex-start;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .logoSection {
+    flex: 0 1 300px;
+    margin-right: 40px;
+  }
+
+  .linksContainer {
+    flex-direction: row;
+    gap: 40px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .servicesColumns {
+    flex-direction: row;
+    gap: 20px;
+  }
+
+  .secondColumn {
+    display: block;
+  }
+}
+
 @media (min-width: 449px) and (max-width: 768px) {
   .footerBody {
     padding: 20px 15px;
   }
 
-  .linksSection {
+  .linksContainer {
     gap: 30px;
+  }
+
+  .servicesColumns {
+    flex-direction: column;
+    gap: 0;
   }
 }

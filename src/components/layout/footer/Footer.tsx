@@ -6,16 +6,30 @@ import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { useAppSelector } from "@/stores";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import CookieModal from "../../common/CookieModal";
 
 export default function Footer() {
   const { freelancerTypes } = useAppSelector((state) => state.project);
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
-  const firstColumn = freelancerTypes.slice(0, 4);
-  const secondColumn = freelancerTypes.slice(4, freelancerTypes.length);
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
+
+  const maxTypes = isMobile ? 4 : 8;
+  const typesToShow = freelancerTypes.slice(0, maxTypes);
+  const firstColumn = typesToShow.slice(0, Math.ceil(typesToShow.length / 2));
+  const secondColumn = typesToShow.slice(Math.ceil(typesToShow.length / 2));
 
   return (
     <div className={styles.footer}>
@@ -53,85 +67,88 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className={`${styles.linksSection} ${styles.bloco}`}>
-            <div>
-              <h4>
-                <i className="bi bi-person-check-fill"></i>Para você
-              </h4>
-              <ul>
-                <li>
-                  <a href={DashboardRoutes.HOW_IT_WORKS}>Como funciona?</a>
-                </li>
-                <li
-                  className={styles.clickableLi}
-                  onClick={() => navigate(DashboardRoutes.CONNECTIONS)}
-                  style={{ cursor: "pointer" }}
-                >
-                  Conexões
-                </li>
-                <li
-                  onClick={() => navigate(DashboardRoutes.CREATE_PROJECT)}
-                  style={{ cursor: "pointer" }}
-                >
-                  Publique seu projeto
-                </li>
-                <li
-                  className={styles.clickableLi}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    const element = document.getElementById("about");
-                    if (element) {
-                      element.scrollIntoView({ behavior: "smooth" });
-                    }
-                  }}
-                >
-                  <a href="#about" className={styles.linkStyle}>
-                    Quem somos?
-                  </a>
-                </li>
-                {/* <a href="https://wa.me/5543991471175" target="_blank" rel="noopener noreferrer">WhatsApp</a> */}
-                <li className={styles.clickableLi}>
-                  <a
-                    href="mailto:suporte@bizora.com.br"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.linkStyle}
+          <div className={`${styles.linksContainer} ${isMobile ? styles.mobileLinksContainer : ''}`}>
+            <div className={`${styles.linksSection} ${styles.bloco}`}>
+              <div>
+                <h4>
+                  <i className="bi bi-person-check-fill"></i>Para você
+                </h4>
+                <ul>
+                  <li>
+                    <a href={DashboardRoutes.HOW_IT_WORKS} style={{ textDecoration: "none", color: "inherit" }}>Como funciona?</a>
+                  </li>
+                  <li
+                    className={styles.clickableLi}
+                    onClick={() => navigate(DashboardRoutes.CONNECTIONS)}
+                    style={{ cursor: "pointer" }}
                   >
-                    suporte@bizora.com.br
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className={`${styles.linksSection} ${styles.bloco}`}>
-            <div className={styles.servicesContainer}>
-              <h4>
-                <i className="bi bi-postcard-fill"></i>Serviços
-              </h4>
-              <ul>
-                {firstColumn.map((service, index) => (
-                  <a
-                    href={`${DashboardRoutes.PUBLISHED_PROJECTS}?categories=${service.id}`}
-                    className={styles.linkStyle}
-                    key={index}
+                    Conexões
+                  </li>
+                  <li
+                    onClick={() => navigate(DashboardRoutes.CREATE_PROJECT)}
+                    style={{ cursor: "pointer" }}
                   >
-                    <li>{service.name}</li>
-                  </a>
-                ))}
-              </ul>
-              {secondColumn.length > 0 && (
-                <ul className={styles.secondColumn}>
-                  {secondColumn.map((service, index) => (
-                    <a
-                      href={`${DashboardRoutes.PUBLISHED_PROJECTS}?categories=${service.id}`}
-                      className={styles.linkStyle}
-                      key={index + 4}
-                    >
-                      <li>{service.name}</li>
+                    Publique seu projeto
+                  </li>
+                  <li
+                    className={styles.clickableLi}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      const element = document.getElementById("about");
+                      if (element) {
+                        element.scrollIntoView({ behavior: "smooth" });
+                      }
+                    }}
+                  >
+                    <a href="#about" className={styles.linkStyle}>
+                      Quem somos?
                     </a>
-                  ))}
+                  </li>
+                  <li className={styles.clickableLi}>
+                    <a
+                      href="mailto:suporte@bizora.com.br"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.linkStyle}
+                    >
+                      suporte@bizora.com.br
+                    </a>
+                  </li>
                 </ul>
-              )}
+              </div>
+            </div>
+            <div className={`${styles.linksSection} ${styles.bloco}`}>
+              <div className={styles.servicesContainer}>
+                <h4>
+                  <i className="bi bi-postcard-fill"></i>Serviços
+                </h4>
+                <div className={styles.servicesColumns}>
+                  <ul>
+                    {firstColumn.map((service, index) => (
+                      <a
+                        href={`${DashboardRoutes.PUBLISHED_PROJECTS}?categories=${service.id}`}
+                        className={styles.linkStyle}
+                        key={index}
+                      >
+                        <li>{service.name}</li>
+                      </a>
+                    ))}
+                  </ul>
+                  {secondColumn.length > 0 && (
+                    <ul className={styles.secondColumn}>
+                      {secondColumn.map((service, index) => (
+                        <a
+                          href={`${DashboardRoutes.PUBLISHED_PROJECTS}?categories=${service.id}`}
+                          className={styles.linkStyle}
+                          key={index + firstColumn.length}
+                        >
+                          <li>{service.name}</li>
+                        </a>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>
