@@ -198,7 +198,7 @@ const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                   <>
                     <Box>
                       <Typography variant="h6" gutterBottom color="primary" sx={{ mt: 2 }}>
-                        Skills Requeridas
+                        Habilidades Requeridas
                       </Typography>
                       <Divider sx={{ mb: 2 }} />
                     </Box>
