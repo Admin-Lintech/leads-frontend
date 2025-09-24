@@ -8,6 +8,7 @@ import {
   TextField,
   Chip,
   Button,
+  IconButton,
 } from "@mui/material";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useAppSelector } from "@/stores";
@@ -46,9 +47,11 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
   const [showAllLocations, setShowAllLocations] = useState(false);
   const [showAllCategories, setShowAllCategories] = useState(false);
   const { states, formattedStates } = useAppSelector((state) => state.states);
+  const [isExpanded, setIsExpanded] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
+
   const user = useAppSelector((state) => state.auth.user);
 
-  // Carregar estados da API
   useEffect(() => {
     try {
       const locationsWithRemote = [{ id: "remote", label: "Remoto" }, ...formattedStates];
@@ -61,22 +64,34 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
     }
   }, [states]);
 
-  // Definir localizações padrão (remoto + estado do usuário)
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1200);
+      setIsExpanded(window.innerWidth >= 1200);
+    };
+
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
   useEffect(() => {
     // Só aplicar padrões se não houver filtros de localização definidos
     if (!filters?.locations?.length && locations.length > 0 && user?.state) {
       const defaultLocations = ["remote"];
-      
+
       // Buscar o estado do usuário na lista de formattedStates
-      const userStateFormatted = formattedStates.find(state => 
-        state.label.toLowerCase().includes(user.state!.toLowerCase()) ||
-        user.state!.toLowerCase().includes(state.label.toLowerCase())
+      const userStateFormatted = formattedStates.find(
+        (state) =>
+          state.label.toLowerCase().includes(user.state!.toLowerCase()) ||
+          user.state!.toLowerCase().includes(state.label.toLowerCase())
       );
-      
+
       if (userStateFormatted) {
         defaultLocations.push(userStateFormatted.id);
       }
-      
+
       // Aplicar as localizações padrão
       updateFilters({
         ...(filters || {}),
@@ -86,8 +101,8 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
   }, [locations, user?.state, formattedStates, filters?.locations]);
 
   const getVisibleLocations = () => {
-    const selected = locations.filter(loc => filters?.locations?.includes(loc.id));
-    const unselected = locations.filter(loc => !filters?.locations?.includes(loc.id));
+    const selected = locations.filter((loc) => filters?.locations?.includes(loc.id));
+    const unselected = locations.filter((loc) => !filters?.locations?.includes(loc.id));
     const reordered = [...selected, ...unselected];
 
     if (showAllLocations) {
@@ -101,8 +116,8 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
   const hasMoreLocations = locations.length > 5;
 
   const getVisibleCategories = () => {
-    const selected = freelancerTypes.filter(type => filters?.categories?.includes(type.id));
-    const unselected = freelancerTypes.filter(type => !filters?.categories?.includes(type.id));
+    const selected = freelancerTypes.filter((type) => filters?.categories?.includes(type.id));
+    const unselected = freelancerTypes.filter((type) => !filters?.categories?.includes(type.id));
     const reordered = [...selected, ...unselected];
 
     if (showAllCategories) {
@@ -553,7 +568,8 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
                 <Checkbox
                   checked={
                     level.id === "all"
-                      ? !filters?.experienceLevels?.length || filters?.experienceLevels?.includes(level.id)
+                      ? !filters?.experienceLevels?.length ||
+                        filters?.experienceLevels?.includes(level.id)
                       : filters?.experienceLevels?.includes(level.id) ?? false
                   }
                   onChange={() =>
