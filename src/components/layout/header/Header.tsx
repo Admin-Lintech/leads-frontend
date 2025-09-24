@@ -142,7 +142,7 @@ const Header = () => {
     <AppBar
       elevation={0}
       sx={{
-        bgcolor: "#fff",
+        bgcolor: "primary.green",
         borderRadius: 0,
         position: "sticky",
         top: 0,
@@ -224,7 +224,7 @@ const Header = () => {
                   color: "var(--layout-base-color)",
                   fontSize: "0.8rem",
                   "& .MuiInputBase-input::placeholder": {
-                    color: "var(--layout-base-color)",
+                    color: "#fe7f086c",
                     fontWeight: 900,
                     opacity: 1,
                   },
@@ -248,7 +248,7 @@ const Header = () => {
                     <Button
                       startIcon={<Home />}
                       sx={{
-                        color: "var(--layout-base-color)",
+                        color: "#fff",
                         fontWeight: 900,
                         fontSize: { xs: "0.8rem", md: "1rem" },
                         textTransform: "none",
@@ -260,7 +260,7 @@ const Header = () => {
                       startIcon={<CreditCard />}
                       onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS)}
                       sx={{
-                        color: "var(--layout-base-color)",
+                        color: "#fff",
                         fontWeight: 900,
                         fontSize: { xs: "0.8rem", md: "1rem" },
                         textTransform: "none",
@@ -271,7 +271,7 @@ const Header = () => {
                     <Button
                       startIcon={<HelpOutline />}
                       sx={{
-                        color: "var(--layout-base-color)",
+                        color: "#fff",
                         fontWeight: 900,
                         fontSize: { xs: "0.8rem", md: "1rem" },
                         textTransform: "none",
