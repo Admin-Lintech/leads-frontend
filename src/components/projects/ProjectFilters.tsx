@@ -194,230 +194,168 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
         display: "flex",
         flexDirection: "column",
         gap: { xs: "16px", md: "24px" },
-        height: "fit-content",
+        height: isMobile && !isExpanded ? "64px" : "auto",
         boxSizing: "border-box",
         overflow: "hidden",
+        transition: "all 0.3s ease-in-out",
       }}
     >
-      {/* Palavras-chaves */}
-      <Stack spacing={1.5}>
-        <Typography
-          sx={{
-            fontFamily: "Roboto",
-            fontWeight: 400,
-            fontSize: "20px",
-            lineHeight: "1.171875em",
-            letterSpacing: "-2%",
-            color: "#001A3D",
-          }}
-        >
-          Palavras-chaves
+      {/* Cabeçalho com botão de expandir */}
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: isMobile ? 0 : 2,
+        }}
+      >
+        <Typography sx={{ fontSize: { xs: "18px", md: "20px" }, fontWeight: 500 }}>
+          Filtros
         </Typography>
-
-        <TextField
-          fullWidth
-          placeholder="Informática"
-          value={keywordValue}
-          onChange={(e) => setKeywordValue(e.target.value)}
-          sx={{
-            "& .MuiOutlinedInput-root": {
-              backgroundColor: "#E6EDF7",
-              borderRadius: "12px",
-              border: "1px solid #B0C7E6",
-              padding: "12px 16px",
-              fontSize: "14px",
-              fontFamily: "Roboto",
-              "& fieldset": {
-                border: "none",
-              },
-              "&:hover fieldset": {
-                border: "none",
-              },
-              "&.Mui-focused fieldset": {
-                border: "none",
-              },
-            },
-            "& .MuiOutlinedInput-input": {
-              padding: 0,
-              color: "#004AAD",
-            },
-          }}
-        />
-
-        <Typography
-          sx={{
-            fontFamily: "Roboto",
-            fontWeight: 100,
-            fontSize: "10px",
-            lineHeight: "1.171875em",
-            letterSpacing: "-2%",
-            color: "#001A3D",
-          }}
-        >
-          Pesquise projetos por palavras-chaves separadas. Pelo titulo ou descrição do projeto.
-        </Typography>
-
-        {/* Tags das palavras-chaves */}
-        {filters?.keywords && filters.keywords.trim() && (
-          <Stack direction="row" spacing={1} flexWrap="wrap">
-            {filters.keywords
-              .split(" ")
-              .filter(Boolean)
-              .map((keyword, index) => (
-                <Chip
-                  key={`keyword-${keyword}-${index}`}
-                  label={keyword}
-                  onDelete={() => removeKeyword(keyword)}
-                  sx={{
-                    backgroundColor: "#004AAD",
-                    color: "#E6EDF7",
-                    borderRadius: "100px",
-                    padding: "8px 12px",
-                    fontSize: "14px",
-                    fontFamily: "Roboto",
-                    "& .MuiChip-deleteIcon": {
-                      color: "#E6EDF7",
-                      fontSize: "16px",
-                    },
-                  }}
-                />
-              ))}
-          </Stack>
-        )}
-      </Stack>
-
-      {/* Localização */}
-      <Stack spacing={1.5}>
-        <Typography
-          sx={{
-            fontFamily: "Roboto",
-            fontWeight: 400,
-            fontSize: "20px",
-            lineHeight: "1.171875em",
-            letterSpacing: "-2%",
-            color: "#001A3D",
-          }}
-        >
-          Localização
-        </Typography>
-
-        <Stack spacing={1}>
-          {visibleLocations?.map((location, index) => (
-            <FormControlLabel
-              key={`location-${location.id}-${index}`}
-              control={
-                <Checkbox
-                  checked={filters?.locations?.includes(location.id) ?? false}
-                  onChange={() =>
-                    toggleStringArrayFilter(filters?.locations || [], location.id, "locations")
-                  }
-                  sx={{
-                    color: "#004AAD",
-                    padding: 0,
-                    marginRight: "4px",
-                    "& .MuiSvgIcon-root": {
-                      fontSize: "20px",
-                    },
-                    "&.Mui-checked": {
-                      color: "#004AAD",
-                    },
-                  }}
-                />
-              }
-              label={
-                <Typography
-                  sx={{
-                    fontFamily: "Roboto",
-                    fontWeight: 400,
-                    fontSize: "16px",
-                    lineHeight: "1.171875em",
-                    letterSpacing: "-2%",
-                    color: "#002C68",
-                  }}
-                >
-                  {location.label}
-                </Typography>
-              }
-              sx={{
-                margin: 0,
-                display: "flex",
-                alignItems: "center",
-                gap: "4px",
-              }}
-            />
-          ))}
-
-          {hasMoreLocations && (
-            <Button
-              variant="text"
-              onClick={() => setShowAllLocations(!showAllLocations)}
-              sx={{
-                fontFamily: "Roboto",
-                fontWeight: 400,
-                fontSize: "16px",
-                lineHeight: "1.171875em",
-                letterSpacing: "-2%",
-                color: "#004AAD",
-                textTransform: "none",
-                justifyContent: "flex-start",
-                padding: 0,
-                minWidth: "auto",
-                "&:hover": {
-                  backgroundColor: "transparent",
-                  textDecoration: "underline",
-                },
+        {isMobile && (
+          <IconButton
+            onClick={() => setIsExpanded(!isExpanded)}
+            sx={{ color: "#004AAD", p: 0 }}
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              style={{
+                transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 0.3s ease'
               }}
             >
-              {showAllLocations ? "Mostrar menos" : "Mostrar mais"}
-            </Button>
-          )}
+              <path d="M7.41 8.59L12 13.17L16.59 8.59L18 10L12 16L6 10L7.41 8.59Z" fill="currentColor" />
+            </svg>
+          </IconButton>
+        )}
+      </Box>
 
-          {/* <Link
-            href="#"
-            underline="none"
+      {/* Container do conteúdo com animação */}
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: { xs: "16px", md: "24px" },
+          overflow: 'hidden',
+          maxHeight: isMobile ? (isExpanded ? '2000px' : '0px') : 'none',
+          opacity: isMobile ? (isExpanded ? 1 : 0) : 1,
+          transition: 'all 0.3s ease-in-out',
+        }}
+      >
+        {/* Palavras-chaves */}
+        <Stack spacing={1.5}>
+          <Typography
             sx={{
               fontFamily: "Roboto",
               fontWeight: 400,
-              fontSize: "16px",
+              fontSize: "20px",
               lineHeight: "1.171875em",
               letterSpacing: "-2%",
-              color: "#004AAD",
-              cursor: "pointer",
-              "&:hover": {
-                textDecoration: "underline",
-              },
+              color: "#001A3D",
             }}
           >
-            Ver mapa
-          </Link> */}
+            Palavras-chaves
+          </Typography>
+
+          <TextField
+            fullWidth
+            placeholder="Informática"
+            value={keywordValue}
+            onChange={(e) => setKeywordValue(e.target.value)}
+            sx={{
+              "& .MuiOutlinedInput-root": {
+                backgroundColor: "#E6EDF7",
+                borderRadius: "12px",
+                border: "1px solid #B0C7E6",
+                padding: "12px 16px",
+                fontSize: "14px",
+                fontFamily: "Roboto",
+                "& fieldset": {
+                  border: "none",
+                },
+                "&:hover fieldset": {
+                  border: "none",
+                },
+                "&.Mui-focused fieldset": {
+                  border: "none",
+                },
+              },
+              "& .MuiOutlinedInput-input": {
+                padding: 0,
+                color: "#004AAD",
+              },
+            }}
+          />
+
+          <Typography
+            sx={{
+              fontFamily: "Roboto",
+              fontWeight: 100,
+              fontSize: "10px",
+              lineHeight: "1.171875em",
+              letterSpacing: "-2%",
+              color: "#001A3D",
+            }}
+          >
+            Pesquise projetos por palavras-chaves separadas. Pelo titulo ou descrição do projeto.
+          </Typography>
+
+          {/* Tags das palavras-chaves */}
+          {filters?.keywords && filters.keywords.trim() && (
+            <Stack direction="row" spacing={1} flexWrap="wrap">
+              {filters.keywords
+                .split(" ")
+                .filter(Boolean)
+                .map((keyword, index) => (
+                  <Chip
+                    key={`keyword-${keyword}-${index}`}
+                    label={keyword}
+                    onDelete={() => removeKeyword(keyword)}
+                    sx={{
+                      backgroundColor: "#004AAD",
+                      color: "#E6EDF7",
+                      borderRadius: "100px",
+                      padding: "8px 12px",
+                      fontSize: "14px",
+                      fontFamily: "Roboto",
+                      "& .MuiChip-deleteIcon": {
+                        color: "#E6EDF7",
+                        fontSize: "16px",
+                      },
+                    }}
+                  />
+                ))}
+            </Stack>
+          )}
         </Stack>
-      </Stack>
 
-      {/* Categorias */}
-      <Stack spacing={1.5}>
-        <Typography
-          sx={{
-            fontFamily: "Roboto",
-            fontWeight: 400,
-            fontSize: "20px",
-            lineHeight: "1.171875em",
-            letterSpacing: "-2%",
-            color: "#001A3D",
-          }}
-        >
-          Categorias
-        </Typography>
+        {/* Localização */}
+        <Stack spacing={1.5}>
+          <Typography
+            sx={{
+              fontFamily: "Roboto",
+              fontWeight: 400,
+              fontSize: "20px",
+              lineHeight: "1.171875em",
+              letterSpacing: "-2%",
+              color: "#001A3D",
+            }}
+          >
+            Localização
+          </Typography>
 
-        <Stack spacing={1}>
-          {Array.isArray(visibleCategories) &&
-            visibleCategories.map((type, index) => (
+          <Stack spacing={1}>
+            {visibleLocations?.map((location, index) => (
               <FormControlLabel
-                key={`freelancer-${type.id}-${index}`}
+                key={`location-${location.id}-${index}`}
                 control={
                   <Checkbox
-                    checked={filters?.categories?.includes(type.id)}
+                    checked={filters?.locations?.includes(location.id) ?? false}
                     onChange={() =>
-                      toggleNumberArrayFilter(filters?.categories!, type.id, "categories")
+                      toggleStringArrayFilter(filters?.locations || [], location.id, "locations")
                     }
                     sx={{
                       color: "#004AAD",
@@ -443,7 +381,7 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
                       color: "#002C68",
                     }}
                   >
-                    {type.name}
+                    {location.label}
                   </Typography>
                 }
                 sx={{
@@ -455,10 +393,34 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
               />
             ))}
 
-          {hasMoreCategories && (
-            <Button
-              variant="text"
-              onClick={() => setShowAllCategories(!showAllCategories)}
+            {hasMoreLocations && (
+              <Button
+                variant="text"
+                onClick={() => setShowAllLocations(!showAllLocations)}
+                sx={{
+                  fontFamily: "Roboto",
+                  fontWeight: 400,
+                  fontSize: "16px",
+                  lineHeight: "1.171875em",
+                  letterSpacing: "-2%",
+                  color: "#004AAD",
+                  textTransform: "none",
+                  justifyContent: "flex-start",
+                  padding: 0,
+                  minWidth: "auto",
+                  "&:hover": {
+                    backgroundColor: "transparent",
+                    textDecoration: "underline",
+                  },
+                }}
+              >
+                {showAllLocations ? "Mostrar menos" : "Mostrar mais"}
+              </Button>
+            )}
+
+            {/* <Link
+              href="#"
+              underline="none"
               sx={{
                 fontFamily: "Roboto",
                 fontWeight: 400,
@@ -466,156 +428,241 @@ const ProjectFilters: React.FC<ProjectFiltersProps> = ({
                 lineHeight: "1.171875em",
                 letterSpacing: "-2%",
                 color: "#004AAD",
-                textTransform: "none",
-                justifyContent: "flex-start",
-                padding: 0,
-                minWidth: "auto",
+                cursor: "pointer",
                 "&:hover": {
-                  backgroundColor: "transparent",
                   textDecoration: "underline",
                 },
               }}
             >
-              {showAllCategories ? "Mostrar menos" : "Todas as categorias"}
-            </Button>
-          )}
+              Ver mapa
+            </Link> */}
+          </Stack>
         </Stack>
-      </Stack>
 
-      {/* Tipo de projeto */}
-      {/* <Stack spacing={1.5}>
-        <Typography
-          sx={{
-            fontFamily: "Roboto",
-            fontWeight: 400,
-            fontSize: "20px",
-            lineHeight: "1.171875em",
-            letterSpacing: "-2%",
-            color: "#001A3D",
-          }}
-        >
-          Tipo de projeto
-        </Typography>
+        {/* Categorias */}
+        <Stack spacing={1.5}>
+          <Typography
+            sx={{
+              fontFamily: "Roboto",
+              fontWeight: 400,
+              fontSize: "20px",
+              lineHeight: "1.171875em",
+              letterSpacing: "-2%",
+              color: "#001A3D",
+            }}
+          >
+            Categorias
+          </Typography>
 
-        <Stack spacing={1}>
-          {PROJECT_TYPES.map((type) => (
-            <FormControlLabel
-              key={type.id}
-              control={
-                <Checkbox
-                  checked={filters?.projectTypes?.includes(type.id) ?? false}
-                  onChange={() =>
-                    toggleStringArrayFilter(filters?.projectTypes || [], type.id, "projectTypes")
+          <Stack spacing={1}>
+            {Array.isArray(visibleCategories) &&
+              visibleCategories.map((type, index) => (
+                <FormControlLabel
+                  key={`freelancer-${type.id}-${index}`}
+                  control={
+                    <Checkbox
+                      checked={filters?.categories?.includes(type.id)}
+                      onChange={() =>
+                        toggleNumberArrayFilter(filters?.categories!, type.id, "categories")
+                      }
+                      sx={{
+                        color: "#004AAD",
+                        padding: 0,
+                        marginRight: "4px",
+                        "& .MuiSvgIcon-root": {
+                          fontSize: "20px",
+                        },
+                        "&.Mui-checked": {
+                          color: "#004AAD",
+                        },
+                      }}
+                    />
+                  }
+                  label={
+                    <Typography
+                      sx={{
+                        fontFamily: "Roboto",
+                        fontWeight: 400,
+                        fontSize: "16px",
+                        lineHeight: "1.171875em",
+                        letterSpacing: "-2%",
+                        color: "#002C68",
+                      }}
+                    >
+                      {type.name}
+                    </Typography>
                   }
                   sx={{
-                    color: "#004AAD",
-                    padding: 0,
-                    marginRight: "4px",
-                    "& .MuiSvgIcon-root": {
-                      fontSize: "20px",
-                    },
-                    "&.Mui-checked": {
-                      color: "#004AAD",
-                    },
+                    margin: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "4px",
                   }}
                 />
-              }
-              label={
-                <Typography
-                  sx={{
-                    fontFamily: "Roboto",
-                    fontWeight: 400,
-                    fontSize: "16px",
-                    lineHeight: "1.171875em",
-                    letterSpacing: "-2%",
-                    color: "#002C68",
-                  }}
-                >
-                  {type.label}
-                </Typography>
-              }
-              sx={{
-                margin: 0,
-                display: "flex",
-                alignItems: "center",
-                gap: "4px",
-              }}
-            />
-          ))}
+              ))}
+
+            {hasMoreCategories && (
+              <Button
+                variant="text"
+                onClick={() => setShowAllCategories(!showAllCategories)}
+                sx={{
+                  fontFamily: "Roboto",
+                  fontWeight: 400,
+                  fontSize: "16px",
+                  lineHeight: "1.171875em",
+                  letterSpacing: "-2%",
+                  color: "#004AAD",
+                  textTransform: "none",
+                  justifyContent: "flex-start",
+                  padding: 0,
+                  minWidth: "auto",
+                  "&:hover": {
+                    backgroundColor: "transparent",
+                    textDecoration: "underline",
+                  },
+                }}
+              >
+                {showAllCategories ? "Mostrar menos" : "Todas as categorias"}
+              </Button>
+            )}
+          </Stack>
         </Stack>
-      </Stack> */}
 
-      {/* Nível de experiência */}
-      <Stack spacing={1.5}>
-        <Typography
-          sx={{
-            fontFamily: "Roboto",
-            fontWeight: 400,
-            fontSize: "20px",
-            lineHeight: "1.171875em",
-            letterSpacing: "-2%",
-            color: "#001A3D",
-          }}
-        >
-          Nível de experiência
-        </Typography>
+        {/* Tipo de projeto */}
+        {/* <Stack spacing={1.5}>
+          <Typography
+            sx={{
+              fontFamily: "Roboto",
+              fontWeight: 400,
+              fontSize: "20px",
+              lineHeight: "1.171875em",
+              letterSpacing: "-2%",
+              color: "#001A3D",
+            }}
+          >
+            Tipo de projeto
+          </Typography>
 
-        <Stack spacing={1}>
-          {EXPERIENCE_LEVELS.map((level, index) => (
-            <FormControlLabel
-              key={`experience-${level.id}-${index}`}
-              control={
-                <Checkbox
-                  checked={
-                    level.id === "all"
-                      ? !filters?.experienceLevels?.length ||
-                        filters?.experienceLevels?.includes(level.id)
-                      : filters?.experienceLevels?.includes(level.id) ?? false
-                  }
-                  onChange={() =>
-                    toggleStringArrayFilter(
-                      filters?.experienceLevels || [],
-                      level.id,
-                      "experienceLevels"
-                    )
-                  }
-                  sx={{
-                    color: "#004AAD",
-                    padding: 0,
-                    marginRight: "4px",
-                    "& .MuiSvgIcon-root": {
-                      fontSize: "20px",
-                    },
-                    "&.Mui-checked": {
+          <Stack spacing={1}>
+            {PROJECT_TYPES.map((type) => (
+              <FormControlLabel
+                key={type.id}
+                control={
+                  <Checkbox
+                    checked={filters?.projectTypes?.includes(type.id) ?? false}
+                    onChange={() =>
+                      toggleStringArrayFilter(filters?.projectTypes || [], type.id, "projectTypes")
+                    }
+                    sx={{
                       color: "#004AAD",
-                    },
-                  }}
-                />
-              }
-              label={
-                <Typography
-                  sx={{
-                    fontFamily: "Roboto",
-                    fontWeight: 400,
-                    fontSize: "16px",
-                    lineHeight: "1.171875em",
-                    letterSpacing: "-2%",
-                    color: "#002C68",
-                  }}
-                >
-                  {level.label}
-                </Typography>
-              }
-              sx={{
-                margin: 0,
-                display: "flex",
-                alignItems: "center",
-                gap: "4px",
-              }}
-            />
-          ))}
+                      padding: 0,
+                      marginRight: "4px",
+                      "& .MuiSvgIcon-root": {
+                        fontSize: "20px",
+                      },
+                      "&.Mui-checked": {
+                        color: "#004AAD",
+                      },
+                    }}
+                  />
+                }
+                label={
+                  <Typography
+                    sx={{
+                      fontFamily: "Roboto",
+                      fontWeight: 400,
+                      fontSize: "16px",
+                      lineHeight: "1.171875em",
+                      letterSpacing: "-2%",
+                      color: "#002C68",
+                    }}
+                  >
+                    {type.label}
+                  </Typography>
+                }
+                sx={{
+                  margin: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "4px",
+                }}
+              />
+            ))}
+          </Stack>
+        </Stack> */}
+
+        {/* Nível de experiência */}
+        <Stack spacing={1.5}>
+          <Typography
+            sx={{
+              fontFamily: "Roboto",
+              fontWeight: 400,
+              fontSize: "20px",
+              lineHeight: "1.171875em",
+              letterSpacing: "-2%",
+              color: "#001A3D",
+            }}
+          >
+            Nível de experiência
+          </Typography>
+
+          <Stack spacing={1}>
+            {EXPERIENCE_LEVELS.map((level, index) => (
+              <FormControlLabel
+                key={`experience-${level.id}-${index}`}
+                control={
+                  <Checkbox
+                    checked={
+                      level.id === "all"
+                        ? !filters?.experienceLevels?.length ||
+                          filters?.experienceLevels?.includes(level.id)
+                        : filters?.experienceLevels?.includes(level.id) ?? false
+                    }
+                    onChange={() =>
+                      toggleStringArrayFilter(
+                        filters?.experienceLevels || [],
+                        level.id,
+                        "experienceLevels"
+                      )
+                    }
+                    sx={{
+                      color: "#004AAD",
+                      padding: 0,
+                      marginRight: "4px",
+                      "& .MuiSvgIcon-root": {
+                        fontSize: "20px",
+                      },
+                      "&.Mui-checked": {
+                        color: "#004AAD",
+                      },
+                    }}
+                  />
+                }
+                label={
+                  <Typography
+                    sx={{
+                      fontFamily: "Roboto",
+                      fontWeight: 400,
+                      fontSize: "16px",
+                      lineHeight: "1.171875em",
+                      letterSpacing: "-2%",
+                      color: "#002C68",
+                    }}
+                  >
+                    {level.label}
+                  </Typography>
+                }
+                sx={{
+                  margin: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "4px",
+                }}
+              />
+            ))}
+          </Stack>
         </Stack>
-      </Stack>
+      </Box>
     </Box>
   );
 };
