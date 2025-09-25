@@ -92,7 +92,7 @@ const CookieModal: React.FC<CookieModalProps> = ({ isOpen = false, onClose }) =>
                 minWidth: { xs: '60px', md: '80px' },
                 height: { xs: '60px', md: '80px' },
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #fe8008 0%, #1588BE 100%)',
+                background: '#4CAF50',
                 color: 'white',
                 flexShrink: 0,
               }}
@@ -142,7 +142,7 @@ const CookieModal: React.FC<CookieModalProps> = ({ isOpen = false, onClose }) =>
                 variant="contained"
                 onClick={handleAccept}
                 sx={{
-                  background: 'linear-gradient(135deg, #fe8008 0%, #1588BE 100%)',
+                  background: '#4CAF50',
                   color: 'white',
                   fontWeight: 600,
                   textTransform: 'none',
