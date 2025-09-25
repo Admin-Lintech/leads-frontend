@@ -132,7 +132,7 @@
 }
 
 .ctaButton {
-  background: linear-gradient(135deg, #fe8008 0%, #1588be 100%);
+  background-color: #4CAF50;
   color: white;
   text-align: center;
   text-decoration: none;

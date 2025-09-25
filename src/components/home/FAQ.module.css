@@ -185,7 +185,7 @@
 }
 
 .contactButton {
-  background: linear-gradient(135deg, #1588be 0%, #fe8008 100%);
+  background-color: #4CAF50;
   color: white;
   border: none;
   border-radius: 12px;
