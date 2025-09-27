@@ -111,7 +111,8 @@ const FreelancerTypeModal: React.FC<FreelancerTypeModalProps> = ({
   return (
     <Dialog
       open={open}
-      onClose={handleClose}
+      onClose={() => {}}
+      disableEscapeKeyDown
       maxWidth="md"
       fullWidth
       PaperProps={{

@@ -17,6 +17,7 @@ interface CustomPaletteOptions extends PaletteOptions {
     mainAlt: string;
     contrastText: string;
     superLight: string;
+    green: string;
   };
   secondary: {
     light: string;
@@ -76,6 +77,7 @@ const palette: CustomPaletteOptions = {
     darkActive: "#F57C00", // laranja ativo
     mainAlt: "#FFB74D", // laranja alternativo
     contrastText: "#FFFFFF",
+    green: "#4CAF50"
   },
   secondary: {
     superLight: "#D1E7F0", // azul claro

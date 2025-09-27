@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import AdminLayout from "@/layouts/AdminLayout";
 import { usePagination } from "@/hooks/usePagination";
-import { fetchJobsAdmin, deleteJobAdmin } from "@/stores/admin/adminJobsActions";
+import { fetchJobsAdmin, deleteJobAdmin, fetchJobDetailsAdmin } from "@/stores/admin/adminJobsActions";
 import {
   Box,
   Typography,
@@ -29,10 +29,11 @@ import {
   AccordionSummary,
   AccordionDetails,
 } from "@mui/material";
-import { Delete, Search, ExpandMore, FilterList } from "@mui/icons-material";
+import { Delete, Search, ExpandMore, FilterList, Visibility } from "@mui/icons-material";
 import { useAppDispatch, useAppSelector } from "../../stores";
 import { showToast, ToastSeverity } from "../../stores/toast";
 import ConfirmationModal from "../../components/common/ConfirmationModal";
+import JobDetailsModal from "../../components/admin/JobDetailsModal";
 import type { Job } from "@/models/job";
 import type User from "@/models/user";
 
@@ -58,6 +59,11 @@ const ProjectManagement: React.FC = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [jobToDelete, setJobToDelete] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Estados para modal de detalhes
+  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+  const [jobDetails, setJobDetails] = useState<any>(null);
+  const [loadingDetails, setLoadingDetails] = useState(false);
 
   // Buscar freelancer types ao carregar o componente
   useEffect(() => {
@@ -184,6 +190,32 @@ const ProjectManagement: React.FC = () => {
     if (!isDeleting) {
       setDeleteModalOpen(false);
       setJobToDelete(null);
+    }
+  };
+
+  const handleViewJobDetails = async (jobId: number) => {
+    try {
+      setLoadingDetails(true);
+      setDetailsModalOpen(true);
+      const details = await dispatch(fetchJobDetailsAdmin(jobId)).unwrap();
+      setJobDetails(details);
+    } catch (error: any) {
+      dispatch(
+        showToast({
+          message: error || "Erro ao carregar detalhes do projeto",
+          severity: ToastSeverity.Error,
+        })
+      );
+      setDetailsModalOpen(false);
+    } finally {
+      setLoadingDetails(false);
+    }
+  };
+
+  const handleCloseDetailsModal = () => {
+    if (!loadingDetails) {
+      setDetailsModalOpen(false);
+      setJobDetails(null);
     }
   };
 
@@ -529,6 +561,14 @@ const ProjectManagement: React.FC = () => {
                         <TableCell>
                           <Box sx={{ display: "flex", gap: 1 }}>
                             <IconButton
+                              onClick={() => handleViewJobDetails(job.id)}
+                              color="primary"
+                              size="small"
+                              title="Ver detalhes"
+                            >
+                              <Visibility fontSize="small" />
+                            </IconButton>
+                            <IconButton
                               onClick={() => handleDeleteJob(job.id)}
                               color="error"
                               size="small"
@@ -585,6 +625,14 @@ const ProjectManagement: React.FC = () => {
         cancelText="Cancelar"
         isLoading={isDeleting}
         variant="danger"
+      />
+
+      {/* Modal de Detalhes do Projeto */}
+      <JobDetailsModal
+        open={detailsModalOpen}
+        onClose={handleCloseDetailsModal}
+        jobDetails={jobDetails}
+        loading={loadingDetails}
       />
     </AdminLayout>
   );
