@@ -21,6 +21,7 @@ import {
   IconButton,
   Badge,
 } from "@mui/material";
+import logo from "@/assets/imgs/logos/new-logo-nobg.png";
 import {
   Dashboard,
   People,
@@ -124,22 +125,24 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <Box
               sx={{
-                width: 32,
-                height: 32,
-                bgcolor: "primary.main",
+                width: 128,
+                height: 'auto',
                 borderRadius: 1,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Typography variant="h6" color="white" fontWeight="bold">
-                B
-              </Typography>
+              <img 
+                src={logo} 
+                alt="Logo" 
+                style={{ 
+                  width: "100%", 
+                  height: "100%", 
+                  objectFit: "contain" 
+                }} 
+              />
             </Box>
-            <Typography variant="h6" color="text.primary" fontWeight="bold">
-              Bizora
-            </Typography>
           </Box>
         </Toolbar>
 
