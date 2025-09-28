@@ -7,6 +7,8 @@ import {
   InputAdornment,
   Paper,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import type { CustomPalette } from "../../theme/palette";
 import { useForm } from "react-hook-form";
@@ -16,6 +18,7 @@ import { AuthLabel, AuthTextField } from "../../components/auth/styles";
 import { useNavigate } from "react-router-dom";
 import { AdminRoutes } from "../../router/adminRoutes";
 import logo from "@/assets/imgs/logos/new-logo-nobg.png";
+import adminAccessIllustration from "@/assets/imgs/pages/admin-access-ilustration.jpg";
 import { CgArrowRightR } from "react-icons/cg";
 import { useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../stores";
@@ -35,6 +38,8 @@ const AdminLogin: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   const { isAuthenticated } = useAppSelector((state) => state.admin);
 
@@ -103,30 +108,36 @@ const AdminLogin: React.FC = () => {
         height: "100vh",
         display: "flex",
         width: "100%",
+        flexDirection: { xs: "column", md: "row" },
       }}
     >
       <Grid
         sx={{
           backgroundColor: "white",
-          width: { base: "50%", lg: "30%" },
-          height: "100%",
+          width: { xs: "100%", md: "50%", lg: "30%" },
+          height: { xs: "auto", md: "100%" },
+          minHeight: { xs: "100vh", md: "auto" },
           display: "flex",
           justifyContent: "center",
           alignItems: "center",
+          padding: { xs: 2, md: 0 },
         }}
       >
         <Paper
           sx={{
-            width: "70%",
+            width: { xs: "100%", md: "70%" },
             borderRadius: "20px",
-            boxShadow: (theme) =>
-              `0 3px 8px ${alpha((theme.palette as CustomPalette).primary.dark, 0.3)}`,
-            paddingY: 4,
-            paddingX: 6,
-            backgroundColor: (theme) => (theme.palette as CustomPalette).blue[200],
-            border: (theme) =>
-              `1px solid ${alpha((theme.palette as CustomPalette).primary.main, 0.4)}`,
+            boxShadow: (theme) => ({
+              md: `0 3px 8px ${alpha((theme.palette as CustomPalette).primary.dark, 0.3)}`,
+            }),
+            paddingY: { xs: 3, md: 4 },
+            paddingX: { xs: 2, md: 6 },
+            backgroundColor: (theme) => ({ md: (theme.palette as CustomPalette).blue[200] }),
+            border: (theme) => ({
+              md: `1px solid ${alpha((theme.palette as CustomPalette).primary.main, 0.4)}`,
+            }),
           }}
+          elevation={theme.breakpoints.down("md") ? 0 : 1}
         >
           <Grid
             container
@@ -140,10 +151,10 @@ const AdminLogin: React.FC = () => {
             <Grid size={12}>
               <Box
                 sx={{
-                  width: "150px",
+                  width: { xs: "120px", md: "150px" },
                   height: "auto",
                   margin: "0 auto",
-                  marginBottom: 2,
+                  marginBottom: { xs: 1.5, md: 2 },
                 }}
               >
                 <img src={logo} alt="Login Admin Icon" style={{ width: "100%", height: "100%" }} />
@@ -154,7 +165,7 @@ const AdminLogin: React.FC = () => {
               <Typography
                 sx={{
                   fontWeight: "bold",
-                  fontSize: "1.5rem",
+                  fontSize: { xs: "1.3rem", md: "1.5rem" },
                   color: (theme) => (theme.palette as CustomPalette).primary.main,
                 }}
               >
@@ -165,21 +176,10 @@ const AdminLogin: React.FC = () => {
 
           <Divider
             sx={{
-              marginY: 4,
+              marginY: { xs: 3, md: 4 },
             }}
           />
 
-          <Typography
-            sx={{
-              fontSize: "1.2rem",
-              color: (theme) => (theme.palette as CustomPalette).primary.main,
-              textAlign: "center",
-              fontWeight: "bold",
-              marginBottom: 1,
-            }}
-          >
-            Painel Administrativo
-          </Typography>
           <Typography
             sx={{
               textAlign: "center",
@@ -288,6 +288,8 @@ const AdminLogin: React.FC = () => {
         })}
       >
         <img
+          src={adminAccessIllustration}
+          alt="Admin Access Illustration"
           style={{
             width: "100%",
             height: "100%",
