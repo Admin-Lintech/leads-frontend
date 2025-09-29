@@ -5,13 +5,13 @@ import type { PaginationFetchProps, PaginationFetchResponse } from "@/hooks/useP
 import type { Transaction } from "@/models/transactions";
 
 export const fetchConnectionStats = createAsyncThunk("myConnections/fetchStats", async () => {
-  const response = await apiClient.get("user/connections/stats");
+  const response = await apiClient.get("users/connections/stats");
 
   return response.data as MyConnectionsState["stats"];
 });
 
 export const fetchConnectionsState = createAsyncThunk("myConnections/fetchState", async () => {
-  const response = await apiClient.get("user/connections/");
+  const response = await apiClient.get("users/connections/");
 
   return response.data as MyConnectionsState["connections"];
 });
@@ -19,7 +19,7 @@ export const fetchConnectionsState = createAsyncThunk("myConnections/fetchState"
 export const fetchTransactionHistory = createAsyncThunk(
   "myConnections/fetchTransactionHistory",
   async (props: PaginationFetchProps) => {
-    const response = await apiClient.get("user/connections/transaction-history", {
+    const response = await apiClient.get("users/connections/transaction-history", {
       params: {
         month: props.filters?.month,
         year: props.filters?.year,
