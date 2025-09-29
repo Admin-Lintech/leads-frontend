@@ -90,6 +90,7 @@ export default function ProjectDetailsView() {
   const isOwner = Boolean(currentUser && job && (job as any).user?.id === currentUser.id);
 
   const hasConnected = Boolean(job && (job as Job).has_connected);
+  const hasReported = Boolean(job && (job as Job).has_reported);
 
   const maxConnections = 3; // Pode vir do backend futuramente
   const currentConnections = job?.connections_count || 0;
@@ -306,15 +307,17 @@ export default function ProjectDetailsView() {
                 <IconButton
                   size="small"
                   onClick={handleOpenReportModal}
-                  title="Denunciar projeto"
+                  title={hasReported ? "Você já denunciou este projeto" : "Denunciar projeto"}
+                  disabled={hasReported}
                   sx={{
-                    color: "#B3261E",
+                    color: hasReported ? "#9E9E9E" : "#B3261E",
                     "&:hover": {
-                      backgroundColor: "rgba(179, 38, 30, 0.1)",
+                      backgroundColor: hasReported ? "transparent" : "rgba(179, 38, 30, 0.1)",
                     },
+                    cursor: hasReported ? "not-allowed" : "pointer",
                   }}
                 >
-                  <ReportProblem fontSize="small" /> Denunciar
+                  <ReportProblem fontSize="small" /> {hasReported ? "Já Denunciado" : "Denunciar"}
                 </IconButton>
               )}
             </Box>
