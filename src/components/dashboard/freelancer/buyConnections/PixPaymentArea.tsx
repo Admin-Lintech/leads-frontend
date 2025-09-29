@@ -182,12 +182,13 @@ export default function PixPaymentArea() {
             mb: 2,
           }}
         >
+          {/* QR Code - Oculto em mobile */}
           <Box
             sx={{
               width: "170px",
               height: "170px",
               backgroundColor: "blue.200",
-              display: "flex",
+              display: { xs: "none", md: "flex" },
               alignItems: "center",
               justifyContent: "center",
               borderRadius: "8px",
@@ -208,6 +209,25 @@ export default function PixPaymentArea() {
                 <img src={qrCodeImage} alt="QR Code" style={{ width: "100%", height: "100%" }} />
               )}
             </Box>
+          </Box>
+
+          {/* Mensagem para mobile explicando que deve usar o código PIX */}
+          <Box
+            sx={{
+              display: { xs: "block", md: "none" },
+              textAlign: "center",
+              p: 2,
+              backgroundColor: (theme) => (theme.palette as CustomPalette).blue[200],
+              borderRadius: "8px",
+              border: "1px solid #e0e0e0",
+            }}
+          >
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 1, color: "primary.main" }}>
+              📱 Pagamento via Mobile
+            </Typography>
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
+              Use o código PIX abaixo para fazer o pagamento pelo seu aplicativo bancário.
+            </Typography>
           </Box>
 
           <Grid
