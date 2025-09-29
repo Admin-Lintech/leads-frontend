@@ -44,7 +44,7 @@ import type { Skill } from "@/models/skill";
 import type { FreelancerType } from "@/models/freelancerType";
 import { useAppSelector, useAppDispatch } from "@/stores";
 import { showToast, ToastSeverity } from "@/stores/toast";
-import { useDebounce } from "@/hooks/useDebounce";
+import { formatPhoneInput } from "@/utils/document-validation";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
@@ -114,17 +114,6 @@ export default function CreateProject() {
   });
 
   // Funções memoizadas para evitar re-criação a cada render
-  const formatPhoneNumber = useCallback((value: string) => {
-    const cleanValue = value.replace(/\D/g, "");
-    if (cleanValue.length <= 2) return cleanValue;
-    if (cleanValue.length <= 3) return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2)}`;
-    if (cleanValue.length <= 7)
-      return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(3)}`;
-    return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(
-      3,
-      7
-    )}-${cleanValue.slice(7, 11)}`;
-  }, []);
 
   const formatCurrency = useCallback((value: number) => {
     if (!value || value === 0) return "";
@@ -140,10 +129,10 @@ export default function CreateProject() {
       onChange: (value: string) => void
     ) => {
       const { value } = event.target;
-      const formattedValue = formatPhoneNumber(value);
+      const formattedValue = formatPhoneInput(value);
       onChange(formattedValue);
     },
-    [formatPhoneNumber]
+    []
   );
 
   const handleBudgetChange = useCallback(

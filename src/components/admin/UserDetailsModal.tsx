@@ -9,6 +9,7 @@ import {
   Box,
   Chip,
 } from "@mui/material";
+import { formatPhoneDisplay } from "@/utils/document-validation";
 
 interface User {
   id: number;
@@ -56,18 +57,7 @@ const formatDocument = (document: string | undefined) => {
   return document;
 };
 
-const formatPhone = (phone: string | null | undefined) => {
-  if (!phone) return "Não informado";
-  const clean = phone.replace(/\D/g, "");
-  if (clean.length === 11) {
-    // Celular: (00) 90000-0000
-    return clean.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
-  } else if (clean.length === 10) {
-    // Telefone fixo: (00) 0000-0000
-    return clean.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
-  }
-  return phone;
-};
+
 
 const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
   open,
@@ -200,7 +190,7 @@ const UserDetailsModal: React.FC<UserDetailsModalProps> = ({
                 <Box>
                   <Typography variant="body2" color="text.secondary">Telefone</Typography>
                   <Typography variant="body1" fontWeight={500}>
-                    {formatPhone(user.phone)}
+                    {formatPhoneDisplay(user.phone)}
                   </Typography>
                 </Box>
                 <Box>

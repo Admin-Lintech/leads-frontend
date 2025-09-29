@@ -9,6 +9,7 @@ import {
   Box,
 } from "@mui/material";
 import type { Transaction } from "@/models/transactions";
+import { formatPhoneDisplay } from "@/utils/document-validation";
 
 interface TransactionDetailsModalProps {
   open: boolean;
@@ -40,18 +41,7 @@ const formatDocument = (document: string) => {
   return document;
 };
 
-const formatPhone = (phone: string | null) => {
-  if (!phone) return "Não informado";
-  const clean = phone.replace(/\D/g, "");
-  if (clean.length === 11) {
-    // Celular: (00) 90000-0000
-    return clean.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
-  } else if (clean.length === 10) {
-    // Telefone fixo: (00) 0000-0000
-    return clean.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
-  }
-  return phone;
-};
+
 
 const getPaymentMethodLabel = (method: string) => {
   const methods: Record<string, string> = {
@@ -201,7 +191,7 @@ const TransactionDetailsModal: React.FC<TransactionDetailsModalProps> = ({
                 <Box>
                   <Typography variant="body2" color="text.secondary">Telefone</Typography>
                   <Typography variant="body1" fontWeight={500}>
-                    {formatPhone(transaction.user!.phone)}
+                    {formatPhoneDisplay(transaction.user!.phone)}
                   </Typography>
                 </Box>
               </Box>
