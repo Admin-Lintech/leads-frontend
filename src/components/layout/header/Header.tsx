@@ -308,7 +308,7 @@ const Header = () => {
                     <Button
                       startIcon={<People />}
                       sx={{
-                        color: "var(--layout-base-color)",
+                        color: "#fff",
                         fontWeight: 900,
                         fontSize: { xs: "0.8rem", md: "1rem" },
                         textTransform: "none",
@@ -320,7 +320,7 @@ const Header = () => {
                     <Button
                       startIcon={<VideoCall />}
                       sx={{
-                        color: "var(--layout-base-color)",
+                        color: "#fff",
                         fontWeight: 900,
                         fontSize: { xs: "0.8rem", md: "1rem" },
                         textTransform: "none",
@@ -332,7 +332,7 @@ const Header = () => {
                     <Button
                       startIcon={<Report />}
                       sx={{
-                        color: "var(--layout-base-color)",
+                        color: "#fff",
                         fontWeight: 900,
                         fontSize: { xs: "0.8rem", md: "1rem" },
                         textTransform: "none",
