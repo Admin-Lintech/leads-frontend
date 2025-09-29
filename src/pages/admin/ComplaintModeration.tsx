@@ -579,9 +579,28 @@ const ComplaintModeration: React.FC = () => {
                     <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
                       Projeto
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {selectedComplaint.job_post.title}
-                    </Typography>
+                    <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                      <Typography variant="body2" color="text.secondary">
+                        <strong>Nome:</strong> {selectedComplaint.job_post.title}
+                      </Typography>
+                      {selectedComplaint.job_post.description && (
+                        <Typography variant="body2" color="text.secondary">
+                          <strong>Descrição:</strong> {selectedComplaint.job_post.description}
+                        </Typography>
+                      )}
+                      <Box>
+                        <a 
+                          href="#futuramente-vai-exibir-os-arquivos" 
+                          style={{ 
+                            color: "#1976d2", 
+                            textDecoration: "underline",
+                            fontSize: "0.875rem"
+                          }}
+                        >
+                          Ver arquivos do projeto
+                        </a>
+                      </Box>
+                    </Box>
                   </Box>
                 )}
 
