@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import AdminLayout from "@/layouts/AdminLayout";
 import { usePagination } from "@/hooks/usePagination";
-import { fetchUsersAdmin, blockUserAdmin, deleteUserAdmin } from "@/stores/admin/adminUsersActions";
+import { fetchUsersAdmin, blockUserAdmin, deleteUserAdmin, updateUserAdmin } from "@/stores/admin/adminUsersActions";
 import type { UserFilters } from "@/types/admin";
 import {
   Box,
@@ -26,8 +26,12 @@ import {
   Select,
   MenuItem,
   TableSortLabel,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from "@mui/material";
-import { Block, Delete, Search } from "@mui/icons-material";
+import { Block, Delete, Search, Edit } from "@mui/icons-material";
 import { useAppDispatch } from "../../stores";
 import { showToast, ToastSeverity } from "../../stores/toast";
 import ConfirmationModal from "../../components/common/ConfirmationModal";
@@ -46,6 +50,12 @@ const UserManagement: React.FC = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Estados para modal de edição de créditos
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [userToEdit, setUserToEdit] = useState<any>(null);
+  const [newCredits, setNewCredits] = useState<string>("");
+  const [isUpdating, setIsUpdating] = useState(false);
 
   const {
     pageData: users,
@@ -158,6 +168,54 @@ const UserManagement: React.FC = () => {
     if (!isDeleting) {
       setDeleteModalOpen(false);
       setUserToDelete(null);
+    }
+  };
+
+  const handleEditCredits = (user: any) => {
+    setUserToEdit(user);
+    setNewCredits(user.credits?.toString() || "0");
+    setEditModalOpen(true);
+  };
+
+  const handleCloseEditModal = () => {
+    if (!isUpdating) {
+      setEditModalOpen(false);
+      setUserToEdit(null);
+      setNewCredits("");
+    }
+  };
+
+  const handleUpdateCredits = async () => {
+    if (!userToEdit || !newCredits) return;
+
+    try {
+      setIsUpdating(true);
+      const result = await dispatch(updateUserAdmin({
+        userId: userToEdit.id,
+        userData: {
+          name: userToEdit.name,
+          email: userToEdit.email,
+          credits: parseFloat(newCredits),
+        },
+      })).unwrap();
+      
+      updateItem(result.userData, (user) => user.id === userToEdit.id);
+      dispatch(
+        showToast({
+          message: "Créditos atualizados com sucesso!",
+          severity: ToastSeverity.Success,
+        })
+      );
+      handleCloseEditModal();
+    } catch (error: any) {
+      dispatch(
+        showToast({
+          message: error || "Erro ao atualizar créditos",
+          severity: ToastSeverity.Error,
+        })
+      );
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -326,6 +384,21 @@ const UserManagement: React.FC = () => {
                           cursor: "pointer",
                           "&:hover": { backgroundColor: "grey.100" },
                         }}
+                        onClick={() => handleSort("credits")}
+                      >
+                        <TableSortLabel
+                          active={sortBy === "credits"}
+                          direction={sortBy === "credits" ? orderBy : "asc"}
+                        >
+                          Créditos
+                        </TableSortLabel>
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          "&:hover": { backgroundColor: "grey.100" },
+                        }}
                         onClick={() => handleSort("created_at")}
                       >
                         <TableSortLabel
@@ -352,9 +425,22 @@ const UserManagement: React.FC = () => {
                             variant="outlined"
                           />
                         </TableCell>
+                        <TableCell>
+                          <Typography variant="body2" fontWeight={600} color="primary.main">
+                            {user.credits || 0}
+                          </Typography>
+                        </TableCell>
                         <TableCell>{formatDate(user.created_at)}</TableCell>
                         <TableCell>
                           <Box sx={{ display: "flex", gap: 1 }}>
+                            <IconButton
+                              onClick={() => handleEditCredits(user)}
+                              color="primary"
+                              size="small"
+                              title="Editar créditos"
+                            >
+                              <Edit fontSize="small" />
+                            </IconButton>
                             <IconButton
                               onClick={() => handleBlockUser(user.id)}
                               color={user.status === "ativo" ? "error" : "success"}
@@ -421,6 +507,42 @@ const UserManagement: React.FC = () => {
         isLoading={isDeleting}
         variant="danger"
       />
+
+      {/* Modal de Edição de Créditos */}
+      <Dialog open={editModalOpen} onClose={handleCloseEditModal} maxWidth="sm" fullWidth>
+        <DialogTitle>Editar Créditos</DialogTitle>
+        <DialogContent>
+          {userToEdit && (
+            <Box sx={{ pt: 2 }}>
+              <Typography variant="body1" sx={{ mb: 2 }}>
+                <strong>Usuário:</strong> {userToEdit.name} ({userToEdit.email})
+              </Typography>
+              <TextField
+                fullWidth
+                label="Quantidade de Créditos"
+                type="number"
+                value={newCredits}
+                onChange={(e) => setNewCredits(e.target.value)}
+                inputProps={{ min: 0, step: 1 }}
+                disabled={isUpdating}
+                variant="outlined"
+              />
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ p: 3 }}>
+          <Button onClick={handleCloseEditModal} disabled={isUpdating}>
+            Cancelar
+          </Button>
+          <Button
+            onClick={handleUpdateCredits}
+            variant="contained"
+            disabled={isUpdating || !newCredits}
+          >
+            {isUpdating ? "Atualizando..." : "Salvar"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </AdminLayout>
   );
 };

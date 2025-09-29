@@ -51,3 +51,16 @@ export const deleteUserAdmin = createAsyncThunk(
     }
   }
 );
+
+export const updateUserAdmin = createAsyncThunk(
+  "admin/updateUser",
+  async ({ userId, userData }: { userId: number; userData: any }, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.put(`admin/users/${userId}`, userData);
+      return { userId, userData: response.data.data };
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || "Erro ao atualizar usuário";
+      return rejectWithValue(errorMessage);
+    }
+  }
+);

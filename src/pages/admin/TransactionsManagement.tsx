@@ -195,6 +195,35 @@ const TransactionsManagement: React.FC = () => {
                   </Select>
                 </FormControl>
               </Box>
+              <Box sx={{ display: "flex", alignItems: "end", gap: 2 }}>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  startIcon={<Search />}
+                  sx={{ height: "56px", px: 3 }}
+                >
+                  Buscar
+                </Button>
+                <Button
+                  type="button"
+                  variant="outlined"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setDateFrom("");
+                    setDateTo("");
+                    setPaymentMethod("");
+                    setSortBy("created_at");
+                    setOrderBy("desc");
+                    updateFilters({
+                      order_by: "created_at",
+                      sort_by: "desc",
+                    });
+                  }}
+                  sx={{ height: "56px", px: 3 }}
+                >
+                  Limpar
+                </Button>
+              </Box>
             </Box>
           </Box>
         </CardContent>
