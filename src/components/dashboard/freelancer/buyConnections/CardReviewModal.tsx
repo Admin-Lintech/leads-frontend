@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 import useSettings from "@/hooks/useSettings";
 import { FaCreditCard } from "react-icons/fa";
+import { useValidateCreditPurchase } from "@/hooks/useValidateCreditPurchase";
 
 export default function CardReviewModal({ snapshot }: { snapshot: CardFormData | null }) {
   const dispatch = useAppDispatch();
@@ -23,13 +24,19 @@ export default function CardReviewModal({ snapshot }: { snapshot: CardFormData |
     (state) => state.buyConnections
   );
   const settings = useSettings();
+  const validatePurchase = useValidateCreditPurchase();
 
   const connectionPrice = settings.creditPrice;
   const totalAmount = (connections * connectionPrice) / 100;
   const installmentValue = totalAmount / parseInt(snapshot?.installments || "1");
 
-  const payWithCard = () => {
+  const payWithCard = async () => {
     if (!snapshot) return;
+
+    const isValid = await validatePurchase(connections);
+    if (!isValid) {
+      return;
+    }
 
     dispatch(
       cardPayment({

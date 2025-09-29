@@ -8,8 +8,9 @@ import { useAppDispatch, useAppSelector } from "@/stores";
 import { pixPayment } from "@/stores/freelancer/connections/buyConnections/buyConnectionsActions";
 import { showToast, ToastSeverity } from "@/stores/toast";
 import { usePaymentPolling } from "@/hooks/usePaymentPolling";
-import { resetPaymentState, setInitialBalance } from "@/stores/freelancer/connections/buyConnections/buyConnections";
+import { resetPaymentState } from "@/stores/freelancer/connections/buyConnections/buyConnections";
 import { PAYMENT_POLLING_CONFIG } from "@/config/payment";
+import { useValidateCreditPurchase } from "@/hooks/useValidateCreditPurchase";
 
 export default function PixPaymentArea() {
   const [min, setMin] = useState("");
@@ -26,6 +27,7 @@ export default function PixPaymentArea() {
   
   const dispatch = useAppDispatch();
   const connections = useAppSelector((state) => state.buyConnections.connections);
+  const validatePurchase = useValidateCreditPurchase();
 
   const { startPolling } = usePaymentPolling({
     expectedCredits: connections,
@@ -45,12 +47,16 @@ export default function PixPaymentArea() {
   const currentPixQrCode = pixQrCode;
   const currentLoading = pixLoading;
 
-  const generatePixPayment = async () => {    
-     const result = await dispatch(pixPayment(connections));
-     if (pixPayment.fulfilled.match(result)) {
-       // Inicia o polling após sucesso na geração do PIX
-       setTimeout(() => startPolling(), 15000); // 15 segundos para dar tempo do webhook processar
-     }
+  const generatePixPayment = async () => {
+    const isValid = await validatePurchase(connections);
+    if (!isValid) {
+      return;
+    }
+
+    const result = await dispatch(pixPayment(connections));
+    if (pixPayment.fulfilled.match(result)) {
+      setTimeout(() => startPolling(), 15000);
+    }
   };
 
   const copyToClipboard = async () => {
