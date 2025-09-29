@@ -600,22 +600,46 @@ const ComplaintModeration: React.FC = () => {
                   />
 
                   <Stack direction="row" spacing={2} justifyContent="center">
-                    <Button
-                      variant="contained"
-                      color="success"
-                      onClick={() => handleApprove(selectedComplaint)}
-                      startIcon={<CheckCircle />}
-                    >
-                      Aprovar
-                    </Button>
-                    <Button
-                      variant="contained"
-                      color="error"
-                      onClick={() => handleReject(selectedComplaint)}
-                      startIcon={<Cancel />}
-                    >
-                      Rejeitar
-                    </Button>
+                    {selectedComplaint.status === "pending" && (
+                      <>
+                        <Button
+                          variant="contained"
+                          color="success"
+                          onClick={() => handleApprove(selectedComplaint)}
+                          startIcon={<CheckCircle />}
+                        >
+                          Aprovar
+                        </Button>
+                        <Button
+                          variant="contained"
+                          color="error"
+                          onClick={() => handleReject(selectedComplaint)}
+                          startIcon={<Cancel />}
+                        >
+                          Rejeitar
+                        </Button>
+                      </>
+                    )}
+                    {selectedComplaint.status === "resolved" && (
+                      <Button
+                        variant="contained"
+                        color="error"
+                        onClick={() => handleReject(selectedComplaint)}
+                        startIcon={<Cancel />}
+                      >
+                        Rejeitar
+                      </Button>
+                    )}
+                    {selectedComplaint.status === "rejected" && (
+                      <Button
+                        variant="contained"
+                        color="success"
+                        onClick={() => handleApprove(selectedComplaint)}
+                        startIcon={<CheckCircle />}
+                      >
+                        Aprovar
+                      </Button>
+                    )}
                   </Stack>
                 </Box>
               </Box>
@@ -740,6 +764,26 @@ const ComplaintModeration: React.FC = () => {
                                   Rejeitar
                                 </Button>
                               </>
+                            )}
+                            {complaint.status === "resolved" && (
+                              <Button
+                                size="small"
+                                variant="contained"
+                                color="error"
+                                onClick={() => handleReject(complaint)}
+                              >
+                                Rejeitar
+                              </Button>
+                            )}
+                            {complaint.status === "rejected" && (
+                              <Button
+                                size="small"
+                                variant="contained"
+                                color="success"
+                                onClick={() => handleApprove(complaint)}
+                              >
+                                Aprovar
+                              </Button>
                             )}
                           </Stack>
                         </TableCell>
