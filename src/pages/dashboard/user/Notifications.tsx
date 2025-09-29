@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Box,
   Typography,
@@ -56,7 +56,7 @@ function TabPanel(props: TabPanelProps) {
   );
 }
 
-const filters: { value: NotificationFilter; label: string; icon: React.ReactNode }[] = [
+const filterTabs: { value: NotificationFilter; label: string; icon: React.ReactNode }[] = [
   { value: "all", label: "Todas", icon: <AllInbox /> },
   { value: "unread", label: "Não lidas", icon: <Inbox /> },
   { value: "read", label: "Lidas", icon: <DoneAll /> },
@@ -79,6 +79,7 @@ const Notifications: React.FC = () => {
     setPage,
     page: currentPage,
     updateItem,
+    filters: paginationFilters,
   } = usePagination({
     key: "notifications",
     fetchData: fetchNotificationsPaginated,
@@ -91,7 +92,7 @@ const Notifications: React.FC = () => {
 
   const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
     setActiveTab(newValue);
-    setCurrentFilter(filters[newValue].value);
+    setCurrentFilter(filterTabs[newValue].value);
   };
 
   const handleNotificationClick = async (notification: Notification) => {
@@ -137,6 +138,20 @@ const Notifications: React.FC = () => {
       return "há pouco tempo";
     }
   };
+
+  const appliedReadStatus = (paginationFilters?.read_status as NotificationFilter) ?? "all";
+
+  const displayedNotifications = useMemo(() => {
+    if (appliedReadStatus !== currentFilter) {
+      return [];
+    }
+
+    if (!loading && total === 0) {
+      return [];
+    }
+
+    return notifications;
+  }, [appliedReadStatus, currentFilter, loading, total, notifications]);
 
   return (
     <DashboardLayout>
@@ -211,7 +226,7 @@ const Notifications: React.FC = () => {
               pt: 1,
             }}
           >
-            {filters.map((filter, index) => (
+            {filterTabs.map((filter, index) => (
               <Tab
                 key={filter.value}
                 icon={
@@ -240,13 +255,13 @@ const Notifications: React.FC = () => {
         </Paper>
 
         {/* Conteúdo das abas */}
-        {filters.map((filter, index) => (
+  {filterTabs.map((filter, index) => (
           <TabPanel key={filter.value} value={activeTab} index={index}>
             {loading ? (
               <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
                 <CircularProgress size={40} />
               </Box>
-            ) : notifications.length === 0 ? (
+            ) : displayedNotifications.length === 0 ? (
               <Paper sx={{ p: 6, textAlign: "center", borderRadius: 2 }}>
                 <NotificationsIcon sx={{ fontSize: 64, color: "#B0C7E6", mb: 2 }} />
                 <Typography variant="h6" sx={{ color: "#666", mb: 1 }}>
@@ -266,7 +281,7 @@ const Notifications: React.FC = () => {
               </Paper>
             ) : (
               <Stack spacing={1}>
-                {notifications.map((notification: Notification) => {
+                {displayedNotifications.map((notification: Notification) => {
                   const hasLink = notification.link || notification.data.link;
 
                   return (
@@ -362,7 +377,7 @@ const Notifications: React.FC = () => {
             )}
 
             {/* Paginação */}
-            {!loading && notifications.length > 0 && totalPages > 1 && (
+            {!loading && displayedNotifications.length > 0 && totalPages > 1 && (
               <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
                 <Pagination
                   count={totalPages}
@@ -379,7 +394,7 @@ const Notifications: React.FC = () => {
         ))}
 
         {/* Informações de estatísticas no rodapé */}
-        {!loading && notifications.length > 0 && (
+        {!loading && displayedNotifications.length > 0 && (
           <Paper sx={{ p: 2, mt: 3, backgroundColor: "#F8F9FA", borderRadius: 2 }}>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <Typography variant="body2" sx={{ color: "#666" }}>
