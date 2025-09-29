@@ -104,7 +104,7 @@ export function AppRouter() {
   const token = useAppSelector((state) => state.auth.token);
   const adminToken = useAppSelector((state) => state.admin.token);
   const user = useAppSelector((state) => state.auth.user);
-  const navigate = useNavigate();
+  // const navigate = useNavigate(); -- não pode usar aqui
 
   useEffect(() => {
     initializeCSRF();
@@ -137,7 +137,7 @@ export function AppRouter() {
         })
       );
       
-      navigate(AuthRoutes.LOGIN);
+      window.location.href = '/auth/login';
     }
   }, [user, dispatch]);
 
