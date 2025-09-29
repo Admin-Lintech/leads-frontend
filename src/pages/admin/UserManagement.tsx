@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import AdminLayout from "@/layouts/AdminLayout";
 import { usePagination } from "@/hooks/usePagination";
-import { fetchUsersAdmin, blockUserAdmin, deleteUserAdmin, updateUserAdmin } from "@/stores/admin/adminUsersActions";
+import { fetchUsersAdmin, blockUserAdmin, deleteUserAdmin, updateUserAdmin, fetchUserDetailsAdmin } from "@/stores/admin/adminUsersActions";
+import UserDetailsModal from "@/components/admin/UserDetailsModal";
 import type { UserFilters } from "@/types/admin";
 import {
   Box,
@@ -31,7 +32,7 @@ import {
   DialogContent,
   DialogActions,
 } from "@mui/material";
-import { Block, Delete, Search, Edit } from "@mui/icons-material";
+import { Block, Delete, Search, Edit, Visibility } from "@mui/icons-material";
 import { useAppDispatch } from "../../stores";
 import { showToast, ToastSeverity } from "../../stores/toast";
 import ConfirmationModal from "../../components/common/ConfirmationModal";
@@ -56,6 +57,14 @@ const UserManagement: React.FC = () => {
   const [userToEdit, setUserToEdit] = useState<any>(null);
   const [newCredits, setNewCredits] = useState<string>("");
   const [isUpdating, setIsUpdating] = useState(false);
+
+  // Estados para modal de detalhes
+  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+  const [userDetails, setUserDetails] = useState<any>(null);
+  const [loadingDetails, setLoadingDetails] = useState(false);
+
+  // Filtro de usuários excluídos
+  const [deletedFilter, setDeletedFilter] = useState<string>("exclude"); // 'exclude', 'only', 'all'
 
   const {
     pageData: users,
@@ -83,6 +92,7 @@ const UserManagement: React.FC = () => {
       sort_by: orderBy,
       has_posted: hasPosted === "true" ? true : hasPosted === "false" ? false : undefined,
       has_traded: hasTraded === "true" ? true : hasTraded === "false" ? false : undefined,
+      deleted_filter: deletedFilter,
     };
 
     updateFilters(filters);
@@ -103,6 +113,7 @@ const UserManagement: React.FC = () => {
       sort_by: newOrder,
       has_posted: hasPosted === "true" ? true : hasPosted === "false" ? false : undefined,
       has_traded: hasTraded === "true" ? true : hasTraded === "false" ? false : undefined,
+      deleted_filter: deletedFilter,
     };
 
     updateFilters(filters);
@@ -219,6 +230,32 @@ const UserManagement: React.FC = () => {
     }
   };
 
+  const handleViewUserDetails = async (userId: number) => {
+    try {
+      setLoadingDetails(true);
+      setDetailsModalOpen(true);
+      const details = await dispatch(fetchUserDetailsAdmin(userId)).unwrap();
+      setUserDetails(details);
+    } catch (error: any) {
+      dispatch(
+        showToast({
+          message: error || "Erro ao carregar detalhes do usuário",
+          severity: ToastSeverity.Error,
+        })
+      );
+      setDetailsModalOpen(false);
+    } finally {
+      setLoadingDetails(false);
+    }
+  };
+
+  const handleCloseDetailsModal = () => {
+    if (!loadingDetails) {
+      setDetailsModalOpen(false);
+      setUserDetails(null);
+    }
+  };
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString("pt-BR");
   };
@@ -311,6 +348,20 @@ const UserManagement: React.FC = () => {
                     <MenuItem value="">Todos</MenuItem>
                     <MenuItem value="true">Sim</MenuItem>
                     <MenuItem value="false">Não</MenuItem>
+                  </Select>
+                </FormControl>
+              </Box>
+              <Box sx={{ flex: 1, minWidth: "200px" }}>
+                <FormControl fullWidth variant="outlined">
+                  <InputLabel>Status de Exclusão</InputLabel>
+                  <Select
+                    value={deletedFilter}
+                    onChange={(e) => setDeletedFilter(e.target.value)}
+                    label="Status de Exclusão"
+                  >
+                    <MenuItem value="exclude">Apenas Ativos</MenuItem>
+                    <MenuItem value="only">Apenas Excluídos</MenuItem>
+                    <MenuItem value="all">Todos</MenuItem>
                   </Select>
                 </FormControl>
               </Box>
@@ -434,6 +485,14 @@ const UserManagement: React.FC = () => {
                         <TableCell>
                           <Box sx={{ display: "flex", gap: 1 }}>
                             <IconButton
+                              onClick={() => handleViewUserDetails(user.id)}
+                              color="info"
+                              size="small"
+                              title="Ver detalhes"
+                            >
+                              <Visibility fontSize="small" />
+                            </IconButton>
+                            <IconButton
                               onClick={() => handleEditCredits(user)}
                               color="primary"
                               size="small"
@@ -543,6 +602,14 @@ const UserManagement: React.FC = () => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {/* Modal de Detalhes do Usuário */}
+      <UserDetailsModal
+        open={detailsModalOpen}
+        onClose={handleCloseDetailsModal}
+        user={userDetails}
+        loading={loadingDetails}
+      />
     </AdminLayout>
   );
 };

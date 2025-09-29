@@ -64,3 +64,16 @@ export const updateUserAdmin = createAsyncThunk(
     }
   }
 );
+
+export const fetchUserDetailsAdmin = createAsyncThunk(
+  "admin/fetchUserDetails",
+  async (userId: number, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.get(`admin/users/${userId}`);
+      return response.data;
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || "Erro ao carregar detalhes do usuário";
+      return rejectWithValue(errorMessage);
+    }
+  }
+);
