@@ -48,6 +48,9 @@ import { useDebounce } from "@/hooks/useDebounce";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
+const MAX_DESCRIPTION_LENGTH = createProjectSchema.shape.description.maxLength || 100;
+const MIN_DESCRIPTION_LENGTH = createProjectSchema.shape.description.minLength || 20;
+
 const countryOptions = [
   { code: "+55", country: "BR" },
   { code: "+1", country: "US" },
@@ -540,16 +543,17 @@ export default function CreateProject() {
                       rows={4}
                       placeholder="Escreva aqui sua descrição..."
                       error={!!errors.description}
+                      inputProps={{ maxLength: MAX_DESCRIPTION_LENGTH }}
                       helperText={
                         errors.description?.message || (
                           <Typography
                             variant="caption"
                             sx={{
-                              color: descriptionLength >= 100 ? "#16A34A" : "#6B7280",
+                              color: descriptionLength >= MAX_DESCRIPTION_LENGTH ? "#EF4444" : descriptionLength >= 100 ? "#16A34A" : "#6B7280",
                               fontSize: "12px",
                             }}
                           >
-                            {descriptionLength}/100 caracteres mínimo
+                            {descriptionLength}/{MAX_DESCRIPTION_LENGTH} caracteres (mínimo {MIN_DESCRIPTION_LENGTH})
                           </Typography>
                         )
                       }
