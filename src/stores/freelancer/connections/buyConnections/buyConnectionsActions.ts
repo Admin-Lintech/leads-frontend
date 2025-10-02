@@ -29,9 +29,11 @@ export const pixPayment = createAsyncThunk(
   }
 );
 
+type CardPaymentPayload = CardFormData & { connections: number };
+
 export const cardPayment = createAsyncThunk(
   "buyConnections/cardPayment",
-  async (cardData: CardFormData, { dispatch, rejectWithValue }) => {
+  async (cardData: CardPaymentPayload, { dispatch, rejectWithValue }) => {
     dispatch(setIsProcessingPayment(true));
 
     try {

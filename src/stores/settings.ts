@@ -1,6 +1,5 @@
 import apiClient from "@/api/api";
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { setConnections } from "./freelancer/connections/buyConnections/buyConnections";
 
 export interface SettingState {
   creditPrice: number;
@@ -17,20 +16,27 @@ const initialState: SettingState = {
 const settingsSlice = createSlice({
   name: "settings",
   initialState,
-  reducers: {},
+  reducers: {
+    setSettings(state, action: PayloadAction<SettingState>) {
+      state.creditPrice = action.payload.creditPrice;
+      state.minCreditValue = action.payload.minCreditValue;
+      state.maxCreditValue = action.payload.maxCreditValue;
+    },
+  },
   extraReducers: (builder) => {
     builder.addCase(fetchSettings.fulfilled, (state, action: PayloadAction<SettingResponse>) => {
-      state.creditPrice = +action.payload.credit_price;
-      state.minCreditValue = +action.payload.min_credit_value;
-      state.maxCreditValue = +action.payload.max_credit_value;
+      state.creditPrice = parseInt(action.payload.credit_price, 10);
+      state.minCreditValue = parseInt(action.payload.min_credit_value, 10);
+      state.maxCreditValue = parseInt(action.payload.max_credit_value, 10);
     });
   },
 });
 
-export const fetchSettings = createAsyncThunk("settings/fetchSettings", async (_, { dispatch }) => {
+export const { setSettings } = settingsSlice.actions;
+
+export const fetchSettings = createAsyncThunk("settings/fetchSettings", async () => {
   const response = await apiClient.get("/settings");
-  dispatch(setConnections(parseInt(response.data.min_credit_value)));
-  return response.data;
+  return response.data as SettingResponse;
 });
 
 interface SettingResponse {

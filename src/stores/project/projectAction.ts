@@ -141,7 +141,7 @@ export const createJob = createAsyncThunk<CreateJobResponse, CreateJobRequest>(
   async (jobData, { dispatch }) => {
     try {
       console.log("Enviando dados para API:", jobData);
-      const response = await apiClient.post<CreateJobResponse>("/user/jobs", jobData);
+      const response = await apiClient.post<CreateJobResponse>("/users/jobs", jobData);
       dispatch(
         showToast({
           message: "Projeto publicado com sucesso!",
@@ -223,7 +223,7 @@ export const getMyJobs = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
-      const response = await apiClient.get<MyJobsResponse>("/user/jobs", { params });
+      const response = await apiClient.get<MyJobsResponse>("/users/jobs", { params });
       return response.data; // Retorna a resposta completa com paginação
     } catch (error: any) {
       console.error("Erro ao buscar meus projetos:", error);
@@ -243,7 +243,7 @@ export const getMyJobsPaginated = createAsyncThunk(
         order_by: props.filters?.order_by || "desc",
       };
 
-      const response = await apiClient.get<MyJobsResponse>("/user/jobs", { params });
+      const response = await apiClient.get<MyJobsResponse>("/users/jobs", { params });
 
       return {
         data: response.data.data,
@@ -270,7 +270,7 @@ export const getMyConnectionsPaginated = createAsyncThunk(
       };
 
       const response = await apiClient.get<MyConnectionsResponse>(
-        "/user/connections/my-connections",
+        "/users/connections/my-connections",
         { params }
       );
 
@@ -343,7 +343,7 @@ export const connectToJob = createAsyncThunk<ConnectToJobResponse, number>(
   "projects/connectToJob",
   async (jobPostId, { rejectWithValue, dispatch }) => {
     try {
-      const response = await apiClient.post<ConnectToJobResponse>("/user/connections/connect", {
+      const response = await apiClient.post<ConnectToJobResponse>("/users/connections/connect", {
         job_post_id: jobPostId,
       });
 

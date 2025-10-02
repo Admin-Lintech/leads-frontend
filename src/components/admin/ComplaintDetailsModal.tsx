@@ -136,91 +136,184 @@ const ComplaintDetailsModal: React.FC<ComplaintDetailsModalProps> = ({
 
       <DialogContent dividers>
         <Stack spacing={3}>
-          {/* Status */}
+          {/* Informações da Denúncia */}
           <Box>
-            <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-              Status
+            <Typography 
+              variant="h6" 
+              sx={{ 
+                mb: 2, 
+                fontWeight: "bold", 
+                color: "primary.main",
+                borderBottom: "2px solid",
+                borderColor: "primary.main",
+                pb: 1
+              }}
+            >
+              Informações da Denúncia
             </Typography>
-            <Chip
-              label={getStatusText(complaint.status)}
-              color={getStatusColor(complaint.status)}
-              variant="outlined"
-            />
-          </Box>
-
-          {/* Tipo */}
-          <Box>
-            <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-              Tipo
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {getTypeText(complaint.type)}
-            </Typography>
-          </Box>
-
-          {/* Descrição */}
-          <Box>
-            <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-              Descrição
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {complaint.description}
-            </Typography>
-          </Box>
-
-          {/* Denunciante */}
-          <Box>
-            <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-              Denunciante
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {complaint.user?.name} ({complaint.user?.email})
-            </Typography>
-          </Box>
-
-          {/* Usuário Alvo */}
-          {complaint.target_user && (
-            <Box>
-              <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-                Usuário Alvo
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {complaint.target_user.name} ({complaint.target_user.email})
-              </Typography>
+            <Box sx={{ 
+              display: "grid", 
+              gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, 
+              gap: 2,
+              p: 2,
+              backgroundColor: "grey.50",
+              borderRadius: 1
+            }}>
+              <Box>
+                <Typography variant="body2" color="text.secondary">ID</Typography>
+                <Typography variant="body1" fontWeight={500}>#{complaint.id}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="body2" color="text.secondary">Status</Typography>
+                <Chip
+                  label={getStatusText(complaint.status)}
+                  color={getStatusColor(complaint.status)}
+                  variant="outlined"
+                  size="small"
+                />
+              </Box>
+              <Box>
+                <Typography variant="body2" color="text.secondary">Tipo</Typography>
+                <Typography variant="body1" fontWeight={500}>
+                  {getTypeText(complaint.type)}
+                </Typography>
+              </Box>
+              <Box>
+                <Typography variant="body2" color="text.secondary">Data da Denúncia</Typography>
+                <Typography variant="body1" fontWeight={500}>{formatDate(complaint.created_at)}</Typography>
+              </Box>
+              <Box sx={{ gridColumn: { xs: "1", md: "1 / -1" } }}>
+                <Typography variant="body2" color="text.secondary">Descrição</Typography>
+                <Typography variant="body1" fontWeight={500} sx={{ wordBreak: "break-word" }}>
+                  {complaint.description}
+                </Typography>
+              </Box>
             </Box>
-          )}
+          </Box>
+
+          {/* Pessoas Envolvidas */}
+          <Box>
+            <Typography 
+              variant="h6" 
+              sx={{ 
+                mb: 2, 
+                fontWeight: "bold", 
+                color: "primary.main",
+                borderBottom: "2px solid",
+                borderColor: "primary.main",
+                pb: 1
+              }}
+            >
+              Pessoas Envolvidas
+            </Typography>
+            <Box sx={{ 
+              display: "grid", 
+              gridTemplateColumns: { xs: "1fr", md: complaint.target_user ? "1fr 1fr" : "1fr" }, 
+              gap: 2,
+              p: 2,
+              backgroundColor: "grey.50",
+              borderRadius: 1
+            }}>
+              <Box>
+                <Typography variant="body2" color="text.secondary">Denunciante</Typography>
+                <Typography variant="body1" fontWeight={500}>{complaint.user?.name}</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                  {complaint.user?.email}
+                </Typography>
+              </Box>
+              {complaint.target_user && (
+                <Box>
+                  <Typography variant="body2" color="text.secondary">Usuário Alvo</Typography>
+                  <Typography variant="body1" fontWeight={500}>{complaint.target_user.name}</Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                    {complaint.target_user.email}
+                  </Typography>
+                </Box>
+              )}
+            </Box>
+          </Box>
 
           {/* Projeto */}
           {complaint.job_post && (
             <Box>
-              <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-                Projeto
+              <Typography 
+                variant="h6" 
+                sx={{ 
+                  mb: 2, 
+                  fontWeight: "bold", 
+                  color: "primary.main",
+                  borderBottom: "2px solid",
+                  borderColor: "primary.main",
+                  pb: 1
+                }}
+              >
+                Informações do Projeto
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {complaint.job_post.title}
-              </Typography>
+              <Box sx={{ 
+                display: "grid", 
+                gridTemplateColumns: "1fr", 
+                gap: 2,
+                p: 2,
+                backgroundColor: "grey.50",
+                borderRadius: 1
+              }}>
+                <Box>
+                  <Typography variant="body2" color="text.secondary">Nome do Projeto</Typography>
+                  <Typography variant="body1" fontWeight={500}>{complaint.job_post.title}</Typography>
+                </Box>
+                {complaint.job_post.description && (
+                  <Box>
+                    <Typography variant="body2" color="text.secondary">Descrição</Typography>
+                    <Typography variant="body1" fontWeight={500} sx={{ wordBreak: "break-word" }}>
+                      {complaint.job_post.description}
+                    </Typography>
+                  </Box>
+                )}
+                <Box>
+                  <Typography variant="body2" color="text.secondary">Arquivos do Projeto</Typography>
+                  <Box sx={{ mt: 0.5 }}>
+                    <a 
+                      href="#futuramente-vai-exibir-os-arquivos" 
+                      style={{ 
+                        color: "#1976d2", 
+                        textDecoration: "underline",
+                        fontSize: "0.875rem",
+                        fontWeight: 500
+                      }}
+                    >
+                      Ver arquivos do projeto
+                    </a>
+                  </Box>
+                </Box>
+              </Box>
             </Box>
           )}
-
-          {/* Data */}
-          <Box>
-            <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-              Data da Denúncia
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {formatDate(complaint.created_at)}
-            </Typography>
-          </Box>
 
           {/* Resposta existente */}
           {complaint.response && (
             <Box>
-              <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
+              <Typography 
+                variant="h6" 
+                sx={{ 
+                  mb: 2, 
+                  fontWeight: "bold", 
+                  color: "primary.main",
+                  borderBottom: "2px solid",
+                  borderColor: "primary.main",
+                  pb: 1
+                }}
+              >
                 Resposta Anterior
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {complaint.response}
-              </Typography>
+              <Box sx={{ 
+                p: 2,
+                backgroundColor: "grey.50",
+                borderRadius: 1
+              }}>
+                <Typography variant="body1" fontWeight={500} sx={{ wordBreak: "break-word" }}>
+                  {complaint.response}
+                </Typography>
+              </Box>
             </Box>
           )}
 

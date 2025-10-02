@@ -39,17 +39,6 @@ import ReportModal from "@/components/common/ReportModal";
 import { openReportModal } from "@/stores/modal/reportModalSlice";
 
 // Mapear valores para exibição
-const deadlineMap = {
-  asap: "O mais rápido possível",
-  "15-days": "Nos próximos 15 dias",
-  month: "No próximo mês",
-  flexible: "Tenho flexibilidade",
-  very_quick: "O mais rápido possível",
-  next_fifteen_days: "Nos próximos 15 dias",
-  until_next_month: "No próximo mês",
-  have_flexibility: "Tenho flexibilidade",
-};
-
 const experienceMap = {
   assistant: "Assistente",
   junior: "Júnior",
@@ -101,6 +90,7 @@ export default function ProjectDetailsView() {
   const isOwner = Boolean(currentUser && job && (job as any).user?.id === currentUser.id);
 
   const hasConnected = Boolean(job && (job as Job).has_connected);
+  const hasReported = Boolean(job && (job as Job).has_reported);
 
   const maxConnections = 3; // Pode vir do backend futuramente
   const currentConnections = job?.connections_count || 0;
@@ -174,11 +164,16 @@ export default function ProjectDetailsView() {
         </TopSection>
 
         {/* Middle Section */}
-        <MiddleSection>
+        <MiddleSection sx={{
+          display: "flex",
+          flexDirection: { xs: "column", lg: "row" },
+          gap: { xs: 2, lg: 3 },
+          alignItems: "flex-start"
+        }}>
           {/* Description */}
-          <DescriptionSection>
+          <DescriptionSection sx={{ flex: 1, minWidth: 0, order: { xs: 1, lg: 1 } }}>
             <SectionLabel>Descrição do projeto:</SectionLabel>
-            <SectionContent style={{ whiteSpace: "pre-line" }}>{job.description}</SectionContent>
+            <SectionContent>{job.description}</SectionContent>
             <SectionLabel>Localização:</SectionLabel>
             <SectionContent>
               {(job as any).user?.state} - {(job as any).user?.city}
@@ -199,10 +194,14 @@ export default function ProjectDetailsView() {
           </DescriptionSection>
 
           {/* Info Sidebar */}
-          <InfoSidebar>
+          <InfoSidebar sx={{
+            width: { xs: "100%", lg: "auto" },
+            order: { xs: 2, lg: 2 },
+            mt: { xs: 2, lg: 0 }
+          }}>
             <Box>
               <InfoTitle style={{ textAlign: "center"}}>Informações extras</InfoTitle>
-              <Stack spacing={3}>
+              <Stack spacing={{ xs: 2, sm: 3 }}>
                 <InfoRow>
                   <InfoLabel
                     style={{
@@ -288,8 +287,9 @@ export default function ProjectDetailsView() {
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                gap: "20px", // Reduzido de 24px
+                gap: { xs: 2, sm: 3 },
                 width: "100%",
+                mt: { xs: 2, sm: 3 }
               }}
             >
               {!isOwner && (
@@ -307,15 +307,17 @@ export default function ProjectDetailsView() {
                 <IconButton
                   size="small"
                   onClick={handleOpenReportModal}
-                  title="Denunciar projeto"
+                  title={hasReported ? "Você já denunciou este projeto" : "Denunciar projeto"}
+                  disabled={hasReported}
                   sx={{
-                    color: "#B3261E",
+                    color: hasReported ? "#9E9E9E" : "#B3261E",
                     "&:hover": {
-                      backgroundColor: "rgba(179, 38, 30, 0.1)",
+                      backgroundColor: hasReported ? "transparent" : "rgba(179, 38, 30, 0.1)",
                     },
+                    cursor: hasReported ? "not-allowed" : "pointer",
                   }}
                 >
-                  <ReportProblem fontSize="small" /> Denunciar
+                  <ReportProblem fontSize="small" /> {hasReported ? "Já Denunciado" : "Denunciar"}
                 </IconButton>
               )}
             </Box>
@@ -323,13 +325,25 @@ export default function ProjectDetailsView() {
         </MiddleSection>
 
         {/* Bottom Section */}
-        <BottomSection>
+        <BottomSection sx={{ mt: { xs: 3, sm: 4 } }}>
           <SectionLabel>Habilidades desejadas</SectionLabel>
-          <Stack direction="row" sx={{ mt: 1.5, flexWrap: "wrap", gap: 1 }}>
-            {" "}
-            {/* Reduzido mt de 2 para 1.5 */}
+          <Stack 
+            direction="row" 
+            sx={{ 
+              mt: { xs: 1, sm: 1.5 }, 
+              flexWrap: "wrap", 
+              gap: { xs: 0.75, sm: 1 } 
+            }}
+          >
             {job.selected_skills.map((skill: any) => (
-              <DetailsSkillChip key={skill.id} label={skill.name} />
+              <DetailsSkillChip 
+                key={skill.id} 
+                label={skill.name}
+                sx={{
+                  fontSize: { xs: "0.75rem", sm: "0.875rem" },
+                  height: { xs: 28, sm: 32 }
+                }}
+              />
             ))}
           </Stack>
         </BottomSection>
@@ -339,11 +353,14 @@ export default function ProjectDetailsView() {
 
   return (
     <DashboardLayout>
-      <Box sx={{ maxWidth: "1200px", margin: "0 auto", padding: "0 16px" }}>
-        {" "}
-        {/* Reduzido de padding: "0 24px" */}
+      <Box sx={{ 
+        maxWidth: "1200px", 
+        margin: "0 auto", 
+        padding: { xs: "0 8px", sm: "0 16px" },
+        width: "100%"
+      }}>
         {/* Botão de voltar */}
-        <Box sx={{ mb: 2 }}>
+        <Box sx={{ mb: { xs: 1, sm: 2 } }}>
           {" "}
           {/* Reduzido de mb: 3 */}
           <Button

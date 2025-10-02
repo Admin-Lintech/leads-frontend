@@ -34,6 +34,7 @@ export interface UserFilters {
   sort_by?: string;
   per_page?: number;
   page?: number;
+  deleted_filter?: string;
 }
 
 export interface JobPost {

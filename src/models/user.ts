@@ -18,7 +18,7 @@ export default interface User {
   phone: string | null;
   postal_code: string | null;
   state: string | null;
-  status: boolean;
+  status: string; // 'ativo' ou 'inativo'
   updated_at: string;
   number: string | null;
   skills?: Skill[];

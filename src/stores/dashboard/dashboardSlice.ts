@@ -84,19 +84,19 @@ const initialState: PerformanceState = {
 };
 
 export const fetchJobTypes = createAsyncThunk("performance/fetchJobTypes", async () => {
-  const response = await apiClient.get("/user/jobs/stats/types");
+  const response = await apiClient.get("/users/jobs/stats/types");
   return response.data;
 });
 
 export const fetchTopCities = createAsyncThunk("performance/fetchTopCities", async () => {
-  const response = await apiClient.get("/user/jobs/stats/cities");
+  const response = await apiClient.get("/users/jobs/stats/cities");
   return response.data;
 });
 
 export const fetchConnectionsByPeriod = createAsyncThunk(
   "performance/fetchConnectionsByPeriod",
   async () => {
-    const response = await apiClient.get("/user/connections/stats/period");
+    const response = await apiClient.get("/users/connections/stats/period");
     return response.data;
   }
 );

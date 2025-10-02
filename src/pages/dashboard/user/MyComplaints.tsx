@@ -225,19 +225,6 @@ export default function MyComplaints() {
                           sx={{
                             width: 24,
                             height: 24,
-                            backgroundColor: "#004AAD",
-                            borderRadius: "50%",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        >
-                          <EmojiEvents sx={{ fontSize: 14, color: "#FCFDFF" }} />
-                        </Box>
-                        <Box
-                          sx={{
-                            width: 24,
-                            height: 24,
                             backgroundColor: "#B3261E",
                             borderRadius: "50%",
                             display: "flex",
