@@ -16,27 +16,15 @@ import type {
   Skill
 } from "./types";
 import { showToast, ToastSeverity } from "../toast";
-
-const API_BASE_URL = import.meta.env.VITE_API_URL;
+import apiClient from "@/api/api";
 
 export const fetchFreelancerTypes = () => {
   return async (dispatch: AppDispatch) => {
     dispatch(setLoading(true));
     
     try {
-      const token = localStorage.getItem("admin_token");
-      const response = await fetch(`${API_BASE_URL}/freelancer-types`, {
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Erro ao carregar tipos de freelancer");
-      }
-
-      const data = await response.json();
+      const response = await apiClient.get("/admin/freelancer-types");
+      const data = response.data;
       
       // Como não temos paginação no backend para este endpoint, criamos uma estrutura de paginação manual
       const paginatedResponse: FreelancerTypePaginatedResponse = {
@@ -48,10 +36,12 @@ export const fetchFreelancerTypes = () => {
       };
       
       dispatch(setFreelancerTypes(paginatedResponse));
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || error?.message || "Erro ao carregar tipos de freelancer";
       dispatch(setError(errorMessage));
       dispatch(showToast({ message: errorMessage, severity: ToastSeverity.Error }));
+    } finally {
+      dispatch(setLoading(false));
     }
   };
 };
@@ -61,31 +51,18 @@ export const createFreelancerType = (data: CreateFreelancerTypeData) => {
     dispatch(setLoading(true));
     
     try {
-      const token = localStorage.getItem("admin_token");
-      const response = await fetch(`${API_BASE_URL}/freelancer-types`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Erro ao criar tipo de freelancer");
-      }
-
-      const result = await response.json();
+      const response = await apiClient.post("/admin/freelancer-types", data);
+      const result = response.data;
       dispatch(addFreelancerType(result.data));
-      dispatch(setLoading(false));
       dispatch(showToast({ message: "Tipo de freelancer criado com sucesso!", severity: ToastSeverity.Success }));
       return result.data;
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || error?.message || "Erro ao criar tipo de freelancer";
       dispatch(setError(errorMessage));
       dispatch(showToast({ message: errorMessage, severity: ToastSeverity.Error }));
       throw error;
+    } finally {
+      dispatch(setLoading(false));
     }
   };
 };
@@ -95,34 +72,21 @@ export const updateFreelancerTypeAction = (data: UpdateFreelancerTypeData) => {
     dispatch(setLoading(true));
     
     try {
-      const token = localStorage.getItem("admin_token");
-      const response = await fetch(`${API_BASE_URL}/freelancer-types/${data.id}`, {
-        method: "PUT",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ 
-          name: data.name,
-          skills: data.skills || []
-        }),
+      const response = await apiClient.put(`/admin/freelancer-types/${data.id}`, {
+        name: data.name,
+        skills: data.skills || []
       });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Erro ao atualizar tipo de freelancer");
-      }
-
-      const result = await response.json();
+      const result = response.data;
       dispatch(updateFreelancerType(result.data));
-      dispatch(setLoading(false));
       dispatch(showToast({ message: "Tipo de freelancer atualizado com sucesso!", severity: ToastSeverity.Success }));
       return result.data;
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || error?.message || "Erro ao atualizar tipo de freelancer";
       dispatch(setError(errorMessage));
       dispatch(showToast({ message: errorMessage, severity: ToastSeverity.Error }));
       throw error;
+    } finally {
+      dispatch(setLoading(false));
     }
   };
 };
@@ -132,28 +96,17 @@ export const deleteFreelancerType = (id: number) => {
     dispatch(setLoading(true));
     
     try {
-      const token = localStorage.getItem("admin_token");
-      const response = await fetch(`${API_BASE_URL}/freelancer-types/${id}`, {
-        method: "DELETE",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Erro ao excluir tipo de freelancer");
-      }
+      await apiClient.delete(`/admin/freelancer-types/${id}`);
 
       dispatch(removeFreelancerType(id));
-      dispatch(setLoading(false));
       dispatch(showToast({ message: "Tipo de freelancer excluído com sucesso!", severity: ToastSeverity.Success }));
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || error?.message || "Erro ao excluir tipo de freelancer";
       dispatch(setError(errorMessage));
       dispatch(showToast({ message: errorMessage, severity: ToastSeverity.Error }));
       throw error;
+    } finally {
+      dispatch(setLoading(false));
     }
   };
 };
@@ -162,22 +115,11 @@ export const deleteFreelancerType = (id: number) => {
 export const fetchSkillsForFreelancerType = (freelancerTypeId: number) => {
   return async (dispatch: AppDispatch) => {
     try {
-      const token = localStorage.getItem("admin_token");
-      const response = await fetch(`${API_BASE_URL}/freelancer-types/${freelancerTypeId}/skills`, {
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Erro ao carregar skills");
-      }
-
-      const skills: Skill[] = await response.json();
+      const response = await apiClient.get(`/admin/freelancer-types/${freelancerTypeId}/skills`);
+      const skills: Skill[] = response.data;
       return skills;
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || error?.message || "Erro ao carregar skills";
       dispatch(showToast({ message: errorMessage, severity: ToastSeverity.Error }));
       throw error;
     }
@@ -187,26 +129,12 @@ export const fetchSkillsForFreelancerType = (freelancerTypeId: number) => {
 export const createSkillForFreelancerType = (freelancerTypeId: number, data: CreateSkillData) => {
   return async (dispatch: AppDispatch) => {
     try {
-      const token = localStorage.getItem("admin_token");
-      const response = await fetch(`${API_BASE_URL}/freelancer-types/${freelancerTypeId}/skills`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Erro ao criar skill");
-      }
-
-      const result = await response.json();
+      const response = await apiClient.post(`/admin/freelancer-types/${freelancerTypeId}/skills`, data);
+      const result = response.data;
       dispatch(showToast({ message: "Skill criada com sucesso!", severity: ToastSeverity.Success }));
       return result.data;
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || error?.message || "Erro ao criar skill";
       dispatch(showToast({ message: errorMessage, severity: ToastSeverity.Error }));
       throw error;
     }
@@ -216,26 +144,12 @@ export const createSkillForFreelancerType = (freelancerTypeId: number, data: Cre
 export const updateSkillForFreelancerType = (freelancerTypeId: number, data: UpdateSkillData) => {
   return async (dispatch: AppDispatch) => {
     try {
-      const token = localStorage.getItem("admin_token");
-      const response = await fetch(`${API_BASE_URL}/freelancer-types/${freelancerTypeId}/skills/${data.id}`, {
-        method: "PUT",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name: data.name }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Erro ao atualizar skill");
-      }
-
-      const result = await response.json();
+      const response = await apiClient.put(`/admin/freelancer-types/${freelancerTypeId}/skills/${data.id}`, { name: data.name });
+      const result = response.data;
       dispatch(showToast({ message: "Skill atualizada com sucesso!", severity: ToastSeverity.Success }));
       return result.data;
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || error?.message || "Erro ao atualizar skill";
       dispatch(showToast({ message: errorMessage, severity: ToastSeverity.Error }));
       throw error;
     }
@@ -245,23 +159,12 @@ export const updateSkillForFreelancerType = (freelancerTypeId: number, data: Upd
 export const deleteSkillForFreelancerType = (freelancerTypeId: number, skillId: number) => {
   return async (dispatch: AppDispatch) => {
     try {
-      const token = localStorage.getItem("admin_token");
-      const response = await fetch(`${API_BASE_URL}/freelancer-types/${freelancerTypeId}/skills/${skillId}`, {
-        method: "DELETE",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Erro ao excluir skill");
-      }
+      await apiClient.delete(`/admin/freelancer-types/${freelancerTypeId}/skills/${skillId}`);
+      
 
       dispatch(showToast({ message: "Skill excluída com sucesso!", severity: ToastSeverity.Success }));
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Erro desconhecido";
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || error?.message || "Erro ao excluir skill";
       dispatch(showToast({ message: errorMessage, severity: ToastSeverity.Error }));
       throw error;
     }

@@ -127,3 +127,36 @@ export function formatCNPJ(value: string): string {
     .join('.')
     .replace(/\.(\d{4})\./, '/$1-');
 }
+
+/**
+ * Formata um número de telefone conforme o usuário digita
+ * Formato: (XX) X XXXX-XXXX para celular ou (XX) XXXX-XXXX para fixo
+ */
+export function formatPhoneInput(value: string): string {
+  const cleanValue = removeNonNumeric(value);
+  if (cleanValue.length <= 2) return cleanValue;
+  if (cleanValue.length <= 3) return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2)}`;
+  if (cleanValue.length <= 7)
+    return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(3)}`;
+  return `(${cleanValue.slice(0, 2)}) ${cleanValue.slice(2, 3)} ${cleanValue.slice(
+    3,
+    7
+  )}-${cleanValue.slice(7, 11)}`;
+}
+
+/**
+ * Formata um número de telefone para exibição
+ * Formato: (XX) XXXXX-XXXX para celular ou (XX) XXXX-XXXX para fixo
+ */
+export function formatPhoneDisplay(phone: string | null | undefined): string {
+  if (!phone) return "Não informado";
+  const clean = removeNonNumeric(phone);
+  if (clean.length === 11) {
+    // Celular: (00) 90000-0000
+    return clean.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+  } else if (clean.length === 10) {
+    // Telefone fixo: (00) 0000-0000
+    return clean.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
+  }
+  return phone;
+}

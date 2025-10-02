@@ -343,6 +343,7 @@ const ProjectManagement: React.FC = () => {
                         onChange={(e) => setBudgetMin(e.target.value)}
                         placeholder="0.00"
                         variant="outlined"
+                        inputProps={{ min: 0, step: "0.01" }}
                         InputProps={{
                           startAdornment: "R$",
                         }}
@@ -357,6 +358,7 @@ const ProjectManagement: React.FC = () => {
                         onChange={(e) => setBudgetMax(e.target.value)}
                         placeholder="0.00"
                         variant="outlined"
+                        inputProps={{ min: 0, step: "0.01" }}
                         InputProps={{
                           startAdornment: "R$",
                         }}
@@ -487,6 +489,21 @@ const ProjectManagement: React.FC = () => {
                           cursor: "pointer",
                           "&:hover": { backgroundColor: "grey.100" },
                         }}
+                        onClick={() => handleSort("experiencie")}
+                      >
+                        <TableSortLabel
+                          active={sortBy === "experiencie"}
+                          direction={sortBy === "experiencie" ? orderBy : "asc"}
+                        >
+                          Experiência
+                        </TableSortLabel>
+                      </TableCell>
+                      <TableCell
+                        sx={{
+                          fontWeight: 600,
+                          cursor: "pointer",
+                          "&:hover": { backgroundColor: "grey.100" },
+                        }}
                         onClick={() => handleSort("created_at")}
                       >
                         <TableSortLabel
@@ -554,6 +571,26 @@ const ProjectManagement: React.FC = () => {
                                 })}`
                               : "N/A"}
                           </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Chip
+                            label={
+                              job.experiencie === "assistant" ? "Assistente" :
+                              job.experiencie === "junior" ? "Júnior" :
+                              job.experiencie === "mid" ? "Pleno" :
+                              job.experiencie === "senior" ? "Sênior" :
+                              job.experiencie === "all" ? "Todos" :
+                              "N/A"
+                            }
+                            size="small"
+                            variant="outlined"
+                            color={
+                              job.experiencie === "senior" ? "error" : 
+                              job.experiencie === "mid" ? "warning" : 
+                              job.experiencie === "junior" ? "info" :
+                              "default"
+                            }
+                          />
                         </TableCell>
                         <TableCell>
                           <Typography variant="body2">{formatDate(job.created_at)}</Typography>

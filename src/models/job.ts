@@ -26,5 +26,6 @@ export interface Job {
   hasReporter?: number | boolean;
   experiencie: Experience
   has_connected?: number | boolean;
+  has_reported?: number | boolean;
   connections_count?: number;
 }

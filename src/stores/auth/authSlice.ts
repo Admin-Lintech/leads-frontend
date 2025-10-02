@@ -9,6 +9,8 @@ import {
   updateProfile,
   updateProfileImage,
   verifyEmailCode,
+  sendWhatsAppVerification,
+  verifyWhatsAppCode,
 } from "./authActions";
 
 export interface AuthState {
@@ -162,6 +164,34 @@ const authSlice = createSlice({
         }
       })
       .addCase(verifyEmailCode.rejected, (state, action) => {
+        state.isVerificationLoading = false;
+        state.verificationError = action.payload as string;
+      })
+      .addCase(sendWhatsAppVerification.pending, (state) => {
+        state.isVerificationLoading = true;
+        state.verificationError = null;
+      })
+      .addCase(sendWhatsAppVerification.fulfilled, (state) => {
+        state.isVerificationLoading = false;
+        state.verificationError = null;
+      })
+      .addCase(sendWhatsAppVerification.rejected, (state, action) => {
+        state.isVerificationLoading = false;
+        state.verificationError = action.payload as string;
+      })
+      .addCase(verifyWhatsAppCode.pending, (state) => {
+        state.isVerificationLoading = true;
+        state.verificationError = null;
+      })
+      .addCase(verifyWhatsAppCode.fulfilled, (state, action) => {
+        state.isVerificationLoading = false;
+        state.verificationError = null;
+        if (state.user) {
+          state.user.whatsapp_verified = true;
+          state.user.whatsapp_verified_at = new Date().toISOString();
+        }
+      })
+      .addCase(verifyWhatsAppCode.rejected, (state, action) => {
         state.isVerificationLoading = false;
         state.verificationError = action.payload as string;
       });

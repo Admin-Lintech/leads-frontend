@@ -38,7 +38,6 @@ const TransactionsManagement: React.FC = () => {
   const [orderBy, setOrderBy] = useState<"asc" | "desc">("desc");
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [status, setStatus] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<string>("");
   const [exportModalOpen, setExportModalOpen] = useState(false);
 
@@ -60,7 +59,6 @@ const TransactionsManagement: React.FC = () => {
       date_to: dateTo || undefined,
       order_by: sortBy,
       sort_by: orderBy,
-      status: status || undefined,
       payment_method: paymentMethod || undefined,
     });
   };
@@ -76,7 +74,6 @@ const TransactionsManagement: React.FC = () => {
       date_to: dateTo || undefined,
       order_by: column,
       sort_by: newOrder,
-      status: status || undefined,
       payment_method: paymentMethod || undefined,
     });
   };
@@ -107,7 +104,6 @@ const TransactionsManagement: React.FC = () => {
   const handleExport = async (limit?: number) => {
     const currentFilters = {
       search: searchTerm || undefined,
-      status: status || undefined,
       payment_method: paymentMethod || undefined,
       date_from: dateFrom || undefined,
       date_to: dateTo || undefined,
@@ -119,7 +115,6 @@ const TransactionsManagement: React.FC = () => {
 
   const getCurrentFilters = () => ({
     search: searchTerm,
-    status,
     payment_method: paymentMethod,
     date_from: dateFrom,
     date_to: dateTo,
@@ -184,23 +179,7 @@ const TransactionsManagement: React.FC = () => {
                   InputLabelProps={{ shrink: true }}
                 />
               </Box>
-              <Box sx={{ flex: 1, minWidth: "180px" }}>
-                <FormControl fullWidth variant="outlined">
-                  <InputLabel id="status-label">Status</InputLabel>
-                  <Select
-                    labelId="status-label"
-                    label="Status"
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                  >
-                    <MenuItem value="">Todos</MenuItem>
-                    <MenuItem value="pending">Pendente</MenuItem>
-                    <MenuItem value="paid">Pago</MenuItem>
-                    <MenuItem value="canceled">Cancelado</MenuItem>
-                    <MenuItem value="refunded">Reembolsado</MenuItem>
-                  </Select>
-                </FormControl>
-              </Box>
+
               <Box sx={{ flex: 1, minWidth: "180px" }}>
                 <FormControl fullWidth variant="outlined">
                   <InputLabel id="payment-method-label">Método de Pagamento</InputLabel>
@@ -211,12 +190,39 @@ const TransactionsManagement: React.FC = () => {
                     onChange={(e) => setPaymentMethod(e.target.value)}
                   >
                     <MenuItem value="">Todos</MenuItem>
-                    <MenuItem value="pix">Pix</MenuItem>
+                    <MenuItem value="pix">PIX</MenuItem>
                     <MenuItem value="credit_card">Cartão de Crédito</MenuItem>
-                    <MenuItem value="boleto">Boleto</MenuItem>
-                    {/* Adicione outros métodos conforme necessário */}
                   </Select>
                 </FormControl>
+              </Box>
+              <Box sx={{ display: "flex", alignItems: "end", gap: 2 }}>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  startIcon={<Search />}
+                  sx={{ height: "56px", px: 3 }}
+                >
+                  Buscar
+                </Button>
+                <Button
+                  type="button"
+                  variant="outlined"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setDateFrom("");
+                    setDateTo("");
+                    setPaymentMethod("");
+                    setSortBy("created_at");
+                    setOrderBy("desc");
+                    updateFilters({
+                      order_by: "created_at",
+                      sort_by: "desc",
+                    });
+                  }}
+                  sx={{ height: "56px", px: 3 }}
+                >
+                  Limpar
+                </Button>
               </Box>
             </Box>
           </Box>

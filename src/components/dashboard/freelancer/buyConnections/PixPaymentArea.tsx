@@ -8,8 +8,9 @@ import { useAppDispatch, useAppSelector } from "@/stores";
 import { pixPayment } from "@/stores/freelancer/connections/buyConnections/buyConnectionsActions";
 import { showToast, ToastSeverity } from "@/stores/toast";
 import { usePaymentPolling } from "@/hooks/usePaymentPolling";
-import { resetPaymentState, setInitialBalance } from "@/stores/freelancer/connections/buyConnections/buyConnections";
+import { resetPaymentState } from "@/stores/freelancer/connections/buyConnections/buyConnections";
 import { PAYMENT_POLLING_CONFIG } from "@/config/payment";
+import { useValidateCreditPurchase } from "@/hooks/useValidateCreditPurchase";
 
 export default function PixPaymentArea() {
   const [min, setMin] = useState("");
@@ -26,6 +27,7 @@ export default function PixPaymentArea() {
   
   const dispatch = useAppDispatch();
   const connections = useAppSelector((state) => state.buyConnections.connections);
+  const validatePurchase = useValidateCreditPurchase();
 
   const { startPolling } = usePaymentPolling({
     expectedCredits: connections,
@@ -45,12 +47,16 @@ export default function PixPaymentArea() {
   const currentPixQrCode = pixQrCode;
   const currentLoading = pixLoading;
 
-  const generatePixPayment = async () => {    
-     const result = await dispatch(pixPayment(connections));
-     if (pixPayment.fulfilled.match(result)) {
-       // Inicia o polling após sucesso na geração do PIX
-       setTimeout(() => startPolling(), 15000); // 15 segundos para dar tempo do webhook processar
-     }
+  const generatePixPayment = async () => {
+    const isValid = await validatePurchase(connections);
+    if (!isValid) {
+      return;
+    }
+
+    const result = await dispatch(pixPayment(connections));
+    if (pixPayment.fulfilled.match(result)) {
+      setTimeout(() => startPolling(), 15000);
+    }
   };
 
   const copyToClipboard = async () => {
@@ -182,12 +188,13 @@ export default function PixPaymentArea() {
             mb: 2,
           }}
         >
+          {/* QR Code - Oculto em mobile */}
           <Box
             sx={{
               width: "170px",
               height: "170px",
               backgroundColor: "blue.200",
-              display: "flex",
+              display: { xs: "none", md: "flex" },
               alignItems: "center",
               justifyContent: "center",
               borderRadius: "8px",
@@ -208,6 +215,25 @@ export default function PixPaymentArea() {
                 <img src={qrCodeImage} alt="QR Code" style={{ width: "100%", height: "100%" }} />
               )}
             </Box>
+          </Box>
+
+          {/* Mensagem para mobile explicando que deve usar o código PIX */}
+          <Box
+            sx={{
+              display: { xs: "block", md: "none" },
+              textAlign: "center",
+              p: 2,
+              backgroundColor: (theme) => (theme.palette as CustomPalette).blue[200],
+              borderRadius: "8px",
+              border: "1px solid #e0e0e0",
+            }}
+          >
+            <Typography variant="body2" sx={{ fontWeight: 600, mb: 1, color: "primary.main" }}>
+              📱 Pagamento via Mobile
+            </Typography>
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
+              Use o código PIX abaixo para fazer o pagamento pelo seu aplicativo bancário.
+            </Typography>
           </Box>
 
           <Grid

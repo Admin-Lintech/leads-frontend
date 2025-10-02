@@ -18,11 +18,15 @@ export default interface User {
   phone: string | null;
   postal_code: string | null;
   state: string | null;
-  status: boolean;
+  status: string; // 'ativo' ou 'inativo'
   updated_at: string;
   number: string | null;
   skills?: Skill[];
   freelancer_types?: FreelancerType[];
   latitude: number | null;
   longitude: number | null;
+  whatsapp_verified: boolean;
+  whatsapp_verified_at: string | null;
+  whatsapp_verification_code?: string;
+  whatsapp_verification_code_expires_at?: string;
 }

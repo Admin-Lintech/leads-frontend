@@ -51,3 +51,29 @@ export const deleteUserAdmin = createAsyncThunk(
     }
   }
 );
+
+export const updateUserAdmin = createAsyncThunk(
+  "admin/updateUser",
+  async ({ userId, userData }: { userId: number; userData: any }, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.put(`admin/users/${userId}`, userData);
+      return { userId, userData: response.data.data };
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || "Erro ao atualizar usuário";
+      return rejectWithValue(errorMessage);
+    }
+  }
+);
+
+export const fetchUserDetailsAdmin = createAsyncThunk(
+  "admin/fetchUserDetails",
+  async (userId: number, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.get(`admin/users/${userId}`);
+      return response.data;
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || "Erro ao carregar detalhes do usuário";
+      return rejectWithValue(errorMessage);
+    }
+  }
+);

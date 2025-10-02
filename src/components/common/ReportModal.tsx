@@ -302,8 +302,13 @@ export default function ReportModal({
                 </SectionSubtext>
               </Box>
 
-              <DetailsContainer>
-                <DetailsInputContainer>
+              <DetailsContainer 
+                sx={{ 
+                  flexDirection: { xs: "column", md: "row" },
+                  gap: { xs: "24px", md: "16px" }
+                }}
+              >
+                <DetailsInputContainer sx={{ order: { xs: 1, md: 1 } }}>
                   <InputLabel>Explique o problema</InputLabel>
                   <StyledTextField
                     multiline
@@ -315,7 +320,7 @@ export default function ReportModal({
                   />
                 </DetailsInputContainer>
 
-                <UploadContainer>
+                <UploadContainer sx={{ order: { xs: 2, md: 2 } }}>
                   <InputLabel>Anexar evidências (capturas de tela, links, etc.)</InputLabel>
                   <UploadBox>
                     <input
