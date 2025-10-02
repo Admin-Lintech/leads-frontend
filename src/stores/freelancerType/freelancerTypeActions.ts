@@ -57,7 +57,14 @@ export const createFreelancerType = (data: CreateFreelancerTypeData) => {
       dispatch(showToast({ message: "Tipo de freelancer criado com sucesso!", severity: ToastSeverity.Success }));
       return result.data;
     } catch (error: any) {
-      const errorMessage = error?.response?.data?.message || error?.message || "Erro ao criar tipo de freelancer";
+      let errorMessage = error?.response?.data?.message || error?.message || "Erro ao criar tipo de freelancer";
+      
+      if (error?.response?.status === 422 && error?.response?.data?.errors) {
+        const errors = error.response.data.errors;
+        const errorMessages = errors.map((err: any) => err.message).join('; ');
+        errorMessage = errorMessages || errorMessage;
+      }
+      
       dispatch(setError(errorMessage));
       dispatch(showToast({ message: errorMessage, severity: ToastSeverity.Error }));
       throw error;
@@ -81,7 +88,14 @@ export const updateFreelancerTypeAction = (data: UpdateFreelancerTypeData) => {
       dispatch(showToast({ message: "Tipo de freelancer atualizado com sucesso!", severity: ToastSeverity.Success }));
       return result.data;
     } catch (error: any) {
-      const errorMessage = error?.response?.data?.message || error?.message || "Erro ao atualizar tipo de freelancer";
+      let errorMessage = error?.response?.data?.message || error?.message || "Erro ao atualizar tipo de freelancer";
+      
+      if (error?.response?.status === 422 && error?.response?.data?.errors) {
+        const errors = error.response.data.errors;
+        const errorMessages = errors.map((err: any) => err.message).join('; ');
+        errorMessage = errorMessages || errorMessage;
+      }
+      
       dispatch(setError(errorMessage));
       dispatch(showToast({ message: errorMessage, severity: ToastSeverity.Error }));
       throw error;
