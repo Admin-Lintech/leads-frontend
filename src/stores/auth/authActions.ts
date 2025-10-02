@@ -174,6 +174,38 @@ export const verifyEmailCode = createAsyncThunk(
   }
 );
 
+export const sendWhatsAppVerification = createAsyncThunk(
+  "auth/sendWhatsAppVerification",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.post("/users/whatsapp/send-verification");
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue({
+        status: error?.response?.status,
+        data: error?.response?.data,
+        message: error?.message || "Erro ao enviar código de verificação"
+      });
+    }
+  }
+);
+
+export const verifyWhatsAppCode = createAsyncThunk(
+  "auth/verifyWhatsAppCode",
+  async (code: string, { rejectWithValue }) => {
+    try {
+      const response = await apiClient.post("/users/whatsapp/verify", { code });
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue({
+        status: error?.response?.status,
+        data: error?.response?.data,
+        message: error?.message || "Erro ao verificar código"
+      });
+    }
+  }
+);
+
 export const resetPassword = createAsyncThunk(
   "auth/resetPassword",
   async (credentials: { email: string; token: string; password: string; password_confirmation: string }, { rejectWithValue }) => {

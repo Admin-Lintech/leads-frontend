@@ -25,4 +25,8 @@ export default interface User {
   freelancer_types?: FreelancerType[];
   latitude: number | null;
   longitude: number | null;
+  whatsapp_verified: boolean;
+  whatsapp_verified_at: string | null;
+  whatsapp_verification_code?: string;
+  whatsapp_verification_code_expires_at?: string;
 }
