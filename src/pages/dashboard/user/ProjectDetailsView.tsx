@@ -124,6 +124,7 @@ export default function ProjectDetailsView() {
       dispatch(openReportModal({ jobId: job.id }));
     }
   };
+
   const renderContent = () => {
     if (loading) {
       return (
@@ -195,7 +196,6 @@ export default function ProjectDetailsView() {
 
           {/* Info Sidebar */}
           <InfoSidebar sx={{
-            width: { xs: "100%", lg: "auto" },
             order: { xs: 2, lg: 2 },
             mt: { xs: 2, lg: 0 }
           }}>
