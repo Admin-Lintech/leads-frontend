@@ -589,12 +589,12 @@ const ComplaintModeration: React.FC = () => {
                         </Typography>
                       )}
                       <Box>
-                        <a 
-                          href="#futuramente-vai-exibir-os-arquivos" 
-                          style={{ 
-                            color: "#1976d2", 
+                        <a
+                          href="#futuramente-vai-exibir-os-arquivos"
+                          style={{
+                            color: "#1976d2",
                             textDecoration: "underline",
-                            fontSize: "0.875rem"
+                            fontSize: "0.875rem",
                           }}
                         >
                           Ver arquivos do projeto
@@ -639,6 +639,7 @@ const ComplaintModeration: React.FC = () => {
                         </Button>
                       </>
                     )}
+                    {/*                     
                     {selectedComplaint.status === "resolved" && (
                       <Button
                         variant="contained"
@@ -658,7 +659,7 @@ const ComplaintModeration: React.FC = () => {
                       >
                         Aprovar
                       </Button>
-                    )}
+                    )} */}
                   </Stack>
                 </Box>
               </Box>
@@ -783,26 +784,6 @@ const ComplaintModeration: React.FC = () => {
                                   Rejeitar
                                 </Button>
                               </>
-                            )}
-                            {complaint.status === "resolved" && (
-                              <Button
-                                size="small"
-                                variant="contained"
-                                color="error"
-                                onClick={() => handleReject(complaint)}
-                              >
-                                Rejeitar
-                              </Button>
-                            )}
-                            {complaint.status === "rejected" && (
-                              <Button
-                                size="small"
-                                variant="contained"
-                                color="success"
-                                onClick={() => handleApprove(complaint)}
-                              >
-                                Aprovar
-                              </Button>
                             )}
                           </Stack>
                         </TableCell>
