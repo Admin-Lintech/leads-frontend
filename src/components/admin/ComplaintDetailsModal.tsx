@@ -269,22 +269,49 @@ const ComplaintDetailsModal: React.FC<ComplaintDetailsModalProps> = ({
                     </Typography>
                   </Box>
                 )}
-                <Box>
-                  <Typography variant="body2" color="text.secondary">Arquivos do Projeto</Typography>
-                  <Box sx={{ mt: 0.5 }}>
-                    <a 
-                      href="#futuramente-vai-exibir-os-arquivos" 
-                      style={{ 
-                        color: "#1976d2", 
-                        textDecoration: "underline",
-                        fontSize: "0.875rem",
-                        fontWeight: 500
-                      }}
-                    >
-                      Ver arquivos do projeto
-                    </a>
+                {complaint.job_post.files && complaint.job_post.files.length > 0 && (
+                  <Box>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                      Arquivos do Projeto ({complaint.job_post.files.length})
+                    </Typography>
+                    <Stack spacing={1}>
+                      {complaint.job_post.files.map((file: any) => (
+                        <Box
+                          key={file.id}
+                          component="a"
+                          href={file.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            p: 1.5,
+                            border: 1,
+                            borderColor: "divider",
+                            borderRadius: 1,
+                            bgcolor: "background.paper",
+                            textDecoration: "none",
+                            transition: "all 0.2s",
+                            "&:hover": {
+                              bgcolor: "action.hover",
+                              borderColor: "primary.main",
+                            },
+                          }}
+                        >
+                          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                            <Typography variant="body2" fontWeight={500} color="primary.main">
+                              📎 {file.original_name}
+                            </Typography>
+                          </Box>
+                          <Typography variant="caption" color="text.secondary">
+                            {(file.size / 1024).toFixed(2)} KB
+                          </Typography>
+                        </Box>
+                      ))}
+                    </Stack>
                   </Box>
-                </Box>
+                )}
               </Box>
             </Box>
           )}

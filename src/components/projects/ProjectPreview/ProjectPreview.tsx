@@ -16,7 +16,6 @@ import {
   InfoRow,
   InfoLabel,
   InfoValue,
-  AttachmentsLink,
   ConnectButton,
   BottomDescription,
   ActionButton,
@@ -102,11 +101,6 @@ export default function ProjectPreview({
 
   const handleDiscardProject = () => {
     navigate(DashboardRoutes.DASHBOARD_HOME);
-  };
-
-  const handleViewAttachments = () => {
-    // Implementar visualização de anexos
-    console.log("Visualizar anexos:", formData.files);
   };
 
   return (
@@ -252,10 +246,30 @@ export default function ProjectPreview({
               </Stack>
 
               {formData.files && formData.files.length > 0 && (
-                <Box sx={{ mt: 2, textAlign: "center" }}>
-                  <AttachmentsLink onClick={handleViewAttachments}>
-                    Ver anexos do projeto ({formData.files.length})
-                  </AttachmentsLink>
+                <Box sx={{ mt: 2 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: "#000", mb: 1 }}>
+                    Anexos do projeto ({formData.files.length}):
+                  </Typography>
+                  <Stack spacing={1}>
+                    {formData.files.map((file: File, index: number) => (
+                      <Box
+                        key={index}
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1,
+                          color: "#004AAD",
+                        }}
+                      >
+                        <Typography variant="body2">
+                          📎 {file.name}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          ({(file.size / 1024).toFixed(2)} KB)
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Stack>
                 </Box>
               )}
             </Box>

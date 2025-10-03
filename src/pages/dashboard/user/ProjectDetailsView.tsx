@@ -266,19 +266,43 @@ export default function ProjectDetailsView() {
                     </Box>
                   </InfoValue>
                 </InfoRow>
-                <InfoRow>
-                  <InfoLabel>
-                    <span
-                      style={{
-                        color: "#004AAD",
-                        textDecoration: "underline",
-                        cursor: "pointer",
-                      }}
-                    >
-                      Ver anexos do projeto:
-                    </span>
-                  </InfoLabel>
-                </InfoRow>
+                {job.files && job.files.length > 0 && (
+                  <InfoRow>
+                    <InfoLabel>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: "#000", mb: 1 }}>
+                        Anexos do projeto ({job.files.length}):
+                      </Typography>
+                      <Stack spacing={1}>
+                        {job.files.map((file) => (
+                          <Box
+                            key={file.id}
+                            component="a"
+                            href={file.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 1,
+                              color: "#004AAD",
+                              textDecoration: "none",
+                              "&:hover": {
+                                textDecoration: "underline",
+                              },
+                            }}
+                          >
+                            <Typography variant="body2">
+                              📎 {file.original_name}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                              ({(file.size / 1024).toFixed(2)} KB)
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Stack>
+                    </InfoLabel>
+                  </InfoRow>
+                )}
               </Stack>
             </Box>
 

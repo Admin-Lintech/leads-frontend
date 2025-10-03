@@ -21,6 +21,12 @@ export interface Complaint {
     id: number;
     title: string;
     description: string;
+    files?: Array<{
+      id: number;
+      original_name: string;
+      size: number;
+      url: string;
+    }>;
   };
   target_user?: {
     id: number;

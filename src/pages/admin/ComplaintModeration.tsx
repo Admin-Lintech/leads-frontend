@@ -588,18 +588,47 @@ const ComplaintModeration: React.FC = () => {
                           <strong>Descrição:</strong> {selectedComplaint.job_post.description}
                         </Typography>
                       )}
-                      <Box>
-                        <a
-                          href="#futuramente-vai-exibir-os-arquivos"
-                          style={{
-                            color: "#1976d2",
-                            textDecoration: "underline",
-                            fontSize: "0.875rem",
-                          }}
-                        >
-                          Ver arquivos do projeto
-                        </a>
-                      </Box>
+                      {selectedComplaint.job_post.files && selectedComplaint.job_post.files.length > 0 && (
+                        <Box>
+                          <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                            <strong>Arquivos do Projeto ({selectedComplaint.job_post.files.length}):</strong>
+                          </Typography>
+                          <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                            {selectedComplaint.job_post.files.map((file: any) => (
+                              <Box
+                                key={file.id}
+                                component="a"
+                                href={file.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                sx={{
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "space-between",
+                                  p: 1,
+                                  border: 1,
+                                  borderColor: "divider",
+                                  borderRadius: 1,
+                                  bgcolor: "background.paper",
+                                  textDecoration: "none",
+                                  transition: "all 0.2s",
+                                  "&:hover": {
+                                    bgcolor: "action.hover",
+                                    borderColor: "primary.main",
+                                  },
+                                }}
+                              >
+                                <Typography variant="body2" fontWeight={500} color="primary.main">
+                                  📎 {file.original_name}
+                                </Typography>
+                                <Typography variant="caption" color="text.secondary">
+                                  {(file.size / 1024).toFixed(2)} KB
+                                </Typography>
+                              </Box>
+                            ))}
+                          </Box>
+                        </Box>
+                      )}
                     </Box>
                   </Box>
                 )}

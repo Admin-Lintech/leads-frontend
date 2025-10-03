@@ -255,6 +255,57 @@ const JobDetailsModal: React.FC<JobDetailsModalProps> = ({
                   </>
                 )}
 
+                {/* Anexos */}
+                {jobDetails.files && jobDetails.files.length > 0 && (
+                  <>
+                    <Box>
+                      <Typography variant="h6" gutterBottom color="primary" sx={{ mt: 2 }}>
+                        Anexos do Projeto ({jobDetails.files.length})
+                      </Typography>
+                      <Divider sx={{ mb: 2 }} />
+                    </Box>
+
+                    <Box>
+                      <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+                        {jobDetails.files.map((file: any) => (
+                          <Box
+                            key={file.id}
+                            component="a"
+                            href={file.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            sx={{
+                              p: 2,
+                              border: 1,
+                              borderColor: "divider",
+                              borderRadius: 1,
+                              bgcolor: "grey.50",
+                              textDecoration: "none",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              transition: "all 0.2s",
+                              "&:hover": {
+                                bgcolor: "grey.100",
+                                borderColor: "primary.main",
+                              },
+                            }}
+                          >
+                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                              <Typography variant="body2" fontWeight={500} color="primary">
+                                📎 {file.original_name}
+                              </Typography>
+                            </Box>
+                            <Typography variant="caption" color="text.secondary">
+                              {(file.size / 1024).toFixed(2)} KB
+                            </Typography>
+                          </Box>
+                        ))}
+                      </Box>
+                    </Box>
+                  </>
+                )}
+
                 {/* Datas */}
                 <Box>
                   <Typography variant="h6" gutterBottom color="primary" sx={{ mt: 2 }}>
