@@ -141,7 +141,39 @@ export const createJob = createAsyncThunk<CreateJobResponse, CreateJobRequest>(
   async (jobData, { dispatch }) => {
     try {
       console.log("Enviando dados para API:", jobData);
-      const response = await apiClient.post<CreateJobResponse>("/users/jobs", jobData);
+      
+      const formData = new FormData();
+      
+      if (jobData.files && jobData.files.length > 0) {
+        jobData.files.forEach((file) => {
+          formData.append('files[]', file);
+        });
+      }
+      
+      if (jobData.skills && jobData.skills.length > 0) {
+        jobData.skills.forEach((skillId) => {
+          formData.append('skills[]', skillId.toString());
+        });
+      }
+      
+      formData.append('title', jobData.title);
+      formData.append('description', jobData.description);
+      formData.append('budget', jobData.budget.toString());
+      formData.append('deadline', jobData.deadline);
+      formData.append('freelancer_type_id', jobData.freelancer_type_id.toString());
+      formData.append('experiencie', jobData.experiencie);
+      formData.append('is_digital', jobData.is_digital ? '1' : '0');
+      formData.append('is_enterprise', jobData.is_enterprise ? '1' : '0');
+      formData.append('contact_email', jobData.contact_email);
+      formData.append('contact_phone', jobData.contact_phone);
+      formData.append('contact_name', jobData.contact_name);
+      
+      const response = await apiClient.post<CreateJobResponse>("/users/jobs", formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      
       dispatch(
         showToast({
           message: "Projeto publicado com sucesso!",
@@ -158,12 +190,9 @@ export const createJob = createAsyncThunk<CreateJobResponse, CreateJobRequest>(
       );
       console.error("Erro na API createJob:", error);
 
-      // Tratar erros específicos
       if (error.response?.status === 422) {
-        // Erro de validação - Laravel retorna detalhes dos campos
         const validationErrors = error.response.data.errors;
         if (validationErrors) {
-          // Concatenar todas as mensagens de erro
           const errorMessages = Object.values(validationErrors).flat();
           throw new Error(`Dados inválidos: ${errorMessages.join(", ")}`);
         }

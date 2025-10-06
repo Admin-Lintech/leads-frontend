@@ -3,6 +3,7 @@ import AdminLayout from "@/layouts/AdminLayout";
 import { usePagination } from "@/hooks/usePagination";
 import { fetchUsersAdmin, blockUserAdmin, deleteUserAdmin, updateUserAdmin, fetchUserDetailsAdmin } from "@/stores/admin/adminUsersActions";
 import UserDetailsModal from "@/components/admin/UserDetailsModal";
+import EditUserModal, { type UpdateUserData } from "@/components/admin/EditUserModal";
 import type { UserFilters } from "@/types/admin";
 import {
   Box,
@@ -27,10 +28,6 @@ import {
   Select,
   MenuItem,
   TableSortLabel,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
 } from "@mui/material";
 import { Block, Delete, Search, Edit, Visibility } from "@mui/icons-material";
 import { useAppDispatch } from "../../stores";
@@ -52,10 +49,9 @@ const UserManagement: React.FC = () => {
   const [userToDelete, setUserToDelete] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Estados para modal de edição de créditos
+  // Estados para modal de edição completa
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [userToEdit, setUserToEdit] = useState<any>(null);
-  const [newCredits, setNewCredits] = useState<string>("");
   const [isUpdating, setIsUpdating] = useState(false);
 
   // Estados para modal de detalhes
@@ -182,49 +178,62 @@ const UserManagement: React.FC = () => {
     }
   };
 
-  const handleEditCredits = (user: any) => {
-    setUserToEdit(user);
-    setNewCredits(user.credits?.toString() || "0");
-    setEditModalOpen(true);
+  const handleEditUser = async (user: any) => {
+    try {
+      setUserToEdit(null);
+      const details = await dispatch(fetchUserDetailsAdmin(user.id)).unwrap();
+      setUserToEdit(details);
+      setEditModalOpen(true);
+    } catch (error: any) {
+      dispatch(
+        showToast({
+          message: error || "Erro ao carregar dados do usuário",
+          severity: ToastSeverity.Error,
+        })
+      );
+    }
   };
 
   const handleCloseEditModal = () => {
     if (!isUpdating) {
       setEditModalOpen(false);
       setUserToEdit(null);
-      setNewCredits("");
     }
   };
 
-  const handleUpdateCredits = async () => {
-    if (!userToEdit || !newCredits) return;
+  const handleUpdateUser = async (userData: UpdateUserData) => {
+    if (!userToEdit) return;
 
     try {
       setIsUpdating(true);
       const result = await dispatch(updateUserAdmin({
         userId: userToEdit.id,
-        userData: {
-          name: userToEdit.name,
-          email: userToEdit.email,
-          credits: parseFloat(newCredits),
-        },
+        userData,
       })).unwrap();
       
       updateItem(result.userData, (user) => user.id === userToEdit.id);
       dispatch(
         showToast({
-          message: "Créditos atualizados com sucesso!",
+          message: "Usuário atualizado com sucesso!",
           severity: ToastSeverity.Success,
         })
       );
-      handleCloseEditModal();
     } catch (error: any) {
+      let errorMessage = error || "Erro ao atualizar usuário";
+      
+      if (error?.response?.status === 422 && error?.response?.data?.errors) {
+        const errors = error.response.data.errors;
+        const errorMessages = errors.map((err: any) => err.message).join('; ');
+        errorMessage = errorMessages || errorMessage;
+      }
+      
       dispatch(
         showToast({
-          message: error || "Erro ao atualizar créditos",
+          message: errorMessage,
           severity: ToastSeverity.Error,
         })
       );
+      throw error;
     } finally {
       setIsUpdating(false);
     }
@@ -493,10 +502,10 @@ const UserManagement: React.FC = () => {
                               <Visibility fontSize="small" />
                             </IconButton>
                             <IconButton
-                              onClick={() => handleEditCredits(user)}
+                              onClick={() => handleEditUser(user)}
                               color="primary"
                               size="small"
-                              title="Editar créditos"
+                              title="Editar usuário"
                             >
                               <Edit fontSize="small" />
                             </IconButton>
@@ -567,41 +576,14 @@ const UserManagement: React.FC = () => {
         variant="danger"
       />
 
-      {/* Modal de Edição de Créditos */}
-      <Dialog open={editModalOpen} onClose={handleCloseEditModal} maxWidth="sm" fullWidth>
-        <DialogTitle>Editar Créditos</DialogTitle>
-        <DialogContent>
-          {userToEdit && (
-            <Box sx={{ pt: 2 }}>
-              <Typography variant="body1" sx={{ mb: 2 }}>
-                <strong>Usuário:</strong> {userToEdit.name} ({userToEdit.email})
-              </Typography>
-              <TextField
-                fullWidth
-                label="Quantidade de Créditos"
-                type="number"
-                value={newCredits}
-                onChange={(e) => setNewCredits(e.target.value)}
-                inputProps={{ min: 0, step: 1 }}
-                disabled={isUpdating}
-                variant="outlined"
-              />
-            </Box>
-          )}
-        </DialogContent>
-        <DialogActions sx={{ p: 3 }}>
-          <Button onClick={handleCloseEditModal} disabled={isUpdating}>
-            Cancelar
-          </Button>
-          <Button
-            onClick={handleUpdateCredits}
-            variant="contained"
-            disabled={isUpdating || !newCredits}
-          >
-            {isUpdating ? "Atualizando..." : "Salvar"}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {/* Modal de Edição Completa do Usuário */}
+      <EditUserModal
+        open={editModalOpen}
+        onClose={handleCloseEditModal}
+        onSubmit={handleUpdateUser}
+        user={userToEdit}
+        loading={isUpdating}
+      />
 
       {/* Modal de Detalhes do Usuário */}
       <UserDetailsModal

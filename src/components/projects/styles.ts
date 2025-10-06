@@ -216,18 +216,24 @@ export const TopSection = styled(Box)(() => ({
   gap: "8px",
 }));
 
-export const MiddleSection = styled(Box)(() => ({
+export const MiddleSection = styled(Box)(({ theme }) => ({
   display: "flex",
-  gap: "20px", // Reduzido
+  gap: "20px",
   alignItems: "flex-start",
-  marginBottom: "20px", // Reduzido
+  marginBottom: "20px",
   width: "100%",
+  [theme.breakpoints.down("lg")]: {
+    flexDirection: "column",
+  },
 }));
 
-export const DescriptionSection = styled(Box)(() => ({
+export const DescriptionSection = styled(Box)(({ theme }) => ({
   flex: 1,
-  maxWidth: "calc(100% - 360px)", // Ajustado para acomodar melhor o sidebar
-  minWidth: 0, // Permite que flexione
+  minWidth: 0,
+  width: "100%",
+  [theme.breakpoints.up("lg")]: {
+    maxWidth: "calc(100% - 360px)",
+  },
 }));
 
 export const BottomSection = styled(Box)(() => ({
@@ -294,18 +300,26 @@ export const DetailsSkillChip = styled(Chip)(({ theme }) => ({
   },
 }));
 
-export const InfoSidebar = styled(Box)(() => ({
-  width: "320px",
-  padding: "20px",
+export const InfoSidebar = styled(Box)(({ theme }) => ({
+  width: "100%",
+  padding: "16px",
   backgroundColor: "#E6EDF7",
   border: "1px solid #B0C7E6",
   borderRadius: "16px",
   display: "flex",
   flexDirection: "column",
-  gap: "24px",
+  gap: "20px",
   height: "fit-content",
   flexShrink: 0,
   flexGrow: 0,
+  boxSizing: "border-box",
+  [theme.breakpoints.up("sm")]: {
+    padding: "20px",
+    gap: "24px",
+  },
+  [theme.breakpoints.up("lg")]: {
+    width: "320px",
+  },
 }));
 
 export const InfoTitle = styled(Typography)(() => ({
@@ -329,7 +343,7 @@ export const InfoRow = styled(Box)(() => ({
   minHeight: "20px",
 }));
 
-export const InfoLabel = styled(Typography)(() => ({
+export const InfoLabel = styled(Typography)(({ theme }) => ({
   fontFamily: "Roboto",
   fontStyle: "normal",
   fontWeight: 400,
@@ -340,9 +354,12 @@ export const InfoLabel = styled(Typography)(() => ({
   wordBreak: "break-word",
   overflowWrap: "break-word",
   flex: "1 1 auto",
+  [theme.breakpoints.down("sm")]: {
+    fontSize: "0.8125rem",
+  },
 }));
 
-export const InfoValue = styled(Typography)(() => ({
+export const InfoValue = styled(Typography)(({ theme }) => ({
   fontFamily: "Roboto",
   fontStyle: "normal",
   fontWeight: 500,
@@ -355,6 +372,10 @@ export const InfoValue = styled(Typography)(() => ({
   hyphens: "auto",
   maxWidth: "60%",
   flex: "0 1 auto",
+  [theme.breakpoints.down("sm")]: {
+    fontSize: "0.8125rem",
+    maxWidth: "55%",
+  },
 }));
 
 export const ConnectButton = styled(Button)(() => ({
