@@ -48,7 +48,7 @@ import { formatPhoneInput } from "@/utils/document-validation";
 
 type CreateProjectFormData = z.infer<typeof createProjectSchema>;
 
-const MAX_DESCRIPTION_LENGTH = createProjectSchema.shape.description.maxLength || 100;
+const MAX_DESCRIPTION_LENGTH = createProjectSchema.shape.description.maxLength || 200;
 const MIN_DESCRIPTION_LENGTH = createProjectSchema.shape.description.minLength || 20;
 
 const countryOptions = [
@@ -538,7 +538,7 @@ export default function CreateProject() {
                           <Typography
                             variant="caption"
                             sx={{
-                              color: descriptionLength >= MAX_DESCRIPTION_LENGTH ? "#EF4444" : descriptionLength >= 100 ? "#16A34A" : "#6B7280",
+                              color: descriptionLength >= MAX_DESCRIPTION_LENGTH ? "#EF4444" : descriptionLength >= MIN_DESCRIPTION_LENGTH ? "#16A34A" : "#6B7280",
                               fontSize: "12px",
                             }}
                           >

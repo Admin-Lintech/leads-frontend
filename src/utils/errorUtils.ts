@@ -23,7 +23,11 @@ export const getErrorMessage = (
   if (error?.status === 401) {
     return "Usuário não encontrado";
   } else if (error?.status === 422) {
-    return "Dados inválidos";
+    if (error?.data?.errors && Array.isArray(error.data.errors)) {
+      const errorMessages = error.data.errors.map((err: any) => err.message).join('; ');
+      return errorMessages || error?.data?.message || "Dados inválidos";
+    }
+    return error?.data?.message || "Dados inválidos";
   } else if (error?.status && error.status >= 500) {
     return "Erro no servidor. Tente novamente.";
   } else if (!error?.status) {

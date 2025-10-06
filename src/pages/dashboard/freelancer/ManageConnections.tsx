@@ -195,7 +195,7 @@ export default function ManageConnections() {
 
       <ConnectionsChart />
 
-      <TransactionHistory />
+      {/* <TransactionHistory /> */}
     </DashboardLayout>
   );
 }
