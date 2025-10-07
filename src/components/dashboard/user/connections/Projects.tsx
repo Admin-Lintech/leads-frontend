@@ -28,6 +28,7 @@ import { useAppDispatch } from "@/stores";
 import { openReportModal } from "@/stores/modal/reportModalSlice";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
+import { getStateName } from "@/utils/states";
 
 export default function Projects() {
   const navigate = useNavigate();
@@ -496,13 +497,20 @@ export default function Projects() {
                           </Box>
 
                           {/* Localização */}
-                          {(project as any).user && (
+                          {project.user && (
                             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                               <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600, minWidth: "60px" }}>
                                 Localização:
                               </Typography>
                               <Typography variant="body2" sx={{ color: "#00214E" }}>
-                                {(project as any).user.state ? `${(project as any).user.state}` : "Não informado"}
+                                {(() => {
+                                  const locationParts = [];
+                                  const stateName = project.user.state ? getStateName(project.user.state) || project.user.state : null;
+                                  if (stateName) locationParts.push(stateName);
+                                  if (project.user.city) locationParts.push(project.user.city);
+                                  if (project.user.district) locationParts.push(project.user.district);
+                                  return locationParts.length > 0 ? locationParts.join(' - ') : 'Não informado';
+                                })()}
                               </Typography>
                             </Box>
                           )}
