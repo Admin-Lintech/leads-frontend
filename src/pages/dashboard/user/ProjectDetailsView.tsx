@@ -165,12 +165,14 @@ export default function ProjectDetailsView() {
         </TopSection>
 
         {/* Middle Section */}
-        <MiddleSection sx={{
-          display: "flex",
-          flexDirection: { xs: "column", lg: "row" },
-          gap: { xs: 2, lg: 3 },
-          alignItems: "flex-start"
-        }}>
+        <MiddleSection
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", lg: "row" },
+            gap: { xs: 2, lg: 3 },
+            alignItems: "flex-start",
+          }}
+        >
           {/* Description */}
           <DescriptionSection sx={{ flex: 1, minWidth: 0, order: { xs: 1, lg: 1 } }}>
             <SectionLabel>Descrição do projeto:</SectionLabel>
@@ -195,12 +197,14 @@ export default function ProjectDetailsView() {
           </DescriptionSection>
 
           {/* Info Sidebar */}
-          <InfoSidebar sx={{
-            order: { xs: 2, lg: 2 },
-            mt: { xs: 2, lg: 0 }
-          }}>
+          <InfoSidebar
+            sx={{
+              order: { xs: 2, lg: 2 },
+              mt: { xs: 2, lg: 0 },
+            }}
+          >
             <Box>
-              <InfoTitle style={{ textAlign: "center"}}>Informações extras</InfoTitle>
+              <InfoTitle style={{ textAlign: "center" }}>Informações extras</InfoTitle>
               <Stack spacing={{ xs: 2, sm: 3 }}>
                 <InfoRow>
                   <InfoLabel
@@ -231,7 +235,8 @@ export default function ProjectDetailsView() {
                     Nível de experiência:
                   </InfoLabel>
                   <InfoValue>
-                    {experienceMap[job.experiencie as keyof typeof experienceMap] || "Não informado"}
+                    {experienceMap[job.experiencie as keyof typeof experienceMap] ||
+                      "Não informado"}
                   </InfoValue>
                 </InfoRow>
                 <InfoRow>
@@ -254,7 +259,7 @@ export default function ProjectDetailsView() {
                     Conexões:
                   </InfoLabel>
                   <InfoValue>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                       <Typography variant="body2">
                         {job.connections_count || 0} de {maxConnections} vagas preenchidas
                       </Typography>
@@ -291,9 +296,7 @@ export default function ProjectDetailsView() {
                               },
                             }}
                           >
-                            <Typography variant="body2">
-                              📎 {file.original_name}
-                            </Typography>
+                            <Typography variant="body2">📎 {file.original_name}</Typography>
                             <Typography variant="caption" color="text.secondary">
                               ({(file.size / 1024).toFixed(2)} KB)
                             </Typography>
@@ -313,17 +316,37 @@ export default function ProjectDetailsView() {
                 alignItems: "center",
                 gap: { xs: 2, sm: 3 },
                 width: "100%",
-                mt: { xs: 2, sm: 3 }
+                mt: { xs: 2, sm: 3 },
               }}
             >
               {!isOwner && (
-                <ConnectButton 
-                  fullWidth 
-                  startIcon={connecting ? <CircularProgress size={20} color="inherit" /> : <Group />}
+                <ConnectButton
+                  fullWidth
+                  startIcon={
+                    connecting ? <CircularProgress size={20} color="inherit" /> : <Group />
+                  }
                   onClick={handleConnectToJob}
                   disabled={connecting || hasConnected || hasReachedLimit}
+                  sx={{
+                    color: "#fff",
+                    backgroundColor: hasConnected || hasReachedLimit ? "#9E9E9E" : "#004AAD",
+                    "&:hover": {
+                      backgroundColor: hasConnected || hasReachedLimit ? "#9E9E9E" : "#003580",
+                    },
+                    cursor:
+                      connecting || hasConnected || hasReachedLimit ? "not-allowed" : "pointer",
+                    "&.Mui-disabled": {
+                      color: "#ffffffb2",
+                    },
+                  }}
                 >
-                  {connecting ? "Negociando..." : hasConnected ? "Já Negociado" : hasReachedLimit ? "Limite Atingido" : "Negociar"}
+                  {connecting
+                    ? "Negociando..."
+                    : hasConnected
+                    ? "Já Negociado"
+                    : hasReachedLimit
+                    ? "Limite Atingido"
+                    : "Negociar"}
                 </ConnectButton>
               )}
               <Divider sx={{ width: "100%", borderColor: "#B0C7E6" }} />
@@ -351,21 +374,21 @@ export default function ProjectDetailsView() {
         {/* Bottom Section */}
         <BottomSection sx={{ mt: { xs: 3, sm: 4 } }}>
           <SectionLabel>Habilidades desejadas</SectionLabel>
-          <Stack 
-            direction="row" 
-            sx={{ 
-              mt: { xs: 1, sm: 1.5 }, 
-              flexWrap: "wrap", 
-              gap: { xs: 0.75, sm: 1 } 
+          <Stack
+            direction="row"
+            sx={{
+              mt: { xs: 1, sm: 1.5 },
+              flexWrap: "wrap",
+              gap: { xs: 0.75, sm: 1 },
             }}
           >
             {job.selected_skills.map((skill: any) => (
-              <DetailsSkillChip 
-                key={skill.id} 
+              <DetailsSkillChip
+                key={skill.id}
                 label={skill.name}
                 sx={{
                   fontSize: { xs: "0.75rem", sm: "0.875rem" },
-                  height: { xs: 28, sm: 32 }
+                  height: { xs: 28, sm: 32 },
                 }}
               />
             ))}
@@ -377,12 +400,14 @@ export default function ProjectDetailsView() {
 
   return (
     <DashboardLayout>
-      <Box sx={{ 
-        maxWidth: "1200px", 
-        margin: "0 auto", 
-        padding: { xs: "0 8px", sm: "0 16px" },
-        width: "100%"
-      }}>
+      <Box
+        sx={{
+          maxWidth: "1200px",
+          margin: "0 auto",
+          padding: { xs: "0 8px", sm: "0 16px" },
+          width: "100%",
+        }}
+      >
         {/* Botão de voltar */}
         <Box sx={{ mb: { xs: 1, sm: 2 } }}>
           {" "}
