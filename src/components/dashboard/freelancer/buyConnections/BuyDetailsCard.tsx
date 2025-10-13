@@ -1,5 +1,4 @@
 import { useAppDispatch, useAppSelector } from "@/stores";
-import type { CustomPalette } from "@/theme/palette";
 import { Box, Divider, Grid, Icon, TextField, Typography, CircularProgress } from "@mui/material";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { FaLock, FaMinusSquare, FaPlusSquare } from "react-icons/fa";
@@ -10,19 +9,20 @@ interface Settings {
   creditPrice: number;
   minCreditValue: number;
   maxCreditValue: number;
+  maxInstallments: number;
 }
 
 export default function BuyDetailsCard() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [loading, setLoading] = useState(true);
   const connections = useAppSelector((state) => state.buyConnections.connections);
+  const selectedInstallments = useAppSelector((state) => state.buyConnections.installments);
 
   const dispatch = useAppDispatch();
   const isShowingSuccessModal = useAppSelector((state) => state.buyConnections.showSuccessModal);
   const isProcessingPayment = useAppSelector((state) => state.buyConnections.isProcessingPayment);
   const paymentGenerated = useAppSelector((state) => !!state.buyConnections.pixQrCode);
   const initializedRef = useRef(false);
-  const installments = useRef(1);
 
   const min = Number(settings?.minCreditValue ?? NaN);
   const max = Number(settings?.maxCreditValue ?? NaN);
@@ -41,6 +41,7 @@ export default function BuyDetailsCard() {
         creditPrice: parseInt(data.credit_price, 10),
         minCreditValue: parseInt(data.min_credit_value, 10),
         maxCreditValue: parseInt(data.max_credit_value, 10),
+        maxInstallments: parseInt(data.max_installments || "12", 10),
       };
       
       setSettings(fetchedSettings);
@@ -90,6 +91,17 @@ export default function BuyDetailsCard() {
       maximumFractionDigits: 2,
     });
   }, [unitPrice]);
+
+  const installmentPrice = useMemo(() => {
+    const safePrice = Number.isFinite(totalConnectionsPrice) ? totalConnectionsPrice : 0;
+    const pricePerInstallment = selectedInstallments > 0 ? safePrice / selectedInstallments : safePrice;
+    return (pricePerInstallment / 100).toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }, [totalConnectionsPrice, selectedInstallments]);
 
   if (loading || !settings || isNaN(unitPrice) || isNaN(min) || isNaN(max)) {
     return (
@@ -305,22 +317,6 @@ export default function BuyDetailsCard() {
             </Typography>
             <Typography variant="body1">{formattedTotalPrice}</Typography>
           </Grid>
-          {/* <Grid
-                    display={"flex"}
-                    alignItems="center"
-                    justifyContent={"space-between"}
-                    size={12}
-                  >
-                    <Typography
-                      sx={{
-                        color: 'black',
-                      }}
-                      variant="body2"
-                    >
-                      Desconto
-                    </Typography>
-                    <Typography variant="body1">-R$ 5,00</Typography>
-                  </Grid> */}
           <Grid display={"flex"} alignItems="center" justifyContent={"space-between"} size={12}>
             <Typography
               sx={{
@@ -330,7 +326,7 @@ export default function BuyDetailsCard() {
             >
               Parcelas
             </Typography>
-            <Typography variant="body1">1x {formattedTotalPrice}</Typography>
+            <Typography variant="body1">{selectedInstallments}x {installmentPrice}</Typography>
           </Grid>
         </Grid>
 
