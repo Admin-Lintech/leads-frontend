@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, Outlet, RouterProvider, useNavigate } from "react-router-dom";
+import { createBrowserRouter, Navigate, Outlet, RouterProvider } from "react-router-dom";
 import Home from "../pages/Home";
 import NotFound from "../pages/NotFound";
 import authRoutes, { AuthRoutes } from "./authRoutes";
@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { initializeCSRF } from "../api/api";
 import { Alert, Snackbar, type SnackbarCloseReason } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "../stores";
-import { hideToast, showToast, ToastSeverity } from "../stores/toast";
+import { hideToast } from "../stores/toast";
 import { fetchUser } from "@/stores/auth/authActions";
 // import { fetchAdmin } from "@/stores/admin/adminActions";
 import { fetchSettings } from "@/stores/settings";
@@ -18,12 +18,15 @@ import CookieModal from "@/components/common/CookieModal";
 import TermsOfService from "@/pages/legal/TermsOfService";
 import PrivacyPolicy from "@/pages/legal/PrivacyPolicy";
 import HowItWorks from "@/pages/howItWorks/HowItWorks";
+import UserBlocked from "@/pages/UserBlocked";
+import { fetchAdmin } from "@/stores/admin/adminActions";
 
 const router = createBrowserRouter([
   {
     path: "/",
     children: [
       { index: true, element: <Home /> },
+      { path: "/user-blocked", element: <UserBlocked /> },
       ...authRoutes,
       /**
        * Rotas de admin
@@ -119,27 +122,18 @@ export function AppRouter() {
     }
   }, [token]);
 
-  useEffect(() => {
+  /* useEffect(() => {
     if (adminToken) {
-      // TODO: Implementar rota admin/me no backend
-      // dispatch(fetchAdmin());
+      dispatch(fetchAdmin());
     }
-  }, [adminToken]);
+  }, [adminToken]); */
 
   useEffect(() => {
     if (user && user.status === 'inativo') {
       localStorage.removeItem('token');
-      
-      dispatch(
-        showToast({
-          message: 'Sua conta foi bloqueada. Entre em contato com o suporte.',
-          severity: ToastSeverity.Error,
-        })
-      );
-      
-      window.location.href = '/auth/login';
+      window.location.href = '/user-blocked';
     }
-  }, [user, dispatch]);
+  }, [user]);
 
   const handleClose = (_event?: React.SyntheticEvent | Event, reason?: SnackbarCloseReason) => {
     if (reason === "clickaway") return;
