@@ -148,7 +148,7 @@ export default function MyComplaints() {
       {complaints.length > 0 ? (
         <Stack spacing={4}>
           {complaints.map((complaint) => (
-            <Box key={complaint.id}>
+            <Box key={complaint.id} border={1} borderColor="#B0C7E6" borderRadius="12px" p={3}>
               {/* Título da denúncia - fora do card */}
               <Typography
                 variant="h5"
