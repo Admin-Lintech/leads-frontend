@@ -393,27 +393,6 @@ export default function MyComplaints() {
                           />
                         </Stack>
                       </Box>
-
-                      {/* Botão Conectar Lead */}
-                      <Button
-                        sx={{
-                          background: "linear-gradient(90deg, #004AAD 0%, #001E47 100%)",
-                          color: "#FCFDFF",
-                          borderRadius: "8px",
-                          textTransform: "none",
-                          fontSize: "14px",
-                          fontWeight: 400,
-                          lineHeight: "1.171875em",
-                          letterSpacing: "-2%",
-                          padding: "8px 16px",
-                          minWidth: "auto",
-                          "&:hover": {
-                            background: "linear-gradient(90deg, #003D8F 0%, #001733 100%)",
-                          },
-                        }}
-                      >
-                        Conectar Lead
-                      </Button>
                     </Stack>
                   </CardContent>
                 </Card>
