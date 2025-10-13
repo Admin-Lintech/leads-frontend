@@ -22,6 +22,7 @@ export default function BuyDetailsCard() {
   const isProcessingPayment = useAppSelector((state) => state.buyConnections.isProcessingPayment);
   const paymentGenerated = useAppSelector((state) => !!state.buyConnections.pixQrCode);
   const initializedRef = useRef(false);
+  const installments = useRef(1);
 
   const min = Number(settings?.minCreditValue ?? NaN);
   const max = Number(settings?.maxCreditValue ?? NaN);
@@ -118,7 +119,7 @@ export default function BuyDetailsCard() {
   return (
     <Box
       sx={{
-        backgroundColor: "primary.main",
+        backgroundColor: "primary.green",
         color: "#fff",
         padding: { xs: "2rem 1.5rem", md: "3rem 2rem" },
         borderRadius: "12px",
@@ -157,7 +158,7 @@ export default function BuyDetailsCard() {
             mb: 1,
             textAlign: "left",
             width: "100%",
-            color: (theme) => (theme.palette as CustomPalette).blue[400],
+            color: 'black',
           }}
         >
           Informações
@@ -183,7 +184,7 @@ export default function BuyDetailsCard() {
             mb: 1,
             textAlign: "left",
             width: "100%",
-            color: (theme) => (theme.palette as CustomPalette).blue[400],
+            color: 'black',
           }}
         >
           Resumo do pedido
@@ -297,7 +298,7 @@ export default function BuyDetailsCard() {
             <Typography
               variant="body2"
               sx={{
-                color: (theme) => (theme.palette as CustomPalette).blue[400],
+                color: 'black',
               }}
             >
               Subtotal
@@ -312,7 +313,7 @@ export default function BuyDetailsCard() {
                   >
                     <Typography
                       sx={{
-                        color: (theme) => (theme.palette as CustomPalette).blue[400],
+                        color: 'black',
                       }}
                       variant="body2"
                     >
@@ -323,7 +324,7 @@ export default function BuyDetailsCard() {
           <Grid display={"flex"} alignItems="center" justifyContent={"space-between"} size={12}>
             <Typography
               sx={{
-                color: (theme) => (theme.palette as CustomPalette).blue[400],
+                color: 'black',
               }}
               variant="body2"
             >

@@ -350,7 +350,7 @@ export default function ReportModal({ jobId, userId }: ReportModalProps) {
 
               <DetailsContainer
                 sx={{
-                  flexDirection: { xs: "column", md: "row" },
+                  flexDirection: { xs: "column", md: "row", alignItems: "start" },
                   gap: { xs: "24px", md: "16px" },
                 }}
               >
@@ -430,7 +430,7 @@ export default function ReportModal({ jobId, userId }: ReportModalProps) {
                                   whiteSpace: "nowrap",
                                 }}
                               >
-                                {file.name}
+                                {file.name.slice(0, 10)}{file.name.length > 10 ? "..." : ""}
                               </Typography>
                               <Typography
                                 variant="caption"

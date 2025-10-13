@@ -238,6 +238,9 @@ export const UploadButton = styled(Button)(() => ({
   "&:hover": {
     background: "linear-gradient(135deg, #003D8F 0%, #001733 100%)",
   },
+  "&:disabled": {
+    color: "#96979bff",
+  },
 }));
 
 export const UploadHelper = styled(Typography)(() => ({

@@ -511,11 +511,11 @@ export default function Projects() {
                                 {(() => {
                                   const locationParts = [];
                                   console.log(project.user);
-                                  if (project.user.address) locationParts.push(project.user.address);
+                                  /* if (project.user.address) locationParts.push(project.user.address); */
                                   if (project.user.city) locationParts.push(project.user.city);
                                   const stateName = project.user.state ? getStateName(project.user.state) || project.user.state : null;
                                   if (stateName) locationParts.push(stateName);
-                                  if (project.user.postal_code) locationParts.push(project.user.postal_code);
+                                  /* if (project.user.postal_code) locationParts.push(project.user.postal_code); */
                                   return locationParts.length > 0 ? locationParts.join(' - ') : 'Não informado';
                                 })()}
                               </Typography>

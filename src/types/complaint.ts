@@ -1,5 +1,18 @@
 export type ComplaintStatus = 'pending' | 'resolved' | 'rejected';
 
+export interface ComplaintFile {
+  id: number;
+  complaint_id: number;
+  path: string;
+  original_name: string;
+  size: number;
+  mime_type: string;
+  disk: string;
+  url: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Complaint {
   id: number;
   description: string;
@@ -7,6 +20,7 @@ export interface Complaint {
   evidence_file_path?: string;
   status: ComplaintStatus;
   response?: string;
+  files: ComplaintFile[];
   user_id: number;
   job_post_id?: number;
   target_user_id?: number;

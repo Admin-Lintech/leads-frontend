@@ -204,6 +204,25 @@ const ComplaintDetailsModal: React.FC<ComplaintDetailsModalProps> = ({
                   {complaint.description}
                 </Typography>
               </Box>
+              <Box sx={{ gridColumn: { xs: "1", md: "1 / -1" } }}>
+                <Typography variant="body2" color="text.secondary">
+                  Anexos
+                </Typography>
+                <Typography variant="body1" fontWeight={500} sx={{ wordBreak: "break-word" }}>
+                  {complaint.files && complaint.files.length > 0
+                    ? complaint.files.map((file, index) => (
+                        <a
+                          key={index}
+                          href={file.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Anexo {index + 1}
+                        </a>
+                      ))
+                    : "Nenhum anexo disponível"}
+                </Typography>
+              </Box>
             </Box>
           </Box>
 
