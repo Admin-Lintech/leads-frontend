@@ -16,41 +16,30 @@ export const createComplaint = createAsyncThunk(
     try {
       console.log("Enviando denúncia para API:", { jobPostId, complaintData });
       
-      // Se há arquivo de evidência, usar FormData
-      if (complaintData.evidence_file) {
-        const formData = new FormData();
-        formData.append('description', complaintData.description);
-        formData.append('type', complaintData.type);
-        formData.append('evidence_file', complaintData.evidence_file);
-        
-        if (complaintData.target_user_id) {
-          formData.append('target_user_id', complaintData.target_user_id.toString());
-        }
-
-        const response = await apiClient.post<CreateComplaintResponse>(
-          `/complaints/${jobPostId}`,
-          formData,
-          {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-            },
-          }
-        );
-        return response.data;
-      } else {
-        // Sem arquivo, usar JSON
-        const payload = {
-          description: complaintData.description,
-          type: complaintData.type,
-          target_user_id: complaintData.target_user_id,
-        };
-
-        const response = await apiClient.post<CreateComplaintResponse>(
-          `/complaints/${jobPostId}`,
-          payload
-        );
-        return response.data;
+      const formData = new FormData();
+      formData.append('description', complaintData.description);
+      formData.append('type', complaintData.type);
+      
+      if (complaintData.target_user_id) {
+        formData.append('target_user_id', complaintData.target_user_id.toString());
       }
+      
+      if (complaintData.files && complaintData.files.length > 0) {
+        complaintData.files.forEach((file) => {
+          formData.append('files[]', file);
+        });
+      }
+
+      const response = await apiClient.post<CreateComplaintResponse>(
+        `/complaints/${jobPostId}`,
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        }
+      );
+      return response.data;
     } catch (error: any) {
       console.error("Erro na API createComplaint:", error);
       

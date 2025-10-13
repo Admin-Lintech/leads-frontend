@@ -76,6 +76,13 @@ apiClient.interceptors.response.use(
     return response;
   },
   (error) => {
+    // Se usuário está bloqueado (403 com erro USER_BLOCKED)
+    if (error.response?.status === 403 && error.response?.data?.error === 'USER_BLOCKED') {
+      localStorage.removeItem("token");
+      window.location.href = "/user-blocked";
+      return Promise.reject(error);
+    }
+
     // Se token expirou ou é inválido (401)
     if (error.response?.status === 401) {
       const isAdminRoute = error.config?.url?.startsWith("admin");

@@ -148,7 +148,7 @@ export default function MyComplaints() {
       {complaints.length > 0 ? (
         <Stack spacing={4}>
           {complaints.map((complaint) => (
-            <Box key={complaint.id}>
+            <Box key={complaint.id} border={1} borderColor="#B0C7E6" borderRadius="12px" p={3}>
               {/* Título da denúncia - fora do card */}
               <Typography
                 variant="h5"
@@ -393,27 +393,6 @@ export default function MyComplaints() {
                           />
                         </Stack>
                       </Box>
-
-                      {/* Botão Conectar Lead */}
-                      <Button
-                        sx={{
-                          background: "linear-gradient(90deg, #004AAD 0%, #001E47 100%)",
-                          color: "#FCFDFF",
-                          borderRadius: "8px",
-                          textTransform: "none",
-                          fontSize: "14px",
-                          fontWeight: 400,
-                          lineHeight: "1.171875em",
-                          letterSpacing: "-2%",
-                          padding: "8px 16px",
-                          minWidth: "auto",
-                          "&:hover": {
-                            background: "linear-gradient(90deg, #003D8F 0%, #001733 100%)",
-                          },
-                        }}
-                      >
-                        Conectar Lead
-                      </Button>
                     </Stack>
                   </CardContent>
                 </Card>
@@ -455,12 +434,30 @@ export default function MyComplaints() {
                     color: "#001A3D",
                     lineHeight: "1.5",
                     textAlign: "left",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
                   }}
                 >
-                  <strong>Anexos:</strong>
+                  <strong>Status:</strong>
+                  <Box
+                    component="span"
+                    sx={{
+                      display: "inline-block",
+                      px: 2,
+                      py: 0.5,
+                      borderRadius: "16px",
+                      backgroundColor: getStatusColor(complaint.status),
+                      color: "#FFFFFF",
+                      fontSize: "14px",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {getStatusLabel(complaint.status)}
+                  </Box>
                 </Typography>
 
-                {complaint.evidence_file_path && (
+                {complaint.response && (
                   <Typography
                     variant="body1"
                     sx={{
@@ -471,15 +468,78 @@ export default function MyComplaints() {
                       textAlign: "left",
                     }}
                   >
-                    <strong>Anexos:</strong>{" "}
-                    <a
-                      href={complaint.evidence_file_path}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: "#004AAD", textDecoration: "underline" }}
+                    <strong>Resposta da moderação:</strong> {complaint.response}
+                  </Typography>
+                )}
+
+                {(complaint.files && complaint.files.length > 0) ? (
+                  <Box>
+                    <Typography
+                      variant="body1"
+                      sx={{
+                        fontSize: "16px",
+                        fontWeight: 400,
+                        color: "#001A3D",
+                        lineHeight: "1.5",
+                        textAlign: "left",
+                        mb: 1,
+                      }}
                     >
-                      Ver arquivo anexado
-                    </a>
+                      <strong>Anexos ({complaint.files.length}):</strong>
+                    </Typography>
+                    <Stack spacing={1}>
+                      {complaint.files.map((file: any, index: number) => (
+                        <Box
+                          key={index}
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            p: 1.5,
+                            border: "1px solid #B0C7E6",
+                            borderRadius: "8px",
+                            backgroundColor: "#F8FAFC",
+                          }}
+                        >
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontSize: "14px",
+                              fontWeight: 500,
+                              color: "#00214E",
+                              flex: 1,
+                            }}
+                          >
+                            {file.original_name}
+                          </Typography>
+                          <a
+                            href={file.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                              color: "#004AAD",
+                              textDecoration: "underline",
+                              fontSize: "14px",
+                            }}
+                          >
+                            Abrir arquivo
+                          </a>
+                        </Box>
+                      ))}
+                    </Stack>
+                  </Box>
+                ) : (
+                  <Typography
+                    variant="body1"
+                    sx={{
+                      fontSize: "16px",
+                      fontWeight: 400,
+                      color: "#001A3D",
+                      lineHeight: "1.5",
+                      textAlign: "left",
+                    }}
+                  >
+                    <strong>Anexos:</strong> Nenhum arquivo anexado
                   </Typography>
                 )}
               </Stack>

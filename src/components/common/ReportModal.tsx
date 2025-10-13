@@ -4,6 +4,10 @@ import {
   Box,
   RadioGroup,
   Radio,
+  Typography,
+  Stack,
+  IconButton,
+  Grid,
 } from "@mui/material";
 import { Report, CloudUpload, Close, CheckCircle, Error as ErrorIcon } from "@mui/icons-material";
 import {
@@ -61,14 +65,11 @@ const reportReasons = [
   "Outro:",
 ];
 
-export default function ReportModal({
-  jobId,
-  userId,
-}: ReportModalProps) {
+export default function ReportModal({ jobId, userId }: ReportModalProps) {
   const dispatch = useAppDispatch();
   const { isOpen, targetJobId, targetUserId } = useAppSelector((state) => state.reportModal);
   const { isSubmitting, error } = useAppSelector((state) => state.complaint);
-  
+
   // Usar o ID do job/usuário do estado global ou das props
   const finalJobId = targetJobId || jobId;
   const finalUserId = targetUserId || userId;
@@ -80,6 +81,8 @@ export default function ReportModal({
   const [showSuccess, setShowSuccess] = useState<boolean>(false);
   const [showError, setShowError] = useState<boolean>(false);
 
+  const MAX_FILES = 5;
+
   const handleReasonChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedReason(event.target.value);
   };
@@ -90,8 +93,34 @@ export default function ReportModal({
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
-      setEvidence([...evidence, ...Array.from(event.target.files)]);
+      const newFiles = Array.from(event.target.files);
+      const totalFiles = evidence.length + newFiles.length;
+
+      if (totalFiles > MAX_FILES) {
+        dispatch(
+          showToast({
+            message: `Você pode enviar no máximo ${MAX_FILES} arquivos.`,
+            severity: ToastSeverity.Error,
+          })
+        );
+        return;
+      }
+
+      setEvidence([...evidence, ...newFiles]);
     }
+    event.target.value = "";
+  };
+
+  const handleRemoveFile = (index: number) => {
+    setEvidence(evidence.filter((_, i) => i !== index));
+  };
+
+  const formatFileSize = (bytes: number): string => {
+    if (bytes === 0) return "0 Bytes";
+    const k = 1024;
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
   };
 
   const handleSubmit = async () => {
@@ -110,7 +139,7 @@ export default function ReportModal({
         const reportData = {
           reportType: selectedReason,
           description: details || "",
-          evidenceFile: evidence.length > 0 ? evidence[0] : null,
+          files: evidence,
           targetUserId: finalUserId,
         };
 
@@ -126,17 +155,18 @@ export default function ReportModal({
 
         setShowSuccess(true);
         setShowConfirmation(false);
-        
-        dispatch(showToast({
-          message: "Denúncia enviada com sucesso!",
-          severity: ToastSeverity.Success,
-        }));
+
+        dispatch(
+          showToast({
+            message: "Denúncia enviada com sucesso!",
+            severity: ToastSeverity.Success,
+          })
+        );
 
         // Fechar modal após sucesso
         setTimeout(() => {
           dispatch(closeReportModal());
         }, 2000);
-
       } catch (error: any) {
         console.error("Erro ao enviar denúncia:", error);
         setShowError(true);
@@ -189,7 +219,7 @@ export default function ReportModal({
       maxWidth={false}
       aria-labelledby="report-modal-title"
     >
-      <DialogContent sx={{ padding: 0, position: "relative" }}>
+      <DialogContent sx={{ padding: 0, position: "relative", overflowY: "visible" }}>
         {showError ? (
           // Estado de erro
           <>
@@ -259,15 +289,21 @@ export default function ReportModal({
           // Estado inicial do formulário
           <>
             {/* Header */}
-            <HeaderFrame>
+            <HeaderFrame
+              sx={{
+                flexDirection: { xs: "column", sm: "row" },
+              }}
+            >
               <ReportIcon>
                 <Report />
               </ReportIcon>
-              <Title id="report-modal-title">Denunciar este conteúdo/lead</Title>
+              <Title id="report-modal-title" sx={{ fontSize: { xs: "1.5rem", sm: "2rem" } }}>
+                Denunciar este conteúdo/lead
+              </Title>
             </HeaderFrame>
 
             {/* Description */}
-            <Description>
+            <Description sx={{ textAlign: "justify" }}>
               Por favor, selecione o motivo que melhor descreve o problema. Suas denúncias são
               anônimas e nos ajudam a manter a segurança da comunidade.
             </Description>
@@ -296,22 +332,38 @@ export default function ReportModal({
             {/* Additional Details Section */}
             <DetailsSection>
               <Box sx={{ display: "flex", flexDirection: "column", alignSelf: "stretch" }}>
-                <SectionLabel>Conte-nos mais detalhes (opcional):</SectionLabel>
-                <SectionSubtext>
+                <SectionLabel
+                  sx={{
+                    fontSize: { xs: "0.8rem", sm: "1rem" },
+                    mb: "0.5rem",
+                  }}
+                >
+                  Conte-nos mais detalhes (opcional):
+                </SectionLabel>
+                <SectionSubtext
+                  sx={{
+                    fontSize: { xs: "0.8rem", sm: "1rem" },
+                  }}
+                >
                   Sua informação adicional pode nos ajudar a investigar o caso com mais precisão.
                 </SectionSubtext>
               </Box>
 
-              <DetailsContainer 
-                sx={{ 
-                  flexDirection: { xs: "column", md: "row" },
-                  gap: { xs: "24px", md: "16px" }
+              <DetailsContainer
+                sx={{
+                  flexDirection: { xs: "column", md: "row", alignItems: "start" },
+                  gap: { xs: "24px", md: "16px" },
                 }}
               >
                 <DetailsInputContainer sx={{ order: { xs: 1, md: 1 } }}>
                   <InputLabel>Explique o problema</InputLabel>
                   <StyledTextField
                     multiline
+                    sx={{
+                      "& .MuiInputBase-root": {
+                        paddingX: { xs: "0.2rem", md: 1 },
+                      },
+                    }}
                     rows={4}
                     value={details}
                     onChange={handleDetailsChange}
@@ -330,18 +382,94 @@ export default function ReportModal({
                       onChange={handleFileUpload}
                       style={{ display: "none" }}
                       id="evidence-upload"
+                      disabled={evidence.length >= MAX_FILES}
                     />
-                    <label htmlFor="evidence-upload" style={{ width: "100%" }}>
-                      <UploadButton startIcon={<CloudUpload />} fullWidth>
-                        Selecionar ou arrastar arquivo
+                    <Box sx={{ width: "100%" }}>
+                      <UploadButton
+                        startIcon={<CloudUpload />}
+                        fullWidth
+                        disabled={evidence.length >= MAX_FILES}
+                        onClick={() => document.getElementById("evidence-upload")?.click()}
+                      >
+                        Selecionar arquivos ({evidence.length}/{MAX_FILES})
                       </UploadButton>
-                    </label>
+                    </Box>
                     <UploadHelper>
-                      Ajude nossa equipe de moderação com provas visuais, se possível.
+                      Você pode enviar até {MAX_FILES} arquivos. Formatos aceitos: imagens, PDF,
+                      DOC, DOCX.
                     </UploadHelper>
                   </UploadBox>
                 </UploadContainer>
               </DetailsContainer>
+              {evidence.length > 0 && (
+                <Box sx={{ mt: 2 }}>
+                  <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: "#00214E" }}>
+                    Arquivos selecionados:
+                  </Typography>
+                  <Grid sx={{
+                    display: "flex",
+                  }} spacing={2} direction={'row'} flexWrap="wrap" gap={2}>
+                    {evidence.map((file, index) => (
+                      <Box
+                        key={index}
+                        sx={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          width: {
+                            xs: "100%",
+                            sm: "calc(50% - 8px)",
+                            md: "calc(33.33% - 10.66px)",
+                            lg: "calc(25% - 12px)",
+                          },
+                          p: 1.5,
+                          border: "1px solid #B0C7E6",
+                          borderRadius: "8px",
+                          backgroundColor: "#F8FAFC",
+                        }}
+                      >
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontSize: "14px",
+                              fontWeight: 500,
+                              color: "#00214E",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {file.name.slice(0, 10)}
+                            {file.name.length > 10 ? "..." : ""}
+                          </Typography>
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              fontSize: "12px",
+                              color: "#64748B",
+                            }}
+                          >
+                            {formatFileSize(file.size)}
+                          </Typography>
+                        </Box>
+                        <IconButton
+                          size="small"
+                          onClick={() => handleRemoveFile(index)}
+                          sx={{
+                            color: "#F44336",
+                            "&:hover": {
+                              backgroundColor: "rgba(244, 67, 54, 0.1)",
+                            },
+                          }}
+                        >
+                          <Close sx={{ fontSize: 18 }} />
+                        </IconButton>
+                      </Box>
+                    ))}
+                  </Grid>
+                </Box>
+              )}
             </DetailsSection>
 
             <SectionDivider />
@@ -349,8 +477,8 @@ export default function ReportModal({
             {/* Action Buttons */}
             <ActionsContainer>
               <CancelButton onClick={handleClose}>Cancelar</CancelButton>
-              <ConfirmButton 
-                onClick={handleSubmit} 
+              <ConfirmButton
+                onClick={handleSubmit}
                 disabled={!selectedReason || isSubmitting}
                 isSubmitting={isSubmitting}
               >
@@ -383,7 +511,14 @@ export default function ReportModal({
               )}
               {evidence.length > 0 && (
                 <ReviewItem>
-                  <strong>Anexos:</strong> {evidence.map((file) => file.name).join(", ")}
+                  <strong>Anexos ({evidence.length}):</strong>
+                  <Box component="ul" sx={{ mt: 1, pl: 2 }}>
+                    {evidence.map((file, index) => (
+                      <li key={index}>
+                        {file.name} ({formatFileSize(file.size)})
+                      </li>
+                    ))}
+                  </Box>
                 </ReviewItem>
               )}
             </ReviewContainer>
@@ -399,8 +534,8 @@ export default function ReportModal({
             {/* Action Buttons */}
             <ActionsContainer>
               <BackButton onClick={handleBackToEdit}>Voltar para editar</BackButton>
-              <ConfirmButton 
-                onClick={handleSubmit} 
+              <ConfirmButton
+                onClick={handleSubmit}
                 disabled={isSubmitting}
                 isSubmitting={isSubmitting}
               >
