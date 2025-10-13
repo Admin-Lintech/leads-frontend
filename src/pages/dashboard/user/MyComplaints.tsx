@@ -434,6 +434,52 @@ export default function MyComplaints() {
                     color: "#001A3D",
                     lineHeight: "1.5",
                     textAlign: "left",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                  }}
+                >
+                  <strong>Status:</strong>
+                  <Box
+                    component="span"
+                    sx={{
+                      display: "inline-block",
+                      px: 2,
+                      py: 0.5,
+                      borderRadius: "16px",
+                      backgroundColor: getStatusColor(complaint.status),
+                      color: "#FFFFFF",
+                      fontSize: "14px",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {getStatusLabel(complaint.status)}
+                  </Box>
+                </Typography>
+
+                {complaint.response && (
+                  <Typography
+                    variant="body1"
+                    sx={{
+                      fontSize: "16px",
+                      fontWeight: 400,
+                      color: "#001A3D",
+                      lineHeight: "1.5",
+                      textAlign: "left",
+                    }}
+                  >
+                    <strong>Resposta da moderação:</strong> {complaint.response}
+                  </Typography>
+                )}
+
+                <Typography
+                  variant="body1"
+                  sx={{
+                    fontSize: "16px",
+                    fontWeight: 400,
+                    color: "#001A3D",
+                    lineHeight: "1.5",
+                    textAlign: "left",
                   }}
                 >
                   <strong>Anexos:</strong>

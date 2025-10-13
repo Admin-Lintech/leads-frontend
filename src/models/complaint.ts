@@ -4,6 +4,7 @@ export interface Complaint {
   type: string;
   evidence_file_path?: string;
   status: string;
+  response?: string;
   user_id: number;
   job_post_id?: number;
   target_user_id?: number;
