@@ -1,48 +1,72 @@
-import useSettings from "@/hooks/useSettings";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import type { CustomPalette } from "@/theme/palette";
-import { Box, Divider, Grid, Icon, TextField, Typography, useTheme, useMediaQuery, CircularProgress, Skeleton } from "@mui/material";
+import { Box, Divider, Grid, Icon, TextField, Typography, CircularProgress } from "@mui/material";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { FaLock, FaMinusSquare, FaPlusSquare } from "react-icons/fa";
 import { setConnections } from "@/stores/freelancer/connections/buyConnections/buyConnections";
+import apiClient from "@/api/api";
+
+interface Settings {
+  creditPrice: number;
+  minCreditValue: number;
+  maxCreditValue: number;
+}
 
 export default function BuyDetailsCard() {
-  const settings = useSettings();
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [loading, setLoading] = useState(true);
   const connections = useAppSelector((state) => state.buyConnections.connections);
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   const dispatch = useAppDispatch();
   const isShowingSuccessModal = useAppSelector((state) => state.buyConnections.showSuccessModal);
   const isProcessingPayment = useAppSelector((state) => state.buyConnections.isProcessingPayment);
   const paymentGenerated = useAppSelector((state) => !!state.buyConnections.pixQrCode);
   const initializedRef = useRef(false);
-  const [ready, setReady] = useState(false);
 
-  console.log(settings);
-  // numeric safe values
   const min = Number(settings?.minCreditValue ?? NaN);
   const max = Number(settings?.maxCreditValue ?? NaN);
   const unitPrice = Number(settings?.creditPrice ?? 0);
 
-  const effectiveConnections = settings?.minCreditValue;
+  const effectiveConnections = connections || min;
   const effConnectionsNum = Number(effectiveConnections) || 0;
 
-  useEffect(() => {
-    if (isShowingSuccessModal) dispatch(setConnections(unitPrice));
-  }, [isShowingSuccessModal]);
-  useEffect(() => {
-    if (!initializedRef.current && !Number.isNaN(min)) {
-      if (!connections || connections < min || (Number.isFinite(max) && connections > max)) {
-        dispatch(setConnections(min));
+  const fetchInitialSettings = async () => {
+    try {
+      setLoading(true);
+      const response = await apiClient.get("/settings");
+      const data = response.data;
+      
+      const fetchedSettings: Settings = {
+        creditPrice: parseInt(data.credit_price, 10),
+        minCreditValue: parseInt(data.min_credit_value, 10),
+        maxCreditValue: parseInt(data.max_credit_value, 10),
+      };
+      
+      setSettings(fetchedSettings);
+      
+      if (!initializedRef.current) {
+        const minVal = fetchedSettings.minCreditValue;
+        if (!connections || connections < minVal || connections > fetchedSettings.maxCreditValue) {
+          dispatch(setConnections(minVal));
+        }
+        initializedRef.current = true;
       }
-      initializedRef.current = true;
-      setReady(true);
+    } catch (error) {
+      console.error("Erro ao carregar configurações:", error);
+    } finally {
+      setLoading(false);
     }
-  }, [min, max, connections, dispatch]);
+  };
+
   useEffect(() => {
-    if (!ready && !Number.isNaN(min)) setReady(true);
-  }, [min, ready]);
+    fetchInitialSettings();
+  }, []);
+
+  useEffect(() => {
+    if (isShowingSuccessModal && settings) {
+      dispatch(setConnections(settings.minCreditValue));
+    }
+  }, [isShowingSuccessModal, settings, dispatch]);
 
   const totalConnectionsPrice = effConnectionsNum * unitPrice;
 
@@ -56,7 +80,17 @@ export default function BuyDetailsCard() {
     });
   }, [totalConnectionsPrice]);
 
-  if (!ready || !settings || isNaN(unitPrice) || isNaN(min) || isNaN(max)) {
+  const formattedUnitPrice = useMemo(() => {
+    const safePrice = Number.isFinite(unitPrice) ? unitPrice : 0;
+    return (safePrice / 100).toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }, [unitPrice]);
+
+  if (loading || !settings || isNaN(unitPrice) || isNaN(min) || isNaN(max)) {
     return (
       <Box
         sx={{
@@ -66,40 +100,17 @@ export default function BuyDetailsCard() {
           borderRadius: "12px",
           width: "100%",
           boxShadow: "0 4px 20px rgba(0, 0, 0, 0.1)",
-          minHeight: "300px"
+          minHeight: "400px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center"
         }}
       >
-        <Grid sx={{ display: "flex", flexDirection: "column", gap: 2, width: "100%" }}>
-          {/* Total a pagar */}
-          <Skeleton variant="text" width="120px" height={24} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
-          <Skeleton variant="text" width="180px" height={48} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
-
-          {/* Pagamento seguro */}
-          <Grid display="flex" alignItems="center" gap={1}>
-            <Skeleton variant="circular" width={16} height={16} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
-            <Skeleton variant="text" width="100px" height={20} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
-          </Grid>
-
-          <Divider sx={{ width: "100%", backgroundColor: "rgba(255, 255, 255, 0.1)" }} />
-
-          {/* Conexões */}
-          <Grid display="flex" justifyContent="space-between" width="100%">
-            <Skeleton variant="text" width="80px" height={24} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
-            <Skeleton variant="rectangular" width="120px" height={36} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
-          </Grid>
-
-          <Divider sx={{ width: "100%", backgroundColor: "rgba(255, 255, 255, 0.1)" }} />
-
-          {/* Resumo e valores */}
-          <Grid display="flex" flexDirection="column" gap={2}>
-            {[1, 2].map((item) => (
-              <Grid key={item} display="flex" justifyContent="space-between">
-                <Skeleton variant="text" width="80px" height={24} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
-                <Skeleton variant="text" width="100px" height={24} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
-              </Grid>
-            ))}
-          </Grid>
-        </Grid>
+        <CircularProgress sx={{ color: "#fff", mb: 2 }} size={48} />
+        <Typography variant="body1" sx={{ color: "#fff", textAlign: "center" }}>
+          Carregando configurações...
+        </Typography>
       </Box>
     );
   }
@@ -138,6 +149,32 @@ export default function BuyDetailsCard() {
             <FaLock />
           </Icon>
           <Typography variant="body2">Pagamento seguro</Typography>
+        </Grid>
+        <Divider sx={{ width: "100%", mb: 2, backgroundColor: "gray.300" }} />
+        <Typography
+          variant="body2"
+          sx={{
+            mb: 1,
+            textAlign: "left",
+            width: "100%",
+            color: (theme) => (theme.palette as CustomPalette).blue[400],
+          }}
+        >
+          Informações
+        </Typography>
+        <Grid display={"flex"} flexDirection="column" gap={1} mb={2} width={"100%"}>
+          <Grid display={"flex"} alignItems="center" justifyContent={"space-between"}>
+            <Typography variant="body2">Valor por conexão</Typography>
+            <Typography variant="body2" sx={{ fontWeight: "bold" }}>{formattedUnitPrice}</Typography>
+          </Grid>
+          <Grid display={"flex"} alignItems="center" justifyContent={"space-between"}>
+            <Typography variant="body2">Mínimo de conexões</Typography>
+            <Typography variant="body2" sx={{ fontWeight: "bold" }}>{min}</Typography>
+          </Grid>
+          <Grid display={"flex"} alignItems="center" justifyContent={"space-between"}>
+            <Typography variant="body2">Máximo de conexões</Typography>
+            <Typography variant="body2" sx={{ fontWeight: "bold" }}>{max}</Typography>
+          </Grid>
         </Grid>
         <Divider sx={{ width: "100%", mb: 2, backgroundColor: "gray.300" }} />
         <Typography
