@@ -1,8 +1,8 @@
 import useSettings from "@/hooks/useSettings";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import type { CustomPalette } from "@/theme/palette";
-import { Box, Divider, Grid, Icon, TextField, Typography, useTheme, useMediaQuery } from "@mui/material";
-import { useEffect } from "react";
+import { Box, Divider, Grid, Icon, TextField, Typography, useTheme, useMediaQuery, CircularProgress, Skeleton } from "@mui/material";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { FaLock, FaMinusSquare, FaPlusSquare } from "react-icons/fa";
 import { setConnections } from "@/stores/freelancer/connections/buyConnections/buyConnections";
 
@@ -16,17 +16,93 @@ export default function BuyDetailsCard() {
   const isShowingSuccessModal = useAppSelector((state) => state.buyConnections.showSuccessModal);
   const isProcessingPayment = useAppSelector((state) => state.buyConnections.isProcessingPayment);
   const paymentGenerated = useAppSelector((state) => !!state.buyConnections.pixQrCode);
+  const initializedRef = useRef(false);
+  const [ready, setReady] = useState(false);
+
+  console.log(settings);
+  // numeric safe values
+  const min = Number(settings?.minCreditValue ?? NaN);
+  const max = Number(settings?.maxCreditValue ?? NaN);
+  const unitPrice = Number(settings?.creditPrice ?? 0);
+
+  const effectiveConnections = settings?.minCreditValue;
+  const effConnectionsNum = Number(effectiveConnections) || 0;
 
   useEffect(() => {
-    if (isShowingSuccessModal) dispatch(setConnections(settings.creditPrice));
+    if (isShowingSuccessModal) dispatch(setConnections(unitPrice));
   }, [isShowingSuccessModal]);
+  useEffect(() => {
+    if (!initializedRef.current && !Number.isNaN(min)) {
+      if (!connections || connections < min || (Number.isFinite(max) && connections > max)) {
+        dispatch(setConnections(min));
+      }
+      initializedRef.current = true;
+      setReady(true);
+    }
+  }, [min, max, connections, dispatch]);
+  useEffect(() => {
+    if (!ready && !Number.isNaN(min)) setReady(true);
+  }, [min, ready]);
 
-  const totalConnectionsPrice = connections * settings.creditPrice;
+  const totalConnectionsPrice = effConnectionsNum * unitPrice;
 
-  const formattedTotalPrice = (totalConnectionsPrice / 100).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
+  const formattedTotalPrice = useMemo(() => {
+    const safePrice = Number.isFinite(totalConnectionsPrice) ? totalConnectionsPrice : 0;
+    return (safePrice / 100).toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }, [totalConnectionsPrice]);
+
+  if (!ready || !settings || isNaN(unitPrice) || isNaN(min) || isNaN(max)) {
+    return (
+      <Box
+        sx={{
+          backgroundColor: "primary.main",
+          color: "#fff",
+          padding: { xs: "2rem 1.5rem", md: "3rem 2rem" },
+          borderRadius: "12px",
+          width: "100%",
+          boxShadow: "0 4px 20px rgba(0, 0, 0, 0.1)",
+          minHeight: "300px"
+        }}
+      >
+        <Grid sx={{ display: "flex", flexDirection: "column", gap: 2, width: "100%" }}>
+          {/* Total a pagar */}
+          <Skeleton variant="text" width="120px" height={24} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
+          <Skeleton variant="text" width="180px" height={48} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
+
+          {/* Pagamento seguro */}
+          <Grid display="flex" alignItems="center" gap={1}>
+            <Skeleton variant="circular" width={16} height={16} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
+            <Skeleton variant="text" width="100px" height={20} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
+          </Grid>
+
+          <Divider sx={{ width: "100%", backgroundColor: "rgba(255, 255, 255, 0.1)" }} />
+
+          {/* Conexões */}
+          <Grid display="flex" justifyContent="space-between" width="100%">
+            <Skeleton variant="text" width="80px" height={24} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
+            <Skeleton variant="rectangular" width="120px" height={36} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
+          </Grid>
+
+          <Divider sx={{ width: "100%", backgroundColor: "rgba(255, 255, 255, 0.1)" }} />
+
+          {/* Resumo e valores */}
+          <Grid display="flex" flexDirection="column" gap={2}>
+            {[1, 2].map((item) => (
+              <Grid key={item} display="flex" justifyContent="space-between">
+                <Skeleton variant="text" width="80px" height={24} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
+                <Skeleton variant="text" width="100px" height={24} sx={{ bgcolor: 'rgba(255, 255, 255, 0.1)' }} />
+              </Grid>
+            ))}
+          </Grid>
+        </Grid>
+      </Box>
+    );
+  }
 
   return (
     <Box
@@ -86,14 +162,14 @@ export default function BuyDetailsCard() {
             gap: { xs: 1, md: 0 }
           }}
         >
-          <Typography sx={{ 
+          <Typography sx={{
             flex: { xs: "1 1 100%", md: "auto" },
             mb: { xs: 1, md: 0 }
           }}>
             Conexões
           </Typography>
           {paymentGenerated || isProcessingPayment ? (
-            <Typography sx={{ display: "block" }}>{connections}</Typography>
+            <Typography sx={{ display: "block" }}>{effectiveConnections}</Typography>
           ) : (
             <Grid
               display={"flex"}
@@ -109,23 +185,19 @@ export default function BuyDetailsCard() {
               <Icon
                 sx={{
                   fontSize: { xs: "1.4rem", md: "1rem" },
-                  cursor: connections > settings.minCreditValue ? "pointer" : "not-allowed",
-                  color: connections > settings.minCreditValue ? "#fff" : "#ccc",
+                  cursor: effectiveConnections > (isNaN(min) ? 0 : min) ? "pointer" : "not-allowed",
+                  color: effectiveConnections > (isNaN(min) ? 0 : min) ? "#fff" : "#ccc",
                 }}
-                onClick={() =>
-                  dispatch(
-                    setConnections(
-                      connections > settings.minCreditValue
-                        ? connections - 1
-                        : settings.minCreditValue
-                    )
-                  )
-                }
+                onClick={() => {
+                  const lower = isNaN(min) ? 0 : min;
+                  const desired = effConnectionsNum > lower ? effConnectionsNum - 1 : lower;
+                  dispatch(setConnections(desired));
+                }}
               >
                 <FaMinusSquare />
               </Icon>
               <TextField
-                value={connections}
+                value={effectiveConnections}
                 variant="outlined"
                 sx={{
                   backgroundColor: "#fff",
@@ -142,25 +214,38 @@ export default function BuyDetailsCard() {
                     color: "#333",
                   },
                 }}
-                onChange={(e) => setConnections(Number(e.target.value))}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  if (Number.isNaN(val)) return;
+                  if (!isNaN(min) && val < min) {
+                    dispatch(setConnections(min));
+                    return;
+                  }
+                  if (!isNaN(max) && val > max) {
+                    dispatch(setConnections(max));
+                    return;
+                  }
+                  dispatch(setConnections(val));
+                }}
               />
               <Icon
                 sx={{
                   fontSize: { xs: "1.4rem", md: "1rem" },
-                  cursor: connections < settings.maxCreditValue ? "pointer" : "not-allowed",
-                  color: connections < settings.maxCreditValue ? "#fff" : "#ccc",
+                  cursor: effectiveConnections < (isNaN(max) ? Infinity : max) ? "pointer" : "not-allowed",
+                  color: effectiveConnections < (isNaN(max) ? Infinity : max) ? "#fff" : "#ccc",
                 }}
-                onClick={() =>
-                  connections < settings.maxCreditValue && dispatch(setConnections(connections + 1))
-                }
+                onClick={() => {
+                  const upper = isNaN(max) ? Infinity : max;
+                  if (effConnectionsNum < upper) dispatch(setConnections(effConnectionsNum + 1));
+                }}
               >
                 <FaPlusSquare />
               </Icon>
             </Grid>
           )}
 
-          <Typography sx={{ 
-            fontWeight: "bold", 
+          <Typography sx={{
+            fontWeight: "bold",
             ml: { xs: 0, md: 1 },
             flex: { xs: "1 1 100%", md: "auto" },
             textAlign: { xs: "center", md: "right" },

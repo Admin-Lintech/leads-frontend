@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import AdminLayout from "@/layouts/AdminLayout";
 import apiClient from "@/api/api";
+import InputAdornment from '@mui/material/InputAdornment';
 
 const SETTINGS = [
   { key: "min_credit_value", label: "Valor mínimo de créditos" },
@@ -53,7 +54,17 @@ const SettingsManagement: React.FC = () => {
     setSuccess(null);
     try {
       const payload = {
-        settings: SETTINGS.map((s) => ({ name: s.key, value: settings[s.key] })),
+        settings: SETTINGS.map((s) => ({
+          name: s.key,
+          value:
+            s.key === "credit_price"
+              ? settings[s.key] !== undefined && settings[s.key] !== null
+                ? String(settings[s.key] )
+                : ""
+              : settings[s.key] !== undefined && settings[s.key] !== null
+                ? String(settings[s.key])
+                : "",
+        }))
       };
       await apiClient.put("admin/settings", payload);
       setSuccess("Configurações salvas com sucesso.");
@@ -63,7 +74,18 @@ const SettingsManagement: React.FC = () => {
       setSaving(false);
     }
   };
-
+  const formatValue = (value: string | number | undefined) => {
+    if (value === undefined || value === null || value === "") return "";
+    // Convert to number and divide by 100 to show decimal places
+    const numeric = Number(String(value).replace(/\D/g, "")) / 100;
+    if (isNaN(numeric)) return "";
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(numeric);
+  };
   return (
     <AdminLayout>
       <Box sx={{ mb: 4 }}>
@@ -82,15 +104,28 @@ const SettingsManagement: React.FC = () => {
             </Box>
           ) : (
             <Box component="form" sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-              {SETTINGS.map((setting) => (
+                           {SETTINGS.map((setting) => (
                 <TextField
                   key={setting.key}
                   label={setting.label}
-                  value={settings[setting.key] || ""}
-                  onChange={(e) => handleChange(setting.key, e.target.value)}
+                  value={setting.key === "credit_price" ? formatValue(settings[setting.key]) : (settings[setting.key] || "")}
+                  onChange={(e) => {
+                    if (setting.key === "credit_price") {
+                      // Remove non-digits and handle decimal input
+                      const onlyNumbers = e.target.value.replace(/\D/g, "");
+                      if (onlyNumbers === "") {
+                        handleChange(setting.key, "0");
+                        return;
+                      }
+                      // Store as cents (integer)
+                      const numericValue = parseInt(onlyNumbers, 10);
+                      handleChange(setting.key, numericValue.toString());
+                    } else {
+                      handleChange(setting.key, e.target.value);
+                    }
+                  }}
                   variant="outlined"
-                  type={setting.key === "credit_price" ? "number" : "text"}
-                  inputProps={{ step: setting.key === 'credit_price' ? '0.01' : '1' }}
+                  type="text"
                   fullWidth
                 />
               ))}
