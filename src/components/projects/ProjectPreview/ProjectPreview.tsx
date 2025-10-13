@@ -155,7 +155,6 @@ export default function ProjectPreview({
                   <br />
                   <strong>E-mail</strong>: {formData.email || "Email não informado"}
                   <br />
-                  <a href="#ver-anexos">Ver anexos do projeto</a>
                 </SectionContent>
               </Box>
             </Stack>
