@@ -21,6 +21,18 @@ export interface Complaint {
     id: number;
     title: string;
     description: string;
+    deadline?: string;
+    is_digital?: boolean;
+    contact_email?: string;
+    contact_phone?: string;
+    user_id?: number;
+    contact_name?: string;
+    budget?: number;
+    freelancer_type_id?: number;
+    experiencie?: string;
+    is_enterprise?: boolean;
+    created_at?: string;
+    updated_at?: string;
     files?: Array<{
       id: number;
       original_name: string;
