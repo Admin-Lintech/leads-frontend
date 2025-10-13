@@ -7,6 +7,7 @@ import {
   Typography,
   Stack,
   IconButton,
+  Grid,
 } from "@mui/material";
 import { Report, CloudUpload, Close, CheckCircle, Error as ErrorIcon } from "@mui/icons-material";
 import {
@@ -359,9 +360,9 @@ export default function ReportModal({ jobId, userId }: ReportModalProps) {
                   <StyledTextField
                     multiline
                     sx={{
-                      '& .MuiInputBase-root': {
-                        paddingX: { xs: '0.2rem', md: 1 },
-                      }
+                      "& .MuiInputBase-root": {
+                        paddingX: { xs: "0.2rem", md: 1 },
+                      },
                     }}
                     rows={4}
                     value={details}
@@ -398,69 +399,77 @@ export default function ReportModal({ jobId, userId }: ReportModalProps) {
                       DOC, DOCX.
                     </UploadHelper>
                   </UploadBox>
-
-                  {evidence.length > 0 && (
-                    <Box sx={{ mt: 2 }}>
-                      <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: "#00214E" }}>
-                        Arquivos selecionados:
-                      </Typography>
-                      <Stack spacing={1}>
-                        {evidence.map((file, index) => (
-                          <Box
-                            key={index}
-                            sx={{
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "center",
-                              p: 1.5,
-                              border: "1px solid #B0C7E6",
-                              borderRadius: "8px",
-                              backgroundColor: "#F8FAFC",
-                            }}
-                          >
-                            <Box sx={{ flex: 1, minWidth: 0 }}>
-                              <Typography
-                                variant="body2"
-                                sx={{
-                                  fontSize: "14px",
-                                  fontWeight: 500,
-                                  color: "#00214E",
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
-                                {file.name.slice(0, 10)}{file.name.length > 10 ? "..." : ""}
-                              </Typography>
-                              <Typography
-                                variant="caption"
-                                sx={{
-                                  fontSize: "12px",
-                                  color: "#64748B",
-                                }}
-                              >
-                                {formatFileSize(file.size)}
-                              </Typography>
-                            </Box>
-                            <IconButton
-                              size="small"
-                              onClick={() => handleRemoveFile(index)}
-                              sx={{
-                                color: "#F44336",
-                                "&:hover": {
-                                  backgroundColor: "rgba(244, 67, 54, 0.1)",
-                                },
-                              }}
-                            >
-                              <Close sx={{ fontSize: 18 }} />
-                            </IconButton>
-                          </Box>
-                        ))}
-                      </Stack>
-                    </Box>
-                  )}
                 </UploadContainer>
               </DetailsContainer>
+              {evidence.length > 0 && (
+                <Box sx={{ mt: 2 }}>
+                  <Typography variant="body2" sx={{ mb: 1, fontWeight: 600, color: "#00214E" }}>
+                    Arquivos selecionados:
+                  </Typography>
+                  <Grid sx={{
+                    display: "flex",
+                  }} spacing={2} direction={'row'} flexWrap="wrap" gap={2}>
+                    {evidence.map((file, index) => (
+                      <Box
+                        key={index}
+                        sx={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          width: {
+                            xs: "100%",
+                            sm: "calc(50% - 8px)",
+                            md: "calc(33.33% - 10.66px)",
+                            lg: "calc(25% - 12px)",
+                          },
+                          p: 1.5,
+                          border: "1px solid #B0C7E6",
+                          borderRadius: "8px",
+                          backgroundColor: "#F8FAFC",
+                        }}
+                      >
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontSize: "14px",
+                              fontWeight: 500,
+                              color: "#00214E",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {file.name.slice(0, 10)}
+                            {file.name.length > 10 ? "..." : ""}
+                          </Typography>
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              fontSize: "12px",
+                              color: "#64748B",
+                            }}
+                          >
+                            {formatFileSize(file.size)}
+                          </Typography>
+                        </Box>
+                        <IconButton
+                          size="small"
+                          onClick={() => handleRemoveFile(index)}
+                          sx={{
+                            color: "#F44336",
+                            "&:hover": {
+                              backgroundColor: "rgba(244, 67, 54, 0.1)",
+                            },
+                          }}
+                        >
+                          <Close sx={{ fontSize: 18 }} />
+                        </IconButton>
+                      </Box>
+                    ))}
+                  </Grid>
+                </Box>
+              )}
             </DetailsSection>
 
             <SectionDivider />

@@ -12,6 +12,7 @@ import {
   Stack,
   Divider,
   IconButton,
+  Grid,
 } from "@mui/material";
 import { Close, CheckCircle, Cancel } from "@mui/icons-material";
 import type { Complaint, ComplaintStatus } from "../../types/complaint";
@@ -209,18 +210,68 @@ const ComplaintDetailsModal: React.FC<ComplaintDetailsModalProps> = ({
                   Anexos
                 </Typography>
                 <Typography variant="body1" fontWeight={500} sx={{ wordBreak: "break-word" }}>
-                  {complaint.files && complaint.files.length > 0
-                    ? complaint.files.map((file, index) => (
-                        <a
-                          key={index}
-                          href={file.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Anexo {index + 1}
-                        </a>
-                      ))
-                    : "Nenhum anexo disponível"}
+                  <Grid
+                    sx={{ display: "flex" }}
+                    spacing={2}
+                    direction="row"
+                    flexWrap="wrap"
+                    gap={2}
+                  >
+                    {complaint.files.map((file, index) => (
+                      <Box
+                        key={index}
+                        component="a"
+                        href={file.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        sx={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          width: {
+                            xs: "100%",
+                            sm: "calc(50% - 8px)",
+                            md: "calc(33.33% - 10.66px)",
+                            lg: "calc(25% - 12px)",
+                          },
+                          p: 1.5,
+                          border: "1px solid #B0C7E6",
+                          borderRadius: "8px",
+                          backgroundColor: "#F8FAFC",
+                          textDecoration: "none",
+                          "&:hover": {
+                            backgroundColor: "rgba(0, 33, 78, 0.05)",
+                          },
+                        }}
+                      >
+                        <Box sx={{ flex: 1, minWidth: 0 }}>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontSize: "14px",
+                              fontWeight: 500,
+                              color: "#00214E",
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {file.original_name?.slice(0, 20)}
+                            {file.original_name?.length > 20 ? "..." : ""}
+                          </Typography>
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              fontSize: "12px",
+                              color: "#64748B",
+                            }}
+                          >
+                            {(file.size / 1024).toFixed(2)} KB
+                          </Typography>
+                        </Box>
+                      </Box>
+                    ))}
+                  </Grid>
                 </Typography>
               </Box>
             </Box>
