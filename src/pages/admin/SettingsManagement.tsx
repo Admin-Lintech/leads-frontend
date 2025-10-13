@@ -11,6 +11,7 @@ import {
 import AdminLayout from "@/layouts/AdminLayout";
 import apiClient from "@/api/api";
 
+
 const SETTINGS = [
   { key: "min_credit_value", label: "Valor mínimo de créditos" },
   { key: "max_credit_value", label: "Valor máximo de créditos" },
@@ -48,12 +49,18 @@ const SettingsManagement: React.FC = () => {
   };
 
   const handleSave = async () => {
+    if (saving) return;
     setSaving(true);
     setError(null);
     setSuccess(null);
     try {
       const payload = {
-        settings: SETTINGS.map((s) => ({ name: s.key, value: settings[s.key] })),
+        settings: SETTINGS.map((s) => ({
+          name: s.key,
+          value: settings[s.key] !== undefined && settings[s.key] !== null
+            ? String(settings[s.key])
+            : "",
+        })),
       };
       await apiClient.put("admin/settings", payload);
       setSuccess("Configurações salvas com sucesso.");
@@ -62,6 +69,18 @@ const SettingsManagement: React.FC = () => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const formatValue = (value: string | number | undefined) => {
+    if (value === undefined || value === null || value === "") return "";
+    const numeric = Number(value) / 100;
+    if (isNaN(numeric)) return "";
+    return new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(numeric);
   };
 
   return (
@@ -86,11 +105,25 @@ const SettingsManagement: React.FC = () => {
                 <TextField
                   key={setting.key}
                   label={setting.label}
-                  value={settings[setting.key] || ""}
-                  onChange={(e) => handleChange(setting.key, e.target.value)}
+                  value={
+                    setting.key === "credit_price"
+                      ? formatValue(settings[setting.key])
+                      : settings[setting.key] || ""
+                  }
+                  onChange={(e) => {
+                    if (setting.key === "credit_price") {
+                      const onlyNumbers = e.target.value.replace(/\D/g, "");
+                      if (onlyNumbers === "") {
+                        handleChange(setting.key, "0");
+                        return;
+                      }
+                      handleChange(setting.key, onlyNumbers);
+                    } else {
+                      handleChange(setting.key, e.target.value);
+                    }
+                  }}
                   variant="outlined"
-                  type={setting.key === "credit_price" ? "number" : "text"}
-                  inputProps={{ step: setting.key === 'credit_price' ? '0.01' : '1' }}
+                  type="text"
                   fullWidth
                 />
               ))}

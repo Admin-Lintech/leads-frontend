@@ -21,7 +21,7 @@ import { useMask } from "@/hooks/useMask";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import useSettings from "@/hooks/useSettings";
 import { cardSchema, type CardFormData } from "@/schemas/freelancer/connections/cardPayment";
-import { showReviewModal } from "@/stores/freelancer/connections/buyConnections/buyConnections";
+import { showReviewModal, setInstallments } from "@/stores/freelancer/connections/buyConnections/buyConnections";
 import CardReviewModal from "./CardReviewModal";
 
 const cards = [
@@ -146,31 +146,40 @@ export default function CardPaymentArea() {
                     Número de parcelas
                   </Typography>
                   <FormControl fullWidth>
-                    <Select
-                      {...register("installments")}
-                      error={!!errors.installments}
-                      displayEmpty
-                      sx={{
-                        borderRadius: "12px",
-                        "& .MuiSelect-select": {
-                          color: "primary.main",
-                        },
-                      }}
-                      defaultValue={"1"}
-                    >
-                      {installmentOptions.map((option) => (
-                        <MenuItem key={option} value={option.toString()}>
-                          {option}x{" "}
-                          {option === 1
-                            ? "à vista"
-                            : "de " +
-                              (totalPrice / 100 / option).toLocaleString("pt-BR", {
-                                style: "currency",
-                                currency: "BRL",
-                              })}
-                        </MenuItem>
-                      ))}
-                    </Select>
+                    <Controller
+                      name="installments"
+                      control={control}
+                      render={({ field }) => (
+                        <Select
+                          {...field}
+                          error={!!errors.installments}
+                          displayEmpty
+                          sx={{
+                            borderRadius: "12px",
+                            "& .MuiSelect-select": {
+                              color: "primary.main",
+                            },
+                          }}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            dispatch(setInstallments(Number(e.target.value)));
+                          }}
+                        >
+                          {installmentOptions.map((option) => (
+                            <MenuItem key={option} value={option.toString()}>
+                              {option}x{" "}
+                              {option === 1
+                                ? "à vista"
+                                : "de " +
+                                  (totalPrice / 100 / option).toLocaleString("pt-BR", {
+                                    style: "currency",
+                                    currency: "BRL",
+                                  })}
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      )}
+                    />
                   </FormControl>
                 </Grid>
               )}

@@ -45,18 +45,18 @@ export default function BuyConnections() {
 
       {/* Título e descrição */}
       <Grid size={12} sx={{ mb: { xs: 3, md: 4 } }}>
-        <Typography 
-          variant="h5" 
-          sx={{ 
-            fontWeight: "bold", 
-            mb: 2, 
+        <Typography
+          variant="h5"
+          sx={{
+            fontWeight: "bold",
+            mb: 2,
             color: "primary.main",
             fontSize: { xs: "1.5rem", md: "2rem" }
           }}
         >
           Comprar Conexões
         </Typography>
-        <Typography 
+        <Typography
           variant="body1"
           sx={{
             fontSize: { xs: "0.9rem", md: "1rem" },
@@ -70,7 +70,7 @@ export default function BuyConnections() {
 
       {/* Card de detalhes no topo para mobile */}
       {isMobile && (
-        <Box sx={{ 
+        <Box sx={{
           mb: "1.875rem",
           display: "flex",
           justifyContent: "center",
@@ -84,18 +84,18 @@ export default function BuyConnections() {
       )}
 
       {/* Layout principal */}
-      <Grid 
-        size={12} 
-        display={"flex"} 
+      <Grid
+        size={12}
+        display={"flex"}
         gap={{ xs: 3, md: 6 }}
         sx={{
           flexDirection: { xs: "column", md: "row" }
         }}
       >
         {/* Área de pagamento */}
-        <Grid 
+        <Grid
           size={{ xs: 12, md: 7 }}
-          sx={{ 
+          sx={{
             order: { xs: 2, md: 1 },
             width: "100%"
           }}
@@ -105,9 +105,9 @@ export default function BuyConnections() {
               <Typography sx={{ fontWeight: "bold", mb: 1, fontSize: { xs: "1rem", md: "1.1rem" } }}>
                 Selecione a forma de pagamento
               </Typography>
-              <Grid 
-                size={12} 
-                display={"flex"} 
+              <Grid
+                size={12}
+                display={"flex"}
                 gap={{ xs: 1, md: 2 }}
                 sx={{
                   flexDirection: "row"
@@ -153,9 +153,9 @@ export default function BuyConnections() {
 
         {/* Card de detalhes na lateral para desktop */}
         {!isMobile && (
-          <Grid 
+          <Grid
             size={{ md: 5 }}
-            sx={{ 
+            sx={{
               order: { md: 2 }
             }}
           >

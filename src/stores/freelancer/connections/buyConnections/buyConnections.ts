@@ -3,6 +3,7 @@ import { cardPayment, checkPaymentStatus, pixPayment } from "./buyConnectionsAct
 
 export interface BuyConnectionsState {
   connections: number;
+  installments: number;
   showReviewModal: boolean;
   showSuccessModal: boolean;
   pixQrCode?: string;
@@ -15,6 +16,7 @@ export interface BuyConnectionsState {
 
 const initialState: BuyConnectionsState = {
   connections: 0,
+  installments: 1,
   showReviewModal: false,
   showSuccessModal: false,
   pixQrCode: undefined,
@@ -31,6 +33,9 @@ const buyConnectionsSlice = createSlice({
   reducers: {
     setConnections(state, action: PayloadAction<number>) {
       state.connections = action.payload;
+    },
+    setInstallments(state, action: PayloadAction<number>) {
+      state.installments = action.payload;
     },
     showReviewModal(state) {
       state.showReviewModal = true;
@@ -104,6 +109,7 @@ const buyConnectionsSlice = createSlice({
 
 export const {
   setConnections,
+  setInstallments,
   showReviewModal,
   hideReviewModal,
   setIsProcessingPayment,

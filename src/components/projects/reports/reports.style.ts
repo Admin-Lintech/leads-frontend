@@ -9,13 +9,15 @@ import {
   Typography,
 } from "@mui/material";
 
-export const StyledDialog = styled(Dialog)(() => ({
+export const StyledDialog = styled(Dialog)(({theme}) => ({
   "& .MuiDialog-paper": {
     backgroundColor: "#FCFDFF",
     borderRadius: "24px",
-    padding: "40px",
+    padding: theme.breakpoints.down("sm") ? "20px" : "40px",
+    margin: theme.breakpoints.down("sm") ? "32px 15px" : "32px",
+    overflowY: "auto",
     width: "800px",
-    maxWidth: "90vw",
+    maxWidth: "95vw",
     maxHeight: "90vh",
     boxShadow: "4px 4px 12px 0px rgba(0, 0, 0, 0.2)",
     border: "1px solid #B0C7E6",
@@ -235,6 +237,9 @@ export const UploadButton = styled(Button)(() => ({
   textTransform: "none",
   "&:hover": {
     background: "linear-gradient(135deg, #003D8F 0%, #001733 100%)",
+  },
+  "&:disabled": {
+    color: "#96979bff",
   },
 }));
 

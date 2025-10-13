@@ -18,13 +18,12 @@ const COMPLAINT_TYPE_MAPPING: { [key: string]: string } = {
  * Mantém compatibilidade com código existente
  */
 export const mapReportModalDataToComplaintData = (formData: any): CreateComplaintData => {
-  // Mapear o tipo de denúncia do frontend para o formato do backend
   const mappedComplaintType = COMPLAINT_TYPE_MAPPING[formData.reportType] || "outros";
   
   return {
     description: formData.description || "",
     type: mappedComplaintType,
-    evidence_file: formData.evidenceFile || null,
+    files: formData.files || [],
     target_user_id: formData.targetUserId || undefined,
   };
 };
