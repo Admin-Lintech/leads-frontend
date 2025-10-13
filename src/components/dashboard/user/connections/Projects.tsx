@@ -178,17 +178,22 @@ export default function Projects() {
       sx={{
         maxWidth: "1200px",
         margin: "0 auto",
-        padding: "40px 16px",
+        padding: "15px 16px",
       }}
     >
       {/* Header com filtros */}
-      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 4 }}>
+      <Stack
+        direction={{ xs: "column", md: "row" }}
+        justifyContent={{ xs: "flex-start", md: "space-between" }}
+        alignItems={{ xs: "flex-start", md: "center" }}
+        sx={{ mb: 4, gap: '10px' }}
+      >
         <Typography
           variant="h5"
           sx={{
             color: "#00214E",
             fontWeight: 700,
-            fontSize: "1.5rem",
+            fontSize: { xs: "1.25rem", md: "1.5rem" },
           }}
         >
           Projetos conectados ({totalItems})
@@ -214,7 +219,7 @@ export default function Projects() {
                 borderRadius: "20px",
                 fontSize: "14px",
                 fontWeight: 500,
-                minWidth: 150,
+                minWidth: { xs: 120, md: 150 },
                 "& .MuiOutlinedInput-notchedOutline": {
                   border: "none",
                 },
