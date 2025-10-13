@@ -472,20 +472,63 @@ export default function MyComplaints() {
                   </Typography>
                 )}
 
-                <Typography
-                  variant="body1"
-                  sx={{
-                    fontSize: "16px",
-                    fontWeight: 400,
-                    color: "#001A3D",
-                    lineHeight: "1.5",
-                    textAlign: "left",
-                  }}
-                >
-                  <strong>Anexos:</strong>
-                </Typography>
-
-                {complaint.evidence_file_path && (
+                {(complaint.files && complaint.files.length > 0) ? (
+                  <Box>
+                    <Typography
+                      variant="body1"
+                      sx={{
+                        fontSize: "16px",
+                        fontWeight: 400,
+                        color: "#001A3D",
+                        lineHeight: "1.5",
+                        textAlign: "left",
+                        mb: 1,
+                      }}
+                    >
+                      <strong>Anexos ({complaint.files.length}):</strong>
+                    </Typography>
+                    <Stack spacing={1}>
+                      {complaint.files.map((file: any, index: number) => (
+                        <Box
+                          key={index}
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            p: 1.5,
+                            border: "1px solid #B0C7E6",
+                            borderRadius: "8px",
+                            backgroundColor: "#F8FAFC",
+                          }}
+                        >
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              fontSize: "14px",
+                              fontWeight: 500,
+                              color: "#00214E",
+                              flex: 1,
+                            }}
+                          >
+                            {file.original_name}
+                          </Typography>
+                          <a
+                            href={file.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{
+                              color: "#004AAD",
+                              textDecoration: "underline",
+                              fontSize: "14px",
+                            }}
+                          >
+                            Abrir arquivo
+                          </a>
+                        </Box>
+                      ))}
+                    </Stack>
+                  </Box>
+                ) : (
                   <Typography
                     variant="body1"
                     sx={{
@@ -496,15 +539,7 @@ export default function MyComplaints() {
                       textAlign: "left",
                     }}
                   >
-                    <strong>Anexos:</strong>{" "}
-                    <a
-                      href={complaint.evidence_file_path}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: "#004AAD", textDecoration: "underline" }}
-                    >
-                      Ver arquivo anexado
-                    </a>
+                    <strong>Anexos:</strong> Nenhum arquivo anexado
                   </Typography>
                 )}
               </Stack>
