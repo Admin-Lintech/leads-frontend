@@ -77,6 +77,15 @@ const UserManagement: React.FC = () => {
     limit: 15,
   });
 
+  React.useEffect(() => {
+    const initialFilters: UserFilters = {
+      order_by: sortBy,
+      sort_by: orderBy,
+      deleted_filter: deletedFilter,
+    };
+    updateFilters(initialFilters);
+  }, []);
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
 
