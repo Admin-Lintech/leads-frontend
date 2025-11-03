@@ -183,7 +183,7 @@ export default function Register() {
                 mb: 0.5,
               }}
             >
-              Bem-vindo(a) ao Leads Negócios!
+              Bem-vindo(a) ao Bizora!
             </Typography>
             <Typography
               sx={{
@@ -222,7 +222,7 @@ export default function Register() {
                     mb: 1,
                   }}
                 >
-                  Bem-vindo(a) ao Leads Negócios!
+                  Bem-vindo(a) ao Bizora!
                 </Typography>
                 <Typography
                   sx={{
@@ -447,7 +447,7 @@ export default function Register() {
               <Link to={DashboardRoutes.PRIVACY_POLICY} style={{ color: "#1976d2" }}>
                 Políticas de Privacidade
               </Link>{" "}
-              do Leads Negócios.
+              do Bizora.
             </Typography>
           </Box>
           <Box mt={2} display="flex" alignItems="center">

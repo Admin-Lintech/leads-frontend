@@ -194,7 +194,7 @@ export default function Login() {
               marginBottom: 1,
             }}
           >
-            Bem-vindo(a) ao Leads Negócios!
+            Bem-vindo(a) ao Bizora!
           </Typography>
           <Typography
             sx={{
