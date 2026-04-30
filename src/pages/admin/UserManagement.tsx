@@ -1,7 +1,13 @@
 import React, { useState } from "react";
 import AdminLayout from "@/layouts/AdminLayout";
 import { usePagination } from "@/hooks/usePagination";
-import { fetchUsersAdmin, blockUserAdmin, deleteUserAdmin, updateUserAdmin, fetchUserDetailsAdmin } from "@/stores/admin/adminUsersActions";
+import {
+  fetchUsersAdmin,
+  blockUserAdmin,
+  deleteUserAdmin,
+  updateUserAdmin,
+  fetchUserDetailsAdmin,
+} from "@/stores/admin/adminUsersActions";
 import UserDetailsModal from "@/components/admin/UserDetailsModal";
 import EditUserModal, { type UpdateUserData } from "@/components/admin/EditUserModal";
 import type { UserFilters } from "@/types/admin";
@@ -61,6 +67,7 @@ const UserManagement: React.FC = () => {
 
   // Filtro de usuários excluídos
   const [deletedFilter, setDeletedFilter] = useState<string>("exclude"); // 'exclude', 'only', 'all'
+  const [isInitialized, setIsInitialized] = useState(false);
 
   const {
     pageData: users,
@@ -78,25 +85,28 @@ const UserManagement: React.FC = () => {
   });
 
   React.useEffect(() => {
-    const initialFilters: UserFilters = {
-      order_by: sortBy,
-      sort_by: orderBy,
-      deleted_filter: deletedFilter,
-    };
-    updateFilters(initialFilters);
+    if (!isInitialized) {
+      const initialFilters: UserFilters = {
+        order_by: sortBy,
+        sort_by: orderBy,
+        deleted_filter: deletedFilter,
+      };
+      updateFilters(initialFilters);
+      setIsInitialized(true);
+    }
   }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
 
     const filters: UserFilters = {
-      search: searchTerm || undefined,
-      date_from: dateFrom || undefined,
-      date_to: dateTo || undefined,
+      ...(searchTerm && { search: searchTerm }),
+      ...(dateFrom && { date_from: dateFrom }),
+      ...(dateTo && { date_to: dateTo }),
       order_by: sortBy,
       sort_by: orderBy,
-      has_posted: hasPosted === "true" ? true : hasPosted === "false" ? false : undefined,
-      has_traded: hasTraded === "true" ? true : hasTraded === "false" ? false : undefined,
+      ...(hasPosted && { has_posted: hasPosted === "true" }),
+      ...(hasTraded && { has_traded: hasTraded === "true" }),
       deleted_filter: deletedFilter,
     };
 
@@ -111,13 +121,13 @@ const UserManagement: React.FC = () => {
     setOrderBy(newOrder);
 
     const filters: UserFilters = {
-      search: searchTerm || undefined,
-      date_from: dateFrom || undefined,
-      date_to: dateTo || undefined,
+      ...(searchTerm && { search: searchTerm }),
+      ...(dateFrom && { date_from: dateFrom }),
+      ...(dateTo && { date_to: dateTo }),
       order_by: column,
       sort_by: newOrder,
-      has_posted: hasPosted === "true" ? true : hasPosted === "false" ? false : undefined,
-      has_traded: hasTraded === "true" ? true : hasTraded === "false" ? false : undefined,
+      ...(hasPosted && { has_posted: hasPosted === "true" }),
+      ...(hasTraded && { has_traded: hasTraded === "true" }),
       deleted_filter: deletedFilter,
     };
 
@@ -215,11 +225,13 @@ const UserManagement: React.FC = () => {
 
     try {
       setIsUpdating(true);
-      const result = await dispatch(updateUserAdmin({
-        userId: userToEdit.id,
-        userData,
-      })).unwrap();
-      
+      const result = await dispatch(
+        updateUserAdmin({
+          userId: userToEdit.id,
+          userData,
+        })
+      ).unwrap();
+
       updateItem(result.userData, (user) => user.id === userToEdit.id);
       dispatch(
         showToast({
@@ -229,13 +241,13 @@ const UserManagement: React.FC = () => {
       );
     } catch (error: any) {
       let errorMessage = error || "Erro ao atualizar usuário";
-      
+
       if (error?.response?.status === 422 && error?.response?.data?.errors) {
         const errors = error.response.data.errors;
-        const errorMessages = errors.map((err: any) => err.message).join('; ');
+        const errorMessages = errors.map((err: any) => err.message).join("; ");
         errorMessage = errorMessages || errorMessage;
       }
-      
+
       dispatch(
         showToast({
           message: errorMessage,
