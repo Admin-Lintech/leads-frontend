@@ -29,6 +29,7 @@ import { openReportModal } from "@/stores/modal/reportModalSlice";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import { getStateName } from "@/utils/states";
+import type { CustomPalette } from "@/theme/palette";
 
 export default function Projects() {
   const navigate = useNavigate();
@@ -186,7 +187,7 @@ export default function Projects() {
         direction={{ xs: "column", md: "row" }}
         justifyContent={{ xs: "flex-start", md: "space-between" }}
         alignItems={{ xs: "flex-start", md: "center" }}
-        sx={{ mb: 4, gap: '10px' }}
+        sx={{ mb: 4, gap: "10px" }}
       >
         <Typography
           variant="h5"
@@ -343,9 +344,15 @@ export default function Projects() {
                           </IconButton>
                           <IconButton
                             size="small"
-                            onClick={() => { if (!project.hasReporter) handleReportProject(project.id.toString()); }}
+                            onClick={() => {
+                              if (!project.hasReporter) handleReportProject(project.id.toString());
+                            }}
                             sx={{ color: project.hasReporter ? "rgba(244,67,54,0.6)" : "#F44336" }}
-                            title={project.hasReporter ? "Você já fez uma denúncia para este projeto" : "Reportar"}
+                            title={
+                              project.hasReporter
+                                ? "Você já fez uma denúncia para este projeto"
+                                : "Reportar"
+                            }
                             disabled={Boolean(project.hasReporter)}
                           >
                             <Warning />
@@ -395,7 +402,13 @@ export default function Projects() {
                           <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600 }}>
                             Orçamento:
                           </Typography>
-                          <Typography variant="body2" sx={{ color: "#4CAF50", fontWeight: 700 }}>
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              color: (theme) => (theme.palette as CustomPalette).primary.green,
+                              fontWeight: 700,
+                            }}
+                          >
                             {formatBudget(project.budget)}
                           </Typography>
                         </Box>
@@ -429,7 +442,13 @@ export default function Projects() {
                       </Stack>
 
                       {/* Tags */}
-                      <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ mb: 3 }}>
+                      <Stack
+                        direction="row"
+                        spacing={0.5}
+                        flexWrap="wrap"
+                        useFlexGap
+                        sx={{ mb: 3 }}
+                      >
                         {getProjectTags(project).map((tag, index) => (
                           <Chip
                             key={index}
@@ -473,7 +492,10 @@ export default function Projects() {
                         <Stack spacing={1}>
                           {/* Nome */}
                           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                            <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600, minWidth: "60px" }}>
+                            <Typography
+                              variant="body2"
+                              sx={{ color: "#00214E", fontWeight: 600, minWidth: "60px" }}
+                            >
                               Nome:
                             </Typography>
                             <Typography variant="body2" sx={{ color: "#00214E" }}>
@@ -483,7 +505,10 @@ export default function Projects() {
 
                           {/* Telefone */}
                           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                            <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600, minWidth: "60px" }}>
+                            <Typography
+                              variant="body2"
+                              sx={{ color: "#00214E", fontWeight: 600, minWidth: "60px" }}
+                            >
                               Telefone:
                             </Typography>
                             <Typography variant="body2" sx={{ color: "#00214E" }}>
@@ -493,7 +518,10 @@ export default function Projects() {
 
                           {/* E-mail */}
                           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                            <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600, minWidth: "60px" }}>
+                            <Typography
+                              variant="body2"
+                              sx={{ color: "#00214E", fontWeight: 600, minWidth: "60px" }}
+                            >
                               E-mail:
                             </Typography>
                             <Typography variant="body2" sx={{ color: "#00214E" }}>
@@ -504,7 +532,10 @@ export default function Projects() {
                           {/* Localização */}
                           {project.user && (
                             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                              <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600, minWidth: "60px" }}>
+                              <Typography
+                                variant="body2"
+                                sx={{ color: "#00214E", fontWeight: 600, minWidth: "60px" }}
+                              >
                                 Localização:
                               </Typography>
                               <Typography variant="body2" sx={{ color: "#00214E" }}>
@@ -513,10 +544,14 @@ export default function Projects() {
                                   console.log(project.user);
                                   /* if (project.user.address) locationParts.push(project.user.address); */
                                   if (project.user.city) locationParts.push(project.user.city);
-                                  const stateName = project.user.state ? getStateName(project.user.state) || project.user.state : null;
+                                  const stateName = project.user.state
+                                    ? getStateName(project.user.state) || project.user.state
+                                    : null;
                                   if (stateName) locationParts.push(stateName);
                                   /* if (project.user.postal_code) locationParts.push(project.user.postal_code); */
-                                  return locationParts.length > 0 ? locationParts.join(' - ') : 'Não informado';
+                                  return locationParts.length > 0
+                                    ? locationParts.join(" - ")
+                                    : "Não informado";
                                 })()}
                               </Typography>
                             </Box>

@@ -59,7 +59,7 @@
 }
 
 .perfilName {
-  color: var(--layout-base-color);
+  color: var(--color-primary-main);
   margin-left: 20px;
   font-size: 30px;
   font-weight: 900;
@@ -68,7 +68,7 @@
 .descPefil {
   width: var(--layout-dashboard-max-width);
   margin: 0 auto;
-  color: var(--layout-base-color-dark);
+  color: var(--color-primary-super-dark);
   margin-top: 5px;
   margin-bottom: 40px;
 }
@@ -114,7 +114,9 @@
   font-family: inherit;
   font-size: 14px;
   background-color: #fff;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .inputform:focus {
@@ -160,7 +162,7 @@
 }
 
 .containerPesquisaDesc span {
-  color: var(--layout-base-color);
+  color: var(--color-primary-main);
 }
 
 .createProject {

@@ -10,8 +10,9 @@ import {
   CircularProgress,
   Alert,
   Divider,
+  useTheme,
 } from "@mui/material";
-import { EmojiEvents, LocationOn, Report } from "@mui/icons-material";
+import { LocationOn, Report } from "@mui/icons-material";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { getUserComplaints, clearError } from "@/stores/complaint";
 import { useHeaderTabs } from "@/hooks/useHeaderTabs";
@@ -19,6 +20,7 @@ import { PageTitle } from "@/components/projects/styles";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
+import type { CustomPalette } from "@/theme/palette";
 
 export default function MyComplaints() {
   const dispatch = useAppDispatch();
@@ -27,10 +29,12 @@ export default function MyComplaints() {
   const { goToReports } = useHeaderTabs();
   const [expandedComplaints, setExpandedComplaints] = useState<Record<string, boolean>>({});
   const hasInitialized = useRef(false);
+  const theme = useTheme();
 
   const userId = useMemo(() => user?.id, [user?.id]);
 
-  const TEXT_MOCK = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui'
+  const TEXT_MOCK =
+    "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui";
 
   useEffect(() => {
     if (userId && !hasInitialized.current) {
@@ -71,7 +75,7 @@ export default function MyComplaints() {
       case "investigating":
         return "#2196F3"; // Blue
       case "resolved":
-        return "#4CAF50"; // Green
+        return (theme.palette as CustomPalette).primary.green; // Green
       case "dismissed":
         return "#9E9E9E"; // Grey
       default:
@@ -250,14 +254,21 @@ export default function MyComplaints() {
                       }}
                     >
                       {expandedComplaints[`project-${complaint.id}`]
-                        ? (complaint.job_post.description || TEXT_MOCK)
-                        : truncateText(complaint.job_post.description || TEXT_MOCK, 150)
-                      }
+                        ? complaint.job_post.description || TEXT_MOCK
+                        : truncateText(complaint.job_post.description || TEXT_MOCK, 150)}
                     </Typography>
 
                     {/* Expandir/Recolher descrição */}
-                    {((complaint.job_post.description && complaint.job_post.description.length > 150) || (!complaint.job_post.description && 200 > 150)) && (
-                      <Stack direction="row" justifyContent="flex-start" alignItems="center" spacing={1} sx={{ mb: 3 }}>
+                    {((complaint.job_post.description &&
+                      complaint.job_post.description.length > 150) ||
+                      (!complaint.job_post.description && 200 > 150)) && (
+                      <Stack
+                        direction="row"
+                        justifyContent="flex-start"
+                        alignItems="center"
+                        spacing={1}
+                        sx={{ mb: 3 }}
+                      >
                         {!expandedComplaints[`project-${complaint.id}`] && (
                           <Typography
                             variant="body2"
@@ -268,8 +279,7 @@ export default function MyComplaints() {
                               lineHeight: "1.171875em",
                               letterSpacing: "-2%",
                             }}
-                          >
-                          </Typography>
+                          ></Typography>
                         )}
                         <Button
                           size="small"
@@ -315,14 +325,16 @@ export default function MyComplaints() {
                             display: "block",
                           }}
                         >
-                          Postado em {complaint.job_post.created_at 
-                            ? dayjs(complaint.job_post.created_at).locale("pt-br").format("DD/MM/YYYY") + " às 20:12"
-                            : "04/06/2025 às 20:12"
-                          }
+                          Postado em{" "}
+                          {complaint.job_post.created_at
+                            ? dayjs(complaint.job_post.created_at)
+                                .locale("pt-br")
+                                .format("DD/MM/YYYY") + " às 20:12"
+                            : "04/06/2025 às 20:12"}
                         </Typography>
-                        
+
                         {/* Tags do projeto */}
-                        <Stack direction="row" spacing={0.5} >
+                        <Stack direction="row" spacing={0.5}>
                           <Chip
                             label="Remoto"
                             size="small"
@@ -472,7 +484,7 @@ export default function MyComplaints() {
                   </Typography>
                 )}
 
-                {(complaint.files && complaint.files.length > 0) ? (
+                {complaint.files && complaint.files.length > 0 ? (
                   <Box>
                     <Typography
                       variant="body1"

@@ -12,7 +12,11 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #1588be 0%, #fe8008 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-primary-main) 0%,
+    var(--color-secondary-main) 100%
+  );
 }
 
 .container {
@@ -27,7 +31,7 @@
 }
 
 .title {
-  color: #1588be;
+  color: var(--color-primary-main);
   font-weight: 900;
   font-size: clamp(28px, 5vw, 48px);
   margin-bottom: 20px;
@@ -43,7 +47,11 @@
   transform: translateX(-50%);
   width: 80px;
   height: 4px;
-  background: linear-gradient(90deg, #1588be 0%, #fe8008 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-primary-main) 0%,
+    var(--color-secondary-main) 100%
+  );
   border-radius: 2px;
 }
 
@@ -74,7 +82,7 @@
 }
 
 .faqItem.open {
-  border-color: #fe8008;
+  border-color: var(--color-primary-main);
   box-shadow: 0 10px 30px rgba(254, 128, 8, 0.15);
 }
 
@@ -96,7 +104,11 @@
 }
 
 .faqItem.open .faqQuestion {
-  background: linear-gradient(135deg, #fe8008 0%, #1588be 100%);
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-main) 0%,
+    var(--color-secondary-main) 100%
+  );
   color: white;
 }
 
@@ -115,7 +127,7 @@
 
 .chevron {
   font-size: 20px;
-  color: #1588be;
+  color: var(--color-secondary-main);
   transition: all 0.3s ease;
   margin-left: 20px;
 }
@@ -165,7 +177,7 @@
 
 .helpCard i {
   font-size: 50px;
-  color: #1588be;
+  color: var(--color-primary-main);
   margin-bottom: 20px;
   display: block;
 }
@@ -185,7 +197,7 @@
 }
 
 .contactButton {
-  background-color: #4CAF50;
+  background-color: var(--color-primary-green);
   color: white;
   border: none;
   border-radius: 12px;

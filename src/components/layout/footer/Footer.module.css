@@ -77,7 +77,7 @@
 
 .linksSection h4 {
   margin-bottom: 5px;
-  color: #fe8008;
+  color: var(--color-primary-main);
 }
 
 .linksSection ul {
@@ -109,7 +109,7 @@
 
 /* Novos estilos organizados */
 .highlight {
-  color: #fe8008;
+  color: var(--color-primary-main);
 }
 
 .clickableLi {

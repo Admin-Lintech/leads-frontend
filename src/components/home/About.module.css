@@ -12,7 +12,11 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #fe8008 0%, #1588be 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-primary-main) 0%,
+    var(--color-secondary-main) 100%
+  );
   /* linha divisoria mais fina e não ocupando 100% do espaço */
   /* width: 80%;
   margin: 0 auto; */
@@ -31,7 +35,7 @@
 }
 
 .title {
-  color: #fe8008;
+  color: var(--color-primary-main);
   font-weight: 900;
   font-size: clamp(28px, 5vw, 48px);
   margin-bottom: 40px;
@@ -47,7 +51,11 @@
   transform: translateX(-50%);
   width: 80px;
   height: 4px;
-  background: linear-gradient(90deg, #fe8008 0%, #1588be 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-primary-main) 0%,
+    var(--color-secondary-main) 100%
+  );
   border-radius: 2px;
 }
 
@@ -72,7 +80,7 @@
 
 .paragraph:last-child {
   font-weight: 600;
-  color: #0f6b9a;
+  color: var(--color-secondary-dark);
 }
 
 /* Responsividade */

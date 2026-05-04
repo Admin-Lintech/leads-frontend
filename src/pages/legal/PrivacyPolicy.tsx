@@ -1,10 +1,13 @@
-import { Box, Typography, Container, Paper, Divider, Button } from "@mui/material";
+import { Box, Typography, Container, Paper, Divider, Button, useTheme } from "@mui/material";
 import { ArrowBack, Security } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
+import type { CustomPalette } from "@/theme/palette";
 
 export default function PrivacyPolicy() {
   const navigate = useNavigate();
+
+  const theme = useTheme();
 
   return (
     <DashboardLayout>
@@ -39,7 +42,7 @@ export default function PrivacyPolicy() {
         >
           <Box
             sx={{
-              background: "linear-gradient(135deg, #1588BE 0%, #001E47 100%)",
+              background: `linear-gradient(135deg, ${theme.palette.secondary.main} 0%, ${(theme.palette as CustomPalette).secondary.superDark} 100%)`,
               color: "white",
               p: 4,
               textAlign: "center",
@@ -106,7 +109,7 @@ export default function PrivacyPolicy() {
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    backgroundColor: "#1588BE",
+                    backgroundColor: (theme) => theme.palette.secondary.main,
                   }}
                 />
                 1. Introdução
@@ -116,7 +119,7 @@ export default function PrivacyPolicy() {
                   backgroundColor: "#E6EDF7",
                   p: 3,
                   borderRadius: 2,
-                  borderLeft: "4px solid #1588BE",
+                  borderLeft: `4px solid ${theme.palette.secondary.main}`,
                 }}
               >
                 <Typography
@@ -159,7 +162,7 @@ export default function PrivacyPolicy() {
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    backgroundColor: "#1588BE",
+                    backgroundColor: (theme) => theme.palette.secondary.main,
                   }}
                 />
                 2. Dados Coletados
@@ -169,7 +172,7 @@ export default function PrivacyPolicy() {
                   backgroundColor: "#FCFDFF",
                   p: 3,
                   borderRadius: 2,
-                  border: "1px solid #B0C7E6",
+                  border: `1px solid ${theme.palette.secondary.main}`,
                 }}
               >
                 <Typography
@@ -232,7 +235,7 @@ export default function PrivacyPolicy() {
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    backgroundColor: "#1588BE",
+                    backgroundColor: (theme) => theme.palette.secondary.main,
                   }}
                 />
                 3. Tratamento de Dados Sensíveis
@@ -242,7 +245,7 @@ export default function PrivacyPolicy() {
                   backgroundColor: "#E6EDF7",
                   p: 3,
                   borderRadius: 2,
-                  borderLeft: "4px solid #fe8008",
+                  borderLeft: `4px solid ${theme.palette.primary.main}`,
                 }}
               >
                 <Typography
@@ -286,7 +289,7 @@ export default function PrivacyPolicy() {
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    backgroundColor: "#1588BE",
+                    backgroundColor: (theme) => theme.palette.secondary.main,
                   }}
                 />
                 4. Finalidade do Uso dos Dados
@@ -342,7 +345,7 @@ export default function PrivacyPolicy() {
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    backgroundColor: "#1588BE",
+                    backgroundColor: (theme) => theme.palette.secondary.main,
                   }}
                 />
                 5. Compartilhamento de Dados
@@ -401,7 +404,7 @@ export default function PrivacyPolicy() {
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    backgroundColor: "#1588BE",
+                    backgroundColor: theme.palette.secondary.main,
                   }}
                 />
                 6. Direitos dos Usuários
@@ -411,7 +414,7 @@ export default function PrivacyPolicy() {
                   backgroundColor: "#E6EDF7",
                   p: 3,
                   borderRadius: 2,
-                  borderLeft: "4px solid #fe8008",
+                  borderLeft: `4px solid ${theme.palette.primary.main}`,
                 }}
               >
                 <Typography
@@ -462,7 +465,7 @@ export default function PrivacyPolicy() {
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    backgroundColor: "#1588BE",
+                    backgroundColor: (theme) => theme.palette.secondary.main,
                   }}
                 />
                 7. Cookies e Tecnologias
@@ -515,7 +518,7 @@ export default function PrivacyPolicy() {
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    backgroundColor: "#1588BE",
+                    backgroundColor: (theme) => theme.palette.secondary.main,
                   }}
                 />
                 8. Retenção de Dados
@@ -563,7 +566,7 @@ export default function PrivacyPolicy() {
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    backgroundColor: "#1588BE",
+                    backgroundColor: (theme) => theme.palette.secondary.main,
                   }}
                 />
                 9. Alterações na Política de Privacidade
@@ -573,7 +576,7 @@ export default function PrivacyPolicy() {
                   backgroundColor: "#E6EDF7",
                   p: 3,
                   borderRadius: 2,
-                  borderLeft: "4px solid #1588BE",
+                  borderLeft: (theme) => `4px solid ${theme.palette.secondary.main}`,
                 }}
               >
                 <Typography
@@ -613,7 +616,7 @@ export default function PrivacyPolicy() {
                     width: 8,
                     height: 8,
                     borderRadius: "50%",
-                    backgroundColor: "#1588BE",
+                    backgroundColor: theme.palette.secondary.main,
                   }}
                 />
                 10. Contato

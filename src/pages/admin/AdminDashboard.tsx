@@ -12,14 +12,18 @@ import {
   CircularProgress,
   Alert,
   Grid,
+  useTheme,
 } from "@mui/material";
 import { People, Notifications, CreditCard } from "@mui/icons-material";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import type { CustomPalette } from "@/theme/palette";
 
 const AdminDashboard: React.FC = () => {
   const [selectedPeriod, setSelectedPeriod] = useState("Mês");
   const [selectedRevenuePeriod, setSelectedRevenuePeriod] = useState("15");
   const { stats, chartData, loading, error, fetchChartData } = useDashboard();
+
+  const theme = useTheme();
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat("pt-BR", {
@@ -40,7 +44,7 @@ const AdminDashboard: React.FC = () => {
       title: "Denúncias pendentes",
       value: stats?.pending_complaints?.toString() || "0",
       icon: Notifications,
-      iconBg: "#FFF3E0",
+      iconBg: (theme.palette as CustomPalette).primary.superLight,
       iconColor: "#F57C00",
     },
     {

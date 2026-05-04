@@ -1,6 +1,7 @@
 import { Box, Typography, Button, Card, CardContent } from "@mui/material";
 import { Home } from "@mui/icons-material";
 import { Link } from "react-router-dom";
+import type { CustomPalette } from "@/theme/palette";
 
 export default function NotFound() {
   return (
@@ -30,7 +31,7 @@ export default function NotFound() {
             sx={{
               fontSize: "6rem",
               fontWeight: 800,
-              color: "var(--layout-base-color)",
+              color: (theme) => theme.palette.primary.main,
               mb: 2,
             }}
           >
@@ -40,7 +41,7 @@ export default function NotFound() {
             variant="h4"
             component="h2"
             sx={{
-              color: "var(--layout-base-color)",
+              color: (theme) => theme.palette.primary.main,
               fontWeight: 600,
               mb: 2,
             }}
@@ -50,7 +51,7 @@ export default function NotFound() {
           <Typography
             variant="body1"
             sx={{
-              color: "var(--layout-base-color-dark)",
+              color: (theme) => (theme.palette as CustomPalette).primary.superDark,
               mb: 4,
             }}
           >

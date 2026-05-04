@@ -160,7 +160,10 @@ const Header = () => {
       >
         {/* Menu Button for Mobile */}
         {isMobile && isAuthenticated && (
-          <IconButton sx={{ color: "var(--layout-base-color)" }} onClick={handleSidebarToggle}>
+          <IconButton
+            sx={{ color: (theme) => theme.palette.primary.main }}
+            onClick={handleSidebarToggle}
+          >
             <MenuIcon />
           </IconButton>
         )}
@@ -211,7 +214,7 @@ const Header = () => {
                 type="submit"
                 sx={{
                   p: "10px",
-                  color: "var(--layout-base-color)",
+                  color: (theme) => theme.palette.primary.main,
                 }}
                 aria-label="search"
               >
@@ -221,7 +224,7 @@ const Header = () => {
                 sx={{
                   ml: 1,
                   flex: 1,
-                  color: "var(--layout-base-color)",
+                  color: (theme) => theme.palette.primary.main,
                   fontSize: "0.8rem",
                   "& .MuiInputBase-input::placeholder": {
                     color: "#fe7f086c",
@@ -347,7 +350,7 @@ const Header = () => {
                 <Stack direction="row" alignItems="center" spacing={1}>
                   <IconButton
                     sx={{
-                      color: "var(--layout-base-color)",
+                      color: (theme) => theme.palette.primary.main,
                       position: "relative",
                       left: {
                         xs: "5rem",
@@ -446,13 +449,13 @@ const Header = () => {
               }}
             >
               <ListItemIcon>
-                <Assignment sx={{ color: "var(--layout-base-color)" }} />
+                <Assignment sx={{ color: (theme) => theme.palette.primary.main }} />
               </ListItemIcon>
               <ListItemText
                 primary="Meus projetos"
                 sx={{
                   "& .MuiTypography-root": {
-                    color: "var(--layout-base-color)",
+                    color: (theme) => theme.palette.primary.main,
                     fontWeight: 500,
                   },
                 }}
@@ -476,13 +479,13 @@ const Header = () => {
               }}
             >
               <ListItemIcon>
-                <CreditCard sx={{ color: "var(--layout-base-color)" }} />
+                <CreditCard sx={{ color: (theme) => theme.palette.primary.main }} />
               </ListItemIcon>
               <ListItemText
                 primary="Gerenciar conexões"
                 sx={{
                   "& .MuiTypography-root": {
-                    color: "var(--layout-base-color)",
+                    color: (theme) => theme.palette.primary.main,
                     fontWeight: 500,
                   },
                 }}
@@ -506,13 +509,13 @@ const Header = () => {
               }}
             >
               <ListItemIcon>
-                <ReportProblem sx={{ color: "var(--layout-base-color)" }} />
+                <ReportProblem sx={{ color: (theme) => theme.palette.primary.main }} />
               </ListItemIcon>
               <ListItemText
                 primary="Minhas denúncias"
                 sx={{
                   "& .MuiTypography-root": {
-                    color: "var(--layout-base-color)",
+                    color: (theme) => theme.palette.primary.main,
                     fontWeight: 500,
                   },
                 }}
@@ -538,13 +541,13 @@ const Header = () => {
               }}
             >
               <ListItemIcon>
-                <People sx={{ color: "var(--layout-base-color)" }} />
+                <People sx={{ color: (theme) => theme.palette.primary.main }} />
               </ListItemIcon>
               <ListItemText
                 primary="Conexões"
                 sx={{
                   "& .MuiTypography-root": {
-                    color: "var(--layout-base-color)",
+                    color: (theme) => theme.palette.primary.main,
                     fontWeight: 500,
                   },
                 }}
@@ -568,13 +571,13 @@ const Header = () => {
               }}
             >
               <ListItemIcon>
-                <VideoCall sx={{ color: "var(--layout-base-color)" }} />
+                <VideoCall sx={{ color: (theme) => theme.palette.primary.main }} />
               </ListItemIcon>
               <ListItemText
                 primary="Projetos"
                 sx={{
                   "& .MuiTypography-root": {
-                    color: "var(--layout-base-color)",
+                    color: (theme) => theme.palette.primary.main,
                     fontWeight: 500,
                   },
                 }}
@@ -600,13 +603,13 @@ const Header = () => {
               }}
             >
               <ListItemIcon>
-                <Person sx={{ color: "var(--layout-base-color)" }} />
+                <Person sx={{ color: (theme) => theme.palette.primary.main }} />
               </ListItemIcon>
               <ListItemText
                 primary="Meu Perfil"
                 sx={{
                   "& .MuiTypography-root": {
-                    color: "var(--layout-base-color)",
+                    color: (theme) => theme.palette.primary.main,
                     fontWeight: 500,
                   },
                 }}

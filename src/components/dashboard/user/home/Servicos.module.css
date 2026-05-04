@@ -1,168 +1,164 @@
-.titlePessoaisContainer{
-     max-width: var(--layout-dashboard-max-width);
-     display: flex;
-     justify-content: space-between;
-     align-items: center;
-     margin: 0 auto;
-     color: var(--layout-base-color);
-     margin-top: 70px;
+.titlePessoaisContainer {
+  max-width: var(--layout-dashboard-max-width);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 auto;
+  color: var(--color-primary-main);
+  margin-top: 70px;
 }
 
-.titlePessoaisContainer p{
-     font-weight: 700;
-     font-size: 12px;
+.titlePessoaisContainer p {
+  font-weight: 700;
+  font-size: 12px;
 }
 
-.titlePessoais{
-     color: var(--layout-base-color);
+.titlePessoais {
+  color: var(--color-primary-main);
 }
 
-.hr{
-     max-width: var(--layout-dashboard-max-width);
-     margin: 20px auto;
-     background-color: var(--layout-base-color);
+.hr {
+  max-width: var(--layout-dashboard-max-width);
+  margin: 20px auto;
+  background-color: var(--color-primary-main);
 }
 
-
-.formContainer{
-   margin: 0 auto;
-   display: flex;
-   justify-content: space-evenly;
-   flex-wrap: wrap;
-   max-width: var(--layout-dashboard-max-width);
+.formContainer {
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  max-width: var(--layout-dashboard-max-width);
 }
 
-.formArea{
-     width: 50%;
-     margin: 0;
-     padding: 0 5px;
-     box-sizing: border-box;
-     margin-top: 17px;
-     position: relative;
+.formArea {
+  width: 50%;
+  margin: 0;
+  padding: 0 5px;
+  box-sizing: border-box;
+  margin-top: 17px;
+  position: relative;
 }
 
-.tipoServico{
-     width: 100%;
-     margin: 0;
-     padding: 0 5px;
-     box-sizing: border-box;
-     margin-top: 17px;
-     position: relative;
+.tipoServico {
+  width: 100%;
+  margin: 0;
+  padding: 0 5px;
+  box-sizing: border-box;
+  margin-top: 17px;
+  position: relative;
 }
 
-
-.tipoServico .inputform{
-     background-color: #E6EDF7;
-     color: var(--layout-base-color);
-     max-width: 300px;
+.tipoServico .inputform {
+  background-color: #e6edf7;
+  color: var(--color-primary-main);
+  max-width: 300px;
 }
 
-.areaInteresse{
-     width: 100%;
-     margin: 0;
-     padding: 0 5px;
-     box-sizing: border-box;
-     margin-top: 17px;
-     position: relative;
+.areaInteresse {
+  width: 100%;
+  margin: 0;
+  padding: 0 5px;
+  box-sizing: border-box;
+  margin-top: 17px;
+  position: relative;
 }
 
-.areaInteresse .areasInteresseAdd{
-     width: 47px;
-     height: 20px;
-     position: absolute;
-     top: 42px;
-     border-radius: 20px;
-     left: 35px;
-     color: #fff;
-     font-size: 10px;
-     display: flex;
-     align-items: center;
-     justify-content: center;
-     cursor: pointer;
-     color: var(--layout-base-color);
-     font-size: 13px;
+.areaInteresse .areasInteresseAdd {
+  width: 47px;
+  height: 20px;
+  position: absolute;
+  top: 42px;
+  border-radius: 20px;
+  left: 35px;
+  color: #fff;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color-primary-main);
+  font-size: 13px;
 }
 
-.areaInteresse .areasInteresseAdd span{
-     color: #fff;
-     background-color: var(--layout-base-color);
-     padding: 1px 4px;
-     border-radius: 3px;
-     margin-right: 6px;
-     font-size: 10px;
-     
+.areaInteresse .areasInteresseAdd span {
+  color: #fff;
+  background-color: var(--color-primary-main);
+  padding: 1px 4px;
+  border-radius: 3px;
+  margin-right: 6px;
+  font-size: 10px;
 }
 
-
-.labelform{
-     color: #001A3D;
-     display: flex;
-     justify-content: space-between;
-     align-items: center;
-     font-size: 15px;
+.labelform {
+  color: #001a3d;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
 }
 
-.labelform span{
-     font-size: 10px;
-     margin-right: 10px;
+.labelform span {
+  font-size: 10px;
+  margin-right: 10px;
 }
 
-.inputform{
-     width: 100%;
-     border: 1px solid #B0C7E6;
-     padding: 13px 10px;
-     border-radius: 7px;
-     margin: 10px 5px 10px 0;
+.inputform {
+  width: 100%;
+  border: 1px solid #b0c7e6;
+  padding: 13px 10px;
+  border-radius: 7px;
+  margin: 10px 5px 10px 0;
 }
 
-.local{
-     width: 47px;
-     height: 20px;
-     background-color: var(--layout-base-color);
-     position: absolute;
-     top: 38px;
-     border-radius: 20px;
-     left: 250px;
-     color: #fff;
-     font-size: 10px;
-     display: flex;
-     align-items: center;
-     justify-content: center;
-     cursor: pointer;
+.local {
+  width: 47px;
+  height: 20px;
+  background-color: var(--color-primary-main);
+  position: absolute;
+  top: 38px;
+  border-radius: 20px;
+  left: 250px;
+  color: #fff;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
-.local span{
-     transform: rotateZ(90deg);
-     margin-left: 4px;
+.local span {
+  transform: rotateZ(90deg);
+  margin-left: 4px;
 }
 
-.numberSelect{
-     width: 45px;
-     height: 20px;
-     background-color: var(--layout-base-color);
-     position: absolute;
-     top: 38px;
-     border-radius: 20px;
-     left: 13px;
-     color: #fff;
-     font-size: 10px;
-     display: flex;
-     align-items: center;
-     justify-content: center;
-     cursor: pointer;
+.numberSelect {
+  width: 45px;
+  height: 20px;
+  background-color: var(--color-primary-main);
+  position: absolute;
+  top: 38px;
+  border-radius: 20px;
+  left: 13px;
+  color: #fff;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
-.numberSelect span{
-     transform: rotateZ(90deg);
-     margin-left: 4px;
+.numberSelect span {
+  transform: rotateZ(90deg);
+  margin-left: 4px;
 }
 
-.containerFormCep{
-     display: flex;
-     align-items: center;
+.containerFormCep {
+  display: flex;
+  align-items: center;
 }
 
-.containerFormCep p{
-     font-size: 10px;
-     color: var(--layout-base-color);
+.containerFormCep p {
+  font-size: 10px;
+  color: var(--color-primary-main);
 }

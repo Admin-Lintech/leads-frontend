@@ -4,15 +4,51 @@
 
 /* color palette from <https://github.com/vuejs/theme> */
 :root {
-  /* --layout-base-color: #1588be; cor azul que estava antes */
-  /* --layout-base-color: #63B934; */ /* cor azul agora */
-  --layout-base-color: #fe8008;
-
-  --layout-base-color-dark: #0a4f7a;
-  --layout-base-color-light: #7fb3d5;
-  --layout-gradient-primary: linear-gradient(90deg, #1588be, #0a4f7a);
+  /* --color-primary-main: #1588be; cor azul que estava antes */
+  /* --color-primary-main: #63B934; */ /* cor azul agora */
 
   --layout-dashboard-max-width: 900px;
+
+  /* Primary */
+  --color-primary-super-light: #ede9fe;
+  --color-primary-light: #a78bfa;
+  --color-primary-main: #7c3aed;
+  --color-primary-dark: #6d28d9;
+  --color-primary-super-dark: #4c1d95;
+  --color-primary-dark-active: #7c3aed;
+  --color-primary-main-alt: #8b5cf6;
+  --color-primary-contrast-text: #ffffff;
+  --color-primary-green: #10b981;
+
+  /* Secondary */
+  --color-secondary-super-light: #d1fae5;
+  --color-secondary-light: #6ee7b7;
+  --color-secondary-main: #059669;
+  --color-secondary-dark: #047857;
+  --color-secondary-super-dark: #064e3b;
+  --color-secondary-dark-active: #10b981;
+  --color-secondary-contrast-text: #ffffff;
+
+  --layout-gradient-primary: linear-gradient(
+    90deg,
+    var(--color-secondary-main),
+    var(--color-secondary-super-dark)
+  );
+
+  /* Background */
+  --color-bg-default: #f5f5f5;
+  --color-bg-paper: #ffffff;
+
+  /* Blue */
+  --color-blue-200: #d1e7f0;
+  --color-blue-300: #a3d4e8;
+  --color-blue-400: #7fb3d5;
+  --color-blue-500: #1588be;
+  --color-blue-placeholder: #4a90c7;
+
+  /* Gray */
+  --color-gray-300: #e6edf7;
+  --color-gray-600: #7a91af;
 }
 
 * {
@@ -20,7 +56,7 @@
 }
 
 i {
-  color: var(--layout-base-color);
+  color: var(--color-primary-main);
 }
 
 input {
@@ -44,11 +80,11 @@ button {
   background-color: #fcfdff;
   margin-left: 10px;
   border: 1px solid #b0c7e6;
-  color: var(--layout-base-color);
+  color: var(--color-primary-main);
 }
 
 .layoutTitle {
-  color: var(--layout-base-color);
+  color: var(--color-primary-main);
   font-size: 24px;
   max-width: var(--layout-dashboard-max-width);
   margin: 0 auto;
@@ -57,7 +93,7 @@ button {
 }
 
 .layoutDesc {
-  color: var(--layout-base-color-dark);
+  color: var(--color-primary-super-dark);
   font-size: 17px;
   max-width: var(--layout-dashboard-max-width);
   margin: 0 auto;

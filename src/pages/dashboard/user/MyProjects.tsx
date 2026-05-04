@@ -31,6 +31,7 @@ import dayjs from "dayjs";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { createComplaint, mapReportModalDataToComplaintData, clearError } from "@/stores/complaint";
 import { showToast, ToastSeverity } from "@/stores/toast";
+import type { CustomPalette } from "@/theme/palette";
 
 export default function MyProjects() {
   const navigate = useNavigate();
@@ -161,7 +162,9 @@ export default function MyProjects() {
       await dispatch(createComplaint({ jobPostId: selectedProjectId, complaintData })).unwrap();
       setReportModalOpen(false);
       setSelectedProjectId(null);
-      dispatch(showToast({ message: "Denúncia enviada com sucesso!", severity: ToastSeverity.Success }));
+      dispatch(
+        showToast({ message: "Denúncia enviada com sucesso!", severity: ToastSeverity.Success }),
+      );
     } catch (err) {
       dispatch(showToast({ message: "Erro ao enviar denúncia", severity: ToastSeverity.Error }));
     }
@@ -480,7 +483,13 @@ export default function MyProjects() {
                             <Typography variant="body2" sx={{ color: "#00214E", fontWeight: 600 }}>
                               Orçamento:
                             </Typography>
-                            <Typography variant="body2" sx={{ color: "#4CAF50", fontWeight: 700 }}>
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                color: (theme) => (theme.palette as CustomPalette).primary.green,
+                                fontWeight: 700,
+                              }}
+                            >
                               {formatBudget(project.budget)}
                             </Typography>
                           </Box>

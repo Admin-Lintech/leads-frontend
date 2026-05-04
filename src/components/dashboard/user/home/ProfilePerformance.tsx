@@ -7,6 +7,7 @@ import NumberChip from "./NumberChip";
 import { Link } from "react-router-dom";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { fetchPerformance } from "@/stores/dashboard/dashboardSlice";
+import type { CustomPalette } from "@/theme/palette";
 
 export default function ProfilePerformance() {
   const dispatch = useAppDispatch();
@@ -44,7 +45,7 @@ export default function ProfilePerformance() {
         variant="h5"
         component="h2"
         sx={{
-          color: "var(--layout-base-color)",
+          color: (theme) => theme.palette.primary.main,
           fontWeight: 800,
           mb: 1,
         }}
@@ -55,7 +56,7 @@ export default function ProfilePerformance() {
       <Typography
         variant="body2"
         sx={{
-          color: "var(--layout-base-color-dark)",
+          color: (theme) => (theme.palette as CustomPalette).primary.superDark,
           fontWeight: 300,
           mb: 3,
         }}

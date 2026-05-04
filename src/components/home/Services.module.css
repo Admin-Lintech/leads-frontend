@@ -7,7 +7,7 @@
 }
 
 .title {
-  color: #fe8008;
+  color: var(--color-primary-main);
   font-weight: 900;
   font-size: 30px;
   margin-top: 0;

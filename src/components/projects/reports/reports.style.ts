@@ -1,3 +1,4 @@
+import type { CustomPalette } from "@/theme/palette";
 import {
   Box,
   Button,
@@ -9,7 +10,7 @@ import {
   Typography,
 } from "@mui/material";
 
-export const StyledDialog = styled(Dialog)(({theme}) => ({
+export const StyledDialog = styled(Dialog)(({ theme }) => ({
   "& .MuiDialog-paper": {
     backgroundColor: "#FCFDFF",
     borderRadius: "24px",
@@ -292,8 +293,8 @@ export const ConfirmButton = styled(Button, {
   gap: "8px",
   padding: "16px 32px",
   height: "56px",
-  background: isSubmitting 
-    ? "linear-gradient(135deg, #9E9E9E 0%, #757575 100%)" 
+  background: isSubmitting
+    ? "linear-gradient(135deg, #9E9E9E 0%, #757575 100%)"
     : "linear-gradient(135deg, #004AAD 0%, #001E47 100%)",
   border: "1px solid #E6EDF7",
   borderRadius: "12px",
@@ -309,7 +310,7 @@ export const ConfirmButton = styled(Button, {
   cursor: isSubmitting ? "not-allowed" : "pointer",
   transition: "all 0.3s ease",
   "&:hover": {
-    background: isSubmitting 
+    background: isSubmitting
       ? "linear-gradient(135deg, #9E9E9E 0%, #757575 100%)"
       : "linear-gradient(135deg, #003D8F 0%, #001733 100%)",
   },
@@ -383,7 +384,7 @@ export const SuccessContainer = styled(Box)(() => ({
   textAlign: "center",
 }));
 
-export const SuccessIcon = styled(Box)(() => ({
+export const SuccessIcon = styled(Box)(({ theme }) => ({
   width: "120px",
   height: "120px",
   backgroundColor: "#E8F5E8",
@@ -394,7 +395,7 @@ export const SuccessIcon = styled(Box)(() => ({
   marginBottom: "16px",
   "& .MuiSvgIcon-root": {
     fontSize: "64px",
-    color: "#4CAF50",
+    color: (theme.palette as CustomPalette).primary.green,
   },
 }));
 

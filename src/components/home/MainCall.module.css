@@ -1,6 +1,11 @@
 .mainCall {
   width: 100%;
-  background: linear-gradient(135deg, #001a3d 0%, #0f6b9a 50%, #1588be 100%);
+  background: linear-gradient(
+    135deg,
+    #001a3d 0%,
+    var(--color-secondary-dark) 50%,
+    var(--color-primary-main) 100%
+  );
   padding: 80px 0;
   position: relative;
   overflow: hidden;
@@ -13,7 +18,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-image: radial-gradient(circle at 20% 50%, rgba(254, 128, 8, 0.1) 0%, transparent 50%),
+  background-image:
+    radial-gradient(circle at 20% 50%, rgba(254, 128, 8, 0.1) 0%, transparent 50%),
     radial-gradient(circle at 80% 20%, rgba(21, 136, 190, 0.1) 0%, transparent 50%),
     radial-gradient(circle at 40% 80%, rgba(254, 128, 8, 0.05) 0%, transparent 50%);
 }
@@ -36,7 +42,7 @@
 
 .quoteIcon i {
   font-size: 60px;
-  color: #fe8008;
+  color: var(--color-primary-main);
   opacity: 0.8;
 }
 
@@ -55,7 +61,7 @@
   align-items: center;
   justify-content: center;
   gap: 15px;
-  color: #fe8008;
+  color: var(--color-primary-main);
   font-weight: 600;
   font-size: clamp(16px, 2.5vw, 20px);
   margin-top: 30px;

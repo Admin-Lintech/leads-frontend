@@ -7,6 +7,7 @@ import { fetchOpportunities } from "@/stores/dashboard/dashboardSlice";
 import NumberChip from "./NumberChip";
 import { useNavigate } from "react-router-dom";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
+import type { CustomPalette } from "@/theme/palette";
 
 export default function NewOpportunities() {
   const dispatch = useAppDispatch();
@@ -48,7 +49,7 @@ export default function NewOpportunities() {
           variant="h5"
           component="h2"
           sx={{
-            color: "var(--layout-base-color)",
+            color: (theme) => (theme.palette as CustomPalette).primary.main,
             fontWeight: 800,
             mb: 1,
           }}
@@ -58,7 +59,7 @@ export default function NewOpportunities() {
         <Typography
           variant="body2"
           sx={{
-            color: "var(--layout-base-color-dark)",
+            color: (theme) => (theme.palette as CustomPalette).primary.superDark,
             fontWeight: 300,
             mb: 3,
           }}
@@ -82,7 +83,7 @@ export default function NewOpportunities() {
         variant="h5"
         component="h2"
         sx={{
-          color: "var(--layout-base-color)",
+          color: (theme) => (theme.palette as CustomPalette).primary.main,
           fontWeight: 800,
           mb: 1,
         }}
@@ -93,7 +94,7 @@ export default function NewOpportunities() {
       <Typography
         variant="body2"
         sx={{
-          color: "var(--layout-base-color-dark)",
+          color: (theme) => (theme.palette as CustomPalette).primary.superDark,
           fontWeight: 300,
           mb: 3,
         }}
@@ -104,7 +105,7 @@ export default function NewOpportunities() {
       {/* Opportunities Grid */}
       <Grid container spacing={2}>
         {jobs.slice(0, 6).map((job) => {
-          const category = freelancerTypes.find(type => type.name === job.name);
+          const category = freelancerTypes.find((type) => type.name === job.name);
           const categoryId = category?.id;
           return (
             <Grid size={{ xs: 12, sm: 6, md: 4 }} key={job.name}>
@@ -139,16 +140,18 @@ export default function NewOpportunities() {
                     <NumberChip value={job.remoteJobs} />
                     <Typography variant="h6">Remoto</Typography>
                   </Stack>
-                  <Typography 
-                    variant="body2" 
-                    color="primary.main" 
+                  <Typography
+                    variant="body2"
+                    color="primary.main"
                     sx={{ cursor: "pointer" }}
-                    onClick={() => navigate(DashboardRoutes.PUBLISHED_PROJECTS, {
-                      state: { 
-                        searchKeywords: job.name,
-                        categories: categoryId ? [categoryId] : []
-                      }
-                    })}
+                    onClick={() =>
+                      navigate(DashboardRoutes.PUBLISHED_PROJECTS, {
+                        state: {
+                          searchKeywords: job.name,
+                          categories: categoryId ? [categoryId] : [],
+                        },
+                      })
+                    }
                   >
                     Ver todos
                   </Typography>

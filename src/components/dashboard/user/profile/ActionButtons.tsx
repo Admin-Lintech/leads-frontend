@@ -154,7 +154,7 @@ export default function ActionButtons({
         <DialogActions>
           <Button
             onClick={() => setDeleteDialogOpen(false)}
-            sx={{ color: "var(--layout-base-color)" }}
+            sx={{ color: (theme) => theme.palette.primary.main }}
             disabled={isDeleting}
           >
             Cancelar
