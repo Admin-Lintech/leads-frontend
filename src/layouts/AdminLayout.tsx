@@ -21,7 +21,7 @@ import {
   IconButton,
   Badge,
 } from "@mui/material";
-import logo from "@/assets/imgs/logos/new-logo-nobg.png";
+import logo from "@/assets/imgs/logos/logo.svg";
 import {
   Dashboard,
   People,
@@ -75,7 +75,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     { text: "Gerenciar Projetos", path: AdminRoutes.PROJECT_MANAGEMENT, icon: Work },
     { text: "Freelancer Tipos", path: AdminRoutes.FREELANCER_TYPE_MANAGEMENT, icon: Category },
     { text: "Gerenciar Transações", path: AdminRoutes.TRANSACTIONS_MANAGEMENT, icon: Money },
-    { text: "Configurações", path: AdminRoutes.SETTINGS_MANAGEMENT, icon: Settings }
+    { text: "Configurações", path: AdminRoutes.SETTINGS_MANAGEMENT, icon: Settings },
   ];
 
   return (
@@ -94,10 +94,7 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       >
         <Toolbar sx={{ justifyContent: "end" }}>
           <Box sx={{ display: "flex", alignItems: "center", marginRight: 4 }}>
-            <IconButton
-              sx={{ color: "text.primary" }}
-              onClick={handleNotificationMenuOpen}
-            >
+            <IconButton sx={{ color: "text.primary" }} onClick={handleNotificationMenuOpen}>
               <Badge badgeContent={unreadCount} color="primary">
                 <Notifications />
               </Badge>
@@ -126,21 +123,21 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             <Box
               sx={{
                 width: 128,
-                height: 'auto',
+                height: "auto",
                 borderRadius: 1,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <img 
-                src={logo} 
-                alt="Logo" 
-                style={{ 
-                  width: "100%", 
-                  height: "100%", 
-                  objectFit: "contain" 
-                }} 
+              <img
+                src={logo}
+                alt="Logo"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "contain",
+                }}
               />
             </Box>
           </Box>

@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthLabel, AuthTextField } from "../../components/auth/styles";
 import { Link } from "react-router-dom";
 import { AuthRoutes } from "../../router/authRoutes";
-import logo from "@/assets/imgs/logos/new-logo-nobg.png";
+import logo from "@/assets/imgs/logos/logo.svg";
 import { CgArrowRightR } from "react-icons/cg";
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
@@ -91,7 +91,7 @@ export default function ForgotPassword() {
         showToast({
           message: "Email de recuperação enviado com sucesso!",
           severity: ToastSeverity.Success,
-        })
+        }),
       );
     } catch (error: any) {
       let errorMessage = "Erro ao enviar email de recuperação";
@@ -108,7 +108,7 @@ export default function ForgotPassword() {
         showToast({
           message: errorMessage,
           severity: ToastSeverity.Error,
-        })
+        }),
       );
     }
   };
@@ -123,7 +123,7 @@ export default function ForgotPassword() {
           showToast({
             message: "Parâmetros inválidos. Tente novamente.",
             severity: ToastSeverity.Error,
-          })
+          }),
         );
         return;
       }
@@ -134,14 +134,14 @@ export default function ForgotPassword() {
           token,
           password: data.password,
           password_confirmation: data.password_confirmation,
-        })
+        }),
       ).unwrap();
 
       dispatch(
         showToast({
           message: "Senha redefinida com sucesso!",
           severity: ToastSeverity.Success,
-        })
+        }),
       );
 
       setTimeout(() => {
@@ -152,7 +152,7 @@ export default function ForgotPassword() {
         showToast({
           message: error || "Erro ao redefinir senha.",
           severity: ToastSeverity.Error,
-        })
+        }),
       );
     }
   };

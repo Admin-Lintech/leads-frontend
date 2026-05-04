@@ -77,7 +77,7 @@ export default function Register() {
           password: data.password,
           name: data.fullName,
           document: data.document,
-        })
+        }),
       ).unwrap();
 
       if (result.email_verification_required) {
@@ -110,7 +110,7 @@ export default function Register() {
         showToast({
           message: errorMessage,
           severity: ToastSeverity.Error,
-        })
+        }),
       );
     }
   };
@@ -183,7 +183,7 @@ export default function Register() {
                 mb: 0.5,
               }}
             >
-              Bem-vindo(a) ao Bizora!
+              Bem-vindo(a) ao Lead!
             </Typography>
             <Typography
               sx={{
@@ -222,7 +222,7 @@ export default function Register() {
                     mb: 1,
                   }}
                 >
-                  Bem-vindo(a) ao Bizora!
+                  Bem-vindo(a) ao Lead!
                 </Typography>
                 <Typography
                   sx={{
@@ -447,7 +447,7 @@ export default function Register() {
               <Link to={DashboardRoutes.PRIVACY_POLICY} style={{ color: "#1976d2" }}>
                 Políticas de Privacidade
               </Link>{" "}
-              do Bizora.
+              do Lead.
             </Typography>
           </Box>
           <Box mt={2} display="flex" alignItems="center">

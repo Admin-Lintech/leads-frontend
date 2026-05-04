@@ -1,0 +1,40 @@
+<svg viewBox="0 0 420 140" xmlns="http://www.w3.org/2000/svg" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7C3AED"/>
+      <stop offset="100%" style="stop-color:#5B21B6"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#10B981"/>
+      <stop offset="100%" style="stop-color:#059669"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#7C3AED" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Icon Badge -->
+  <g filter="url(#shadow)">
+    <rect x="20" y="20" width="100" height="100" rx="24" fill="url(#bgGrad)"/>
+  </g>
+
+  <!-- Funnel bars (lead funnel concept) -->
+  <rect x="36" y="40" width="68" height="10" rx="5" fill="white" opacity="0.95"/>
+  <rect x="46" y="58" width="48" height="9" rx="4.5" fill="white" opacity="0.85"/>
+  <rect x="57" y="75" width="26" height="8" rx="4" fill="white" opacity="0.75"/>
+
+  <!-- Green dot — captured lead -->
+  <circle cx="70" cy="99" r="9" fill="url(#accentGrad)"/>
+  <!-- Checkmark inside dot -->
+  <polyline points="65,99 68.5,102.5 75,95.5" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Wordmark -->
+  <text x="140" y="84" font-size="52" font-weight="700" letter-spacing="-1" fill="#1E1B4B">L</text>
+  <text x="174" y="84" font-size="52" font-weight="300" letter-spacing="-1" fill="#7C3AED">ead</text>
+
+  <!-- Green accent underline on "L" -->
+  <rect x="140" y="90" width="30" height="3.5" rx="2" fill="url(#accentGrad)"/>
+
+  <!-- Tagline -->
+  <text x="141" y="110" font-size="13" font-weight="400" fill="#6B7280" letter-spacing="0.5">Compre leads. Feche negócios.</text>
+</svg>

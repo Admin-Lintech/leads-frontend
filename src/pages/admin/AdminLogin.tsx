@@ -17,7 +17,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AuthLabel, AuthTextField } from "../../components/auth/styles";
 import { useNavigate } from "react-router-dom";
 import { AdminRoutes } from "../../router/adminRoutes";
-import logo from "@/assets/imgs/logos/new-logo-nobg.png";
+import logo from "@/assets/imgs/logos/logo.svg";
 import adminAccessIllustration from "@/assets/imgs/pages/admin-access-ilustration.jpg";
 import { CgArrowRightR } from "react-icons/cg";
 import { useEffect, useState } from "react";
@@ -82,7 +82,7 @@ const AdminLogin: React.FC = () => {
         showToast({
           message: errorMessage,
           severity: ToastSeverity.Error,
-        })
+        }),
       );
     }
   };

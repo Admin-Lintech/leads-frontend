@@ -41,8 +41,8 @@ import {
   Menu as MenuIcon,
 } from "@mui/icons-material";
 /* import logo from "@/assets/imgs/logos/logo-biozora-full.png"; */
-/* import logo from "@/assets/imgs/logos/logo-biozora-nobg.png"; */
-import logo from "@/assets/imgs/logos/new-logo-nobg.png";
+/* import logo from "@/assets/imgs/logos/logo.svg"; */
+import logo from "@/assets/imgs/logos/logo.svg";
 import { AuthRoutes } from "@/router/authRoutes";
 import { useAppDispatch, useAppSelector } from "@/stores";
 import { HEADER_TABS } from "@/stores/layout/header";

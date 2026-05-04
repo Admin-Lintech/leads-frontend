@@ -1,7 +1,7 @@
 import styles from "./Footer.module.css";
 /* import logo from "../../../assets/imgs/logo.svg"; */
-/* import logo from "@/assets/imgs/logos/logo-biozora-nobg.png"; */
-import logo from "@/assets/imgs/logos/new-logo-nobg.png";
+/* import logo from "@/assets/imgs/logos/logo.svg"; */
+import logo from "@/assets/imgs/logos/logo.svg";
 import { DashboardRoutes } from "@/router/dashboardRoutes";
 import { useAppSelector } from "@/stores";
 import { useNavigate } from "react-router-dom";
@@ -21,9 +21,9 @@ export default function Footer() {
     };
 
     checkScreenSize();
-    window.addEventListener('resize', checkScreenSize);
+    window.addEventListener("resize", checkScreenSize);
 
-    return () => window.removeEventListener('resize', checkScreenSize);
+    return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
 
   const maxTypes = isMobile ? 4 : 8;
@@ -43,19 +43,19 @@ export default function Footer() {
             </p>
             <div className={styles.socials}>
               <a
-                href="https://www.instagram.com/bizoranegocios?igsh=MjEzejJhaTg1a2tt"
+                href="https://www.instagram.com/leadnegocios?igsh=MjEzejJhaTg1a2tt"
                 target="_blank"
               >
                 <i className="bi bi-instagram"></i>
               </a>
               <a
-                href="https://www.facebook.com/Bizoranegocios/?locale=pt_BR"
+                href="https://www.facebook.com/Leadnegocios/?locale=pt_BR"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <i className="bi bi-facebook"></i>
               </a>
-              <a href="https://www.youtube.com/@BizoraNeg%C3%B3ciosEmpresariais" target="_blank">
+              <a href="https://www.youtube.com/@LeadNeg%C3%B3ciosEmpresariais" target="_blank">
                 <i className="bi bi-youtube"></i>
               </a>
               <a href="https://wa.me/5543991471175" target="_blank">
@@ -67,7 +67,9 @@ export default function Footer() {
             </div>
           </div>
 
-          <div className={`${styles.linksContainer} ${isMobile ? styles.mobileLinksContainer : ''}`}>
+          <div
+            className={`${styles.linksContainer} ${isMobile ? styles.mobileLinksContainer : ""}`}
+          >
             <div className={`${styles.linksSection} ${styles.bloco}`}>
               <div>
                 <h4>
@@ -75,7 +77,12 @@ export default function Footer() {
                 </h4>
                 <ul>
                   <li>
-                    <a href={DashboardRoutes.HOW_IT_WORKS} style={{ textDecoration: "none", color: "inherit" }}>Como funciona?</a>
+                    <a
+                      href={DashboardRoutes.HOW_IT_WORKS}
+                      style={{ textDecoration: "none", color: "inherit" }}
+                    >
+                      Como funciona?
+                    </a>
                   </li>
                   <li
                     className={styles.clickableLi}
@@ -106,12 +113,12 @@ export default function Footer() {
                   </li>
                   <li className={styles.clickableLi}>
                     <a
-                      href="mailto:suporte@bizora.com.br"
+                      href="mailto:suporte@lead.com.br"
                       target="_blank"
                       rel="noopener noreferrer"
                       className={styles.linkStyle}
                     >
-                      suporte@bizora.com.br
+                      suporte@lead.com.br
                     </a>
                   </li>
                 </ul>

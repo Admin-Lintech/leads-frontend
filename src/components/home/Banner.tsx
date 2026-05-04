@@ -2,10 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { DashboardRoutes } from "../../router/dashboardRoutes";
 import styles from "./Banner.module.css";
-/* import logo from "@/assets/imgs/logo.svg"; */
-/* import logo from "@/assets/imgs/logos/logo-biozora-nobg.png"; */
-import logo from "@/assets/imgs/logos/new-logo-nobg.png";
-/* import banner1 from "@/assets/imgs/pages/home/banner/banner.png"; */
+import logo from "@/assets/imgs/logos/logo.svg";
 import banner1 from "@/assets/imgs/pages/home/banner/new-banner-1.jpeg";
 import banner2 from "@/assets/imgs/pages/home/banner/banner2.jpg";
 import banner3 from "@/assets/imgs/pages/home/banner/banner3.png";
@@ -14,17 +11,11 @@ export default function Banner() {
   const navigate = useNavigate();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  const bannerImages = [
-    banner1,
-    banner2,
-    banner3
-  ];
+  const bannerImages = [banner1, banner2, banner3];
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentImageIndex((prevIndex) => 
-        (prevIndex + 1) % bannerImages.length
-      );
+      setCurrentImageIndex((prevIndex) => (prevIndex + 1) % bannerImages.length);
     }, 3000);
 
     return () => clearInterval(interval);
@@ -39,16 +30,20 @@ export default function Banner() {
       {bannerImages.map((image, index) => (
         <div
           key={index}
-          className={`${styles.bannerImage} ${index === currentImageIndex ? styles.active : ''}`}
+          className={`${styles.bannerImage} ${index === currentImageIndex ? styles.active : ""}`}
           style={{
-            backgroundImage: `url(${image})`
+            backgroundImage: `url(${image})`,
           }}
         />
       ))}
       <div className={styles.bannerOverlay} />
       <div className={styles.bannerContent}>
         <div className={styles.bannerContainer}>
-          <img src={logo} alt="logo" style={{ width: '150px', height: 'auto', marginBottom: '-3rem' }} />
+          <img
+            src={logo}
+            alt="logo"
+            style={{ width: "150px", height: "auto", marginBottom: "-2rem" }}
+          />
           <h1 className={styles.title}>
             Conectando você aos <span>melhores profissionais</span> da sua região
           </h1>

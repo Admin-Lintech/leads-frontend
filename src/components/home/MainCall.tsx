@@ -8,11 +8,13 @@ const MainCall = () => {
           <div className={styles.quoteIcon}>
             <i className="bi bi-quote"></i>
           </div>
-          
+
           <h2 className={styles.title}>
-            Na Bizora, quem precisa de serviços encontra quem oferece soluções. O cliente solicita de forma gratuita, e os profissionais têm a oportunidade de conquistar novos negócios todos os dias.
+            Na Lead, quem precisa de serviços encontra quem oferece soluções. O cliente solicita de
+            forma gratuita, e os profissionais têm a oportunidade de conquistar novos negócios todos
+            os dias.
           </h2>
-          
+
           <div className={styles.highlight}>
             <i className="bi bi-star-fill"></i>
             <span>Transformando necessidades em negócios fechados</span>

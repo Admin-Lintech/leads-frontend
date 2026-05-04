@@ -49,7 +49,7 @@ const CallToAction = () => {
         <div className={styles.header}>
           <h2 className={styles.title}>Comece Agora</h2>
           <p className={styles.subtitle}>
-            Escolha como você quer usar a Bizora e transforme suas necessidades em resultados
+            Escolha como você quer usar a Lead e transforme suas necessidades em resultados
           </p>
         </div>
 

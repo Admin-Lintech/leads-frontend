@@ -110,7 +110,7 @@ export default function TermsOfService() {
                     backgroundColor: theme.palette.primary.main,
                   }}
                 />
-                Termos e condições da Plataforma Bizora
+                Termos e condições da Plataforma Lead
               </Typography>
               <Box
                 sx={{
@@ -125,33 +125,33 @@ export default function TermsOfService() {
                     whiteSpace: "pre-line",
                   }}
                 >
-                  A empresa Suprema Realce LTDA (“Bizora”), inscrita no CNPJ sob nº
+                  A empresa Suprema Realce LTDA (“Lead”), inscrita no CNPJ sob nº
                   59.786.359/0001-89, é uma pessoa jurídica de direito privado prestadora de
                   serviços de anúncios online, realizados entre promitentes contratantes
                   (“Contratante”) e promitentes Anunciantes de serviço (“Anunciantes”), a empresa
-                  Suprema Realce dona da plataforma Bizora.
+                  Suprema Realce dona da plataforma Lead.
                   {"\n"}
                   Por intermédio destes Termos e Condições Gerais de Uso (“Termos”), a Plataforma
-                  Bizora apresenta aos usuários em geral, Contratantes e Anunciantes (em conjunto
+                  Lead apresenta aos usuários em geral, Contratantes e Anunciantes (em conjunto
                   denominados “Usuários”) as condições essenciais para o uso dos serviços oferecidos
-                  na Plataforma Bizora.
+                  na Plataforma Lead.
                   {"\n"}
-                  Ao utilizar a Plataforma Bizora ou utilizar os serviços ofertados pela a
-                  Plataforma Bizora, os Usuários aceitam e se submetem às condições destes Termos e
-                  às Políticas de Privacidade, bem como a todos os documentos anexos a estes.
+                  Ao utilizar a Plataforma Lead ou utilizar os serviços ofertados pela a Plataforma
+                  Lead, os Usuários aceitam e se submetem às condições destes Termos e às Políticas
+                  de Privacidade, bem como a todos os documentos anexos a estes.
                   {"\n\n"}
                   2. CAPACIDADE PARA CADASTRAR-SE:
                   {"\n"}
-                  a. Os serviços da empresa Suprema Realce dona da plataforma Bizora estão
-                  disponíveis para pessoas físicas e pessoas jurídicas regularmente inscritas nos
-                  cadastros de contribuintes federal e estaduais que tenham capacidade legal para
-                  contratá-los. Não podem utilizá-los, assim, pessoas que não gozem dessa
-                  capacidade, inclusive menores de idade ou pessoas que tenham sido inabilitadas na
-                  plataforma Bizora, temporária ou definitivamente. Ficam, desde já, os Usuários
-                  advertidos das sanções legais cominadas pelo Código Civil.
+                  a. Os serviços da empresa Suprema Realce dona da plataforma Lead estão disponíveis
+                  para pessoas físicas e pessoas jurídicas regularmente inscritas nos cadastros de
+                  contribuintes federal e estaduais que tenham capacidade legal para contratá-los.
+                  Não podem utilizá-los, assim, pessoas que não gozem dessa capacidade, inclusive
+                  menores de idade ou pessoas que tenham sido inabilitadas na plataforma Lead,
+                  temporária ou definitivamente. Ficam, desde já, os Usuários advertidos das sanções
+                  legais cominadas pelo Código Civil.
                   {"\n"}
                   b. É vedada a criação de mais de um cadastro por Usuário. Em caso de
-                  multiplicidade de cadastros elaborados por um só Usuário, a plataforma Bizora
+                  multiplicidade de cadastros elaborados por um só Usuário, a plataforma Lead
                   reserva-se o direito de, a seu exclusivo critério e sem necessidade de prévia
                   anuência ou comunicação aos Usuários, inabilitar todos os cadastros existentes e
                   impedir eventuais cadastros futuros vinculados a estes.
@@ -159,71 +159,70 @@ export default function TermsOfService() {
                   i. Somente será permitida a vinculação de um cadastro por CPF, não podendo haver
                   duplicidade de dados em nenhum caso.
                   {"\n"}
-                  c. A plataforma Bizora pode unilateralmente excluir o cadastro dos Usuários quando
+                  c. A plataforma Lead pode unilateralmente excluir o cadastro dos Usuários quando
                   verificado que a conduta do Usuário é ou será prejudicial ou ofensiva a outros
-                  Usuários, a plataforma Bizora e seus funcionários ou a terceiros.
+                  Usuários, a plataforma Lead e seus funcionários ou a terceiros.
                   {"\n\n"}
                   3. CADASTRO
                   {"\n"}
                   a. É necessário o preenchimento completo de todos os dados pessoais exigidos pela
-                  a plataforma Bizora no momento do cadastramento, para que o Usuário esteja
+                  a plataforma Lead no momento do cadastramento, para que o Usuário esteja
                   habilitado a utilizar a Plataforma.
                   {"\n"}
                   b. É de exclusiva responsabilidade dos Usuários fornecer, atualizar e garantir a
-                  veracidade dos dados cadastrais, não cabendo a plataforma Bizora qualquer tipo de
+                  veracidade dos dados cadastrais, não cabendo a plataforma Lead qualquer tipo de
                   responsabilidade civil e/ou criminal resultante de dados inverídicos, incorretos
                   ou incompletos fornecidos pelos Usuários.
                   {"\n"}
-                  c. A plataforma Bizora se reserva o direito de utilizar todos os meios válidos e
+                  c. A plataforma Lead se reserva o direito de utilizar todos os meios válidos e
                   possíveis para identificar seus Usuários, bem como solicitar dados adicionais e
                   documentos que entenda serem pertinentes, a fim de conferir os dados pessoais
                   informados.
                   {"\n"}
-                  d. Caso a plataforma Bizora considere um cadastro, ou as informações nele
-                  contidas, suspeito de conter dados errôneos ou inverídicos, a plataforma Bizora se
-                  reserva o direito de suspender, temporária ou definitivamente, o Usuário
-                  responsável pelo cadastramento, assim como impedir e bloquear qualquer publicidade
-                  ou cadastro de Serviços, bem como cancelar anúncios publicados por este, sem
-                  prejuízo de outras medidas que entenda necessárias e oportunas. No caso de
-                  aplicação de quaisquer destas sanções, não assistirá aos Usuários direito a
-                  qualquer tipo de indenização ou ressarcimento por perdas e danos, lucros cessantes
-                  ou danos morais.
+                  d. Caso a plataforma Lead considere um cadastro, ou as informações nele contidas,
+                  suspeito de conter dados errôneos ou inverídicos, a plataforma Lead se reserva o
+                  direito de suspender, temporária ou definitivamente, o Usuário responsável pelo
+                  cadastramento, assim como impedir e bloquear qualquer publicidade ou cadastro de
+                  Serviços, bem como cancelar anúncios publicados por este, sem prejuízo de outras
+                  medidas que entenda necessárias e oportunas. No caso de aplicação de quaisquer
+                  destas sanções, não assistirá aos Usuários direito a qualquer tipo de indenização
+                  ou ressarcimento por perdas e danos, lucros cessantes ou danos morais.
                   {"\n"}
                   e. O Usuário acessará sua conta por meio de apelido (login) e senha,
                   comprometendo-se a não informar a terceiros esses dados, responsabilizando-se
                   integralmente pelo uso que deles seja feito.
                   {"\n"}
-                  f. O Usuário compromete-se a notificar a plataforma Bizora imediatamente, por meio
-                  dos canais de contato mantidos pela plataforma Bizora, na Plataforma, a respeito
-                  de qualquer uso não autorizado de sua conta. O Usuário será o único responsável
-                  pelas operações efetuadas em sua conta, uma vez que o acesso só será possível
-                  mediante a utilização de senha de seu exclusivo conhecimento.
+                  f. O Usuário compromete-se a notificar a plataforma Lead imediatamente, por meio
+                  dos canais de contato mantidos pela plataforma Lead, na Plataforma, a respeito de
+                  qualquer uso não autorizado de sua conta. O Usuário será o único responsável pelas
+                  operações efetuadas em sua conta, uma vez que o acesso só será possível mediante a
+                  utilização de senha de seu exclusivo conhecimento.
                   {"\n"}
                   g. Em nenhuma hipótese será permitida a cessão, venda, aluguel ou outra forma de
                   transferência da conta. Não se permitirá, ainda, a criação de novos cadastros por
                   pessoas cujos cadastros originais tenham sido cancelados por infrações às
-                  políticas da plataforma Bizora.
+                  políticas da plataforma Lead.
                   {"\n"}
-                  h. O apelido que o Usuário utiliza na plataforma Bizora não poderá guardar
-                  semelhança com o nome da plataforma Bizora. Tampouco poderá ser utilizado qualquer
-                  apelido que insinue ou sugira que os Serviços serão prestados pela plataforma
-                  Bizora ou que façam parte de promoções suas. Também serão eliminados apelidos
+                  h. O apelido que o Usuário utiliza na plataforma Lead não poderá guardar
+                  semelhança com o nome da plataforma Lead. Tampouco poderá ser utilizado qualquer
+                  apelido que insinue ou sugira que os Serviços serão prestados pela plataforma Lead
+                  ou que façam parte de promoções suas. Também serão eliminados apelidos
                   considerados ofensivos ou que infrinjam a legislação em vigor.
                   {"\n"}
                   i. Não é permitido aos Anunciantes se apresentarem aos Contratantes como
-                  funcionários, Anunciantes de serviço ou contratados da plataforma Bizora, bem como
-                  utilizarem o nome, marca ou logo da plataforma Bizora. Os Contratantes entendem
-                  que os Anunciantes não são subordinados a plataforma Bizora de nenhuma forma.
+                  funcionários, Anunciantes de serviço ou contratados da plataforma Lead, bem como
+                  utilizarem o nome, marca ou logo da plataforma Lead. Os Contratantes entendem que
+                  os Anunciantes não são subordinados a plataforma Lead de nenhuma forma.
                   {"\n"}
-                  j. A plataforma Bizora se reserva o direito de, unilateralmente e sem prévio
-                  aviso, recusar qualquer solicitação de cadastro e de cancelar um cadastro
-                  previamente aceito.
+                  j. A plataforma Lead se reserva o direito de, unilateralmente e sem prévio aviso,
+                  recusar qualquer solicitação de cadastro e de cancelar um cadastro previamente
+                  aceito.
                   {"\n\n"}
                   4. MODIFICAÇÕES DOS TERMOS E CONDIÇÕES GERAIS
                   {"\n"}
-                  a. A plataforma Bizora poderá alterar, a qualquer tempo e a seu único e exclusivo
+                  a. A plataforma Lead poderá alterar, a qualquer tempo e a seu único e exclusivo
                   critério, estes Termos. Os novos Termos entrarão em vigor 10 (dez) dias depois de
-                  publicados na Plataforma Bizora. No prazo de 5 (cinco) dias contados a partir da
+                  publicados na Plataforma Lead. No prazo de 5 (cinco) dias contados a partir da
                   publicação das modificações, o Usuário deverá informar, caso não concorde com os
                   termos alterados. Nesse caso, o vínculo contratual deixará de existir, desde que
                   não haja contas ou dívidas em aberto. Não havendo manifestação no prazo
@@ -234,7 +233,7 @@ export default function TermsOfService() {
                   Contratante já iniciados ao tempo em que tais alterações sejam publicadas. Apenas
                   para estes, os Termos valerão com a redação anterior.
                   {"\n"}
-                  b. Os serviços oferecidos pelo a empresa Suprema Realce dona da plataforma Bizora
+                  b. Os serviços oferecidos pelo a empresa Suprema Realce dona da plataforma Lead
                   poderão ser diferentes para cada região do país. Estes Termos deverão ser
                   interpretados de acordo com a região em que foi efetuado o cadastro do Anunciante.
                   {"\n\n"}
@@ -249,26 +248,26 @@ export default function TermsOfService() {
                   após o pagamento das quantidades de leads ( Conexões ) que ele escolheu .{"\n"}
                   c. O Anunciante reconhece que, a comprar os leads para visualizar os dados de
                   contato do Contratante, ele apenas pagará para ter acesso a estes dados, não
-                  podendo responsabilizar a plataforma Bizora pelo insucesso de uma eventual
+                  podendo responsabilizar a plataforma Lead pelo insucesso de uma eventual
                   negociação com o Contratante, qualquer que seja o motivo, incluindo dados
                   cadastrais desatualizados ou incorretos inseridos pelo Contratante.
                   {"\n\n"}
                   6. PRIVACIDADE DA INFORMAÇÃO
                   {"\n"}
                   a. Todas as informações ou os dados pessoais prestados pelo Usuário da plataforma
-                  Bizora são protegidos para maiores informações consulte a Política de Privacidade
-                  da plataforma Bizora.
+                  Lead são protegidos para maiores informações consulte a Política de Privacidade da
+                  plataforma Lead.
                   {"\n\n"}
                   7. TARIFAS
                   {"\n"}
                   a. Os Anunciantes poderão adquirir a quantidade de leads que ele quiser ,
                   resgatáveis que servirão com leads usados para acionar as funcionalidades da
-                  Plataforma Bizora, principalmente o acesso aos contatos dos Contratantes.
+                  Plataforma Lead, principalmente o acesso aos contatos dos Contratantes.
                   {"\n"}
-                  b. Os leads poderão ser adquiridas online na plataforma Bizora ou por meio do
+                  b. Os leads poderão ser adquiridas online na plataforma Lead ou por meio do
                   atendimento, sendo claro que todas as interações com o time de atendimento serão
                   gravadas e armazenadas nos termos da Política de Privacidade da empresa Suprema
-                  Realce dona da plataforma Bizora.
+                  Realce dona da plataforma Lead.
                   {"\n"}
                   c. Os leads são pessoais e intransferíveis e estão vinculadas à conta do
                   Anunciante.
@@ -277,67 +276,66 @@ export default function TermsOfService() {
                   prévio, podendo haver variação dinâmica baseada em fatores como local, tipo e
                   oferta de orçamentos.
                   {"\n"}
-                  e. O a empresa Suprema Realce dona da plataforma Bizora poderá oferecer condições
+                  e. O a empresa Suprema Realce dona da plataforma Lead poderá oferecer condições
                   especiais para a aquisição de moedas ou atendimento personalizado para
                   profissionais que se destaquem na utilização da plataforma.
                   {"\n"}
                   f. O Anunciante é o único responsável por verificar se a quantidade correta de
                   leads que foi adicionada ou deduzida de sua conta durante qualquer transação. É
-                  obrigação do Anunciante informar a plataforma Bizora sobre qualquer falha ou erro.
+                  obrigação do Anunciante informar a plataforma Lead sobre qualquer falha ou erro.
                   {"\n\n"}
                   8. POLÍTICA DE CANCELAMENTO
                   {"\n"}
                   a. Os valores pagos pelo anunciante não serão devolvidos ao anunciante , caso o
-                  anunciante decida parar de usar a Plataforma Bizora.
+                  anunciante decida parar de usar a Plataforma Lead.
                   {"\n"}
                   b. os valores terão validade de 1 ( Mês) a partir do momento da aquisição. Após
                   esse período, os valores serão descontados da conta do anunciante, que não poderá
                   reclamar nenhum direito sobre elas.
                   {"\n"}
-                  i. A plataforma Bizora poderá criar condições especiais de validação dos leads na
+                  i. A plataforma Lead poderá criar condições especiais de validação dos leads na
                   plataforma para casos específicos ou ofertas pontuais.
                   {"\n"}
                   c. O Anunciante que não deseje realizar a renovação automática do Modelo de
                   Utilização de Moedas deverá, em até 7 (sete) dias após a renovação automática e
                   apenas caso não tenha utilizado Moedas adquiridas em razão da renovação, informar
-                  a plataforma Bizora que não deseja efetuar a renovação. Após esse período, será
+                  a plataforma Lead que não deseja efetuar a renovação. Após esse período, será
                   cobrada multa no valor de 20% do valor contratado em razão da rescisão. Caso o
                   Anunciante tenha utilizado Moedas referente à renovação, não será permitida a
                   rescisão.
                   {"\n\n"}
                   9. SERVIÇOS E ANÚNCIOS E ORÇAMENTOS PROIBIDOS
                   {"\n"}
-                  a. A plataforma Bizora é uma Plataforma de classificados online de Serviços,
-                  estando proibida a veiculação de qualquer anúncio ou pedido de orçamento de venda,
+                  a. A plataforma Lead é uma Plataforma de classificados online de Serviços, estando
+                  proibida a veiculação de qualquer anúncio ou pedido de orçamento de venda,
                   aluguel, troca ou qualquer forma de transferência de posse ou propriedade de
                   qualquer bem móvel ou imóvel.
                   {"\n"}
                   b. Estão proibidas também a veiculação de anúncios de serviços ilegais de acordo
                   com a legislação vigente ou que possam ser considerados ofensivos a terceiros.
                   {"\n"}
-                  c. Aplataforma Bizora excluirá, unilateralmente e sem qualquer comunicação prévia,
+                  c. Aplataforma Lead excluirá, unilateralmente e sem qualquer comunicação prévia,
                   aquele Usuário que desrespeitar as regras contidas nesta seção.
                   {"\n"}
-                  d. A plataforma Bizora não realiza uma curadoria prévia dos anúncios veiculados na
+                  d. A plataforma Lead não realiza uma curadoria prévia dos anúncios veiculados na
                   Plataforma.
                   {"\n"}
                   e. Qualquer Usuário ou pessoa física ou jurídica que se sentir ofendido por
-                  qualquer anúncio veiculado na Plataforma poderá requisitar a plataforma Bizora que
+                  qualquer anúncio veiculado na Plataforma poderá requisitar a plataforma Lead que
                   exclua aquele anúncio da Plataforma, pelos seus canais de atendimento.
                   {"\n\n"}
                   11. SISTEMA DE QUALIFICAÇÃO DOS PRESTADORES
                   {"\n"}
                   a. Os Anunciantes aceitam e se submetem ao sistema de qualificação adotado pela a
-                  plataforma Bizora.
+                  plataforma Lead.
                   {"\n"}
-                  b. Os Anunciantes concordam que a plataforma Bizora poderá cancelar, excluir ou
+                  b. Os Anunciantes concordam que a plataforma Lead poderá cancelar, excluir ou
                   suspender por tempo indeterminado cadastros que apresentem qualificações negativas
                   de forma reiterada.
                   {"\n"}
                   c. Os Anunciantes entendem que as contas são pessoais e intransferíveis. A
-                  plataforma Bizora poderá suspender ou excluir, sem aviso prévio, qualquer
-                  Anunciante em caso de suspeita de transferência, onerosa ou não, para qualquer
-                  terceiro.
+                  plataforma Lead poderá suspender ou excluir, sem aviso prévio, qualquer Anunciante
+                  em caso de suspeita de transferência, onerosa ou não, para qualquer terceiro.
                   {"\n"}
                   d. Não assistirá aos Anunciantes qualquer tipo de indenização ou ressarcimento por
                   perdas e danos, lucros cessantes e danos morais, em razão da qualificação
@@ -345,15 +343,15 @@ export default function TermsOfService() {
                   {"\n"}
                   e. Tendo em vista que os comentários postados são opiniões pessoais dos Usuários,
                   estes serão responsáveis pelas opiniões publicadas na Plataforma, seja perante a
-                  plataforma Bizora, perante os Anunciantes, terceiros, órgãos governamentais ou
-                  demais Usuários do site, isentando a plataforma Bizora de qualquer
-                  responsabilidade relativa à veiculação dos comentários.
+                  plataforma Lead, perante os Anunciantes, terceiros, órgãos governamentais ou
+                  demais Usuários do site, isentando a plataforma Lead de qualquer responsabilidade
+                  relativa à veiculação dos comentários.
                   {"\n"}
-                  i. A plataforma Bizora não excluíra comentários ou qualificações sobre os
+                  i. A plataforma Lead não excluíra comentários ou qualificações sobre os
                   Anunciantes. Somente o Usuário responsável pelo comentário ou qualificação poderá
                   remover ou alterar os comentários ou qualificações.
                   {"\n"}
-                  f. A plataforma Bizora se reserva o direito de excluir unilateralmente e a seu
+                  f. A plataforma Lead se reserva o direito de excluir unilateralmente e a seu
                   exclusivo critério, comentários que contenham e cadastros de Usuários que
                   pratiquem:
                   {"\n"}
@@ -370,24 +368,24 @@ export default function TermsOfService() {
                   {"\n"}
                   a. O anunciante deve ter capacidade legal para prestar o serviço.
                   {"\n"}
-                  b. Em virtude da plataforma Bizora não figurar como parte nas transações de
+                  b. Em virtude da plataforma Lead não figurar como parte nas transações de
                   contratação dos Serviços que se realizam entre os Usuários, a responsabilidade por
                   todas as obrigações delas decorrentes, sejam fiscais, trabalhistas, consumeristas
                   ou de qualquer outra natureza, será exclusivamente do Contratante, do Anunciante
                   ou de ambos, conforme o caso. Na hipótese de interpelação judicial que tenha como
-                  Réu a plataforma Bizora, cujos fatos fundem-se em ações do Anunciante, este será
+                  Réu a plataforma Lead, cujos fatos fundem-se em ações do Anunciante, este será
                   chamado ao processo, devendo arcar com todos os ônus que daí decorram, incluindo
                   despesas com taxas, emolumentos, acordos, honorários advocatícios entre outros.
                   Por não figurar como parte nas transações que se realizam entre os Usuários,a
-                  plataforma Bizora também não pode obrigar os Usuários a honrarem suas obrigações
-                  ou a efetivarem a negociação.
+                  plataforma Lead também não pode obrigar os Usuários a honrarem suas obrigações ou
+                  a efetivarem a negociação.
                   {"\n"}
                   c. O Anunciante deverá ter em mente que, na medida em que atue como um fornecedor
                   de serviços, sua oferta o vincula, nos termos do artigo 30 do Código de Defesa do
                   Consumidor e do artigo 429 do Código Civil, cujo cumprimento poderá ser exigido
                   judicialmente pelo Contratante
                   {"\n"}
-                  d. A plataforma Bizora não se responsabiliza pelas obrigações tributárias que
+                  d. A plataforma Lead não se responsabiliza pelas obrigações tributárias que
                   recaiam sobre as atividades dos Usuários. Assim como estabelece a legislação
                   pertinente em vigor, o Contratante deverá exigir nota fiscal do Anunciante em suas
                   transações. O Anunciante, nos moldes da lei vigente, responsabilizar-se-á pelo
@@ -400,7 +398,7 @@ export default function TermsOfService() {
                   Termos, manipular, direta ou indiretamente, os preços dos Serviços anunciados.
                   {"\n"}
                   b. É proibido aos Anunciantes divulgar o mesmo anúncio, conteúdo, item ou serviço
-                  em mais de uma categoria e/ou de forma repetida.A plataforma Bizora se reserva o
+                  em mais de uma categoria e/ou de forma repetida.A plataforma Lead se reserva o
                   direito de excluir anúncios ou serviços repetidos, assim como suspender ou excluir
                   o cadastro do Anunciante responsável pela duplicidade.
                   {"\n"}
@@ -409,8 +407,8 @@ export default function TermsOfService() {
                   (ii) Usar meios automáticos, incluindo spiders, robôs, crawlers, ferramentas de
                   captação de dados ou similares para baixar dados da plataforma (exceto ferramentas
                   de busca na Internet e arquivos públicos não comerciais); (iii) Burlar, ou tentar
-                  burlar, de qualquer forma que seja, o sistema, mecanismo e/ou a Plataforma Bizora;
-                  e (iv) incluir meios de contato como , e-mail, endereço e outras formas de
+                  burlar, de qualquer forma que seja, o sistema, mecanismo e/ou a Plataforma Lead; e
+                  (iv) incluir meios de contato como , e-mail, endereço e outras formas de
                   comunicação nas ofertas.
                   {"\n\n"}
                   14. VIOLAÇÃO NO SISTEMA OU DA BASE DE DADOS
@@ -422,91 +420,91 @@ export default function TermsOfService() {
                   propriedade intelectual e as proibições estipuladas nestes Termos tornará o
                   responsável passível de sofrer os efeitos das ações legais pertinentes, bem como
                   das sanções aqui previstas, sendo ainda responsável por indenizar a empresa
-                  Suprema Realce dona da plataforma Bizora ou seus Usuários por eventuais danos
+                  Suprema Realce dona da plataforma Lead ou seus Usuários por eventuais danos
                   causados.
                   {"\n\n"}
                   15. SANÇÕES
                   {"\n"}
-                  a. Sem prejuízo de outras medidas, a plataforma Bizora poderá, a seu exclusivo
+                  a. Sem prejuízo de outras medidas, a plataforma Lead poderá, a seu exclusivo
                   critério e sem necessidade de prévia anuência dos ou comunicação aos Usuários,
                   advertir, suspender ou cancelar, temporária ou permanentemente, o cadastro ou os
                   anúncios do Usuário, podendo aplicar sanção que impacte negativamente em sua
                   reputação, a qualquer tempo, iniciando as ações legais cabíveis e suspendendo a
                   prestação de seus serviços, se: (i) o Usuário não cumprir qualquer dispositivo
-                  destes Termos e as demais políticas da plataforma Bizora; (ii) descumprir com seus
+                  destes Termos e as demais políticas da plataforma Lead; (ii) descumprir com seus
                   deveres de Usuário; (iii) praticar atos delituosos ou criminais; (iv) não puder
                   ser verificada a identidade do Usuário, qualquer informação fornecida por ele
                   esteja incorreta ou se as informações prestadas levarem a crer que o cadastro seja
-                  falso ou de pessoa diversa; (v)a plataforma Bizora entender que os anúncios ou
+                  falso ou de pessoa diversa; (v)a plataforma Lead entender que os anúncios ou
                   qualquer outra atitude do Usuário tenham causado algum dano a terceiros ou a
-                  plataforma Bizora ou tenham a potencialidade de assim o fazer.
+                  plataforma Lead ou tenham a potencialidade de assim o fazer.
                   {"\n"}
                   b. Nos casos de suspensão, temporária ou permanente, do cadastro do Anunciante,
                   todos os anúncios ativos serão automaticamente cancelados.
                   {"\n"}
                   i. O Anunciante excluído ou suspenso por qualquer motivo perderá todo os valores
-                  pago na Plataforma Bizora . No caso da suspensão, caso, ao final da investigação
-                  do caso, a conta do Anunciante seja plenamente reestabelecida,o valor será
-                  devolvido para a conta do Anunciante.
+                  pago na Plataforma Lead . No caso da suspensão, caso, ao final da investigação do
+                  caso, a conta do Anunciante seja plenamente reestabelecida,o valor será devolvido
+                  para a conta do Anunciante.
                   {"\n"}
                   ii. Em caso de suspensão permanente ou exclusão do Anunciante em razão de
-                  comprovação ou suspeita de fraude contra a plataforma Bizora ou Contratantes, a
-                  Plataforma Bizora não devolverá qualquer valor pago pelo Anunciante.
+                  comprovação ou suspeita de fraude contra a plataforma Lead ou Contratantes, a
+                  Plataforma Lead não devolverá qualquer valor pago pelo Anunciante.
                   {"\n"}
-                  c. A plataforma Bizora se reserva o direito de, a qualquer momento e a seu
-                  exclusivo critério, solicitar o envio de documentação pessoal ou de qualquer
-                  documento que comprove a veracidade das informações cadastrais.
+                  c. A plataforma Lead se reserva o direito de, a qualquer momento e a seu exclusivo
+                  critério, solicitar o envio de documentação pessoal ou de qualquer documento que
+                  comprove a veracidade das informações cadastrais.
                   {"\n"}
                   d. Em caso de requisição de documentos, quaisquer prazos determinados nestes
                   Termos só serão aplicáveis a partir da data de recebimento dos documentos
-                  solicitados ao Anunciante pela a plataforma Bizora.
+                  solicitados ao Anunciante pela a plataforma Lead.
                   {"\n\n"}
                   16. RESPONSABILIDADES
                   {"\n"}
-                  a. A plataforma Bizora não se responsabiliza por vícios ou defeitos técnicos e/ou
+                  a. A plataforma Lead não se responsabiliza por vícios ou defeitos técnicos e/ou
                   operacionais oriundos do sistema do Usuário ou de terceiros.
                   {"\n"}
-                  b. A Plataforma Bizora não é responsável pela entrega dos serviços anunciados
-                  pelos anunciantes na Plataforma.
+                  b. A Plataforma Lead não é responsável pela entrega dos serviços anunciados pelos
+                  anunciantes na Plataforma.
                   {"\n"}
-                  c. A plataforma Bizora tampouco se responsabiliza pela existência, quantidade,
+                  c. A plataforma Lead tampouco se responsabiliza pela existência, quantidade,
                   qualidade, estado, integridade ou legitimidade dos Serviços oferecidos ou
                   contratados pelos Usuários, assim como pela capacidade para contratar dos Usuários
-                  ou pela veracidade dos dados pessoais por eles fornecidos.A plataforma Bizora, por
+                  ou pela veracidade dos dados pessoais por eles fornecidos.A plataforma Lead, por
                   não ser proprietária, depositante ou detentora dos produtos oferecidos, não
                   outorga garantia por vícios ocultos ou aparentes nas negociações entre os
                   Usuários. Cada Usuário conhece e aceita ser o único responsável pelos Serviços que
                   anuncia ou pelas ofertas que realiza.
                   {"\n"}
-                  d. A plataforma Bizora não será responsável por ressarcir seus Usuários por
+                  d. A plataforma Lead não será responsável por ressarcir seus Usuários por
                   quaisquer gastos com ligações telefônicas, pacotes de dados, SMS, mensagens,
                   emails, correspondência ou qualquer outro valor despendido pelo Usuário em razão
-                  de contato com a plataforma Bizora ou quaisquer outros Usuário, por qualquer
-                  motivo que o seja.
+                  de contato com a plataforma Lead ou quaisquer outros Usuário, por qualquer motivo
+                  que o seja.
                   {"\n"}
-                  e. A Plataforma Bizora não poderá ser responsabilizado pelo efetivo cumprimento
-                  das obrigações assumidas pelos Usuários. Os Usuários reconhecem e aceitam que, ao
+                  e. A Plataforma Lead não poderá ser responsabilizado pelo efetivo cumprimento das
+                  obrigações assumidas pelos Usuários. Os Usuários reconhecem e aceitam que, ao
                   realizar negociações com outros Usuários, fazem-no por sua conta e risco,
-                  reconhecendo a plataforma Bizora como mero fornecedor de serviços de
+                  reconhecendo a plataforma Lead como mero fornecedor de serviços de
                   disponibilização de espaço virtual para anúncio dos Serviços ofertados por
                   terceiros.
                   {"\n"}
-                  f. Em nenhum caso a plataforma Bizora será responsável pelo lucro cessante ou por
+                  f. Em nenhum caso a plataforma Lead será responsável pelo lucro cessante ou por
                   qualquer outro dano e/ou prejuízo que o Usuário possa sofrer devido às negociações
                   realizadas ou não realizadas por meio de Plataforma, decorrentes da conduta de
                   outros Usuários.
                   {"\n"}
                   g. Por se tratar de negociações realizadas por meio eletrônico entre dois Usuários
-                  que não se conheciam previamente à negociação, a plataforma Bizora recomenda que
+                  que não se conheciam previamente à negociação, a plataforma Lead recomenda que
                   toda transação seja realizada com cautela e prudência.
                   {"\n"}
                   h. Caso um ou mais Usuários ou algum terceiro inicie qualquer tipo de reclamação
                   ou ação legal contra outro ou outros Usuários, todos e cada um dos Usuários
                   envolvidos nas reclamações ou ações eximem de toda responsabilidade da plataforma
-                  Bizora e seus diretores, gerentes, empregados, agentes, operários, representantes
-                  e procuradores.
+                  Lead e seus diretores, gerentes, empregados, agentes, operários, representantes e
+                  procuradores.
                   {"\n"}
-                  i. A plataforma Bizora se reserva o direito de auxiliar e cooperar com qualquer
+                  i. A plataforma Lead se reserva o direito de auxiliar e cooperar com qualquer
                   autoridade judicial ou órgão governamental, podendo enviar informações cadastrais
                   ou negociais de seus Usuários, quando considerar que seu auxílio ou cooperação
                   sejam necessários para proteger seus Usuários, funcionários, colaboradores,
@@ -516,21 +514,21 @@ export default function TermsOfService() {
                   17. ALCANCE DOS SERVIÇOS
                   {"\n"}
                   a. Estes Termos não geram nenhum contrato de sociedade, de mandato, de franquia ou
-                  relação de trabalho entre plataforma Bizora e o Usuário. O Usuário manifesta
-                  ciência de que a plataforma Bizora não é parte de nenhuma transação realizada
-                  entre Usuários, nem possui controle algum sobre a qualidade, a segurança ou a
-                  legalidade dos Serviços anunciados pelos Usuários, sobre a veracidade ou a
-                  exatidão dos anúncios elaborados pelos Usuários, e sobre a capacidade dos Usuários
-                  para negociar.
+                  relação de trabalho entre plataforma Lead e o Usuário. O Usuário manifesta ciência
+                  de que a plataforma Lead não é parte de nenhuma transação realizada entre
+                  Usuários, nem possui controle algum sobre a qualidade, a segurança ou a legalidade
+                  dos Serviços anunciados pelos Usuários, sobre a veracidade ou a exatidão dos
+                  anúncios elaborados pelos Usuários, e sobre a capacidade dos Usuários para
+                  negociar.
                   {"\n"}
-                  b. A Plataforma Bizora,não pode assegurar o êxito de qualquer transação realizada
+                  b. A Plataforma Lead,não pode assegurar o êxito de qualquer transação realizada
                   entre Usuários, tampouco verificar a identidade ou os dados pessoais dos Usuários.
-                  A Bizora não garante a veracidade da publicação de terceiros que apareça em sua
+                  A Lead não garante a veracidade da publicação de terceiros que apareça em sua
                   Plataforma e não será responsável pela correspondência ou por contratos que o
                   Usuário realize com terceiros.
                   {"\n"}
-                  i. A Plataforma Bizora poderá oferecer aos anunciantes um serviço de conferência,
-                  para garantir a sua identidade e dados cadastrais. A Plataforma Bizora poderá
+                  i. A Plataforma Lead poderá oferecer aos anunciantes um serviço de conferência,
+                  para garantir a sua identidade e dados cadastrais. A Plataforma Lead poderá
                   informar aos Contratantes quando esse serviço foi utilizado pelo anunciante.
                   {"\n"}
                   ii. O anunciante que burlar o sistema de conferência a fim de receber vantagens
@@ -539,18 +537,18 @@ export default function TermsOfService() {
                   {"\n\n"}
                   18. PROBLEMAS DECORRENTES DO USO DO SISTEMA
                   {"\n"}
-                  a. A empresa Suprema Realce dona da plataforma Bizora, não se responsabiliza por
+                  a. A empresa Suprema Realce dona da plataforma Lead, não se responsabiliza por
                   qualquer dano, prejuízo ou perda sofridos pelo Usuário em razão de falhas em sua
                   conexão com a internet, com o seu provedor, no sistema, com o sistema de SMS, com
                   a linha telefônica ou no servidor utilizados pelo Usuário, decorrentes de condutas
                   de terceiros, caso fortuito ou força maior.
                   {"\n"}
-                  b. A empresa Suprema Realce dona da plataforma Bizora, não é responsável pela
+                  b. A empresa Suprema Realce dona da plataforma Lead, não é responsável pela
                   compatibilidade entre a sua Plataforma e hardwares de propriedade do Usuário. O
                   Usuário deverá manter o seu equipamento atualizado e não poderá responsabilizar
-                  Bizora caso a Plataforma não seja acessível em equipamentos antiquados.
+                  Lead caso a Plataforma não seja acessível em equipamentos antiquados.
                   {"\n"}
-                  c. A empresa Suprema Realce dona da plataforma Bizora, também não será responsável
+                  c. A empresa Suprema Realce dona da plataforma Lead, também não será responsável
                   por qualquer vírus, trojan, malware, spyware ou qualquer software que possa
                   danificar, alterar as configurações ou infiltrar o equipamento do Usuário em
                   decorrência do acesso, da utilização ou da navegação na internet, ou como
@@ -559,25 +557,24 @@ export default function TermsOfService() {
                   {"\n\n"}
                   19. PROPRIEDADE INTELECTUAL E LINKS
                   {"\n"}
-                  a. O uso comercial da expressão "Bizora" como marca, nome empresarial ou nome de
+                  a. O uso comercial da expressão "Lead" como marca, nome empresarial ou nome de
                   domínio, bem como os logos, marcas, insígnias, conteúdo das telas relativas aos
                   serviços da Plataforma e o conjunto de programas, bancos de dados, redes e
                   arquivos que permitem que o Usuário acesse e use sua conta, são propriedade da
-                  plataforma Bizora e estão protegidos pelas leis e pelos tratados internacionais de
+                  plataforma Lead e estão protegidos pelas leis e pelos tratados internacionais de
                   direito autoral, de marcas, de patentes, de modelos e de desenhos industriais. O
                   uso indevido e a reprodução total ou parcial dos referidos conteúdos são
-                  proibidos, salvo com autorização expressa da plataforma Bizora.
+                  proibidos, salvo com autorização expressa da plataforma Lead.
                   {"\n\n"}
                   20. INDENIZAÇÃO
                   {"\n"}
-                  a. O Usuário indenizará a empresa Suprema Realce dona da plataforma Bizora, suas
+                  a. O Usuário indenizará a empresa Suprema Realce dona da plataforma Lead, suas
                   filiais, empresas controladas, controladores diretos ou indiretos, diretores,
                   administradores, colaboradores, representantes e empregados, inclusive quanto a
                   honorários advocatícios, por qualquer demanda promovida por outros Usuários ou
                   terceiros, decorrentes das atividades do primeiro na Plataforma, de quaisquer
-                  descumprimentos, por aquele, dos Termos e das demais políticas da plataforma
-                  Bizora ou, ainda, de qualquer violação, pelo Usuário, de lei ou de direitos de
-                  terceiros.
+                  descumprimentos, por aquele, dos Termos e das demais políticas da plataforma Lead
+                  ou, ainda, de qualquer violação, pelo Usuário, de lei ou de direitos de terceiros.
                   {"\n\n"}
                   21. LEGISLAÇÃO APLICÁVEL E FORO DE ELEIÇÃO
                   {"\n"}
@@ -588,22 +585,22 @@ export default function TermsOfService() {
                   {"\n\n"}
                   22. SERVIÇOS E ANÚNCIOS E ORÇAMENTOS PROIBIDOS
                   {"\n"}
-                  a. A plataforma Bizora é uma Plataforma de classificados online de Serviços,
-                  estando proibida a veiculação de qualquer anúncio ou pedido de orçamento de venda,
+                  a. A plataforma Lead é uma Plataforma de classificados online de Serviços, estando
+                  proibida a veiculação de qualquer anúncio ou pedido de orçamento de venda,
                   aluguel, troca ou qualquer forma de transferência de posse ou propriedade de
                   qualquer bem móvel ou imóvel.
                   {"\n"}
                   b. Estão proibidas também a veiculação de anúncios de serviços ilegais de acordo
                   com a legislação vigente ou que possam ser considerados ofensivos a terceiros.
                   {"\n"}
-                  c. A plataforma Bizora excluirá, unilateralmente e sem qualquer comunicação
-                  prévia, aquele Usuário que desrespeitar as regras contidas nesta seção.
+                  c. A plataforma Lead excluirá, unilateralmente e sem qualquer comunicação prévia,
+                  aquele Usuário que desrespeitar as regras contidas nesta seção.
                   {"\n"}
-                  d. A plataforma Bizora não realiza uma curadoria prévia dos anúncios veiculados na
+                  d. A plataforma Lead não realiza uma curadoria prévia dos anúncios veiculados na
                   Plataforma.
                   {"\n"}
                   e. Qualquer Usuário ou pessoa física ou jurídica que se sentir ofendido por
-                  qualquer anúncio veiculado na Plataforma poderá requisitar a plataforma Bizora que
+                  qualquer anúncio veiculado na Plataforma poderá requisitar a plataforma Lead que
                   exclua aquele anúncio de sua Plataforma, pelos seus canais de atendimento.
                 </Typography>
               </Box>

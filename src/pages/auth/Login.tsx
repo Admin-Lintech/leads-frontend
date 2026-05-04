@@ -18,8 +18,8 @@ import { AuthLabel, AuthTextField } from "../../components/auth/styles";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthRoutes } from "../../router/authRoutes";
 /* import logo from "../../assets/imgs/logo.svg"; */
-/* import logo from "@/assets/imgs/logos/logo-biozora-nobg.png"; */
-import logo from "@/assets/imgs/logos/new-logo-nobg.png";
+/* import logo from "@/assets/imgs/logos/logo.svg"; */
+import logo from "@/assets/imgs/logos/logo.svg";
 import GoogleButton from "../../components/auth/buttons/GoogleButton";
 import { CgArrowRightR } from "react-icons/cg";
 import { useEffect, useState } from "react";
@@ -89,14 +89,13 @@ export default function Login() {
         navigate(DashboardRoutes.DASHBOARD_HOME);
       }
     } catch (error: any) {
-      
       const errorMessage = getErrorMessage(error);
-      
+
       dispatch(
         showToast({
           message: errorMessage,
           severity: ToastSeverity.Error,
-        })
+        }),
       );
     }
   };
@@ -194,7 +193,7 @@ export default function Login() {
               marginBottom: 1,
             }}
           >
-            Bem-vindo(a) ao Bizora!
+            Bem-vindo(a) ao Lead!
           </Typography>
           <Typography
             sx={{
